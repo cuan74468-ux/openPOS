@@ -15,6 +15,9 @@
     <uses-permission android:name="android.permission.BLUETOOTH_SCAN"
         android:usesPermissionFlags="neverForLocation"/>
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="30"/>
+    <!-- The permission above would otherwise imply a required location
+         feature, and Play would hide the app from devices without one. -->
+    <uses-feature android:name="android.hardware.location" android:required="false"/>
 
     <!-- Storage (file_picker, share_plus, image_picker — pre-Android 13) -->
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>

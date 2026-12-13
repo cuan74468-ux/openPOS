@@ -82,7 +82,9 @@ dependencies {
 
     // Star TSP100III support (StarPrinterChannel.kt). Bluetooth only — the
     // SDK also speaks LAN, which this app deliberately never uses.
-    implementation("com.starmicronics:stario10:1.9.0")
+    // 1.10.0 is the first release whose native libraries are 16 KB page
+    // aligned, which Google Play requires; do not go back below it.
+    implementation("com.starmicronics:stario10:1.11.2")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
 }
 

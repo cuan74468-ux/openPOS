@@ -6,7 +6,7 @@
 /// Kept as constants because reading the installed version at run time
 /// would need a platform plugin.
 const kAppVersion = '1.3.0';
-const kAppBuildNumber = '13';
+const kAppBuildNumber = '14';
 
 /// The full pubspec `version:` string, e.g. `1.1.0+10`. The review reminder
 /// asks at most once per value of this; the build number is included on
