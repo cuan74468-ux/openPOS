@@ -1199,5 +1199,16 @@
   "csvOver": "Nilai {column} sebesar {value} melebihi {limit}",
   "csvRow": "Baris {row}: {message}",
   "csvBad": "Isi kolom {column} \"{value}\" harus berupa {expected}",
-  "noBackupTime": "belum pernah"
+  "noBackupTime": "belum pernah",
+  "ticketTaxRemoved": "Pajak yang sudah tidak tersedia dihapus dari pesanan.",
+  "ticketTaxOff": "Pajak yang dinonaktifkan dihapus dari pesanan.",
+  "ticketPaid": "Pesanan sudah dibayar dan dihapus dari daftar tersimpan.",
+  "ticketGone": "Pesanan ini sudah tidak tersedia.",
+  "ticketBusy": "Pembayaran sedang diproses. Coba lagi sebentar.",
+  "ticketEmpty": "Semua produk di pesanan ini sudah tidak tersedia.",
+  "ticketOneRemoved": "1 produk yang sudah tidak tersedia dihapus dari pesanan",
+  "ticketManyRemoved": "{count} produk yang sudah tidak tersedia dihapus dari pesanan",
+  "productOnOneTicket": "Produk ini ada di 1 pesanan tersimpan dan akan dihapus dari pesanan saat dibuka kembali.",
+  "productOnManyTickets": "Produk ini ada di {count} pesanan tersimpan dan akan dihapus dari setiap pesanan saat dibuka kembali.",
+  "ticketNumberLabel": "Pesanan {number}"
 }

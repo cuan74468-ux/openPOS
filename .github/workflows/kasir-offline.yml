@@ -34,6 +34,12 @@ jobs:
       - run: flutter analyze --no-pub
       - name: Uji kasir Indonesia
         run: flutter test --no-pub --dart-define=OPENPOS_LANGUAGE=id test/l10n
+      - name: Uji simpan dan buka kembali pesanan Indonesia
+        run: >-
+          flutter test --no-pub --dart-define=OPENPOS_LANGUAGE=id
+          test/features/cart/held_ticket_resume_tap_test.dart
+          test/features/cart/ticket_name_clear_test.dart
+          --name 'held ticket bar fits|a second tap while|a ticket with every product gone|rename from the held tickets sheet|one tap holds with the default label'
       - name: Uji 13 layar kecil dengan teks 200 persen
         run: flutter test --no-pub --dart-define=OPENPOS_LANGUAGE=id test/features/empty_screens_test.dart --plain-name 'a small phone at twice the text size'
       - name: Periksa manifest hasil penggabungan

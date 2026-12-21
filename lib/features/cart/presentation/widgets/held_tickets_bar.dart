@@ -123,28 +123,32 @@ class _HeldTicketsBarState extends ConsumerState<HeldTicketsBar>
                     Icon(Icons.pause_circle_rounded,
                         size: 18, color: cs.secondary),
                     const SizedBox(width: 8),
-                    Text(
+                    Expanded(
+                        child: Text(
                       posStrings.held((count).toString(),
                           (count == 1 ? 'ticket' : 'tickets').toString()),
                       style: tt.labelMedium?.copyWith(
                         color: cs.secondary,
                         fontWeight: FontWeight.w700,
                       ),
-                    ),
-                    const Spacer(),
-                    Text(
+                    )),
+                    const SizedBox(width: 6),
+                    Flexible(
+                        child: Text(
                       posStrings.tapToResume,
+                      textAlign: TextAlign.end,
                       style: tt.labelSmall?.copyWith(
                         color: cs.secondary.withValues(alpha: 0.7),
                       ),
-                    ),
+                    )),
                   ],
                 ),
               ),
               // Own layer: the border repaints every frame, the bar's
               // text and everything around it does not.
               Positioned.fill(
-                child: RepaintBoundary(
+                child: IgnorePointer(
+                    child: RepaintBoundary(
                   child: AnimatedBuilder(
                     animation: _ctrl,
                     builder: (_, __) => CustomPaint(
@@ -155,7 +159,7 @@ class _HeldTicketsBarState extends ConsumerState<HeldTicketsBar>
                       ),
                     ),
                   ),
-                ),
+                )),
               ),
             ],
           ),
@@ -257,7 +261,7 @@ class _HeldTicketsSheetState extends ConsumerState<_HeldTicketsSheet>
             name: ticket.customerName,
             fallbackIcon: Icons.pause_rounded,
           ),
-          title: Text(ticket.label),
+          title: Text(ticket.displayLabel),
           subtitle: _TicketSubtitle(
             ticket: ticket,
             when: dateFmt.format(ticket.createdAt),
@@ -344,7 +348,7 @@ class _HeldTicketsSheetState extends ConsumerState<_HeldTicketsSheet>
             name: ticket.customerName,
             fallbackIcon: Icons.archive_rounded,
           ),
-          title: Text(ticket.label),
+          title: Text(ticket.displayLabel),
           subtitle: _TicketSubtitle(
             ticket: ticket,
             when: dateFmt.format(ticket.createdAt),
@@ -368,7 +372,7 @@ class _HeldTicketsSheetState extends ConsumerState<_HeldTicketsSheet>
                       title: Text(posStrings.deleteThisTicket),
                       content: Text(
                         posStrings.willBePermanentlyDeletedThisCannotBe(
-                            (ticket.label).toString(),
+                            ticket.displayLabel,
                             (ticket.ticketNumber).toString()),
                       ),
                       actions: [
@@ -488,7 +492,7 @@ class _HeldTicketsSheetState extends ConsumerState<_HeldTicketsSheet>
       final notifier = ref.read(heldOrdersProvider.notifier);
       nav.pop(); // close the sheet so the message can be tapped
       messenger?.showSnackBar(SnackBar(
-        content: const Text(kTicketEmptyMessage),
+        content: Text(kTicketEmptyMessage),
         duration: const Duration(seconds: 8),
         action: SnackBarAction(
           label: posStrings.deleteTicket,

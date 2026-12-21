@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:pos_app/features/cart/domain/cart_item.dart';
 
 class HeldOrder {
@@ -26,6 +27,13 @@ class HeldOrder {
   final String ticketNumber;
 
   final String label;
+
+  /// Keep the persisted label, typed names and customer names unchanged.
+  String get displayLabel =>
+      !customLabel && customerName == null && label == 'Ticket $ticketNumber'
+          ? posStrings.ticketNumberLabel(ticketNumber)
+          : label;
+
   final DateTime createdAt;
   final List<CartItem> items;
   final String? customerName;
@@ -218,21 +226,17 @@ class ResumeCheck {
   }
 }
 
-const kTicketTaxRemovedMessage =
-    'The tax on this ticket no longer exists and was removed.';
-const kTicketTaxOffMessage =
-    'A tax on this ticket is switched off and was removed.';
-const kTicketPaidMessage = 'This ticket was already paid, so it was removed.';
-const kTicketGoneMessage = 'This ticket is no longer available.';
-const kTicketBusyMessage = 'This ticket is being paid. Try again in a moment.';
-const kTicketEmptyMessage = 'None of the items on this ticket exist any more.';
+final kTicketTaxRemovedMessage = posStrings.ticketTaxRemoved;
+final kTicketTaxOffMessage = posStrings.ticketTaxOff;
+final kTicketPaidMessage = posStrings.ticketPaid;
+final kTicketGoneMessage = posStrings.ticketGone;
+final kTicketBusyMessage = posStrings.ticketBusy;
+final kTicketEmptyMessage = posStrings.ticketEmpty;
 
-/// "1 item no longer exists and was removed" / "N items no longer exist and
-/// were removed"; null for none.
 String? removedLinesMessage(int n) => switch (n) {
       0 => null,
-      1 => '1 item no longer exists and was removed',
-      _ => '$n items no longer exist and were removed',
+      1 => posStrings.ticketOneRemoved,
+      _ => posStrings.ticketManyRemoved(n),
     };
 
 /// [ticket] without what is gone: lines whose product is not in
@@ -309,8 +313,6 @@ int heldTicketsWithProduct(Iterable<HeldOrder> tickets, int productId) =>
 /// Warning for deleting a product that is on held tickets; null for none.
 String? productOnHeldTicketsWarning(int n) => switch (n) {
       0 => null,
-      1 => 'This product is on 1 held ticket. It will be removed from it '
-          'when it is resumed.',
-      _ => 'This product is on $n held tickets. It will be removed from them '
-          'when they are resumed.',
+      1 => posStrings.productOnOneTicket,
+      _ => posStrings.productOnManyTickets(n),
     };

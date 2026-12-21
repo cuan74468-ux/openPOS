@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart' show isIndonesian;
 import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
@@ -125,9 +126,28 @@ void main() {
   Future<void> openSheet(WidgetTester tester) async {
     await tester.pumpWidget(app());
     await tester.pump();
-    await tester.tap(find.textContaining('held ticket'));
+    await tester.tap(find
+        .textContaining(isIndonesian ? 'pesanan tersimpan' : 'held ticket'));
     await pumpAsync(tester);
   }
+
+  testWidgets('held ticket bar fits 320 px at double text size',
+      (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 700);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    c
+        .read(heldOrdersProvider.notifier)
+        .hold([item(404)], ticketNumber: '#0001');
+    await tester.pumpWidget(app());
+    await tester.pump();
+    expect(find.text(isIndonesian ? '1 pesanan tersimpan' : '1 held ticket'),
+        findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('a second tap while the check runs does not load twice',
       (tester) async {
@@ -170,10 +190,14 @@ void main() {
     expect(cartOpens, 0);
     expect(c.read(cartProvider), isEmpty);
     expect(c.read(heldOrdersProvider), hasLength(1), reason: 'kept');
-    expect(find.text('None of the items on this ticket exist any more.'),
+    expect(
+        find.text(isIndonesian
+            ? 'Semua produk di pesanan ini sudah tidak tersedia.'
+            : 'None of the items on this ticket exist any more.'),
         findsOneWidget);
     await tester.pump(const Duration(seconds: 1));
-    await tester.tap(find.text('Delete ticket'));
+    await tester
+        .tap(find.text(isIndonesian ? 'Hapus pesanan' : 'Delete ticket'));
     await tester.pump(const Duration(seconds: 1));
     expect(c.read(heldOrdersProvider), isEmpty);
     await tester.pump(const Duration(seconds: 10));

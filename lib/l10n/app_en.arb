@@ -2688,5 +2688,37 @@
       }
     }
   },
-  "noBackupTime": "never"
+  "noBackupTime": "never",
+  "ticketTaxRemoved": "The tax on this ticket no longer exists and was removed.",
+  "ticketTaxOff": "A tax on this ticket is switched off and was removed.",
+  "ticketPaid": "This ticket was already paid, so it was removed.",
+  "ticketGone": "This ticket is no longer available.",
+  "ticketBusy": "This ticket is being paid. Try again in a moment.",
+  "ticketEmpty": "None of the items on this ticket exist any more.",
+  "ticketOneRemoved": "1 item no longer exists and was removed",
+  "ticketManyRemoved": "{count} items no longer exist and were removed",
+  "@ticketManyRemoved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "productOnOneTicket": "This product is on 1 held ticket. It will be removed from it when it is resumed.",
+  "productOnManyTickets": "This product is on {count} held tickets. It will be removed from them when they are resumed.",
+  "@productOnManyTickets": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ticketNumberLabel": "Ticket {number}",
+  "@ticketNumberLabel": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  }
 }

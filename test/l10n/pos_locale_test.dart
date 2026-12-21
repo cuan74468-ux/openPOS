@@ -1,3 +1,4 @@
+import 'package:pos_app/features/cart/domain/held_order.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -54,6 +55,32 @@ void main() {
     expect(resolvePosLocale('', const Locale('fr')), const Locale('en'));
     expect(posStrings.cash, tr('Cash', 'Tunai'));
     expect(paymentText('external'), 'external');
+  });
+  test(
+      'Nama pesanan otomatis mengikuti bahasa, label tersimpan dan nama pilihan tetap',
+      () {
+    final original = HeldOrder(
+        id: '1',
+        ticketNumber: '#0042',
+        label: 'Ticket #0042',
+        createdAt: DateTime(2026),
+        items: const []);
+    expect(original.displayLabel, tr('Ticket #0042', 'Pesanan #0042'));
+    expect(original.toJson()['label'], 'Ticket #0042');
+    expect(original.copyWith(customLabel: true).displayLabel, 'Ticket #0042');
+    expect(original.copyWith(label: 'Bu Ana', customLabel: true).displayLabel,
+        'Bu Ana');
+    expect(removedLinesMessage(0), isNull);
+    expect(
+        removedLinesMessage(2),
+        tr('2 items no longer exist and were removed',
+            '2 produk yang sudah tidak tersedia dihapus dari pesanan'));
+    expect(productOnHeldTicketsWarning(3),
+        contains(tr('3 held tickets', '3 pesanan tersimpan')));
+    expect(
+        kTicketGoneMessage,
+        tr('This ticket is no longer available.',
+            'Pesanan ini sudah tidak tersedia.'));
   });
   test('Jam kasir dan tanggal nota mengikuti bahasa, data sumber tetap', () {
     final when = DateTime(2026, 12, 21, 15, 7, 8);

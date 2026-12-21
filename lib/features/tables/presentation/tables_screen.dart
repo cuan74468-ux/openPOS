@@ -30,7 +30,7 @@ class TablesScreen extends ConsumerWidget {
     final cartTableId = ref.watch(cartSessionProvider).tableId;
     final heldByTable = <int, String>{
       for (final t in ref.watch(activeHeldOrdersProvider))
-        if (t.tableId != null) t.tableId!: t.customerName ?? t.label,
+        if (t.tableId != null) t.tableId!: t.customerName ?? t.displayLabel,
     };
 
     return Scaffold(

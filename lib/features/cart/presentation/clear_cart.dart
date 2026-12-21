@@ -80,15 +80,14 @@ Future<void> clearCartWithUndo(BuildContext context, WidgetRef ref) async {
       context: context,
       builder: (ctx) => AppDialog(
         title: Text(posStrings.clearCart),
-        content:
-            Text(posStrings.thisCartIsOpenFrom((ticket!.label).toString())),
+        content: Text(posStrings.thisCartIsOpenFrom(ticket!.displayLabel)),
         actions: [
           TextButton(
             key: const ValueKey('clear-delete-ticket'),
             style: TextButton.styleFrom(
                 foregroundColor: Theme.of(ctx).colorScheme.error),
             onPressed: () => Navigator.pop(ctx, ClearChoice.deleteTicket),
-            child: Text(posStrings.delete((ticket.label).toString())),
+            child: Text(posStrings.delete(ticket.displayLabel)),
           ),
           FilledButton(
             key: const ValueKey('clear-keep-ticket'),
@@ -117,7 +116,7 @@ Future<void> clearCartWithUndo(BuildContext context, WidgetRef ref) async {
   messenger.hideCurrentSnackBar();
   _undoBar = messenger.showSnackBar(SnackBar(
     content: Text(deleted
-        ? posStrings.cartClearedDeleted((ticket!.label).toString())
+        ? posStrings.cartClearedDeleted(ticket!.displayLabel)
         : kCartClearedMessage),
     duration: kCartClearedUndoFor,
     // Undo is the point of the message: it must not stay up waiting for

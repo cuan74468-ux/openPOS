@@ -151,7 +151,7 @@ Future<void> saveCartAsTicket(BuildContext context, WidgetRef ref,
   if (messenger == null || !messenger.mounted) return;
   messenger.hideCurrentSnackBar();
   messenger.showSnackBar(SnackBar(
-    content: Text(posStrings.savedAs((ticket.label).toString())),
+    content: Text(posStrings.savedAs(ticket.displayLabel)),
     duration: const Duration(seconds: 5),
     persist: false,
     action: SnackBarAction(

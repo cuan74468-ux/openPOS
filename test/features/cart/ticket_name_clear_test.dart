@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart' show isIndonesian;
 import 'dart:convert';
 import 'dart:io';
 
@@ -191,8 +192,8 @@ void main() {
       addLine();
       final t = held().holdCurrentCart();
       expect(t.customLabel, isFalse);
-      final named = held().update(t.id,
-          items: t.items, customerName: 'Anna', customerId: 1);
+      final named = held()
+          .update(t.id, items: t.items, customerName: 'Anna', customerId: 1);
       expect(named.label, 'Anna');
       final cleared = held().update(t.id, items: t.items);
       expect(cleared.label, 'Ticket ${t.ticketNumber}');
@@ -202,8 +203,7 @@ void main() {
       addLine();
       final t = held().holdCurrentCart(name: 'Rush');
       expect(t.customLabel, isTrue);
-      expect(
-          held().update(t.id, items: t.items, customerName: 'Anna').label,
+      expect(held().update(t.id, items: t.items, customerName: 'Anna').label,
           'Rush');
       expect(held().update(t.id, items: t.items).label, 'Rush');
       expect(HeldOrder.fromJson(t.toJson()).customLabel, isTrue);
@@ -217,10 +217,10 @@ void main() {
       expect(r.label, 'Ticket ${t.ticketNumber}');
     });
 
-    test('old tickets without the flag: auto when it matches, else custom',
-        () {
-      final a = HeldOrder.fromJson(jsonDecode(stored('#0001',
-          {'label': 'Anna', 'customerName': 'Anna'})) as Map<String, dynamic>);
+    test('old tickets without the flag: auto when it matches, else custom', () {
+      final a = HeldOrder.fromJson(
+          jsonDecode(stored('#0001', {'label': 'Anna', 'customerName': 'Anna'}))
+              as Map<String, dynamic>);
       final b = HeldOrder.fromJson(
           jsonDecode(stored('#0002', {'label': 'Ticket #0002'}))
               as Map<String, dynamic>);
@@ -340,13 +340,16 @@ void main() {
       final t = held().holdCurrentCart(name: 'Old name');
       c.read(cartProvider.notifier).clear();
       await pump(tester, const Scaffold(bottomNavigationBar: HeldTicketsBar()));
-      await tester.tap(find.textContaining('held ticket'));
+      await tester.tap(find
+          .textContaining(isIndonesian ? 'pesanan tersimpan' : 'held ticket'));
       await settle(tester);
       expect(find.text('Old name'), findsOneWidget);
       expect(find.textContaining('Patio 4 ·'), findsOneWidget);
-      await tester.tap(find.byTooltip('Rename ticket'));
+      await tester.tap(
+          find.byTooltip(isIndonesian ? 'Ubah nama pesanan' : 'Rename ticket'));
       await settle(tester);
-      expect(find.text('Rename ticket'), findsWidgets);
+      expect(find.text(isIndonesian ? 'Ubah nama pesanan' : 'Rename ticket'),
+          findsWidgets);
       await tester.enterText(
           find.byKey(const ValueKey('ticket-name-field')), 'New name');
       await tester.testTextInput.receiveAction(TextInputAction.done);
@@ -361,10 +364,8 @@ void main() {
   // ── Save on the checkout bar ──────────────────────────────────────────────
 
   group('Save (checkout bar)', () {
-    Future<void> pumpBar(WidgetTester tester) => pump(
-        tester,
-        const Scaffold(
-            body: SizedBox(), bottomNavigationBar: CheckoutBar()));
+    Future<void> pumpBar(WidgetTester tester) => pump(tester,
+        const Scaffold(body: SizedBox(), bottomNavigationBar: CheckoutBar()));
 
     testWidgets('one tap holds with the default label, no dialog',
         (tester) async {
@@ -376,7 +377,11 @@ void main() {
       expect(c.read(heldOrdersProvider).single.label, 'Ticket $number');
       expect(c.read(cartProvider), isEmpty);
       expect(find.byType(AlertDialog), findsNothing);
-      expect(find.text('Saved as Ticket $number'), findsOneWidget);
+      expect(
+          find.text(isIndonesian
+              ? 'Disimpan sebagai Pesanan $number'
+              : 'Saved as Ticket $number'),
+          findsOneWidget);
     });
 
     testWidgets('the snackbar Name action renames the ticket just held',
@@ -450,8 +455,7 @@ void main() {
       await pumpBar(tester);
       expect(
           find.byWidgetPredicate((w) =>
-              w is Semantics &&
-              (w.properties.hint ?? '').contains('name')),
+              w is Semantics && (w.properties.hint ?? '').contains('name')),
           findsOneWidget);
       handle.dispose();
     });
@@ -642,7 +646,8 @@ void main() {
       await settle(tester);
     });
 
-    testWidgets('Undo after Delete with lines added: the ticket still comes back',
+    testWidgets(
+        'Undo after Delete with lines added: the ticket still comes back',
         (tester) async {
       final t = openTicket();
       await entryPoints['app bar icon']!(tester);
