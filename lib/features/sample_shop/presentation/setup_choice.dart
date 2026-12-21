@@ -122,6 +122,11 @@ class _SampleCountryPickerState extends ConsumerState<SampleCountryPicker> {
   @override
   void initState() {
     super.initState();
+    if (indonesiaOnly) {
+      _picked = 'ID';
+      _countries = const [tokoIndonesia];
+      return;
+    }
     _picked = kSampleShopCountries.contains(widget.preferred)
         ? widget.preferred
         : null;
@@ -180,6 +185,34 @@ class _SampleCountryPickerState extends ConsumerState<SampleCountryPicker> {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final countries = _countries;
+    if (indonesiaOnly) {
+      return PopScope(
+        canPop: !_loading,
+        child: Scaffold(
+          appBar: AppBar(
+              leading: BackButton(onPressed: _loading ? null : widget.onBack)),
+          body: SafeArea(
+              child: ListView(
+            padding: const EdgeInsets.all(24),
+            children: [
+              Text('Warung Musi', style: tt.headlineMedium),
+              const SizedBox(height: 8),
+              Text('Toko latihan • Rupiah', style: tt.titleMedium),
+              const SizedBox(height: 20),
+              const Text(
+                  'Coba jual bakso, pempek, tekwan, atau es teh. Harga dan transaksi di sini hanya contoh.'),
+              const SizedBox(height: 12),
+              const Text(
+                  'Setelah mencoba, pilih Mulai toko saya untuk menghapus data latihan dan menyiapkan toko kosong.'),
+              const SizedBox(height: 24),
+              FilledButton(
+                  onPressed: _loading ? null : _open,
+                  child: Text(_loading ? kLoadingSampleShop : kOpenSampleShop)),
+            ],
+          )),
+        ),
+      );
+    }
     return Scaffold(
       backgroundColor: cs.surface,
       appBar: AppBar(

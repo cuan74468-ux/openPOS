@@ -74,7 +74,9 @@ List<(String, List<NavEntry>)> navGroups(List<NavEntry> entries) {
 /// The drawer destinations for [flags], in order.
 List<NavEntry> visibleNavEntries(FeatureFlags flags) => [
       for (final e in kNavEntries)
-        if (e.feature == null || flags.isOn(e.feature!)) e,
+        if ((!indonesiaOnly || e.route != '/help/shortcuts') &&
+            (e.feature == null || flags.isOn(e.feature!)))
+          e,
     ];
 
 /// The feature a location belongs to, if it is one that can be switched
@@ -161,7 +163,7 @@ class _PosDrawerState extends ConsumerState<PosDrawer> {
             Semantics(
               container: true,
               button: true,
-              label: 'Open POS',
+              label: kasirName,
               excludeSemantics: true,
               onTap: () {
                 Navigator.of(context).pop();
@@ -176,22 +178,25 @@ class _PosDrawerState extends ConsumerState<PosDrawer> {
                 borderRadius: BorderRadius.circular(12),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(12),
-                  child: Image.asset(
-                    kNavLogoAsset,
-                    width: 44,
-                    height: 44,
-                    fit: BoxFit.cover,
-                    cacheWidth:
-                        (44 * MediaQuery.devicePixelRatioOf(context)).ceil(),
-                    excludeFromSemantics: true,
-                  ),
+                  child: indonesiaOnly
+                      ? const Icon(Icons.storefront_rounded, size: 44)
+                      : Image.asset(
+                          kNavLogoAsset,
+                          width: 44,
+                          height: 44,
+                          fit: BoxFit.cover,
+                          cacheWidth:
+                              (44 * MediaQuery.devicePixelRatioOf(context))
+                                  .ceil(),
+                          excludeFromSemantics: true,
+                        ),
                 ),
               ),
             ),
             const SizedBox(height: 12),
             // The logo button above already reads "Open POS".
             ExcludeSemantics(
-              child: Text('Open POS',
+              child: Text(kasirName,
                   style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
             ),
             Text(posStrings.pointOfSale,
@@ -387,6 +392,10 @@ class _NavTile extends StatelessWidget {
                     Expanded(
                         child: Text(
                             switch (entry.route) {
+                              '/pos' when indonesiaOnly => 'Kasir',
+                              '/loyalty' => posStrings.localLoyalty,
+                              '/inventory' => posStrings.localInventory,
+                              '/close-day' when indonesiaOnly => 'Kas harian',
                               '/orders' => posStrings.orders,
                               '/tables' => posStrings.tables,
                               '/close-day' => posStrings.closeDay1276,

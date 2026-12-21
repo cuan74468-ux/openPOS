@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -93,7 +94,7 @@ class OnboardingNotifier extends Notifier<OnboardingState> {
     await settings.setFeatures(values);
     // The suggestions step showed what Features does: no drawer intro.
     // Skipped before it: a fresh install gets the neutral line, not "New:".
-    if (_passed(OnboardingStep.businessType)) {
+    if (indonesiaOnly || _passed(OnboardingStep.businessType)) {
       await settings.markFeaturesIntroSeen();
     } else {
       await settings.markFeaturesIntroFresh();
@@ -123,6 +124,16 @@ class OnboardingNotifier extends Notifier<OnboardingState> {
     // that isn't in the data: USD, no country, no timezone.
     final country = await resolveSetupCountry(ref, s.country);
     await settings.setCurrency(symbol: country.symbol, code: country.currency);
+    if (indonesiaOnly) {
+      final box = ref.read(settingsBoxProvider);
+      if (!box.containsKey(kPrinterPaperWidth)) {
+        await settings.setPrinterPaperWidth(58);
+      }
+      if (!box.containsKey(kLoyaltyEarnRate) &&
+          !box.containsKey(kLoyaltyPointValue)) {
+        await settings.setLoyaltyRates(earnRate: 0.001, pointValue: 10);
+      }
+    }
     await settings.setLocale(
         countryCode: country.code, timezone: country.timezone);
 
@@ -172,7 +183,7 @@ class OnboardingNotifier extends Notifier<OnboardingState> {
 
     await _saveFeatures();
     await _clearSampleLeftovers();
-    await settings.setOnboardingComplete(true, offerGuide: true);
+    await settings.setOnboardingComplete(true, offerGuide: !indonesiaOnly);
     state = state.copyWith(saving: false);
   }
 
@@ -185,7 +196,7 @@ class OnboardingNotifier extends Notifier<OnboardingState> {
     await _clearSampleLeftovers();
     await ref
         .read(settingsProvider.notifier)
-        .setOnboardingComplete(true, offerGuide: true);
+        .setOnboardingComplete(true, offerGuide: !indonesiaOnly);
     state = state.copyWith(saving: false);
   }
 }
@@ -202,6 +213,7 @@ final onboardingNotifierProvider =
 /// list has loaded. The region is read here, at setup only.
 Future<CountryDefault> resolveSetupCountry(
     Ref ref, CountryDefault? picked) async {
+  if (indonesiaOnly) return tokoIndonesia;
   if (picked != null) return picked;
   List<CountryDefault> countries;
   try {

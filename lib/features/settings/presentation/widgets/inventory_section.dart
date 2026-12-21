@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -18,8 +19,9 @@ class InventorySection extends ConsumerWidget {
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       child: ListTile(
         leading: const Icon(Icons.inventory_2_outlined),
-        title: const Text('Low Stock Threshold'),
-        subtitle: Text('Alert when stock is at or below $threshold units'),
+        title: Text(posStrings.localLowStockThreshold),
+        subtitle: Text(
+            posStrings.localAlertWhenStockIsAtOrBelow((threshold).toString())),
         trailing: const Icon(Icons.chevron_right_rounded),
         onTap: () => _editThreshold(context, ref, threshold),
       ),
@@ -61,18 +63,17 @@ class _LowStockSheetState extends ConsumerState<_LowStockSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Low Stock Threshold',
+          Text(posStrings.localLowStockThreshold,
               style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 20),
           TextField(
             controller: _ctrl,
             autofocus: true,
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(
-              labelText: 'Threshold (units)',
-              helperText:
-                  'Products at or below this quantity show a low-stock badge',
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: posStrings.localThresholdUnits,
+              helperText: posStrings.localProductsAtOrBelowThisQuantityShow,
+              border: const OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 20),
@@ -81,8 +82,7 @@ class _LowStockSheetState extends ConsumerState<_LowStockSheet> {
             width: double.infinity,
             child: FilledButton(
               // shape/textStyle inherited from filledButtonTheme
-              style: AppTheme.ctaButtonStyle(
-                  Theme.of(context).colorScheme),
+              style: AppTheme.ctaButtonStyle(Theme.of(context).colorScheme),
               onPressed: () async {
                 final v = int.tryParse(_ctrl.text);
                 if (v == null || v < 0) return;
@@ -93,7 +93,7 @@ class _LowStockSheetState extends ConsumerState<_LowStockSheet> {
                 if (!mounted) return;
                 nav.pop();
               },
-              child: const Text('Save'),
+              child: Text(posStrings.localSave),
             ),
           ),
         ],

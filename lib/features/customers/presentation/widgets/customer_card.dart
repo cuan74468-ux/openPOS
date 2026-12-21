@@ -111,7 +111,8 @@ class CustomerCard extends ConsumerWidget {
                           if (customer.loyaltyPoints > 0)
                             _Badge(
                               icon: Icons.stars_rounded,
-                              label: '${customer.loyaltyPoints} pts',
+                              label: posStrings.localPts(
+                                  (customer.loyaltyPoints).toString()),
                               bg: cs.tertiaryContainer,
                               fg: cs.onTertiaryContainer,
                             ),

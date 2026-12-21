@@ -1,3 +1,4 @@
+import 'package:pos_app/core/utils/rupiah_input.dart';
 import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -281,7 +282,7 @@ class _CloseDayScreenState extends ConsumerState<CloseDayScreen> {
     return Scaffold(
       drawer: const PosDrawer(),
       appBar: AppBar(
-        title: Text(posStrings.closeDay1276),
+        title: Text(indonesiaOnly ? 'Kas harian' : posStrings.closeDay1276),
         actions: [
           TextButton(
             key: const ValueKey('open-history'),
@@ -348,6 +349,11 @@ class _CloseDayScreenState extends ConsumerState<CloseDayScreen> {
         ),
         const SizedBox(height: 16),
       ],
+      if (indonesiaOnly)
+        const Padding(
+            padding: EdgeInsets.only(bottom: 12),
+            child: Text(
+                'Masukkan uang tunai yang sudah ada di laci sebelum mulai jualan. Isi 0 jika kosong.')),
       _moneyField(_opening, posStrings.openingCash,
           helper: _openingNote, onChanged: (_) => setState(() {})),
       const SizedBox(height: 16),
@@ -408,6 +414,14 @@ class _CloseDayScreenState extends ConsumerState<CloseDayScreen> {
         );
 
     return [
+      if (indonesiaOnly) ...[
+        FilledButton.icon(
+            key: const ValueKey('ke-kasir'),
+            onPressed: _busy ? null : () => context.go('/pos'),
+            icon: const Icon(Icons.storefront),
+            label: const Text('Ke kasir')),
+        const SizedBox(height: 18),
+      ],
       Text(posStrings.openSince((summaryTime(shift.openedAt)).toString()),
           style: tt.titleLarge),
       Text(posStrings.pullDownToRefreshTheFigures,
@@ -505,7 +519,9 @@ class _CloseDayScreenState extends ConsumerState<CloseDayScreen> {
         onChanged: onChanged,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         inputFormatters: [
-          FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))
+          indonesiaOnly
+              ? moneyEntry
+              : FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))
         ],
         decoration: InputDecoration(
           labelText: label,

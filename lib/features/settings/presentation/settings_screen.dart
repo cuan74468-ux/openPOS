@@ -38,9 +38,9 @@ class SettingsScreen extends ConsumerWidget {
           const CurrencySection(),
           SettingsSectionHeader(posStrings.invoices),
           const InvoiceSection(),
-          if (stock) ...const [
-            SettingsSectionHeader('Inventory'),
-            InventorySection(),
+          if (stock) ...[
+            SettingsSectionHeader(posStrings.localInventory),
+            const InventorySection(),
           ],
           SettingsSectionHeader(posStrings.appearance),
           const AppearanceSection(),

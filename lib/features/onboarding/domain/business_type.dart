@@ -107,7 +107,34 @@ const Map<BusinessType, Set<Feature>> kPresets = {
   BusinessType.other: kAlwaysSuggested,
 };
 
-/// Every switch as [type]'s preset sets it.
-Map<Feature, bool> presetSwitches(BusinessType type) => {
-      for (final f in Feature.values) f: kPresets[type]!.contains(f),
+// Keep persisted feature names and all existing shop settings intact.
+// Local templates affect new shops only. Optional modules remain in Fitur.
+Set<Feature> _localPreset(BusinessType type) => {
+      Feature.themeToggle,
+      Feature.guides,
+      Feature.endOfDay,
+      Feature.expenses,
+      Feature.discounts,
+      Feature.dashboardExtras,
+      if (type == BusinessType.restaurant) Feature.tables,
+      if (const {
+        BusinessType.foodTruck,
+        BusinessType.cafe,
+        BusinessType.restaurant,
+        BusinessType.services
+      }.contains(type))
+        Feature.heldTickets,
+      if (type == BusinessType.retail) ...{
+        Feature.stockTracking,
+        Feature.units,
+        Feature.costProfit,
+        Feature.csvImportExport
+      },
+      if (type == BusinessType.services) Feature.customers,
     };
+
+/// Every switch as [type]'s preset sets it.
+Map<Feature, bool> presetSwitches(BusinessType type) {
+  final enabled = indonesiaOnly ? _localPreset(type) : kPresets[type]!;
+  return {for (final f in Feature.values) f: enabled.contains(f)};
+}

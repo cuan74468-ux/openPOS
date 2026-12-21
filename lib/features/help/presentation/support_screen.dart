@@ -21,6 +21,45 @@ class SupportScreen extends ConsumerWidget {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
 
+    if (indonesiaOnly) {
+      return Scaffold(
+        drawer: const PosDrawer(),
+        appBar: AppBar(title: const Text('Bantuan')),
+        body: ListView(padding: const EdgeInsets.all(18), children: [
+          Text(kasirName, style: tt.headlineSmall),
+          const Text('Versi $kAppVersion · Linggau AI Studio'),
+          const SizedBox(height: 18),
+          ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.menu_book_outlined),
+              title: const Text('Panduan kasir'),
+              subtitle: const Text('Baca panduan tanpa internet.'),
+              onTap: () => context.push('/help/learn')),
+          const Divider(),
+          const SizedBox(height: 16),
+          Text('Hubungi Linggau AI Studio', style: tt.titleMedium),
+          const Text(
+              'WhatsApp akan terbuka di luar aplikasi. Pesan dikirim setelah Anda menekan Kirim di WhatsApp. Jangan kirim PIN atau cadangan toko.'),
+          const SizedBox(height: 14),
+          FilledButton.icon(
+              key: const ValueKey('support-whatsapp'),
+              onPressed: () => openSupportWhatsAppOrExplain(context),
+              icon: const Icon(Icons.chat_outlined),
+              label: const Text('Buka WhatsApp', textAlign: TextAlign.center)),
+          const Text(kSupportWhatsAppDisplay, textAlign: TextAlign.center),
+          const SizedBox(height: 24),
+          ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Lisensi dan hak cipta'),
+              subtitle: const Text(
+                  'Dikembangkan dari Open POS (MIT).\nCopyright (c) 2026 Open POS contributors.'),
+              onTap: () => showLicensePage(
+                  context: context,
+                  applicationName: kasirName,
+                  applicationVersion: kAppVersion)),
+        ]),
+      );
+    }
     return Scaffold(
       drawer: const PosDrawer(),
       appBar: AppBar(title: Text(posStrings.support)),

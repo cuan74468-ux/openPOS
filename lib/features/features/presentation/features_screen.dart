@@ -52,8 +52,9 @@ String needsLine(Feature parent) => posStrings.needs((parent.label).toString());
 
 /// The recount line shown once Stock tracking is back on.
 String stockRecountText(DateTime since) =>
-    "Stock wasn't tracked from ${DateFormat('d MMM yyyy').format(since)}. "
-    'Recount your stock.';
+    posStrings.localStockWasnTTrackedFromRecountYour(
+        (DateFormat(isIndonesian ? 'dd/MM/yyyy' : 'd MMM yyyy').format(since))
+            .toString());
 
 /// Text-only list: a name, one line on what it does, and a switch.
 class FeaturesScreen extends ConsumerStatefulWidget {

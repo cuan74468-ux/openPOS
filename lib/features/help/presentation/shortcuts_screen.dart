@@ -55,7 +55,10 @@ class ShortcutsScreen extends ConsumerWidget {
                 cs: cs),
           if (flags.stockTracking)
             _ShortcutRow(
-                keys: const ['⌘', 'I'], label: 'Inventory', tt: tt, cs: cs),
+                keys: const ['⌘', 'I'],
+                label: posStrings.localInventory,
+                tt: tt,
+                cs: cs),
           _ShortcutRow(
               keys: const ['⌘', ','],
               label: posStrings.settings,

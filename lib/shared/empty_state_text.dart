@@ -38,8 +38,8 @@ final kEmptyProductsBody = posStrings.everythingYouSellIsListedHere;
 
 // ── Inventory ────────────────────────────────────────────────────────────────
 final kEmptyInventoryTitle = posStrings.noProductsYet;
-const kEmptyInventoryBody = 'See how much of each product you have left.';
-const kEmptyInventoryNoneTrackedTitle = 'No stock tracked yet';
+final kEmptyInventoryBody = posStrings.localSeeHowMuchOfEachProductYou;
+final kEmptyInventoryNoneTrackedTitle = posStrings.localNoStockTrackedYet;
 
 // ── Categories ───────────────────────────────────────────────────────────────
 final kEmptyCategoriesTitle = posStrings.noCategoriesYet;

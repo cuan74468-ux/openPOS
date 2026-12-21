@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// Support's WhatsApp number, as shown to people.
-const kSupportWhatsAppDisplay = '+977 9802850777';
-const _kSupportWhatsAppDigits = '9779802850777';
+const kSupportWhatsAppDisplay =
+    indonesiaOnly ? '0831 6069 7880' : '+977 9802850777';
+const _kSupportWhatsAppDigits =
+    indonesiaOnly ? '6283160697880' : '9779802850777';
 
 /// Shown when nothing could open the WhatsApp chat.
 final kSupportWhatsAppUnavailable = posStrings

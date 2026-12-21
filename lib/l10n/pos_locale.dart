@@ -6,7 +6,15 @@ export 'package:pos_app/l10n/app_localizations.dart' show AppLocalizations;
 /// Freeze the language for the process so startup, widgets, background
 /// receipt renderers and immutable guides always agree. Reopen to pick up
 /// a device-language change. The Indonesian APK explicitly selects id.
-const _language = String.fromEnvironment('OPENPOS_LANGUAGE');
+// The shipped product is always Indonesian. Keep the original catalog for
+// upstream development and for regression testing the shared domain logic.
+const indonesiaOnly = bool.fromEnvironment('dart.vm.product') ||
+    String.fromEnvironment('OPENPOS_LANGUAGE') == 'id';
+const _language =
+    indonesiaOnly ? 'id' : String.fromEnvironment('OPENPOS_LANGUAGE');
+const kasirName = indonesiaOnly ? 'Kasir UMKM' : 'Open POS';
+const kasirLocales =
+    indonesiaOnly ? [Locale('id')] : AppLocalizations.supportedLocales;
 final Locale posLocale = resolvePosLocale(
   _language,
   _language.isEmpty ? PlatformDispatcher.instance.locale : const Locale('en'),
@@ -37,6 +45,10 @@ String paymentText(String code, {bool capitalize = false}) {
         return posStrings.cash;
       case 'card':
         return posStrings.card;
+      case 'qris':
+        return 'QRIS';
+      case 'transfer':
+        return 'Transfer';
       case 'split':
         return posStrings.split;
     }

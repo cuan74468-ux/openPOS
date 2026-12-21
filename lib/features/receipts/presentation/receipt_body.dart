@@ -178,7 +178,8 @@ class ReceiptBody extends StatelessWidget {
                 ],
                 if (order.loyaltyDiscount > 0)
                   _BillRow(
-                    label: 'Loyalty Redeemed (${order.pointsRedeemed} pts)',
+                    label: posStrings.localLoyaltyRedeemedPts(
+                        (order.pointsRedeemed).toString()),
                     value: '- ${fmt.format(order.loyaltyDiscount)}',
                     labelStyle: labelStyle.copyWith(color: cs.onSurface),
                     valueStyle: bodyStyle.copyWith(color: cs.onSurface),
@@ -235,28 +236,31 @@ class ReceiptBody extends StatelessWidget {
 
                 // ── Loyalty points ────────────────────────────────────────
                 if (order.showsLoyalty) ...[
-                  Text('Loyalty Points',
+                  Text(posStrings.localLoyaltyPoints,
                       style: headerStyle.copyWith(color: cs.onSurface)),
                   const SizedBox(height: 6),
                   if (order.pointsRedeemed > 0)
                     _BillRow(
-                      label: 'Redeemed (this sale)',
-                      value:
-                          '${order.pointsRedeemed} pts (${fmt.format(order.loyaltyDiscount)})',
+                      label: posStrings.localRedeemedThisSale,
+                      value: posStrings.localPts128(
+                          (order.pointsRedeemed).toString(),
+                          (fmt.format(order.loyaltyDiscount)).toString()),
                       labelStyle: labelStyle.copyWith(color: cs.onSurface),
                       valueStyle: bodyStyle.copyWith(color: cs.onSurface),
                     ),
                   if (order.pointsEarned > 0)
                     _BillRow(
-                      label: 'Earned (this sale)',
-                      value: '+${order.pointsEarned} pts',
+                      label: posStrings.localEarnedThisSale,
+                      value: posStrings
+                          .localPts130((order.pointsEarned).toString()),
                       labelStyle: labelStyle.copyWith(color: cs.onSurface),
                       valueStyle: bodyStyle.copyWith(color: cs.onSurface),
                     ),
                   if (data.customer != null)
                     _BillRow(
-                      label: 'Balance',
-                      value: '${data.customer!.loyaltyPoints} pts',
+                      label: posStrings.localBalance,
+                      value: posStrings
+                          .localPts((data.customer!.loyaltyPoints).toString()),
                       labelStyle: labelStyle.copyWith(color: cs.onSurface),
                       valueStyle: bodyStyle.copyWith(color: cs.onSurface),
                     ),

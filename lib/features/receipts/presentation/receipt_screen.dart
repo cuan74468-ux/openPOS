@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:share_plus/share_plus.dart';
 
 import 'package:pos_app/core/database/app_database.dart';
 import 'package:pos_app/core/providers/database_provider.dart';
@@ -115,7 +116,7 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
 
 // ─── Share menu ───────────────────────────────────────────────────────────────
 
-enum _ShareAction { sms, email, copy }
+enum _ShareAction { share, sms, email, copy }
 
 class _ShareMenu extends StatelessWidget {
   const _ShareMenu(
@@ -129,6 +130,17 @@ class _ShareMenu extends StatelessWidget {
   Future<void> _handle(BuildContext context, _ShareAction action) async {
     final text = buildReceiptText(data, fmt);
     switch (action) {
+      case _ShareAction.share:
+        try {
+          final result = await Share.share(text);
+          if (result.status == ShareResultStatus.success) onShared();
+        } catch (_) {
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                content: Text(
+                    'Struk belum dibagikan. Pilih Salin struk lalu tempel di WhatsApp.')));
+          }
+        }
       case _ShareAction.copy:
         await Clipboard.setData(ClipboardData(text: text));
         onShared();
@@ -229,22 +241,32 @@ class _ShareMenu extends StatelessWidget {
       tooltip: posStrings.sendReceipt,
       onSelected: (a) => _handle(context, a),
       itemBuilder: (_) => [
-        PopupMenuItem(
-          value: _ShareAction.sms,
-          child: ListTile(
-            leading: const Icon(Icons.sms_outlined),
-            title: Text(posStrings.sendBySms),
-            contentPadding: EdgeInsets.zero,
+        if (indonesiaOnly)
+          const PopupMenuItem(
+            value: _ShareAction.share,
+            child: ListTile(
+                leading: Icon(Icons.share_outlined),
+                title: Text('WhatsApp atau aplikasi lain'),
+                contentPadding: EdgeInsets.zero),
           ),
-        ),
-        PopupMenuItem(
-          value: _ShareAction.email,
-          child: ListTile(
-            leading: const Icon(Icons.mail_outline_rounded),
-            title: Text(posStrings.sendByEmail),
-            contentPadding: EdgeInsets.zero,
+        if (!indonesiaOnly)
+          PopupMenuItem(
+            value: _ShareAction.sms,
+            child: ListTile(
+              leading: const Icon(Icons.sms_outlined),
+              title: Text(posStrings.sendBySms),
+              contentPadding: EdgeInsets.zero,
+            ),
           ),
-        ),
+        if (!indonesiaOnly)
+          PopupMenuItem(
+            value: _ShareAction.email,
+            child: ListTile(
+              leading: const Icon(Icons.mail_outline_rounded),
+              title: Text(posStrings.sendByEmail),
+              contentPadding: EdgeInsets.zero,
+            ),
+          ),
         PopupMenuItem(
           value: _ShareAction.copy,
           child: ListTile(

@@ -30,7 +30,8 @@ String buildReceiptText(ReceiptBodyData data, CurrencyFormatter fmt) {
     else if (o.taxTotal > 0)
       posStrings.tax1047((fmt.format(o.taxTotal)).toString()),
     if (o.loyaltyDiscount > 0)
-      'Loyalty (${o.pointsRedeemed} pts): -${fmt.format(o.loyaltyDiscount)}',
+      posStrings.localLoyaltyPts125((o.pointsRedeemed).toString(),
+          (fmt.format(o.loyaltyDiscount)).toString()),
     if (o.hasTip) 'Tip: ${fmt.format(o.tipAmount)}',
     '${o.hasTip ? posStrings.totalPaid : 'Total'}: ${fmt.format(o.paidTotal)}',
     posStrings.paid((paymentText(o.paymentMethod)).toString()),

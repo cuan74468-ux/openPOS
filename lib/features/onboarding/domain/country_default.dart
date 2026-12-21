@@ -27,3 +27,13 @@ class CountryDefault {
         taxRate: (j['taxRate'] as num).toDouble(),
       );
 }
+
+const tokoIndonesia = CountryDefault(
+  code: 'ID',
+  name: 'Indonesia',
+  currency: 'IDR',
+  symbol: 'Rp',
+  timezone: 'Asia/Jakarta',
+  taxName: 'Pajak',
+  taxRate: 0,
+);

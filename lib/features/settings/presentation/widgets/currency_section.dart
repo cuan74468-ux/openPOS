@@ -17,6 +17,21 @@ class CurrencySection extends ConsumerWidget {
     final code = ref.watch(currencyCodeProvider);
     final cs = Theme.of(context).colorScheme;
 
+    if (indonesiaOnly) {
+      final zone = ref.watch(settingsProvider.select((s) => s.timezone));
+      return Card(
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        child: ListTile(
+          leading: const Icon(Icons.payments_outlined),
+          title: Text(code == 'IDR'
+              ? 'Rupiah (Rp)'
+              : 'Mata uang tersimpan: $code ($symbol)'),
+          subtitle: Text(code == 'IDR'
+              ? '${zone == "Asia/Jakarta" ? "WIB • " : ""}Jam transaksi mengikuti waktu HP.'
+              : 'Nilai toko lama dipertahankan. Cadangkan data sebelum memulai toko baru.'),
+        ),
+      );
+    }
     final match = kPopularCurrencies.where((c) => c.code == code).firstOrNull;
     final displayName =
         match != null ? '${match.name} (${match.symbol})' : '$code ($symbol)';

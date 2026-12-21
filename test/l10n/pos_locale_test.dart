@@ -139,11 +139,18 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  for (final payment in [false, true]) {
+  for (final method in [
+    'form',
+    'cash',
+    if (indonesiaOnly) ...['qris', 'transfer']
+  ]) {
+    final payment = method != 'form';
     testWidgets(
-        payment
-            ? 'Bayar tunai, hitung kembalian, simpan dan cetak 58/80 mm'
-            : 'Form produk pada layar 360 px', (tester) async {
+        payment && method != 'cash'
+            ? 'Konfirmasi dana masuk dan simpan $method'
+            : payment
+                ? 'Bayar tunai, hitung kembalian, simpan dan cetak 58/80 mm'
+                : 'Form produk pada layar 360 px', (tester) async {
       useScreen(tester, size: const Size(360, 760), textScale: 1);
       final db = openInMemoryDatabase();
       addTearDown(db.close);
@@ -205,6 +212,51 @@ void main() {
         return;
       }
       expect(find.text(tr('Cash', 'Tunai')), findsOneWidget);
+      if (method != 'cash') {
+        final label = paymentText(method);
+        final confirm = find.byKey(const ValueKey('konfirmasi-dana'));
+        final pay = find.widgetWithText(FilledButton, 'Terima  Rp 30.000,00');
+        Future<void> tap(Finder target) async {
+          await tester.ensureVisible(target);
+          await tester.pumpAndSettle();
+          await tester.tap(target);
+          await tester.pumpAndSettle();
+        }
+
+        expect(find.text('Kartu'), findsNothing);
+        await tap(find.text(label));
+        expect(tester.widget<FilledButton>(pay).onPressed, isNull);
+        await tap(confirm);
+        expect(tester.widget<FilledButton>(pay).onPressed, isNotNull);
+        await tap(find.text('Tunai'));
+        await tap(find.text(label));
+        expect(tester.widget<FilledButton>(pay).onPressed, isNull);
+        await tap(confirm);
+        await tester.tap(pay);
+        await settle();
+        expect(find.text('receipt-ready'), findsOneWidget);
+        final order =
+            (await tester.runAsync(() => db.select(db.orders).get()))!.single;
+        expect(order.paymentMethod, method);
+        expect(order.total, 30000);
+        expect(order.tenderedAmount, isNull);
+        final items =
+            await tester.runAsync(() => db.select(db.orderItems).get());
+        final receipt = ReceiptBodyData(
+            order: order,
+            items: items!,
+            taxes: const [],
+            businessName: 'Kedai Uji');
+        final fmt = c.read(currencyFormatterProvider);
+        expect(buildReceiptText(receipt, fmt), contains(label));
+        for (final width in [58, 80]) {
+          final bytes = await tester
+              .runAsync(() => renderReceiptBytes(receipt, fmt, width));
+          expect(String.fromCharCodes(bytes!), contains(label));
+        }
+        expect(tester.takeException(), isNull);
+        return;
+      }
       final field = find.widgetWithText(TextField,
           tr('Amount received from customer', 'Uang dari pelanggan'));
       await tester.enterText(field, '50000');

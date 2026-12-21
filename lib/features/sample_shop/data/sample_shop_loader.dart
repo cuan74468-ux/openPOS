@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'dart:math' show Random;
 
 import 'package:drift/drift.dart';
@@ -43,8 +44,11 @@ final kSampleOrderCount =
 /// Which sale (0-based, oldest first) is voided, and which refunded.
 const kSampleVoidIndex = 6;
 const kSampleRefundIndex = 15;
-const kSampleVoidReason = 'Rung up by mistake';
-const kSampleRefundReason = 'Customer returned the items';
+const kSampleVoidReason =
+    indonesiaOnly ? 'Salah catat pesanan' : 'Rung up by mistake';
+const kSampleRefundReason = indonesiaOnly
+    ? 'Barang dikembalikan pelanggan'
+    : 'Customer returned the items';
 
 /// Test hook: called after each sample sale is placed, inside the loading
 /// transaction (a throw there models a kill mid-load).
@@ -76,7 +80,7 @@ List<_PlannedSale> _planSales(SampleShopData shop, DateTime now) {
     sales.add(_PlannedSale(
       at,
       [for (final p in picked) (p, 1 + rnd.nextInt(2))],
-      i % 3 == 2 ? 'card' : 'cash',
+      i % 3 == 2 ? (shop.code == 'ID' ? 'qris' : 'card') : 'cash',
       i % 4 == 1 ? (i ~/ 4) % shop.customers.length : null,
     ));
   }
@@ -352,10 +356,25 @@ Future<void> finishSampleShopSetup({
   final (currency, symbol) = sampleCurrency(shop, country);
   await settings.setStoreProfile(name: shop.shopName);
   await settings.setCurrency(symbol: symbol, code: currency);
+  if (shop.code == 'ID') {
+    await settings.setPrinterPaperWidth(58);
+    await settings.setLoyaltyRates(earnRate: 0.001, pointValue: 10);
+  }
   await settings.setLocale(
       countryCode: country.code, timezone: country.timezone);
   if (taxId != null) await settings.setDefaultTaxId(taxId);
-  await settings.setFeatures({Feature.taxes: taxId != null});
+  await settings.setFeatures({
+    if (shop.code == 'ID') ...{
+      Feature.tips: false,
+      Feature.loyalty: false,
+      Feature.units: false,
+      Feature.autoPrint: false,
+      Feature.bundles: false,
+      Feature.endOfDay: true,
+      Feature.csvImportExport: false,
+    },
+    Feature.taxes: taxId != null,
+  });
   await settings.markFeaturesIntroFresh();
   if (box.containsKey(kSampleShopExitKey)) await box.delete(kSampleShopExitKey);
   await settings.setOnboardingComplete(true, offerGuide: offerGuide);

@@ -498,7 +498,7 @@ class _OrderCard extends StatelessWidget {
         'cash' => posStrings.cash,
         'card' => posStrings.card,
         'split' => posStrings.split,
-        _ => method,
+        _ => paymentText(method),
       };
 }
 
@@ -514,7 +514,7 @@ class _StatusDot extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final (label, color) = switch (status) {
       'voided' => (posStrings.voided, cs.error),
-      'refunded' => ('Refund', cs.tertiary),
+      'refunded' => (posStrings.localRefund, cs.tertiary),
       'held' => (posStrings.held896, cs.secondary),
       _ => (null, cs.primary), // completed — dot only
     };

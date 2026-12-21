@@ -122,7 +122,7 @@ class AuditLogScreen extends ConsumerWidget {
         'tax_rate' => posStrings.taxRate,
         'tax_override' => posStrings.taxOverride,
         'expense' => posStrings.expense,
-        'stock' => 'Stock',
+        'stock' => posStrings.localStock,
         'customer' => posStrings.customer,
         _ => entityType,
       };

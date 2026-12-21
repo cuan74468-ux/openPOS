@@ -1008,7 +1008,7 @@ class _RestoringSplash extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MaterialApp(
         locale: posLocale,
-        supportedLocales: AppLocalizations.supportedLocales,
+        supportedLocales: kasirLocales,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         debugShowCheckedModeBanner: false,
         theme: AppTheme.plainLight,
@@ -1060,7 +1060,7 @@ class _ResetChoiceScreenState extends State<_ResetChoiceScreen> {
   @override
   Widget build(BuildContext context) => MaterialApp(
         locale: posLocale,
-        supportedLocales: AppLocalizations.supportedLocales,
+        supportedLocales: kasirLocales,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         debugShowCheckedModeBanner: false,
         theme: AppTheme.plainLight,
@@ -1234,7 +1234,7 @@ class _RestoreFailedScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MaterialApp(
         locale: posLocale,
-        supportedLocales: AppLocalizations.supportedLocales,
+        supportedLocales: kasirLocales,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         debugShowCheckedModeBanner: false,
         theme: AppTheme.plainLight,

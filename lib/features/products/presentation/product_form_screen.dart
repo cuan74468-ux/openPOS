@@ -1,3 +1,4 @@
+import 'package:pos_app/core/utils/rupiah_input.dart';
 import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
@@ -81,13 +82,15 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
   /// Live preview line under the unit fields, e.g. "1 box = 12 pcs".
   String get _conversionHint {
     if (!_hasSecondaryUnit) {
-      return 'Stock and prices are per $_unitLabel. '
-          'Add a secondary unit to sell in bulk (e.g. box, dozen).';
+      return posStrings.localStockAndPricesArePerAddA((_unitLabel).toString());
     }
     final rate = parseConversionRate(_conversionCtrl.text);
     final rateText = rate == null ? '?' : '$rate';
-    return '1 ${_secondaryUnitCtrl.text.trim()} = $rateText $_unitLabel '
-        '(a whole number, $kMinConversionRate or more)';
+    return posStrings.localAWholeNumberOrMore(
+        (_secondaryUnitCtrl.text.trim()).toString(),
+        (rateText).toString(),
+        (_unitLabel).toString(),
+        (kMinConversionRate).toString());
   }
 
   /// 12.0 → "12", 2.5 → "2.5"
@@ -548,8 +551,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                       keyboardType:
                           const TextInputType.numberWithOptions(decimal: true),
                       inputFormatters: [
-                        FilteringTextInputFormatter.allow(
-                            RegExp(r'^\d*\.?\d{0,2}')),
+                        moneyEntry,
                       ],
                       decoration: InputDecoration(
                         labelText: posStrings.sellingPrice,
@@ -568,8 +570,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                         keyboardType: const TextInputType.numberWithOptions(
                             decimal: true),
                         inputFormatters: [
-                          FilteringTextInputFormatter.allow(
-                              RegExp(r'^\d*\.?\d{0,2}')),
+                          moneyEntry,
                         ],
                         decoration: InputDecoration(
                           labelText: posStrings.purchasePrice,
@@ -606,7 +607,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
             const SizedBox(height: 20),
 
             // ── Units ─────────────────────────────────────────────────────
-            _sectionLabel('Units', tt, cs),
+            _sectionLabel(posStrings.localUnits, tt, cs),
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(16),
@@ -619,10 +620,10 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                       controller: _unitCtrl,
                       suggestion: 'pcs',
                       textCapitalization: TextCapitalization.none,
-                      decoration: const InputDecoration(
-                        labelText: 'Main unit',
-                        prefixIcon: Icon(Icons.straighten_rounded),
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText: posStrings.localMainUnit,
+                        prefixIcon: const Icon(Icons.straighten_rounded),
+                        border: const OutlineInputBorder(),
                       ),
                       onChanged: (_) => setState(() {}),
                     ),
@@ -637,11 +638,12 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                             child: TextFormField(
                               controller: _secondaryUnitCtrl,
                               textCapitalization: TextCapitalization.none,
-                              decoration: const InputDecoration(
-                                labelText: 'Secondary unit',
-                                hintText: 'box, dozen…',
-                                prefixIcon: Icon(Icons.all_inbox_outlined),
-                                border: OutlineInputBorder(),
+                              decoration: InputDecoration(
+                                labelText: posStrings.localSecondaryUnit,
+                                hintText: posStrings.localBoxDozen,
+                                prefixIcon:
+                                    const Icon(Icons.all_inbox_outlined),
+                                border: const OutlineInputBorder(),
                               ),
                               onChanged: (_) => setState(() {}),
                             ),
@@ -660,10 +662,10 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                               inputFormatters: [
                                 FilteringTextInputFormatter.digitsOnly,
                               ],
-                              decoration: const InputDecoration(
-                                labelText: 'Conversion',
+                              decoration: InputDecoration(
+                                labelText: posStrings.localConversion,
                                 hintText: '12',
-                                border: OutlineInputBorder(),
+                                border: const OutlineInputBorder(),
                               ),
                               validator: (v) => _hasSecondaryUnit
                                   ? validateConversionRate(v)
@@ -692,18 +694,18 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
 
             // ── Inventory ────────────────────────────────────────────────
             if (flags.stockTracking) ...[
-              _sectionLabel('Inventory', tt, cs),
+              _sectionLabel(posStrings.localInventory, tt, cs),
               Card(
                 key: const ValueKey('product-inventory'),
                 child: Column(
                   children: [
                     SwitchListTile(
                       secondary: const Icon(Icons.inventory_2_outlined),
-                      title: const Text('Track stock'),
+                      title: Text(posStrings.localTrackStock),
                       subtitle: Text(
                         _trackStock
-                            ? 'Stock will be deducted on each sale'
-                            : 'Unlimited — stock is not tracked',
+                            ? posStrings.localStockWillBeDeductedOnEachSale
+                            : posStrings.localUnlimitedStockIsNotTracked,
                       ),
                       value: _trackStock,
                       onChanged: _isComposite
@@ -730,7 +732,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                           ],
                           decoration: InputDecoration(
                             labelText:
-                                '${_isEdit ? 'Stock quantity' : 'Opening stock'} ($_unitLabel)',
+                                '${_isEdit ? posStrings.localStockQuantity : posStrings.localOpeningStock} ($_unitLabel)',
                             hintText: '0',
                             prefixIcon: const Icon(Icons.numbers_rounded),
                             border: const OutlineInputBorder(),
@@ -950,7 +952,7 @@ class _ComponentPickerSheetState extends State<_ComponentPickerSheet> {
                       title: Text(p.name),
                       subtitle: Text('SKU: ${p.sku}'),
                       trailing: Text(
-                        'Qty: ${p.stockQuantity}',
+                        posStrings.localQty((p.stockQuantity).toString()),
                         style: TextStyle(color: cs.onSurfaceVariant),
                       ),
                       onTap: () => Navigator.pop(context, p),

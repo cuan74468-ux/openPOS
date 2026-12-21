@@ -149,15 +149,15 @@ final _articles = <_Article>[
         steps: [
           posStrings.switchOnApplyTaxToIncludeThe,
           posStrings.enterAPurchasePriceToSeeCost,
-          'In the "Inventory" section, switch on "Track stock" and enter the stock quantity (turn on Stock tracking in Features).',
-          'The stock count automatically decreases with each sale.',
+          posStrings.localInTheInventorySectionSwitchOnTrack,
+          posStrings.localTheStockCountAutomaticallyDecreasesWithEach,
         ],
       ),
       ArticleSection(
-        heading: 'Units',
+        heading: posStrings.localUnits,
         steps: [
-          'Every product has a main unit (e.g. pcs). Stock and price are per main unit.',
-          'To also sell in bulk, add a secondary unit (e.g. box, dozen) and its conversion (turn on Units in Features).',
+          posStrings.localEveryProductHasAMainUnitE,
+          posStrings.localToAlsoSellInBulkAddA,
         ],
         tip: posStrings.switchOnHideInPosToKeep,
       ),
@@ -175,7 +175,7 @@ final _articles = <_Article>[
         steps: [
           posStrings.fromThePosScreenBrowseTheProduct,
           posStrings.tapAProductToAddItTo642,
-          'For a product with a second unit, long-press it and pick the unit (turn on Units in Features).',
+          posStrings.localForAProductWithASecondUnit,
         ],
       ),
       ArticleSection(
@@ -282,50 +282,50 @@ final _articles = <_Article>[
     ],
   ),
   _Article(
-    category: 'Inventory',
-    title: 'Stock tracking',
-    description: 'Set stock levels, adjust them, and spot low stock.',
+    category: posStrings.localInventory,
+    title: posStrings.localStockTracking,
+    description: posStrings.localSetStockLevelsAdjustThemAndSpot,
     readTime: posStrings.min621,
     icon: Icons.warehouse_outlined,
     sections: [
-      const ArticleSection(
-        heading: 'Enable Stock Tracking',
+      ArticleSection(
+        heading: posStrings.localEnableStockTracking,
         steps: [
-          'Stock tracking must be on (turn on Stock tracking in Features).',
-          'Open any product and scroll to the "Inventory" section.',
-          'Switch on "Track stock" and enter the stock quantity (e.g. 50 units).',
-          'Save the product — stock tracking is now active for this item.',
+          posStrings.localStockTrackingMustBeOnTurnOn,
+          posStrings.localOpenAnyProductAndScrollToThe,
+          posStrings.localSwitchOnTrackStockAndEnterThe,
+          posStrings.localSaveTheProductStockTrackingIsNow,
         ],
       ),
-      const ArticleSection(
-        heading: 'How Stock Decreases',
+      ArticleSection(
+        heading: posStrings.localHowStockDecreases,
         steps: [
-          'Every time this product is sold, the stock count is reduced automatically.',
-          'If a sale is voided, or refunded with "Restock items" switched on, the stock it took is added back.',
-          'A product with "Track stock" switched off isn\'t restocked by a void or refund; its stock can be corrected in Inventory.',
+          posStrings.localEveryTimeThisProductIsSoldThe,
+          posStrings.localIfASaleIsVoidedOrRefunded,
+          posStrings.localAProductWithTrackStockSwitchedOff,
         ],
       ),
-      const ArticleSection(
-        heading: 'Adjust Stock Manually',
+      ArticleSection(
+        heading: posStrings.localAdjustStockManually,
         steps: [
-          'Go to Inventory from the sidebar.',
-          'Use the − / + buttons on a product card to change its stock by one.',
-          'Or tap the quantity, type a new stock quantity, and tap "Set".',
-          'The ⋮ menu on a card can mark a product out of stock, back in stock, or stop tracking it.',
+          posStrings.localGoToInventoryFromTheSidebar,
+          posStrings.localUseTheButtonsOnAProductCard,
+          posStrings.localOrTapTheQuantityTypeANew,
+          posStrings.localTheMenuOnACardCanMark,
         ],
       ),
-      const ArticleSection(
-        heading: 'Low-Stock Alerts',
+      ArticleSection(
+        heading: posStrings.localLowStockAlerts,
         steps: [
-          'Set one shop-wide "Low Stock Threshold" in Settings → Inventory (e.g. 5 units).',
-          'When a product\'s stock is at or below the threshold, a low-stock badge appears on it.',
-          'Use the "Low" and "Out" filters on the Inventory screen to see those products.',
+          posStrings.localSetOneShopWideLowStockThreshold,
+          posStrings.localWhenAProductSStockIsAt,
+          posStrings.localUseTheLowAndOutFiltersOn,
         ],
       ),
     ],
   ),
   _Article(
-    category: 'Inventory',
+    category: posStrings.localInventory,
     title: posStrings.compositeBundleProducts,
     description: posStrings.buildProductBundlesThatDeductStockFrom,
     readTime: posStrings.min,
@@ -350,11 +350,11 @@ final _articles = <_Article>[
         ],
         tip: posStrings.bundlePricingLetsYouOfferDiscountsOn,
       ),
-      const ArticleSection(
-        heading: 'How Bundle Stock Works',
+      ArticleSection(
+        heading: posStrings.localHowBundleStockWorks,
         steps: [
-          'The bundle itself doesn\'t track its own stock.',
-          'When the bundle is sold, each component\'s stock is deducted at checkout.',
+          posStrings.localTheBundleItselfDoesnTTrackIts,
+          posStrings.localWhenTheBundleIsSoldEachComponent,
         ],
       ),
     ],

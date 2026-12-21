@@ -93,7 +93,7 @@ class POSApp extends ConsumerWidget {
     return MaterialApp.router(
       title: posStrings.openPosOffline,
       locale: posLocale,
-      supportedLocales: AppLocalizations.supportedLocales,
+      supportedLocales: kasirLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       debugShowCheckedModeBanner: false,
       themeMode: themeMode,
@@ -147,11 +147,9 @@ class POSApp extends ConsumerWidget {
                   if (router.canPop()) router.pop();
                 },
               },
-              child: UsageHost(
-                openUsage: () => router.push(kUsageRoute),
-                // The guides' dot and line, over everything (while a guide
-                // runs; otherwise just the child).
-                child: GuideHost(
+              child: _usageLayer(
+                router,
+                GuideHost(
                   router: router,
                   child: SampleShopBanner(
                     navigatorKey: router.routerDelegate.navigatorKey,
@@ -364,13 +362,16 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: kUsageRoute,
-        pageBuilder: (_, state) => _slide(state, const UsageScreen()),
+        pageBuilder: (_, state) => _slide(
+            state, indonesiaOnly ? const SupportScreen() : const UsageScreen()),
       ),
     ],
   );
   // Screen-open counts: a synchronous map update per navigation.
-  ref.onDispose(
-      attachUsageRouteCounter(router, ref.read(usageCounterProvider)));
+  if (!indonesiaOnly) {
+    ref.onDispose(
+        attachUsageRouteCounter(router, ref.read(usageCounterProvider)));
+  }
   return router;
 });
 
@@ -389,3 +390,7 @@ String? appRedirect({
 class _RouterRefresh extends ChangeNotifier {
   void ping() => notifyListeners();
 }
+
+Widget _usageLayer(GoRouter router, Widget child) => indonesiaOnly
+    ? child
+    : UsageHost(openUsage: () => router.push(kUsageRoute), child: child);

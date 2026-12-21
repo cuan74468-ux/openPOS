@@ -74,7 +74,8 @@ class CartLineItem extends ConsumerWidget {
                   ScaffoldMessenger.of(context)
                     ..clearSnackBars()
                     ..showSnackBar(SnackBar(
-                      content: Text('No more ${item.name} in stock'),
+                      content: Text(posStrings
+                          .localNoMoreInStock((item.name).toString())),
                       duration: const Duration(seconds: 2),
                     ));
                 },

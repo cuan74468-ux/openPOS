@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -277,7 +278,7 @@ abstract final class AppTheme {
 
   // ── Text theme ────────────────────────────────────────────────────────────
 
-  static const _fontFamily = AppFonts.mono;
+  static const _fontFamily = indonesiaOnly ? 'Roboto' : AppFonts.mono;
   static const _fontFallback = AppFonts.monoFallback;
 
   static TextTheme _textTheme(Brightness brightness) {

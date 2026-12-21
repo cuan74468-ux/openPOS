@@ -1,0 +1,144 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hive_flutter/hive_flutter.dart';
+import 'package:pos_app/app.dart';
+import 'package:pos_app/core/providers/database_provider.dart';
+import 'package:pos_app/core/providers/hive_provider.dart';
+import 'package:pos_app/core/utils/rupiah_input.dart';
+import 'package:pos_app/features/cart/data/ticket_sequence.dart'
+    show heldOrdersBoxProvider;
+import 'package:pos_app/features/help/support_contact.dart';
+import 'package:pos_app/features/onboarding/domain/business_type.dart';
+import 'package:pos_app/features/sample_shop/data/sample_shop_data.dart';
+import 'package:pos_app/features/sample_shop/data/sample_shop_loader.dart';
+import 'package:pos_app/features/sample_shop/presentation/sample_shop_banner.dart';
+import 'package:pos_app/features/sample_shop/presentation/setup_choice.dart';
+import 'package:pos_app/l10n/pos_locale.dart';
+
+import '../_support/temp_hive.dart';
+import '../_support/test_db.dart';
+import '../layout/layout_support.dart';
+
+void main() {
+  test('Rupiah tidak terpotong saat ditempel dari catatan', () {
+    expect(normaliseRupiah('15.000'), '15000');
+    expect(normaliseRupiah('Rp 1.250.000,75'), '1250000.75');
+    expect(normaliseRupiah('15000.25'), '15000.25');
+    expect(normaliseRupiah('15,55'), '15.55');
+    expect(normaliseRupiah('12.34.500'), isNull);
+    expect(normaliseRupiah('-1000'), isNull);
+  });
+  if (!indonesiaOnly) return;
+  test('Semua jenis usaha memakai kas harian dan tidak memungut pajak otomatis',
+      () {
+    expect(kasirLocales, const [Locale('id')]);
+    expect(kSampleShopCountries, ['ID']);
+    for (final type in BusinessType.values) {
+      final options = presetSwitches(type);
+      expect(options[Feature.endOfDay], isTrue);
+      expect(options[Feature.taxes], isFalse);
+      expect(options[Feature.tips], isFalse);
+      expect(options[Feature.tables], type == BusinessType.restaurant);
+      expect(options[Feature.stockTracking], type == BusinessType.retail);
+    }
+    for (final f in [
+      Feature.reviewReminder,
+      Feature.usageCounting,
+      Feature.whatsNew,
+      Feature.cloudBackup
+    ]) {
+      expect(Feature.shown, isNot(contains(f)));
+    }
+  });
+  for (final flow in ['warung', 'latihan', 'teks besar']) {
+    testWidgets('Kasir Indonesia dari pemasangan baru hingga $flow',
+        (tester) async {
+      useScreen(tester,
+          size: const Size(360, 760), textScale: flow == 'teks besar' ? 2 : 1);
+      final db = openInMemoryDatabase();
+      addTearDown(db.close);
+      final box = await tester
+          .runAsync(() => openTempSettingsBox(more: ['held_orders']));
+      final c = ProviderContainer(overrides: [
+        databaseProvider.overrideWithValue(db),
+        settingsBoxProvider.overrideWithValue(box!),
+        heldOrdersBoxProvider
+            .overrideWithValue(Hive.box<dynamic>('held_orders')),
+      ]);
+      addTearDown(c.dispose);
+      Future<void> settle() async {
+        for (var i = 0; i < 24; i++) {
+          await tester.runAsync(
+              () => Future<void>.delayed(const Duration(milliseconds: 8)));
+          await tester.pump(const Duration(milliseconds: 60));
+        }
+      }
+
+      Future<void> tap(Finder button) async {
+        await tester.ensureVisible(button);
+        await tester.pumpAndSettle();
+        await tester.tap(button);
+        await settle();
+      }
+
+      await tester.pumpWidget(
+          UncontrolledProviderScope(container: c, child: const POSApp()));
+      await settle();
+      expect(find.text('Siapkan usaha Anda'), findsOneWidget);
+      expect(find.text('Negara'), findsNothing);
+      expect(find.text('Warung makan atau gerobak'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      if (flow == 'latihan') {
+        await tap(find.byKey(const ValueKey('setup-sample')));
+        expect(find.text('Warung Musi'), findsOneWidget);
+        expect(find.byKey(const ValueKey('sample-country-US')), findsNothing);
+        await tap(find.text(kOpenSampleShop));
+        expect(find.text(kSampleBannerText), findsOneWidget);
+        expect(c.read(settingsProvider).sampleShop, 'ID');
+        final products =
+            await tester.runAsync(() => db.select(db.products).get());
+        expect(products!.map((p) => p.name),
+            containsAll(['Bakso urat', 'Pempek lenjer', 'Tekwan']));
+        final orders = await tester.runAsync(() => db.select(db.orders).get());
+        expect(orders, hasLength(kSampleOrderCount));
+        expect(orders!.map((o) => o.paymentMethod).toSet(), {'cash', 'qris'});
+      } else {
+        await tap(find.byKey(const ValueKey('jenis-usaha')));
+        await tap(find.byKey(const ValueKey('business-restaurant')));
+        if (flow == 'teks besar') {
+          expect(tester.takeException(), isNull);
+          return;
+        }
+        await tester.enterText(
+            find.byKey(const ValueKey('nama-usaha')), 'Warung Uji');
+        await tap(find.byKey(const ValueKey('mulai-usaha')));
+        expect(c.read(settingsProvider).businessName, 'Warung Uji');
+        expect(c.read(featureFlagsProvider).tables, isTrue);
+        expect(find.text('Kas harian'), findsOneWidget);
+        await tap(find.byKey(const ValueKey('open-till')));
+        await tap(find.byKey(const ValueKey('ke-kasir')));
+        expect(c.read(routerProvider).state.uri.path, '/pos');
+        expect(
+            await tester.runAsync(() => db.select(db.orders).get()), isEmpty);
+        c.read(routerProvider).go('/help/support');
+        await settle();
+        expect(find.text(kSupportWhatsAppDisplay), findsOneWidget);
+        expect(find.text('RebuzzPOS'), findsNothing);
+        expect(
+            find.byKey(const ValueKey('support-feedback-usage')), findsNothing);
+      }
+      final settings = c.read(settingsProvider);
+      expect(settings.currencyCode, 'IDR');
+      expect(settings.countryCode, 'ID');
+      expect(settings.timezone, 'Asia/Jakarta');
+      expect(settings.printerPaperWidth, 58);
+      expect(c.read(featureFlagsProvider).taxes, isFalse);
+      expect(c.read(featureFlagsProvider).usageCounting, isFalse);
+      expect(await tester.runAsync(() => db.taxDao.getActive()), isEmpty);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+    });
+  }
+}

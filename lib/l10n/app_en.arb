@@ -2720,5 +2720,435 @@
         "type": "String"
       }
     }
-  }
+  },
+  "localStock": "Stock",
+  "localLoyaltyPoints": "Loyalty Points",
+  "localHasPtsAvailable": "{v0} has {v1} pts available",
+  "@localHasPtsAvailable": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      }
+    }
+  },
+  "localWillEarnPtsFromThisSale": "Will earn +{v0} pts from this sale",
+  "@localWillEarnPtsFromThisSale": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "localPointsToRedeemMax": "Points to redeem (max {v0})",
+  "@localPointsToRedeemMax": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "localDiscount": "Discount: {v0}",
+  "@localDiscount": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "localIsOutOfStock": "{v0} is out of stock",
+  "@localIsOutOfStock": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "localOnlyInStockFor": "Only {v0} in stock for {v1}",
+  "@localOnlyInStockFor": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      }
+    }
+  },
+  "localNoMoreInStock": "No more {v0} in stock",
+  "@localNoMoreInStock": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "localOutOfStock": "Out of stock",
+  "localMostLoyaltyPoints": "Most loyalty points",
+  "localPts": "{v0} pts",
+  "@localPts": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "localStockWasnTTrackedFromRecountYour": "Stock wasn't tracked from {v0}. Recount your stock.",
+  "@localStockWasnTTrackedFromRecountYour": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "localInTheInventorySectionSwitchOnTrack": "In the \"Inventory\" section, switch on \"Track stock\" and enter the stock quantity (turn on Stock tracking in Features).",
+  "localTheStockCountAutomaticallyDecreasesWithEach": "The stock count automatically decreases with each sale.",
+  "localUnits": "Units",
+  "localEveryProductHasAMainUnitE": "Every product has a main unit (e.g. pcs). Stock and price are per main unit.",
+  "localToAlsoSellInBulkAddA": "To also sell in bulk, add a secondary unit (e.g. box, dozen) and its conversion (turn on Units in Features).",
+  "localForAProductWithASecondUnit": "For a product with a second unit, long-press it and pick the unit (turn on Units in Features).",
+  "localInventory": "Inventory",
+  "localStockTracking": "Stock tracking",
+  "localSetStockLevelsAdjustThemAndSpot": "Set stock levels, adjust them, and spot low stock.",
+  "localEnableStockTracking": "Enable Stock Tracking",
+  "localStockTrackingMustBeOnTurnOn": "Stock tracking must be on (turn on Stock tracking in Features).",
+  "localOpenAnyProductAndScrollToThe": "Open any product and scroll to the \"Inventory\" section.",
+  "localSwitchOnTrackStockAndEnterThe": "Switch on \"Track stock\" and enter the stock quantity (e.g. 50 units).",
+  "localSaveTheProductStockTrackingIsNow": "Save the product — stock tracking is now active for this item.",
+  "localHowStockDecreases": "How Stock Decreases",
+  "localEveryTimeThisProductIsSoldThe": "Every time this product is sold, the stock count is reduced automatically.",
+  "localIfASaleIsVoidedOrRefunded": "If a sale is voided, or refunded with \"Restock items\" switched on, the stock it took is added back.",
+  "localAProductWithTrackStockSwitchedOff": "A product with \"Track stock\" switched off isn't restocked by a void or refund; its stock can be corrected in Inventory.",
+  "localAdjustStockManually": "Adjust Stock Manually",
+  "localGoToInventoryFromTheSidebar": "Go to Inventory from the sidebar.",
+  "localUseTheButtonsOnAProductCard": "Use the − / + buttons on a product card to change its stock by one.",
+  "localOrTapTheQuantityTypeANew": "Or tap the quantity, type a new stock quantity, and tap \"Set\".",
+  "localTheMenuOnACardCanMark": "The ⋮ menu on a card can mark a product out of stock, back in stock, or stop tracking it.",
+  "localLowStockAlerts": "Low-Stock Alerts",
+  "localSetOneShopWideLowStockThreshold": "Set one shop-wide \"Low Stock Threshold\" in Settings → Inventory (e.g. 5 units).",
+  "localWhenAProductSStockIsAt": "When a product's stock is at or below the threshold, a low-stock badge appears on it.",
+  "localUseTheLowAndOutFiltersOn": "Use the \"Low\" and \"Out\" filters on the Inventory screen to see those products.",
+  "localHowBundleStockWorks": "How Bundle Stock Works",
+  "localTheBundleItselfDoesnTTrackIts": "The bundle itself doesn't track its own stock.",
+  "localWhenTheBundleIsSoldEachComponent": "When the bundle is sold, each component's stock is deducted at checkout.",
+  "localSearchProducts": "Search products...",
+  "localSortZA": "Sort Z→A",
+  "localSortAZ": "Sort A→Z",
+  "localError": "Error: {v0}",
+  "@localError": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "localOut": "Out",
+  "localStockUpdateFailed": "Stock update failed",
+  "localNewStockQuantity": "New stock quantity",
+  "localOutOfStock50": "0 = out of stock",
+  "localCancel": "Cancel",
+  "localSet": "Set",
+  "localMore": "More",
+  "localTrackStock": "Track stock",
+  "localStartCountingInventory": "Start counting inventory",
+  "localMarkOutOfStock": "Mark out of stock",
+  "localBackInStock": "Back in stock",
+  "localDonTTrackStock": "Don't track stock",
+  "localMarkAsUnlimited": "Mark as unlimited",
+  "localAll": "All ({v0})",
+  "@localAll": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "localLow": "Low ({v0})",
+  "@localLow": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "localOut62": "Out ({v0})",
+  "@localOut62": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "localLoyalty": "Loyalty",
+  "localEarnRate": "Earn Rate",
+  "localPtPerCurrencyUnitSpent": "{v0} pt per 1 currency unit spent",
+  "@localPtPerCurrencyUnitSpent": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "localPointValue": "Point Value",
+  "localPtCurrencyUnit": "1 pt = {v0} currency unit",
+  "@localPtCurrencyUnit": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "localLoyaltyRates": "Loyalty Rates",
+  "localSetHowManyPointsCustomersEarnAnd": "Set how many points customers earn and what each point is worth.",
+  "localEarnRatePtsPerCurrencyUnit": "Earn rate (pts per 1 currency unit)",
+  "localEGMeansPtEarnedPerUnit": "e.g. 1 means 1 pt earned per 1 unit spent",
+  "localPointValueCurrencyPerPt": "Point value (currency per 1 pt)",
+  "localEGMeansPtCurrencyUnitDiscount": "e.g. 1 means 1 pt = 1 currency unit discount",
+  "localSave": "Save",
+  "localHandBackIncludingTheTipOf": "Hand back {v0} including the tip of {v1}.",
+  "@localHandBackIncludingTheTipOf": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      }
+    }
+  },
+  "localRefund": "Refund",
+  "localNoReasonGiven": "(no reason given)",
+  "localEnterTheAmountToRefund": "Enter the amount to refund",
+  "localAmountMustBeGreaterThanZero": "Amount must be greater than zero",
+  "localAtMostCanBeRefunded": "At most {v0} can be refunded",
+  "@localAtMostCanBeRefunded": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "localRefundTip": "Refund tip?",
+  "localRefundOrder": "Refund order?",
+  "localRefundTipOnly": "Refund tip only ({v0})",
+  "@localRefundTipOnly": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "localRefundAmount": "Refund amount",
+  "localAlreadyRefunded": "{v0} already refunded",
+  "@localAlreadyRefunded": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "localRefundLessThanTheTotalForA": "Refund less than the total for a partial refund",
+  "localAlsoRefundTip": "Also refund tip",
+  "localAmountRefundsTheTipOnly": "{v0} · amount 0 refunds the tip only",
+  "@localAmountRefundsTheTipOnly": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "localTheTipOfIsRefundedToo": "The tip of {v0} is refunded too",
+  "@localTheTipOfIsRefundedToo": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "localRestockItems": "Restock items",
+  "localPutsEveryItemOfThisOrderBack": "Puts every item of this order back in stock",
+  "localRefundTip92": "Refund tip",
+  "localRefundFailed": "Refund failed",
+  "localNoStockWasPutBack": "No stock was put back.",
+  "localTipOfRefunded": "Tip of {v0} refunded.",
+  "@localTipOfRefunded": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "localRefundOfTipRecorded": "Refund of {v0} (+ tip {v1}) recorded.{v2}",
+  "@localRefundOfTipRecorded": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      },
+      "v2": {
+        "type": "String"
+      }
+    }
+  },
+  "localRefundOfRecorded": "Refund of {v0} recorded.{v1}",
+  "@localRefundOfRecorded": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      }
+    }
+  },
+  "localRefunded": "Refunded",
+  "localPartlyRefunded": "Partly refunded",
+  "localLoyaltyPts": "Loyalty ({v0} pts)",
+  "@localLoyaltyPts": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "localPtsRedeemed": "Pts Redeemed",
+  "localPtsEarned": "Pts Earned",
+  "localBalance": "Balance",
+  "localRequired": "Required",
+  "localEnterANumber": "Enter a number",
+  "localWholeNumberOnly": "Whole number only",
+  "localMustBeOrMore": "Must be {v0} or more",
+  "@localMustBeOrMore": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "localTooLarge": "Too large",
+  "localStockAndPricesArePerAddA": "Stock and prices are per {v0}. Add a secondary unit to sell in bulk (e.g. box, dozen).",
+  "@localStockAndPricesArePerAddA": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "localAWholeNumberOrMore": "1 {v0} = {v1} {v2} (a whole number, {v3} or more)",
+  "@localAWholeNumberOrMore": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      },
+      "v2": {
+        "type": "String"
+      },
+      "v3": {
+        "type": "String"
+      }
+    }
+  },
+  "localMainUnit": "Main unit",
+  "localSecondaryUnit": "Secondary unit",
+  "localBoxDozen": "box, dozen…",
+  "localConversion": "Conversion",
+  "localStockWillBeDeductedOnEachSale": "Stock will be deducted on each sale",
+  "localUnlimitedStockIsNotTracked": "Unlimited — stock is not tracked",
+  "localStockQuantity": "Stock quantity",
+  "localOpeningStock": "Opening stock",
+  "localQty": "Qty: {v0}",
+  "@localQty": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "localOutOfStockOnly": "Out of Stock Only",
+  "localShowingOutOfStockOnly": "Showing out-of-stock only",
+  "localUnlimited": "Unlimited",
+  "localLeft": "{v0} left",
+  "@localLeft": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "localInStock": "{v0} in stock",
+  "@localInStock": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "localLoyaltyPts125": "Loyalty ({v0} pts): -{v1}",
+  "@localLoyaltyPts125": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      }
+    }
+  },
+  "localLoyaltyRedeemedPts": "Loyalty Redeemed ({v0} pts)",
+  "@localLoyaltyRedeemedPts": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "localRedeemedThisSale": "Redeemed (this sale)",
+  "localPts128": "{v0} pts ({v1})",
+  "@localPts128": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      }
+    }
+  },
+  "localEarnedThisSale": "Earned (this sale)",
+  "localPts130": "+{v0} pts",
+  "@localPts130": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "localLowStockThreshold": "Low Stock Threshold",
+  "localAlertWhenStockIsAtOrBelow": "Alert when stock is at or below {v0} units",
+  "@localAlertWhenStockIsAtOrBelow": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "localThresholdUnits": "Threshold (units)",
+  "localProductsAtOrBelowThisQuantityShow": "Products at or below this quantity show a low-stock badge",
+  "localTipIsTooLargeAtMost": "Tip is too large (at most {v0})",
+  "@localTipIsTooLargeAtMost": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "localSeeHowMuchOfEachProductYou": "See how much of each product you have left.",
+  "localNoStockTrackedYet": "No stock tracked yet"
 }

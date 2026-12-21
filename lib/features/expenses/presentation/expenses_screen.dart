@@ -1,10 +1,10 @@
+import 'package:pos_app/core/utils/rupiah_input.dart';
 import 'package:pos_app/l10n/pos_locale.dart';
 import 'dart:async';
 import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
@@ -32,6 +32,20 @@ import 'package:pos_app/features/usage/domain/usage_event.dart';
 import 'package:pos_app/shared/widgets/app_dialog.dart';
 
 // ── Providers ─────────────────────────────────────────────────────────────────
+
+// Only translate built-in categories, never names entered by the shop.
+String _expenseName(ExpenseCategory? category) {
+  if (category == null) return posStrings.uncategorised;
+  if (!isIndonesian || !category.isDefault) return category.name;
+  return switch (category.name) {
+    'Rent' => 'Sewa tempat',
+    'Utilities' => 'Listrik dan air',
+    'Wages' => 'Gaji dan upah',
+    'Supplies' => 'Bahan dan perlengkapan',
+    'Other' => 'Lainnya',
+    _ => category.name,
+  };
+}
 
 final expensesStreamProvider = StreamProvider.autoDispose<List<Expense>>((ref) {
   return ref.watch(databaseProvider).expensesDao.watchAll();
@@ -194,7 +208,7 @@ class _CategoryChips extends StatelessWidget {
           ),
           ...categories.map(
             (c) => _Chip(
-              label: c.name,
+              label: _expenseName(c),
               selected: selected == c.id,
               color: _parseColor(c.color),
               onTap: () => onSelect(c.id),
@@ -317,7 +331,7 @@ class _ExpenseTile extends StatelessWidget {
         child: Icon(Icons.receipt_long_rounded, color: catColor, size: 20),
       ),
       title: Text(
-        category?.name ?? posStrings.uncategorised,
+        _expenseName(category),
         style: tt.bodyLarge,
       ),
       subtitle: Row(
@@ -736,7 +750,7 @@ class _ExpenseFormState extends ConsumerState<_ExpenseForm> {
                 keyboardType:
                     const TextInputType.numberWithOptions(decimal: true),
                 inputFormatters: [
-                  FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
+                  moneyEntry,
                 ],
                 autofocus: !_isEdit,
                 decoration: InputDecoration(
@@ -763,7 +777,7 @@ class _ExpenseFormState extends ConsumerState<_ExpenseForm> {
                   items: [
                     ...cats.map((c) => DropdownMenuItem(
                           value: c.id,
-                          child: Text(c.name,
+                          child: Text(_expenseName(c),
                               maxLines: 1, overflow: TextOverflow.ellipsis),
                         )),
                     DropdownMenuItem(

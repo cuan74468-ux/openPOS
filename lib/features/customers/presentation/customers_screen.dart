@@ -29,7 +29,7 @@ extension _SortByLabel on _SortBy {
         _SortBy.nameDesc => posStrings.nameZA474,
         _SortBy.newest => posStrings.newestFirst,
         _SortBy.oldest => posStrings.oldestFirst,
-        _SortBy.loyaltyDesc => 'Most loyalty points',
+        _SortBy.loyaltyDesc => posStrings.localMostLoyaltyPoints,
       };
   IconData get icon => switch (this) {
         _SortBy.nameAsc => Icons.sort_by_alpha_rounded,

@@ -120,7 +120,7 @@ Future<List<int>> renderReceiptBytes(
   if (data.order.loyaltyDiscount > 0) {
     bytes.addAll(_kv(
       g,
-      'Loyalty (${data.order.pointsRedeemed} pts)',
+      posStrings.localLoyaltyPts((data.order.pointsRedeemed).toString()),
       '- ${fmt.format(data.order.loyaltyDiscount)}',
     ));
   }
@@ -153,15 +153,17 @@ Future<List<int>> renderReceiptBytes(
     if (data.order.pointsRedeemed > 0) {
       bytes.addAll(_kv(
         g,
-        'Pts Redeemed',
+        posStrings.localPtsRedeemed,
         '${data.order.pointsRedeemed} (${fmt.format(data.order.loyaltyDiscount)})',
       ));
     }
     if (data.order.pointsEarned > 0) {
-      bytes.addAll(_kv(g, 'Pts Earned', '+${data.order.pointsEarned}'));
+      bytes.addAll(
+          _kv(g, posStrings.localPtsEarned, '+${data.order.pointsEarned}'));
     }
     if (data.customer != null) {
-      bytes.addAll(_kv(g, 'Balance', '${data.customer!.loyaltyPoints} pts'));
+      bytes.addAll(_kv(g, posStrings.localBalance,
+          posStrings.localPts((data.customer!.loyaltyPoints).toString())));
     }
   }
 

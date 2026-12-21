@@ -1,6 +1,6 @@
+import 'package:pos_app/core/utils/rupiah_input.dart';
 import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -31,6 +31,16 @@ String voidDialogText({
   required bool points,
   String? handBack,
 }) {
+  if (isIndonesian) {
+    return [
+      'Pesanan akan dibatalkan.',
+      if (restocks)
+        'Stok barang dan isi paket yang dipotong akan dikembalikan.',
+      if (points)
+        'Poin yang diperoleh atau ditukar dari pesanan ini akan dikoreksi.',
+      if (handBack != null) handBack,
+    ].join(' ');
+  }
   final does = [
     if (restocks) 'reverses every stock deduction',
     if (points) 'reverses the loyalty points redeemed and earned on it',
@@ -48,16 +58,19 @@ String voidDialogText({
 /// "Hand back 115.00 including the tip of 15.00." - a void returns the sale
 /// and the tip with it.
 @visibleForTesting
-String voidHandBackText(String total, String tip) =>
-    'Hand back $total including the tip of $tip.';
+String voidHandBackText(String total, String tip) => posStrings
+    .localHandBackIncludingTheTipOf((total).toString(), (tip).toString());
 
 /// "3 units put back in stock." / "No stock to put back." — what a void or
 /// refund actually restocked, as its transaction found it.
 @visibleForTesting
-String restockedText(RestockResult r,
-        {String none = 'No stock to put back.'}) =>
-    !r.any
-        ? none
+String restockedText(RestockResult r, {String? none}) => !r.any
+    ? (none ??
+        (isIndonesian
+            ? 'Tidak ada stok yang perlu dikembalikan.'
+            : 'No stock to put back.'))
+    : isIndonesian
+        ? '${r.units} unit dikembalikan ke stok.'
         : '${r.units} ${r.units == 1 ? 'unit' : 'units'} put back in stock.';
 
 // ─── Data bundle ──────────────────────────────────────────────────────────────
@@ -297,7 +310,7 @@ class _DetailBody extends StatelessWidget {
                   Expanded(
                     child: OutlinedButton.icon(
                       icon: const Icon(Icons.undo_rounded),
-                      label: const Text('Refund'),
+                      label: Text(posStrings.localRefund),
                       style: OutlinedButton.styleFrom(
                           foregroundColor: cs.tertiary),
                       onPressed: () => _showRefundDialog(context),
@@ -384,7 +397,7 @@ class _DetailBody extends StatelessWidget {
         db,
         audit,
         orderId: orderId,
-        reason: reason.isEmpty ? '(no reason given)' : reason,
+        reason: reason.isEmpty ? posStrings.localNoReasonGiven : reason,
         trackStock: trackStock,
       ),
       failurePrefix: posStrings.voidFailed,
@@ -430,12 +443,13 @@ class _DetailBody extends StatelessWidget {
     // confirming rather than as a failure afterwards.
     String? amountError(String raw) {
       final value = double.tryParse(raw.trim());
-      if (value == null) return 'Enter the amount to refund';
+      if (value == null) return posStrings.localEnterTheAmountToRefund;
       if (value < 0 || (value == 0 && !(refundTip && tipLeft > 0))) {
-        return 'Amount must be greater than zero';
+        return posStrings.localAmountMustBeGreaterThanZero;
       }
       if (value > refundable) {
-        return 'At most ${fmt.format(refundable)} can be refunded';
+        return posStrings
+            .localAtMostCanBeRefunded((fmt.format(refundable)).toString());
       }
       return null;
     }
@@ -446,20 +460,22 @@ class _DetailBody extends StatelessWidget {
         builder: (ctx, setState) {
           final error = tipOnlyOrder ? null : amountError(amountCtrl.text);
           return AppDialog(
-            title: Text(tipOnlyOrder ? 'Refund tip?' : 'Refund order?'),
+            title: Text(tipOnlyOrder
+                ? posStrings.localRefundTip
+                : posStrings.localRefundOrder),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (tipOnlyOrder)
-                  Text('Refund tip only (${fmt.format(tipLeft)})')
+                  Text(posStrings
+                      .localRefundTipOnly((fmt.format(tipLeft)).toString()))
                 else
                   TextField(
                     controller: amountCtrl,
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
                     inputFormatters: [
-                      FilteringTextInputFormatter.allow(
-                          RegExp(r'^\d*\.?\d{0,2}')),
+                      moneyEntry,
                     ],
                     onChanged: (_) => setState(() {
                       if (!restockTouched) {
@@ -469,12 +485,13 @@ class _DetailBody extends StatelessWidget {
                       }
                     }),
                     decoration: InputDecoration(
-                      labelText: 'Refund amount',
+                      labelText: posStrings.localRefundAmount,
                       border: const OutlineInputBorder(),
                       errorText: error,
                       helperText: alreadyRefunded > 0
-                          ? '${fmt.format(alreadyRefunded)} already refunded'
-                          : 'Refund less than the total for a partial refund',
+                          ? posStrings.localAlreadyRefunded(
+                              (fmt.format(alreadyRefunded)).toString())
+                          : posStrings.localRefundLessThanTheTotalForA,
                     ),
                   ),
                 const SizedBox(height: 12),
@@ -490,9 +507,9 @@ class _DetailBody extends StatelessWidget {
                   if ((double.tryParse(amountCtrl.text.trim()) ?? 0) <
                       refundable - 0.005)
                     CheckboxListTile(
-                      title: const Text('Also refund tip'),
-                      subtitle: Text(
-                          '${fmt.format(tipLeft)} · amount 0 refunds the tip only'),
+                      title: Text(posStrings.localAlsoRefundTip),
+                      subtitle: Text(posStrings.localAmountRefundsTheTipOnly(
+                          (fmt.format(tipLeft)).toString())),
                       value: refundTip,
                       onChanged: (v) => setState(() => refundTip = v ?? false),
                       contentPadding: EdgeInsets.zero,
@@ -501,15 +518,15 @@ class _DetailBody extends StatelessWidget {
                   else
                     Padding(
                       padding: const EdgeInsets.only(bottom: 8),
-                      child: Text(
-                          'The tip of ${fmt.format(tipLeft)} is refunded too'),
+                      child: Text(posStrings.localTheTipOfIsRefundedToo(
+                          (fmt.format(tipLeft)).toString())),
                     ),
                 if (canRestock && !tipOnlyOrder)
                   SwitchListTile(
                     key: const ValueKey('refund-restock'),
-                    title: const Text('Restock items'),
-                    subtitle: const Text(
-                        'Puts every item of this order back in stock'),
+                    title: Text(posStrings.localRestockItems),
+                    subtitle:
+                        Text(posStrings.localPutsEveryItemOfThisOrderBack),
                     value: restock,
                     onChanged: (v) => setState(() {
                       restock = v;
@@ -522,11 +539,13 @@ class _DetailBody extends StatelessWidget {
             actions: [
               TextButton(
                   onPressed: () => Navigator.pop(ctx, false),
-                  child: const Text('Cancel')),
+                  child: Text(posStrings.localCancel)),
               FilledButton(
                 onPressed:
                     error == null ? () => Navigator.pop(ctx, true) : null,
-                child: Text(tipOnlyOrder ? 'Refund tip' : 'Refund'),
+                child: Text(tipOnlyOrder
+                    ? posStrings.localRefundTip92
+                    : posStrings.localRefund),
               ),
             ],
           );
@@ -556,7 +575,7 @@ class _DetailBody extends StatelessWidget {
         trackStock: trackStock,
         refundTip: refundTip,
       ),
-      failurePrefix: 'Refund failed',
+      failurePrefix: posStrings.localRefundFailed,
     );
     if (result == null) return;
     usage.record(UsageEvent.refundIssued);
@@ -566,14 +585,17 @@ class _DetailBody extends StatelessWidget {
       // The tip handed back: as the transaction applied it.
       final tipBack = result.tipReturned;
       final stock = restock && !tipOnlyOrder && amount > 0
-          ? ' ${restockedText(result.restocked, none: 'No stock was put back.')}'
+          ? ' ${restockedText(result.restocked, none: posStrings.localNoStockWasPutBack)}'
           : '';
       final text = tipOnlyOrder || amount == 0
-          ? 'Tip of ${fmt.format(tipBack)} refunded.'
+          ? posStrings.localTipOfRefunded((fmt.format(tipBack)).toString())
           : tipBack > 0
-              ? 'Refund of ${fmt.format(amount)} '
-                  '(+ tip ${fmt.format(tipBack)}) recorded.$stock'
-              : 'Refund of ${fmt.format(amount)} recorded.$stock';
+              ? posStrings.localRefundOfTipRecorded(
+                  (fmt.format(amount)).toString(),
+                  (fmt.format(tipBack)).toString(),
+                  (stock).toString())
+              : posStrings.localRefundOfRecorded(
+                  (fmt.format(amount)).toString(), (stock).toString());
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
       Navigator.pop(context);
     }
@@ -591,8 +613,8 @@ class _StatusChip extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final (label, color) = switch (status) {
       'voided' => (posStrings.voided, cs.error),
-      'refunded' => ('Refunded', cs.tertiary),
-      'partly_refunded' => ('Partly refunded', cs.tertiary),
+      'refunded' => (posStrings.localRefunded, cs.tertiary),
+      'partly_refunded' => (posStrings.localPartlyRefunded, cs.tertiary),
       'held' => (posStrings.held896, cs.secondary),
       _ => (posStrings.orderComplete, cs.primary),
     };

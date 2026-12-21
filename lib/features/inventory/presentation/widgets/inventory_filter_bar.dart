@@ -1,8 +1,10 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:pos_app/core/theme/app_theme.dart';
 
 class InventoryFilterBar extends StatelessWidget {
-  const InventoryFilterBar({super.key, 
+  const InventoryFilterBar({
+    super.key,
     required this.total,
     required this.outCount,
     required this.lowCount,
@@ -27,19 +29,19 @@ class InventoryFilterBar extends StatelessWidget {
         spacing: 8,
         children: [
           _Chip(
-            label: 'All ($total)',
+            label: posStrings.localAll((total).toString()),
             selected: selected == null,
             color: cs.onSurfaceVariant,
             onTap: () => onSelect(null),
           ),
           _Chip(
-            label: 'Low ($lowCount)',
+            label: posStrings.localLow((lowCount).toString()),
             selected: selected == 'low',
             color: StatusColors.warning(cs),
             onTap: () => onSelect(selected == 'low' ? null : 'low'),
           ),
           _Chip(
-            label: 'Out ($outCount)',
+            label: posStrings.localOut62((outCount).toString()),
             selected: selected == 'out',
             color: cs.error,
             onTap: () => onSelect(selected == 'out' ? null : 'out'),

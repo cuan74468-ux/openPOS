@@ -153,7 +153,7 @@ Future<pw.Document> buildReceiptRollPdf(
                 fmt.format(t.taxAmount),
               )),
           if (order.loyaltyDiscount > 0)
-            kv('Loyalty (${order.pointsRedeemed} pts)',
+            kv(posStrings.localLoyaltyPts((order.pointsRedeemed).toString()),
                 '- ${fmt.format(order.loyaltyDiscount)}'),
           if (order.hasTip) kv('Tip', fmt.format(order.tipAmount)),
           rule(ch: '='),
@@ -174,12 +174,15 @@ Future<pw.Document> buildReceiptRollPdf(
           if (order.showsLoyalty) ...[
             rule(),
             if (order.pointsRedeemed > 0)
-              kv('Pts Redeemed',
+              kv(posStrings.localPtsRedeemed,
                   '${order.pointsRedeemed} (${fmt.format(order.loyaltyDiscount)})'),
             if (order.pointsEarned > 0)
-              kv('Pts Earned', '+${order.pointsEarned}'),
+              kv(posStrings.localPtsEarned, '+${order.pointsEarned}'),
             if (data.customer != null)
-              kv('Balance', '${data.customer!.loyaltyPoints} pts'),
+              kv(
+                  posStrings.localBalance,
+                  posStrings
+                      .localPts((data.customer!.loyaltyPoints).toString())),
           ],
 
           // ── Footer ─────────────────────────────────────────────────────

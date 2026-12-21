@@ -1,3 +1,4 @@
+import 'package:pos_app/core/utils/rupiah_input.dart';
 import 'package:pos_app/l10n/pos_locale.dart';
 import 'dart:async';
 
@@ -50,6 +51,27 @@ class PaymentScreen extends ConsumerStatefulWidget {
 
 class _PaymentScreenState extends ConsumerState<PaymentScreen> {
   String _paymentMethod = 'cash';
+  double? _verifiedAmount;
+
+  void _selectMethod(String method) {
+    if (_placing || method == _paymentMethod) return;
+    setState(() {
+      _paymentMethod = method;
+      _verifiedAmount = null;
+    });
+  }
+
+  bool _needsCheck(double due) =>
+      indonesiaOnly && _paymentMethod != 'cash' && _verifiedAmount != due;
+
+  void _receive(double amount, {bool exact = false}) {
+    if (_placing) return;
+    setState(() {
+      _tenderedEdited = !exact;
+      _tenderedCtrl.text = exactAmountText(amount);
+    });
+  }
+
   final _tenderedCtrl = TextEditingController();
   final _loyaltyCtrl = TextEditingController();
   bool _placing = false;
@@ -123,6 +145,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
     final tip = _tipFor(summary);
     final due = paidWithTip(summary.total, tip);
 
+    if (_needsCheck(due)) return;
     // Half a cent of slack: the field holds two decimals.
     if (_paymentMethod == 'cash' && _tendered < due - 0.005) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -167,6 +190,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
       if (keep != true || !mounted) return;
     }
 
+    if (_placing || _needsCheck(due)) return;
     setState(() => _placing = true);
     // Everything the cleanup needs is taken from `ref` now: once the order
     // is written the cart must be cleared and the held ticket retired even
@@ -306,6 +330,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
       bottomNavigationBar: _PaymentActionBar(
         onConfirm: _placeOrder,
         placing: _placing,
+        needsCheck: _needsCheck(due),
         tip: tip,
       ),
       body: ListView(
@@ -369,7 +394,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
                 keyboardType:
                     const TextInputType.numberWithOptions(decimal: true),
                 inputFormatters: [
-                  FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
+                  moneyEntry,
                 ],
                 decoration: InputDecoration(
                   labelText: posStrings.tipAmount,
@@ -402,16 +427,45 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
                 label: posStrings.cash,
                 icon: Icons.payments_rounded,
                 selected: _paymentMethod == 'cash',
-                onTap: () => setState(() => _paymentMethod = 'cash'),
+                onTap: () => _selectMethod('cash'),
               ),
-              _PaymentChip(
-                label: posStrings.card,
-                icon: Icons.credit_card_rounded,
-                selected: _paymentMethod == 'card',
-                onTap: () => setState(() => _paymentMethod = 'card'),
-              ),
+              if (indonesiaOnly) ...[
+                _PaymentChip(
+                    label: 'QRIS',
+                    icon: Icons.qr_code_2,
+                    selected: _paymentMethod == 'qris',
+                    onTap: () => _selectMethod('qris')),
+                _PaymentChip(
+                    label: 'Transfer',
+                    icon: Icons.account_balance_outlined,
+                    selected: _paymentMethod == 'transfer',
+                    onTap: () => _selectMethod('transfer')),
+              ] else
+                _PaymentChip(
+                  label: posStrings.card,
+                  icon: Icons.credit_card_rounded,
+                  selected: _paymentMethod == 'card',
+                  onTap: () => setState(() => _paymentMethod = 'card'),
+                ),
             ],
           ),
+          if (indonesiaOnly && _paymentMethod != 'cash') ...[
+            const SizedBox(height: 16),
+            const Text(
+                'Cek mutasi di aplikasi penerima. Kasir hanya mencatat pembayaran, tanpa mengecek saldo otomatis.'),
+            CheckboxListTile(
+              key: const ValueKey('konfirmasi-dana'),
+              contentPadding: EdgeInsets.zero,
+              controlAffinity: ListTileControlAffinity.leading,
+              title: Text(
+                  'Dana ${paymentText(_paymentMethod)} sebesar ${fmt.format(due)} sudah masuk'),
+              value: !_needsCheck(due),
+              onChanged: _placing
+                  ? null
+                  : (value) => setState(
+                      () => _verifiedAmount = value == true ? due : null),
+            ),
+          ],
           if (_paymentMethod == 'cash') ...[
             const SizedBox(height: 20),
             Text(posStrings.cashTendered, style: tt.titleSmall),
@@ -421,7 +475,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: true),
               inputFormatters: [
-                FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
+                moneyEntry,
               ],
               decoration: InputDecoration(
                 labelText: posStrings.amountReceivedFromCustomer,
@@ -430,6 +484,17 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
               ),
               onChanged: (_) => setState(() => _tenderedEdited = true),
             ),
+            if (indonesiaOnly && fmt.currencyCode == 'IDR')
+              Wrap(spacing: 8, children: [
+                ActionChip(
+                    label: const Text('Uang pas'),
+                    onPressed: () => _receive(due, exact: true)),
+                for (final amount in const [10000, 20000, 50000, 100000])
+                  if (amount > due)
+                    ActionChip(
+                        label: Text('Rp${amount ~/ 1000}.000'),
+                        onPressed: () => _receive(amount.toDouble())),
+              ]),
             if (_tendered >= due - 0.005 && due > 0) ...[
               const SizedBox(height: 12),
               Container(
@@ -486,11 +551,13 @@ class _PaymentActionBar extends ConsumerWidget {
   const _PaymentActionBar({
     required this.onConfirm,
     required this.placing,
+    required this.needsCheck,
     this.tip = 0,
   });
 
   final VoidCallback onConfirm;
   final bool placing;
+  final bool needsCheck;
   final double tip;
 
   @override
@@ -512,7 +579,8 @@ class _PaymentActionBar extends ConsumerWidget {
             constraints:
                 const BoxConstraints(minHeight: 56, minWidth: double.infinity),
             child: FilledButton(
-              onPressed: (placing || cart.isEmpty) ? null : onConfirm,
+              onPressed:
+                  (placing || needsCheck || cart.isEmpty) ? null : onConfirm,
               style: AppTheme.ctaButtonStyle(cs),
               child: placing
                   ? const SizedBox(
@@ -653,7 +721,7 @@ class _LoyaltySection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Loyalty Points', style: tt.titleMedium),
+        Text(posStrings.localLoyaltyPoints, style: tt.titleMedium),
         const SizedBox(height: 10),
         Container(
           padding: const EdgeInsets.all(14),
@@ -670,13 +738,15 @@ class _LoyaltySection extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${customer.name} has $available pts available',
+                      posStrings.localHasPtsAvailable(
+                          (customer.name).toString(), (available).toString()),
                       style:
                           tt.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
                     ),
                     if (summary.pointsToEarn > 0)
                       Text(
-                        'Will earn +${summary.pointsToEarn} pts from this sale',
+                        posStrings.localWillEarnPtsFromThisSale(
+                            (summary.pointsToEarn).toString()),
                         style:
                             tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                       ),
@@ -693,11 +763,13 @@ class _LoyaltySection extends StatelessWidget {
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
             decoration: InputDecoration(
-              labelText: 'Points to redeem (max $maxPoints)',
+              labelText:
+                  posStrings.localPointsToRedeemMax((maxPoints).toString()),
               prefixIcon: const Icon(Icons.redeem_rounded),
               border: const OutlineInputBorder(),
               helperText: summary.loyaltyDiscount > 0
-                  ? 'Discount: ${fmt.format(summary.loyaltyDiscount)}'
+                  ? posStrings.localDiscount(
+                      (fmt.format(summary.loyaltyDiscount)).toString())
                   : null,
             ),
             onChanged: (v) {

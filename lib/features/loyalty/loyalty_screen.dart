@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -22,7 +23,7 @@ class LoyaltyScreen extends ConsumerWidget {
 
     return Scaffold(
       drawer: const PosDrawer(),
-      appBar: AppBar(title: const Text('Loyalty')),
+      appBar: AppBar(title: Text(posStrings.localLoyalty)),
       body: ListView(
         padding: const EdgeInsets.symmetric(vertical: 8),
         children: [
@@ -32,18 +33,23 @@ class LoyaltyScreen extends ConsumerWidget {
               children: [
                 ListTile(
                   leading: const Icon(Icons.add_circle_outline_rounded),
-                  title: const Text('Earn Rate'),
-                  subtitle: Text(
-                      '${earnRate.toStringAsFixed(earnRate % 1 == 0 ? 0 : 2)} pt per 1 currency unit spent'),
+                  title: Text(posStrings.localEarnRate),
+                  subtitle: Text(posStrings.localPtPerCurrencyUnitSpent(
+                      (indonesiaOnly
+                              ? earnRate.toString().replaceFirst('.', ',')
+                              : earnRate
+                                  .toStringAsFixed(earnRate % 1 == 0 ? 0 : 2))
+                          .toString())),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: edit,
                 ),
                 const Divider(height: 1, indent: 16),
                 ListTile(
                   leading: const Icon(Icons.redeem_rounded),
-                  title: const Text('Point Value'),
-                  subtitle: Text(
-                      '1 pt = ${pointValue.toStringAsFixed(pointValue % 1 == 0 ? 0 : 2)} currency unit'),
+                  title: Text(posStrings.localPointValue),
+                  subtitle: Text(posStrings.localPtCurrencyUnit(
+                      (pointValue.toStringAsFixed(pointValue % 1 == 0 ? 0 : 2))
+                          .toString())),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: edit,
                 ),
@@ -69,12 +75,13 @@ class _LoyaltyRateSheet extends ConsumerStatefulWidget {
 }
 
 class _LoyaltyRateSheetState extends ConsumerState<_LoyaltyRateSheet> {
-  late final _earnCtrl =
-      TextEditingController(text: widget.earnRate.toStringAsFixed(
-          widget.earnRate % 1 == 0 ? 0 : 2));
-  late final _valueCtrl =
-      TextEditingController(text: widget.pointValue.toStringAsFixed(
-          widget.pointValue % 1 == 0 ? 0 : 2));
+  late final _earnCtrl = TextEditingController(
+      text: indonesiaOnly
+          ? widget.earnRate.toString().replaceFirst('.', ',')
+          : widget.earnRate.toStringAsFixed(widget.earnRate % 1 == 0 ? 0 : 2));
+  late final _valueCtrl = TextEditingController(
+      text: widget.pointValue
+          .toStringAsFixed(widget.pointValue % 1 == 0 ? 0 : 2));
 
   @override
   void dispose() {
@@ -91,44 +98,49 @@ class _LoyaltyRateSheetState extends ConsumerState<_LoyaltyRateSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Loyalty Rates',
+          Text(posStrings.localLoyaltyRates,
               style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 6),
           Text(
-            'Set how many points customers earn and what each point is worth.',
-            style: Theme.of(context)
-                .textTheme
-                .bodySmall
-                ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+            posStrings.localSetHowManyPointsCustomersEarnAnd,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant),
           ),
           const SizedBox(height: 20),
           TextField(
             controller: _earnCtrl,
-            keyboardType:
-                const TextInputType.numberWithOptions(decimal: true),
-            decoration: const InputDecoration(
-              labelText: 'Earn rate (pts per 1 currency unit)',
-              helperText: 'e.g. 1 means 1 pt earned per 1 unit spent',
-              border: OutlineInputBorder(),
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: InputDecoration(
+              labelText: posStrings.localEarnRatePtsPerCurrencyUnit,
+              helperMaxLines: 4,
+              helperText: posStrings.localEGMeansPtEarnedPerUnit,
+              border: const OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 16),
           TextField(
             controller: _valueCtrl,
-            keyboardType:
-                const TextInputType.numberWithOptions(decimal: true),
-            decoration: const InputDecoration(
-              labelText: 'Point value (currency per 1 pt)',
-              helperText: 'e.g. 1 means 1 pt = 1 currency unit discount',
-              border: OutlineInputBorder(),
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: InputDecoration(
+              labelText: posStrings.localPointValueCurrencyPerPt,
+              helperMaxLines: 4,
+              helperText: posStrings.localEGMeansPtCurrencyUnitDiscount,
+              border: const OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 20),
           FilledButton(
             onPressed: () async {
-              final earn = double.tryParse(_earnCtrl.text);
-              final value = double.tryParse(_valueCtrl.text);
-              if (earn == null || earn <= 0 || value == null || value <= 0) {
+              final earn =
+                  double.tryParse(_earnCtrl.text.replaceFirst(',', '.'));
+              final value =
+                  double.tryParse(_valueCtrl.text.replaceFirst(',', '.'));
+              if (earn == null ||
+                  !earn.isFinite ||
+                  earn <= 0 ||
+                  value == null ||
+                  !value.isFinite ||
+                  value <= 0) {
                 return;
               }
               await ref
@@ -136,7 +148,7 @@ class _LoyaltyRateSheetState extends ConsumerState<_LoyaltyRateSheet> {
                   .setLoyaltyRates(earnRate: earn, pointValue: value);
               if (context.mounted) Navigator.pop(context);
             },
-            child: const Text('Save'),
+            child: Text(posStrings.localSave),
           ),
         ],
       ),

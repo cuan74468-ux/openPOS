@@ -6,6 +6,8 @@
 /// name.
 library;
 
+import 'package:pos_app/l10n/pos_locale.dart';
+
 const int kMinConversionRate = 2;
 
 /// Far beyond any real pack size; keeps quantity × conversion well inside
@@ -32,11 +34,13 @@ int? parseConversionRate(String? raw) {
 /// a secondary unit).
 String? validateConversionRate(String? raw) {
   final text = raw?.trim() ?? '';
-  if (text.isEmpty) return 'Required';
+  if (text.isEmpty) return posStrings.localRequired;
   final value = double.tryParse(text);
-  if (value == null || !value.isFinite) return 'Enter a number';
-  if (value != value.roundToDouble()) return 'Whole number only';
-  if (value < kMinConversionRate) return 'Must be $kMinConversionRate or more';
-  if (value > kMaxConversionRate) return 'Too large';
+  if (value == null || !value.isFinite) return posStrings.localEnterANumber;
+  if (value != value.roundToDouble()) return posStrings.localWholeNumberOnly;
+  if (value < kMinConversionRate) {
+    return posStrings.localMustBeOrMore((kMinConversionRate).toString());
+  }
+  if (value > kMaxConversionRate) return posStrings.localTooLarge;
   return null;
 }

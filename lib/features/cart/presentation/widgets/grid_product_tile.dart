@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -32,10 +33,10 @@ class GridProductTile extends ConsumerWidget {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final fmt = ref.watch(currencyFormatterProvider);
-    final qtyInCart = ref.watch(
-        cartMainUnitQtyProvider.select((qty) => qty[product.id] ?? 0));
-    final isFavorite = ref
-        .watch(favoritesProvider.select((ids) => ids.contains(product.id)));
+    final qtyInCart = ref
+        .watch(cartMainUnitQtyProvider.select((qty) => qty[product.id] ?? 0));
+    final isFavorite =
+        ref.watch(favoritesProvider.select((ids) => ids.contains(product.id)));
 
     void onTap() => PosCartActions.of(context).add(product);
     void onIncrement() => PosCartActions.of(context).step(product, 1);
@@ -131,13 +132,11 @@ class GridProductTile extends ConsumerWidget {
                 // ── Price ───────────────────────────────────────────────
                 Text(
                   outOfStock
-                      ? 'Out of stock'
+                      ? posStrings.localOutOfStock
                       : fmt.format(product.price),
                   style: tt.bodySmall?.copyWith(
                     fontWeight: FontWeight.w500,
-                    color: outOfStock
-                        ? cs.error
-                        : cs.onSurfaceVariant,
+                    color: outOfStock ? cs.error : cs.onSurfaceVariant,
                   ),
                 ),
                 // ── Stepper row (in-cart only) ───────────────────────────
@@ -184,9 +183,7 @@ class GridProductTile extends ConsumerWidget {
                   height: 24,
                   alignment: Alignment.center,
                   child: Icon(
-                    isFavorite
-                        ? Icons.star_rounded
-                        : Icons.star_border_rounded,
+                    isFavorite ? Icons.star_rounded : Icons.star_border_rounded,
                     size: 14,
                     color: isFavorite
                         ? cs.tertiary
@@ -225,4 +222,3 @@ class GridProductTile extends ConsumerWidget {
     );
   }
 }
-

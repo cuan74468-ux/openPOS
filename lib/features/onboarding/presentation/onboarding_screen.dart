@@ -1,3 +1,4 @@
+import 'package:pos_app/features/onboarding/presentation/toko_indonesia.dart';
 import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -93,6 +94,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) => switch (_mode) {
+        _SetupMode.choose ||
+        _SetupMode.wizard when indonesiaOnly =>
+          TokoIndonesia(
+            latihan: _mode == _SetupMode.choose
+                ? () => setState(() => _mode = _SetupMode.sample)
+                : null,
+          ),
         _SetupMode.deciding =>
           Scaffold(backgroundColor: Theme.of(context).colorScheme.surface),
         _SetupMode.choose => SetupChoice(

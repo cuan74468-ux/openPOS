@@ -160,7 +160,8 @@ Future<pw.Document> buildReceiptPdf(
               )),
           if (order.loyaltyDiscount > 0)
             billRow(
-              'Loyalty Redeemed (${order.pointsRedeemed} pts)',
+              posStrings
+                  .localLoyaltyRedeemedPts((order.pointsRedeemed).toString()),
               '- ${fmt.format(order.loyaltyDiscount)}',
             ),
           if (order.hasTip) billRow('Tip', fmt.format(order.tipAmount)),
@@ -194,17 +195,22 @@ Future<pw.Document> buildReceiptPdf(
 
           // ── Loyalty points ──────────────────────────────────────────────
           if (order.showsLoyalty) ...[
-            pw.Text('Loyalty Points', style: headerStyle),
+            pw.Text(posStrings.localLoyaltyPoints, style: headerStyle),
             pw.SizedBox(height: 4),
             if (order.pointsRedeemed > 0)
               billRow(
-                'Redeemed (this sale)',
-                '${order.pointsRedeemed} pts (${fmt.format(order.loyaltyDiscount)})',
+                posStrings.localRedeemedThisSale,
+                posStrings.localPts128((order.pointsRedeemed).toString(),
+                    (fmt.format(order.loyaltyDiscount)).toString()),
               ),
             if (order.pointsEarned > 0)
-              billRow('Earned (this sale)', '+${order.pointsEarned} pts'),
+              billRow(posStrings.localEarnedThisSale,
+                  posStrings.localPts130((order.pointsEarned).toString())),
             if (data.customer != null)
-              billRow('Balance', '${data.customer!.loyaltyPoints} pts'),
+              billRow(
+                  posStrings.localBalance,
+                  posStrings
+                      .localPts((data.customer!.loyaltyPoints).toString())),
             pw.SizedBox(height: 20),
           ] else
             pw.SizedBox(height: 12),

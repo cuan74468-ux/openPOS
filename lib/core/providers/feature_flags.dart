@@ -82,6 +82,9 @@ enum Feature {
         Feature.whatsNew => posStrings.showWhatSNewAfterUpdates,
         Feature.themeToggle => posStrings.dayNightButton,
         Feature.guides => posStrings.guides,
+        Feature.loyalty when indonesiaOnly => 'Poin pelanggan',
+        Feature.stockTracking when indonesiaOnly => 'Pencatatan stok',
+        Feature.units when indonesiaOnly => 'Satuan jual',
         _ => _label,
       };
 
@@ -108,6 +111,12 @@ enum Feature {
         Feature.whatsNew => posStrings.afterABigUpdateShowWhatChanged,
         Feature.themeToggle => posStrings.aSunMoonButtonAtTheTop,
         Feature.guides => posStrings.learnATaskByFollowingTheOrange,
+        Feature.loyalty when indonesiaOnly =>
+          'Pelanggan mendapat poin belanja dan bisa menukarnya saat membayar.',
+        Feature.stockTracking when indonesiaOnly =>
+          'Stok berkurang saat terjual. Produk yang hampir habis diberi tanda.',
+        Feature.units when indonesiaOnly =>
+          'Jual satu produk dalam dua satuan, misalnya botol dan dus.',
         _ => _description,
       };
 
@@ -122,7 +131,18 @@ enum Feature {
   /// Whether this feature exists on this install. Every feature does,
   /// except [cloudBackup] outside a cloud build with store purchases: then
   /// it has no row anywhere and is always off.
-  bool get available => this != Feature.cloudBackup || cloudBackupAvailable;
+  bool get available {
+    if (indonesiaOnly &&
+        const {
+          Feature.reviewReminder,
+          Feature.usageCounting,
+          Feature.whatsNew,
+          Feature.cloudBackup,
+        }.contains(this)) {
+      return false;
+    }
+    return this != Feature.cloudBackup || cloudBackupAvailable;
+  }
 
   /// The features that exist on this install ([available]), in order: what
   /// the Features screen and the setup suggestions list.
