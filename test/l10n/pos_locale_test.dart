@@ -9,7 +9,7 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'package:pos_app/core/providers/database_provider.dart';
 import 'package:pos_app/core/providers/hive_provider.dart';
 import 'package:pos_app/core/theme/app_theme.dart';
-import 'package:pos_app/core/utils/currency_formatter.dart';
+import 'package:pos_app/features/products/domain/products_provider.dart';
 import 'package:pos_app/features/backup/data/csv_text.dart';
 import 'package:pos_app/features/onboarding/domain/onboarding_state.dart';
 import 'package:pos_app/features/onboarding/presentation/widgets/wizard_header.dart';
@@ -191,8 +191,12 @@ void main() {
           items: items!,
           taxes: const [],
           businessName: 'Kedai Uji');
-      final fmt = CurrencyFormatter(
-          symbol: 'Rp ', locale: 'en_US', currencyCode: 'IDR');
+      final fmt = c.read(currencyFormatterProvider);
+      expect(fmt.formatPlain(15000.25), tr('15,000.25', '15.000,25'));
+      final total = tr('Rp 30,000.00', 'Rp 30.000,00');
+      final change = tr('Rp 20,000.00', 'Rp 20.000,00');
+      expect(fmt.format(order.total), total);
+      expect(buildReceiptText(receipt, fmt), contains(total));
       expect(buildReceiptText(receipt, fmt),
           contains(tr('Paid: cash', 'Dibayar: Tunai')));
       for (final width in [58, 80]) {
@@ -200,6 +204,8 @@ void main() {
             .runAsync(() => renderReceiptBytes(receipt, fmt, width));
         final text = String.fromCharCodes(bytes!);
         expect(text, contains(tr('Change', 'Kembalian')));
+        expect(text, contains(total));
+        expect(text, contains(change));
         expect(text, contains(tr('Cash', 'Tunai')));
         expect(text, contains(tr('Thank you!', 'Terima kasih!')));
       }

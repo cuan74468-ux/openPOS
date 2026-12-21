@@ -34,6 +34,8 @@ jobs:
       - run: flutter analyze --no-pub
       - name: Uji kasir Indonesia
         run: flutter test --no-pub --dart-define=OPENPOS_LANGUAGE=id test/l10n
+      - name: Uji 13 layar kecil dengan teks 200 persen
+        run: flutter test --no-pub --dart-define=OPENPOS_LANGUAGE=id test/features/empty_screens_test.dart --plain-name 'a small phone at twice the text size'
       - name: Periksa manifest hasil penggabungan
         run: bash tool/check_offline_manifest.sh
       - name: Buat APK offline tanpa kunci privat

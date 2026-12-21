@@ -753,6 +753,7 @@ class _ExpenseFormState extends ConsumerState<_ExpenseForm> {
               categoriesAsync.when(
                 data: (cats) => DropdownButtonFormField<int>(
                   key: ValueKey(_categoryId),
+                  isExpanded: true,
                   initialValue: _categoryId,
                   decoration: InputDecoration(
                     labelText: posStrings.category,
@@ -762,7 +763,8 @@ class _ExpenseFormState extends ConsumerState<_ExpenseForm> {
                   items: [
                     ...cats.map((c) => DropdownMenuItem(
                           value: c.id,
-                          child: Text(c.name),
+                          child: Text(c.name,
+                              maxLines: 1, overflow: TextOverflow.ellipsis),
                         )),
                     DropdownMenuItem(
                       value: -1,
@@ -770,8 +772,10 @@ class _ExpenseFormState extends ConsumerState<_ExpenseForm> {
                         children: [
                           Icon(Icons.add_rounded, size: 18, color: cs.primary),
                           const SizedBox(width: 8),
-                          Text(posStrings.addNewCategory,
-                              style: TextStyle(color: cs.primary)),
+                          Expanded(
+                            child: Text(posStrings.addNewCategory,
+                                style: TextStyle(color: cs.primary)),
+                          ),
                         ],
                       ),
                     ),

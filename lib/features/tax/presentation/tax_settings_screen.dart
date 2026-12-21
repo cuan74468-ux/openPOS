@@ -77,7 +77,7 @@ class TaxSettingsScreen extends ConsumerWidget {
                     title: Text(t.name),
                     subtitle: Text(
                       '${taxRateKindLabel(t)}'
-                      ' · ${t.roundingMode.replaceAll('_', ' ')}',
+                      ' · ${_roundingLabel(t.roundingMode)}',
                     ),
                     trailing: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -193,7 +193,8 @@ class TaxSettingsScreen extends ConsumerWidget {
   void _showForm(BuildContext context, WidgetRef ref, TaxRate? existing) {
     showAppSheet(
       context: context,
-      builder: (ctx) => TaxRateForm(existing: existing),
+      builder: (ctx) =>
+          SingleChildScrollView(child: TaxRateForm(existing: existing)),
     );
   }
 }
@@ -243,6 +244,20 @@ String deactivatedRateMessage(String name, int products) => products == 0
                 ? posStrings.product982
                 : posStrings.products983((products).toString()))
             .toString());
+
+String _roundingLabel(String code) {
+  if (posLocale.languageCode == 'id') {
+    switch (code) {
+      case 'half_up':
+        return posStrings.halfUp;
+      case 'half_even':
+        return posStrings.halfEvenBankerS;
+      case 'truncate':
+        return posStrings.truncate;
+    }
+  }
+  return code.replaceAll('_', ' ');
+}
 
 /// The add / edit sheet for one tax rate. Public so it can be pumped on its
 /// own in tests.
@@ -362,8 +377,12 @@ class TaxRateFormState extends ConsumerState<TaxRateForm> {
             ),
             const SizedBox(height: 14),
             DropdownButtonFormField<String>(
+              isExpanded: true,
+              isDense: false,
               initialValue: _inclusionType,
               decoration: InputDecoration(
+                contentPadding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 labelText: posStrings.inclusionType,
                 border: const OutlineInputBorder(),
               ),
@@ -379,8 +398,12 @@ class TaxRateFormState extends ConsumerState<TaxRateForm> {
             ),
             const SizedBox(height: 14),
             DropdownButtonFormField<String>(
+              isExpanded: true,
+              isDense: false,
               initialValue: _roundingMode,
               decoration: InputDecoration(
+                contentPadding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 labelText: posStrings.roundingMode,
                 border: const OutlineInputBorder(),
               ),

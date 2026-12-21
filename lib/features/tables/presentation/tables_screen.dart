@@ -137,7 +137,8 @@ class TablesScreen extends ConsumerWidget {
   }) async {
     await showAppSheet<void>(
       context: context,
-      builder: (_) => _TableForm(existing: existing),
+      builder: (_) =>
+          SingleChildScrollView(child: _TableForm(existing: existing)),
     );
   }
 
@@ -432,8 +433,8 @@ class _TableFormState extends ConsumerState<_TableForm> {
             maxLines: 2,
           ),
           const SizedBox(height: 20),
-          SizedBox(
-            height: 48,
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
             child: FilledButton(
               onPressed: _saving ? null : _save,
               child: _saving

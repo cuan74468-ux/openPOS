@@ -518,9 +518,11 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
             children: [
               Icon(Icons.info_outline_rounded, color: cs.primary, size: 20),
               const SizedBox(width: 12),
-              Text(posStrings.dataManagementGuide,
-                  style: tt.labelLarge?.copyWith(
-                      color: cs.primary, fontWeight: FontWeight.bold)),
+              Expanded(
+                child: Text(posStrings.dataManagementGuide,
+                    style: tt.labelLarge?.copyWith(
+                        color: cs.primary, fontWeight: FontWeight.bold)),
+              ),
             ],
           ),
           const SizedBox(height: 8),
@@ -647,7 +649,8 @@ class _AutoBackupTile extends ConsumerWidget {
     final tt = Theme.of(context).textTheme;
     final enabled = ref.watch(autoBackupEnabledProvider);
     final lastAt = ref.watch(autoBackupLastAtProvider);
-    final last = lastAt == null ? 'never' : autoBackupTimeText(lastAt);
+    final last =
+        lastAt == null ? posStrings.noBackupTime : autoBackupTimeText(lastAt);
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
@@ -784,10 +787,12 @@ class _LocalSnapshotsSheet extends ConsumerWidget {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
-            child: Row(
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
               children: [
                 Text(posStrings.deviceBackups, style: tt.titleMedium),
-                const Spacer(),
                 Text(posStrings.onDevice((files.length).toString()),
                     style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
               ],

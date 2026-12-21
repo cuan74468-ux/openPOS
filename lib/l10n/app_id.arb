@@ -1198,5 +1198,6 @@
   "csvBelow": "Nilai {column} sebesar {value} kurang dari nol",
   "csvOver": "Nilai {column} sebesar {value} melebihi {limit}",
   "csvRow": "Baris {row}: {message}",
-  "csvBad": "Isi kolom {column} \"{value}\" harus berupa {expected}"
+  "csvBad": "Isi kolom {column} \"{value}\" harus berupa {expected}",
+  "noBackupTime": "belum pernah"
 }
