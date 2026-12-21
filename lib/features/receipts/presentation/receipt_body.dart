@@ -1,6 +1,5 @@
 import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import 'package:pos_app/features/receipts/domain/receipt_labels.dart';
 import 'package:pos_app/core/database/app_database.dart';
@@ -38,7 +37,7 @@ class ReceiptBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final order = data.order;
-    final dateFmt = DateFormat('MM/dd/yyyy hh:mm:ss a');
+    final dateFmt = receiptTimeSeconds;
     final customerName = receiptCustomerName(order, data.customer);
     final symbolLabel = fmt.symbol.trim();
 

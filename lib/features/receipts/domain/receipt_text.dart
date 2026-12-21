@@ -7,7 +7,7 @@ import 'package:pos_app/features/receipts/presentation/receipt_body.dart';
 import 'package:pos_app/features/orders/domain/order_number.dart';
 
 String buildReceiptText(ReceiptBodyData data, CurrencyFormatter fmt) {
-  final dateFmt = DateFormat('d MMM h:mm a');
+  final dateFmt = isIndonesian ? receiptTime : DateFormat('d MMM h:mm a');
   final o = data.order;
   final lines = <String>[
     data.businessName,

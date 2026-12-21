@@ -1,4 +1,5 @@
 import 'dart:ui' show Locale, PlatformDispatcher;
+import 'package:intl/intl.dart';
 import 'package:pos_app/l10n/app_localizations.dart';
 export 'package:pos_app/l10n/app_localizations.dart' show AppLocalizations;
 
@@ -16,6 +17,17 @@ Locale resolvePosLocale(String requested, Locale device) =>
         : 'en');
 
 final AppLocalizations posStrings = lookupAppLocalizations(posLocale);
+
+/// Display only. No database, CSV, backup keys or filenames use these patterns.
+final bool isIndonesian = posLocale.languageCode == 'id';
+final DateFormat receiptTime =
+    DateFormat(isIndonesian ? 'dd/MM/yyyy HH:mm' : 'MM/dd/yyyy hh:mm a');
+final DateFormat receiptTimeSeconds =
+    DateFormat(isIndonesian ? 'dd/MM/yyyy HH:mm:ss' : 'MM/dd/yyyy hh:mm:ss a');
+final DateFormat backupTime =
+    isIndonesian ? DateFormat('dd/MM/yyyy HH:mm') : DateFormat.yMMMd().add_jm();
+String printerTestTime(DateTime when) =>
+    isIndonesian ? receiptTime.format(when) : when.toIso8601String();
 
 /// Translate only the visible method, never its stored value or export field.
 String paymentText(String code, {bool capitalize = false}) {

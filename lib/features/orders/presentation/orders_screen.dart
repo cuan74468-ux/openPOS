@@ -222,7 +222,7 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final yesterday = today.subtract(const Duration(days: 1));
-    final fmt = DateFormat('d MMM yyyy');
+    final fmt = DateFormat(isIndonesian ? 'dd/MM/yyyy' : 'd MMM yyyy');
 
     final result = <String, List<Order>>{};
     for (final o in orders) {

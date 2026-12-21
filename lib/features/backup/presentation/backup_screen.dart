@@ -32,7 +32,9 @@ Future<void> setAutoBackups(WidgetRef ref, bool on) async {
 
 /// The time of the last automatic backup as the tile and the Settings row
 /// show it.
-String autoBackupTimeText(DateTime t) => DateFormat.MMMd().add_jm().format(t);
+String autoBackupTimeText(DateTime t) =>
+    (isIndonesian ? DateFormat('dd/MM HH:mm') : DateFormat.MMMd().add_jm())
+        .format(t);
 
 /// Query that opens the Backup screen on its list of device backups
 /// (`/settings/backup?show=device`).
@@ -63,7 +65,7 @@ Future<void> confirmAndRestoreBackup(
   }
   if (!context.mounted) return;
 
-  final when = DateFormat.yMMMd().add_jm().format(manifest.createdAt);
+  final when = backupTime.format(manifest.createdAt);
   final size = _BackupScreenState._fmtBytes(await zip.length());
   if (!context.mounted) return;
   final photos = manifest.photos.isEmpty
@@ -813,7 +815,7 @@ class _LocalSnapshotsSheet extends ConsumerWidget {
                   return ListTile(
                     leading: Icon(Icons.archive_outlined, color: cs.primary),
                     title: Text(
-                      DateFormat.yMMMd().add_jm().format(stat.modified),
+                      backupTime.format(stat.modified),
                     ),
                     subtitle: Text(
                       '${_BackupScreenState._fmtBytes(stat.size)} · ${p.basename(f.path)}',

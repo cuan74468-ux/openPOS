@@ -196,7 +196,7 @@ class _HeldTicketsSheetState extends ConsumerState<_HeldTicketsSheet>
     final active = ref.watch(activeHeldOrdersProvider);
     final archived = ref.watch(archivedHeldOrdersProvider);
     final cs = Theme.of(context).colorScheme;
-    final dateFmt = DateFormat('dd MMM  HH:mm');
+    final dateFmt = DateFormat(isIndonesian ? 'dd/MM  HH:mm' : 'dd MMM  HH:mm');
 
     return Column(
       children: [

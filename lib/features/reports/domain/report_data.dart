@@ -192,6 +192,7 @@ String resolveTaxLabel({
 // ── Provider ──────────────────────────────────────────────────────────────────
 
 String _hourLabel(int h) {
+  if (isIndonesian) return h.toString().padLeft(2, '0');
   if (h == 0) return '12am';
   if (h < 12) return '${h}am';
   if (h == 12) return '12pm';
@@ -403,7 +404,7 @@ Future<ReportData> loadReport(
   } else {
     // ── Monthly ───────────────────────────────────────────────────────────
     chartTitle = posStrings.monthlySales;
-    final monthFmt = DateFormat('MMM');
+    final monthFmt = DateFormat(isIndonesian ? 'MM' : 'MMM');
     final now = DateTime.now();
     final months = <DateTime>[];
     var m = DateTime(from.year, from.month, 1);

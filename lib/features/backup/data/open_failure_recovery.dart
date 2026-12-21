@@ -49,7 +49,7 @@ Future<List<(File, DateTime)>> listAutoBackups() async {
 
 /// How a backup is named in the picker.
 String autoBackupLabel(DateTime when, {required bool newest}) =>
-    '${DateFormat.yMMMd().add_jm().format(when)}'
+    '${backupTime.format(when)}'
     '${newest ? kNewestBackupTag : ''}';
 
 /// "Start fresh": moves the database that would not open — and its `-wal`,

@@ -23,7 +23,8 @@ class AuditLogScreen extends ConsumerWidget {
     final logsAsync = ref.watch(auditLogsProvider);
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    final dateFmt = DateFormat('dd MMM yyyy  HH:mm');
+    final dateFmt =
+        DateFormat(isIndonesian ? 'dd/MM/yyyy  HH:mm' : 'dd MMM yyyy  HH:mm');
 
     return Scaffold(
       drawer: const PosDrawer(),

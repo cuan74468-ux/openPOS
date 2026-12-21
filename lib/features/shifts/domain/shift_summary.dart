@@ -22,7 +22,9 @@ String overShortLabel(int cents) => cents > 0
     : (cents < 0 ? posStrings.short : posStrings.balanced);
 
 /// "10 Jun 2026 09:30" — unambiguous in any locale.
-String summaryTime(DateTime t) => DateFormat('d MMM yyyy HH:mm').format(t);
+String summaryTime(DateTime t) =>
+    DateFormat(isIndonesian ? 'dd/MM/yyyy HH:mm' : 'd MMM yyyy HH:mm')
+        .format(t);
 
 /// "10 Jun 2026, 09:00 to 21:30" on one day, else both full dates.
 String summaryRange(DateTime from, DateTime to) {
@@ -30,7 +32,9 @@ String summaryRange(DateTime from, DateTime to) {
       from.year == to.year && from.month == to.month && from.day == to.day;
   if (sameDay) {
     return posStrings.posTo(
-        (DateFormat('d MMM yyyy, HH:mm').format(from)).toString(),
+        (DateFormat(isIndonesian ? 'dd/MM/yyyy, HH:mm' : 'd MMM yyyy, HH:mm')
+                .format(from))
+            .toString(),
         (DateFormat('HH:mm').format(to)).toString());
   }
   return posStrings.posTo(

@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-import 'package:intl/intl.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart' show getTemporaryDirectory;
 
@@ -53,7 +52,7 @@ final kFactoryResetConfirmButton = posStrings.eraseEverything1147;
 /// The dialog's last line: the newest automatic backup's date.
 final kLatestBackupLabel = posStrings.latestAutomaticBackup;
 String latestBackupLine(DateTime? latest) => '$kLatestBackupLabel'
-    '${latest == null ? 'none' : DateFormat.yMMMd().add_jm().format(latest)}';
+    '${latest == null ? (isIndonesian ? posStrings.none : 'none') : backupTime.format(latest)}';
 
 /// The dialog's text, read when it opens: [latestBackup] is the newest file
 /// in `backups/auto` (null when there is none), [willBackUp] whether a

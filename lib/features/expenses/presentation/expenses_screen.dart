@@ -287,7 +287,7 @@ class _TotalBar extends StatelessWidget {
 // ── Expense tile ───────────────────────────────────────────────────────────────
 
 /// Dates on expense rows and in the form. Built once, not per tile build.
-final _expenseDateFormat = DateFormat('d MMM y');
+final _expenseDateFormat = DateFormat(isIndonesian ? 'dd/MM/yyyy' : 'd MMM y');
 
 class _ExpenseTile extends StatelessWidget {
   const _ExpenseTile({

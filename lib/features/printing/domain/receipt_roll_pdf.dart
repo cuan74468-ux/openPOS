@@ -1,5 +1,4 @@
 import 'package:pos_app/l10n/pos_locale.dart';
-import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
@@ -45,7 +44,7 @@ Future<pw.Document> buildReceiptRollPdf(
       fontFallback: fonts.boldFallback);
 
   final order = data.order;
-  final dateFmt = DateFormat('MM/dd/yyyy hh:mm a');
+  final dateFmt = receiptTime;
 
   pw.Widget rule({String ch = '-'}) => pw.Padding(
         padding: const pw.EdgeInsets.symmetric(vertical: 2),
@@ -226,7 +225,7 @@ Future<pw.Document> buildTestPageRollPdf({
           pw.SizedBox(height: 4),
           pw.Center(child: pw.Text(posStrings.printerTest, style: body)),
           pw.Center(
-              child: pw.Text(DateTime.now().toIso8601String(), style: body)),
+              child: pw.Text(printerTestTime(DateTime.now()), style: body)),
           pw.Center(
               child: pw.Text(posStrings.paperMm((paperMm).toString()),
                   style: body)),

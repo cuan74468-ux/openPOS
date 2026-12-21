@@ -28,7 +28,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   ReportPeriod _period = ReportPeriod.today;
   late DateTimeRange? _customRange = widget.initialCustomRange;
 
-  static final _rangeLabelFmt = DateFormat('d MMM');
+  static final _rangeLabelFmt = DateFormat(isIndonesian ? 'dd/MM' : 'd MMM');
 
   ReportQuery get _activeQuery {
     if (_customRange != null) {

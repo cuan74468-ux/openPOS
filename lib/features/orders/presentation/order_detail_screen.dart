@@ -269,7 +269,10 @@ class _DetailBody extends StatelessWidget {
                       ],
                     ),
                     Text(
-                      DateFormat('dd MMM yyyy  HH:mm').format(order.createdAt),
+                      DateFormat(isIndonesian
+                              ? 'dd/MM/yyyy  HH:mm'
+                              : 'dd MMM yyyy  HH:mm')
+                          .format(order.createdAt),
                       style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                     ),
                   ],

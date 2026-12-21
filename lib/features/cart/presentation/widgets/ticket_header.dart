@@ -28,7 +28,8 @@ class TicketHeader extends ConsumerWidget {
     // feature off it is never built, so its stream never starts.
     final customersOn = ref.watch(featureOnProvider(Feature.customers));
     final tablesOn = ref.watch(featureOnProvider(Feature.tables));
-    final dateFmt = DateFormat('dd MMM yyyy  HH:mm');
+    final dateFmt =
+        DateFormat(isIndonesian ? 'dd/MM/yyyy  HH:mm' : 'dd MMM yyyy  HH:mm');
 
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),

@@ -4,7 +4,6 @@ import 'dart:ui' show Rect;
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/material.dart' show BuildContext;
-import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
@@ -25,7 +24,7 @@ Future<pw.Document> buildReceiptPdf(
   // A typed symbol the fonts can't draw prints as its currency code.
   final fmt = await receiptCurrencyFormatter(shopFmt);
   final doc = pw.Document(theme: fonts.theme);
-  final dateFmt = DateFormat('MM/dd/yyyy hh:mm:ss a');
+  final dateFmt = receiptTimeSeconds;
   final symbolLabel = fmt.symbol.trim();
 
   final font = fonts.regular;

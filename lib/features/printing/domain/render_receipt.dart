@@ -64,6 +64,9 @@ Future<List<int>> renderReceiptBytes(
       ),
     ]));
   }
+  if (isIndonesian) {
+    bytes.addAll(g.text(receiptTime.format(data.order.createdAt)));
+  }
   if (data.table != null) {
     bytes.addAll(g.text(posStrings.table((data.table!.name).toString())));
   }
@@ -201,7 +204,7 @@ Future<List<int>> renderTestPageBytes({
     styles: const PosStyles(align: PosAlign.center),
   ));
   bytes.addAll(g.text(
-    DateTime.now().toIso8601String(),
+    printerTestTime(DateTime.now()),
     styles: const PosStyles(align: PosAlign.center),
   ));
   bytes.addAll(g.text(

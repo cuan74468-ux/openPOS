@@ -55,6 +55,14 @@ void main() {
     expect(posStrings.cash, tr('Cash', 'Tunai'));
     expect(paymentText('external'), 'external');
   });
+  test('Jam kasir dan tanggal nota mengikuti bahasa, data sumber tetap', () {
+    final when = DateTime(2026, 12, 21, 15, 7, 8);
+    expect(receiptTime.format(when),
+        tr('12/21/2026 03:07 PM', '21/12/2026 15:07'));
+    expect(receiptTimeSeconds.format(when),
+        tr('12/21/2026 03:07:08 PM', '21/12/2026 15:07:08'));
+    expect(when.toIso8601String(), '2026-12-21T15:07:08.000');
+  });
   test('Judul CSV tetap, kesalahan baris mengikuti bahasa kasir', () {
     final table = CsvTable.parse('SKU,Price\n00123,wrong');
     table.require(['SKU', 'Price']);
@@ -204,6 +212,7 @@ void main() {
             .runAsync(() => renderReceiptBytes(receipt, fmt, width));
         final text = String.fromCharCodes(bytes!);
         expect(text, contains(tr('Change', 'Kembalian')));
+        if (id) expect(text, contains(receiptTime.format(order.createdAt)));
         expect(text, contains(total));
         expect(text, contains(change));
         expect(text, contains(tr('Cash', 'Tunai')));
