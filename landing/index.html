@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Linggau AI Studio membantu UMKM menyiapkan kasir Android berbasis Open POS (lisensi MIT), memilih printer termal, dan melatih kasir.">
+<meta name="description" content="Linggau AI Studio membantu UMKM menyiapkan kasir Android berbasis Open POS (lisensi MIT), menyediakan unduhan APK Bahasa Indonesia, memilih printer termal, dan melatih kasir.">
 <meta name="theme-color" content="#103d36">
 <title>Jasa penyiapan kasir UMKM • Linggau AI Studio</title>
 <style>
@@ -13,7 +13,7 @@ body{margin:0;background:var(--paper);font:1rem/1.55 system-ui,-apple-system,"Se
 main,header,footer{width:min(1120px,90%);margin:auto}
 a{color:inherit;text-underline-offset:.23em}
 a:focus-visible{outline:3px solid #ca6028;outline-offset:5px}
-header,footer,.brand,.action,.row,.links{display:flex;align-items:center}
+header,footer,.brand,.action,.row,.links,.action-row{display:flex;align-items:center}
 header,footer,.row{justify-content:space-between}
 header{padding:1.15rem 0;border-bottom:1px solid var(--line);gap:.8rem}
 .brand{font-weight:800;letter-spacing:-.04em;gap:.65rem;line-height:1.12;font-size:1.16rem}
@@ -29,6 +29,9 @@ h1 span{font-family:Georgia,serif;font-weight:400;font-style:italic;letter-spaci
 .action{background:var(--ink);color:white;padding:1rem 1.25rem;border-radius:.85rem;text-decoration:none;width:fit-content;gap:1.1rem;font-weight:710;line-height:1.35}
 .action:hover{background:#18614d}
 .action svg{flex-shrink:0}
+.action-row{display:flex;gap:.8rem;flex-wrap:wrap;align-items:center}
+.action.ghost{background:transparent;border:1.5px solid var(--ink);color:var(--ink)}
+.action.ghost:hover{background:#fff}
 .note{margin-top:1rem;font-size:.9rem}
 .scene{isolation:isolate;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:450px;border-radius:2rem;background:#113f37;background-image:radial-gradient(#72b69455 .9px,transparent 1px);background-size:16px 16px;padding:3.2rem 1.3rem 2.1rem}
 .scene::before{z-index:-1;position:absolute;content:"";width:120%;height:14%;transform:rotate(-24deg);background:var(--mint);top:49%;left:-9%}
@@ -39,7 +42,7 @@ h1 span{font-family:Georgia,serif;font-weight:400;font-style:italic;letter-spaci
 .rule{border-top:1.5px dashed #52635f;height:1px;margin:.7rem 0}
 .sum{font-weight:800;font-size:1.05rem}
 .caption{z-index:1;margin:2.2rem 0 0;color:var(--mint);text-align:center;font-size:.83rem;letter-spacing:.035em}
-.services{border-top:1px solid var(--line);padding:3rem 0 4rem;display:grid;grid-template-columns:1fr 1.65fr;gap:7%}
+.services,.unduh{border-top:1px solid var(--line);padding:3rem 0 4rem;display:grid;grid-template-columns:1fr 1.65fr;gap:7%}
 h2{font-size:clamp(2rem,3.6vw,3.1rem);line-height:1.08;letter-spacing:-.055em}
 ol{list-style:none;padding:0;margin:0;counter-reset:service}
 li{counter-increment:service;display:grid;grid-template-columns:2.5rem 1fr;gap:1rem;border-top:1px solid var(--line);padding:1.25rem 0}
@@ -47,20 +50,25 @@ li:first-child{border-top:0;padding-top:0}
 li::before{content:counter(service,decimal-leading-zero);font:bold .88rem/2 ui-monospace,monospace;color:var(--green)}
 h3{font-size:1.17rem;letter-spacing:-.025em;margin-bottom:.2rem;line-height:1.4}
 li p,.note,footer{color:#465d53}
+dl{margin:0;padding:0}
+dd{margin:.2rem 0 1.15rem}
+dt{font-weight:700;font-size:.95rem}
+code{font:.92em/1.5 ui-monospace,monospace;background:#ffffff99;border:1px solid var(--line);border-radius:.35rem;padding:.05rem .3rem}
+.unduh .action-row{margin-top:1.6rem}
 .contact{padding:clamp(1.45rem,4vw,3rem);background:var(--mint);border-radius:1.6rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1.5rem}
 .contact h2{font-size:clamp(1.7rem,3vw,2.5rem)}
 .contact p{max-width:50ch;margin-top:.7rem}
 footer{padding:2.2rem 0;gap:1.6rem;font-size:.85rem;flex-wrap:wrap;align-items:flex-start}
 .links{gap:1.25rem;flex-wrap:wrap}
-@media(max-width:780px){.hero,.services{grid-template-columns:1fr;gap:2rem}.lead{max-width:54ch}.scene{min-height:0}.services{padding:2rem 0}.brand{font-size:1.02rem}.action{width:100%;justify-content:space-between}.contact .action{font-size:.96rem}header a{font-size:.83rem}.ticket{font-size:.84rem}.mark{width:2rem;height:2rem}}
-@media(max-width:400px){.brand{max-width:12rem}.scene{padding-inline:.8rem}.ticket{padding-inline:1rem}.services li{gap:.4rem;grid-template-columns:2rem 1fr}.contact{padding:1.35rem}.action{gap:.5rem}.contact .action{padding-inline:1rem}}
+@media(max-width:780px){.hero,.services,.unduh{grid-template-columns:1fr;gap:2rem}.lead{max-width:54ch}.scene{min-height:0}.services,.unduh{padding:2rem 0}.brand{font-size:1.02rem}.action{width:100%;justify-content:space-between}.contact .action{font-size:.96rem}header a{font-size:.83rem}.ticket{font-size:.84rem}.mark{width:2rem;height:2rem}.action-row{flex-direction:column;align-items:stretch}}
+@media(max-width:400px){.brand{max-width:12rem}.scene{padding-inline:.8rem}.ticket{padding-inline:1rem}.services li,.unduh li{gap:.4rem;grid-template-columns:2rem 1fr}.contact{padding:1.35rem}.action{gap:.5rem}.contact .action{padding-inline:1rem}}
 @media(max-width:340px){.contact .action{font-size:.875rem;padding-inline:.8rem}.hero .action{font-size:.92rem;padding-inline:.8rem}h1{font-size:2.25rem}}
 </style>
 </head>
 <body>
 <header>
 <div class="brand"><span class="mark" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 3v16h14M11 3v10h8M17 3v4"/></svg></span>Linggau AI Studio</div>
-<a href="https://cuan74468-ux.github.io/">Portofolio ↗</a>
+<div class="links"><a href="#unduh">Unduh APK</a><a href="https://cuan74468-ux.github.io/">Portofolio ↗</a></div>
 </header>
 <main>
 <section class="hero" aria-labelledby="title">
@@ -68,8 +76,11 @@ footer{padding:2.2rem 0;gap:1.6rem;font-size:.85rem;flex-wrap:wrap;align-items:f
 <p class="eyebrow">Jasa kasir Android · Lubuklinggau</p>
 <h1 id="title">Dari pilih menu<br>sampai <span>cetak struk.</span></h1>
 <p class="lead">Kami bantu siapkan kasir di HP Android, hubungkan printer, dan latih staf dengan menu usaha Anda. Transaksi bisa dicatat meski internet putus.</p>
+<div class="action-row">
 <a class="action" href="https://wa.me/6283160697880?text=Halo%20Linggau%20AI%20Studio%2C%20saya%20ingin%20konsultasi%20penyiapan%20kasir%20UMKM.">Konsultasi lewat WhatsApp <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></a>
-<p class="note">Kasir UMKM berbasis <a href="https://github.com/onepiece92/openPOS">Open POS</a> (lisensi MIT).</p>
+<a class="action ghost" href="https://github.com/cuan74468-ux/openPOS/releases/latest/download/Kasir-UMKM.apk">Unduh APK (Android)</a>
+</div>
+<p class="note">Kasir UMKM berbasis <a href="https://github.com/onepiece92/openPOS">Open POS</a> (lisensi MIT). Langkah pemasangan ada di <a href="#unduh">bagian unduhan</a>.</p>
 </div>
 <div class="scene">
 <div class="ticket" aria-label="Contoh perhitungan dalam satu struk">
@@ -84,6 +95,31 @@ footer{padding:2.2rem 0;gap:1.6rem;font-size:.85rem;flex-wrap:wrap;align-items:f
 <div class="rule"></div><small>Terima kasih!</small>
 </div>
 <p class="caption">Ilustrasi transaksi · Kertas termal 58 mm</p>
+</div>
+</section>
+<section class="unduh" id="unduh" aria-labelledby="judul-unduh">
+<div>
+<p class="eyebrow">Unduhan APK</p>
+<h2 id="judul-unduh">Unduh langsung, tanpa akun.</h2>
+<p class="lead">Berkas APK Bahasa Indonesia bisa diunduh langsung dari halaman rilis. Tidak perlu daftar, tidak ada langganan, dan aplikasi tetap berjalan saat internet mati.</p>
+<dl>
+<dt>Syarat perangkat</dt><dd>Android 8 ke atas, layar HP atau tablet.</dd>
+<dt>Printer</dt><dd>Thermal 58 mm atau 80 mm, Bluetooth atau USB. Kami bantu cek kecocokannya lewat WhatsApp.</dd>
+<dt>Ukuran berkas</dt><dd>Sekitar 41 MB.</dd>
+</dl>
+</div>
+<div>
+<ol>
+<li><div><h3>Unduh berkas APK</h3><p>Tekan tombol unduh lalu simpan <code>Kasir-UMKM.apk</code> di HP Android. Untuk memastikan berkas tidak rusak, bandingkan SHA-256 di halaman rilis.</p></div></li>
+<li><div><h3>Izinkan pemasangan</h3><p>Android akan menampilkan peringatan sumber tidak dikenal karena berkas ini tidak berasal dari Play Store. Buka Setelan, lalu aktifkan izin pemasangan untuk browser atau aplikasi pengelola berkas yang Anda pakai.</p></div></li>
+<li><div><h3>Buka dan atur toko</h3><p>Buka Kasir UMKM, pilih <strong>Atur toko saya</strong>, tetapkan mata uang Indonesia, lalu coba satu transaksi. Aplikasi tidak meminta izin internet sama sekali.</p></div></li>
+</ol>
+<div class="action-row">
+<a class="action" href="https://github.com/cuan74468-ux/openPOS/releases/latest/download/Kasir-UMKM.apk">Unduh APK (Android)</a>
+<a class="action ghost" href="https://github.com/cuan74468-ux/openPOS/releases/latest">Halaman rilis &amp; SHA-256</a>
+</div>
+<p class="note">Panduan pemasangan, penandatanganan, dan pengujian di HP ada di <a href="https://github.com/cuan74468-ux/openPOS/blob/l10n-id/docs/kasir-umkm-id.md">dokumen panduan Kasir UMKM</a>.</p>
+<p class="note">Aplikasi ini karya tim <a href="https://github.com/onepiece92/openPOS">Open POS</a> di bawah lisensi MIT (Copyright (c) 2026 Open POS contributors). Versi Bahasa Indonesia disiapkan oleh Linggau AI Studio. Nama, kredit, dan lisensi asli tidak diubah.</p>
 </div>
 </section>
 <section class="services" aria-labelledby="service">
@@ -102,7 +138,7 @@ footer{padding:2.2rem 0;gap:1.6rem;font-size:.85rem;flex-wrap:wrap;align-items:f
 </main>
 <footer>
 <div>Linggau AI Studio menyediakan jasa penyiapan dan pelatihan.<br>Aplikasi berbasis Open POS (lisensi MIT).<br>Copyright (c) 2026 Open POS contributors.</div>
-<div class="links"><a href="https://github.com/onepiece92/openPOS">Proyek asli</a><a href="https://github.com/onepiece92/openPOS/blob/main/LICENSE">Lisensi MIT</a></div>
+<div class="links"><a href="#unduh">Unduhan APK</a><a href="https://github.com/cuan74468-ux/openPOS/releases/latest">Rilis</a><a href="https://github.com/onepiece92/openPOS">Proyek asli</a><a href="https://github.com/onepiece92/openPOS/blob/main/LICENSE">Lisensi MIT</a></div>
 </footer>
 </body>
 </html>
