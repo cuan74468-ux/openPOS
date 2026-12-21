@@ -103,6 +103,31 @@ void main() {
         final orders = await tester.runAsync(() => db.select(db.orders).get());
         expect(orders, hasLength(kSampleOrderCount));
         expect(orders!.map((o) => o.paymentMethod).toSet(), {'cash', 'qris'});
+        if (find.text('Nanti saja').evaluate().isNotEmpty) {
+          await tap(find.text('Nanti saja'));
+        }
+        for (final route in [
+          '/orders',
+          '/reports',
+          '/audit',
+          '/inventory',
+          '/settings'
+        ]) {
+          c.read(routerProvider).go(route);
+          await settle();
+          expect(tester.takeException(), isNull, reason: route);
+          expect(c.read(routerProvider).state.uri.path, route);
+          if (route == '/orders') expect(find.text('QRIS'), findsWidgets);
+          if (route == '/reports') {
+            expect(find.text('Omzet'), findsOneWidget);
+            expect(
+                find.textContaining(RegExp(r'Rp\s+[0-9.]+,00')), findsWidgets);
+          }
+          if (route == '/audit') {
+            expect(find.text('TERJUAL'), findsWidgets);
+            expect(find.text('PLACE'), findsNothing);
+          }
+        }
       } else {
         await tap(find.byKey(const ValueKey('jenis-usaha')));
         await tap(find.byKey(const ValueKey('business-restaurant')));
@@ -125,6 +150,9 @@ void main() {
         await settle();
         expect(find.text(kSupportWhatsAppDisplay), findsOneWidget);
         expect(find.text('RebuzzPOS'), findsNothing);
+        c.read(routerProvider).go('/settings');
+        await settle();
+        expect(find.byKey(const ValueKey('try-sample-shop')), findsNothing);
         expect(
             find.byKey(const ValueKey('support-feedback-usage')), findsNothing);
       }

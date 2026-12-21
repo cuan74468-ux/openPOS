@@ -22,10 +22,11 @@ class InventoryFilterBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     return Container(
-      height: 48,
+      constraints: const BoxConstraints(minHeight: 48),
       color: cs.surfaceContainerLow,
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      child: Row(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      child: Wrap(
+        runSpacing: 6,
         spacing: 8,
         children: [
           _Chip(

@@ -48,7 +48,7 @@ class SettingsScreen extends ConsumerWidget {
           const PrinterSection(),
           SettingsSectionHeader(posStrings.dataManagement),
           const BackupSection(),
-          const TrySampleShopTile(),
+          if (!indonesiaOnly) const TrySampleShopTile(),
           SettingsSectionHeader(posStrings.dangerZone),
           const DangerSection(),
           const SizedBox(height: 32),

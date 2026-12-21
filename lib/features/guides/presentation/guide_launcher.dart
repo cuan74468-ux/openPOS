@@ -80,7 +80,7 @@ Future<void> startGuide(
   if (!guide.sampleShopOnly) return;
   final hasData = await shopHasDataOrTickets(ref);
   if (!context.mounted) return;
-  if (hasData) {
+  if (indonesiaOnly || hasData) {
     await showDialog<void>(
       context: context,
       builder: (ctx) => AppDialog(

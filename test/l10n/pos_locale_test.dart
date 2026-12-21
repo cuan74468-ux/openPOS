@@ -224,12 +224,12 @@ void main() {
         }
 
         expect(find.text('Kartu'), findsNothing);
-        await tap(find.text(label));
+        await tap(find.widgetWithText(ChoiceChip, label));
         expect(tester.widget<FilledButton>(pay).onPressed, isNull);
         await tap(confirm);
         expect(tester.widget<FilledButton>(pay).onPressed, isNotNull);
-        await tap(find.text('Tunai'));
-        await tap(find.text(label));
+        await tap(find.widgetWithText(ChoiceChip, 'Tunai'));
+        await tap(find.widgetWithText(ChoiceChip, label));
         expect(tester.widget<FilledButton>(pay).onPressed, isNull);
         await tap(confirm);
         await tester.tap(pay);

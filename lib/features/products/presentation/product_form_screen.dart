@@ -75,8 +75,9 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
 
   bool get _isEdit => widget.productId != null;
 
-  String get _unitLabel =>
-      _unitCtrl.text.trim().isEmpty ? 'pcs' : _unitCtrl.text.trim();
+  String get _unitLabel => _unitCtrl.text.trim().isEmpty
+      ? (indonesiaOnly ? 'buah' : 'pcs')
+      : _unitCtrl.text.trim();
   bool get _hasSecondaryUnit => _secondaryUnitCtrl.text.trim().isNotEmpty;
 
   /// Live preview line under the unit fields, e.g. "1 box = 12 pcs".
@@ -191,8 +192,9 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
           ? 0
           : (int.tryParse(_stockCtrl.text) ?? 0);
       final purchasePrice = double.tryParse(_purchasePriceCtrl.text) ?? 0.0;
-      final unit =
-          _unitCtrl.text.trim().isEmpty ? 'pcs' : _unitCtrl.text.trim();
+      final unit = _unitCtrl.text.trim().isEmpty
+          ? (indonesiaOnly ? 'buah' : 'pcs')
+          : _unitCtrl.text.trim();
       final secondaryUnit = _secondaryUnitCtrl.text.trim();
       final hasSecondary = secondaryUnit.isNotEmpty;
       // The validator has already required a whole number ≥ 2 here.
@@ -618,7 +620,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                     // fills it) and what save falls back to.
                     SuggestField(
                       controller: _unitCtrl,
-                      suggestion: 'pcs',
+                      suggestion: indonesiaOnly ? 'buah' : 'pcs',
                       textCapitalization: TextCapitalization.none,
                       decoration: InputDecoration(
                         labelText: posStrings.localMainUnit,

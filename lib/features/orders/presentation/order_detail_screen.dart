@@ -1,3 +1,4 @@
+import 'package:pos_app/core/utils/payment_icon.dart';
 import 'package:pos_app/core/utils/rupiah_input.dart';
 import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
@@ -266,9 +267,7 @@ class _DetailBody extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
-                          order.paymentMethod == 'cash'
-                              ? Icons.payments_rounded
-                              : Icons.credit_card_rounded,
+                          paymentIcon(order.paymentMethod),
                           size: 16,
                           color: cs.onSurfaceVariant,
                         ),

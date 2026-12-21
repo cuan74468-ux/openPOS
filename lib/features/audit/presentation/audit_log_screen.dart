@@ -131,6 +131,13 @@ class AuditLogScreen extends ConsumerWidget {
     if (raw == null) return '';
     try {
       final map = jsonDecode(raw) as Map<String, dynamic>;
+      if (indonesiaOnly) {
+        return [
+          if (map.containsKey('sale_key')) 'Dari pesanan tersimpan',
+          if (map['reason'] case final String reason) 'Alasan: $reason',
+          if (map['pin_verified'] == true) 'PIN terverifikasi',
+        ].join('  ·  ');
+      }
       return map.entries.map((e) => '${e.key}: ${e.value}').join('  ·  ');
     } catch (_) {
       return raw;
@@ -151,7 +158,19 @@ class _ActionChip extends StatelessWidget {
           borderRadius: BorderRadius.circular(10),
         ),
         child: Text(
-          action.toUpperCase(),
+          (indonesiaOnly
+                  ? switch (action) {
+                      'place' => 'Terjual',
+                      'void' => 'Batal',
+                      'refund' => 'Uang kembali',
+                      'override' => 'Koreksi',
+                      'create' => 'Tambah',
+                      'update' => 'Ubah',
+                      'delete' => 'Hapus',
+                      _ => action,
+                    }
+                  : action)
+              .toUpperCase(),
           style: Theme.of(context)
               .textTheme
               .labelSmall

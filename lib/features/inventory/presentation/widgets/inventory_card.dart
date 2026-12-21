@@ -190,8 +190,8 @@ class InventoryCard extends ConsumerWidget {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(14, 10, 6, 10),
-        child: Row(
-          children: [
+        child: _stockLayout(
+          name: Row(children: [
             // Product initial avatar
             Container(
               width: 40,
@@ -219,7 +219,7 @@ class InventoryCard extends ConsumerWidget {
                   Text(
                     product.name,
                     style: tt.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
-                    maxLines: 1,
+                    maxLines: indonesiaOnly ? 2 : 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                   Text(
@@ -229,7 +229,8 @@ class InventoryCard extends ConsumerWidget {
                 ],
               ),
             ),
-            const SizedBox(width: 8),
+          ]),
+          controls: Row(mainAxisSize: MainAxisSize.min, children: [
             // Inline stepper ── [−] [qty] [+]
             _StepperRow(
               qtyLabel: _qtyLabel(),
@@ -318,10 +319,25 @@ class InventoryCard extends ConsumerWidget {
                 ];
               },
             ),
-          ],
+          ]),
         ),
       ),
     );
+  }
+
+  Widget _stockLayout({required Widget name, required Widget controls}) {
+    if (indonesiaOnly) {
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        name,
+        const SizedBox(height: 6),
+        Align(alignment: Alignment.centerRight, child: controls),
+      ]);
+    }
+    return Row(children: [
+      Expanded(child: name),
+      const SizedBox(width: 8),
+      controls,
+    ]);
   }
 }
 

@@ -755,7 +755,9 @@ class _ExpenseFormState extends ConsumerState<_ExpenseForm> {
                 autofocus: !_isEdit,
                 decoration: InputDecoration(
                   labelText: posStrings.amount,
-                  prefixIcon: const Icon(Icons.attach_money_rounded),
+                  prefixIcon: const Icon(indonesiaOnly
+                      ? Icons.payments_outlined
+                      : Icons.attach_money_rounded),
                   border: const OutlineInputBorder(),
                 ),
                 validator: (v) =>

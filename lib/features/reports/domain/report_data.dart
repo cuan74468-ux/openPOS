@@ -208,6 +208,7 @@ class ReportSections {
     required this.expenses,
     required this.extras,
     this.tips = true,
+    this.taxes = true,
   });
 
   static const all = ReportSections(
@@ -218,6 +219,7 @@ class ReportSections {
         expenses: f.expenses,
         extras: f.dashboardExtras,
         tips: f.tips,
+        taxes: f.taxes,
       );
 
   /// Cost of Goods, Net Profit and the missing-cost warning.
@@ -231,6 +233,7 @@ class ReportSections {
 
   /// The Tips card (and the query behind it).
   final bool tips;
+  final bool taxes;
 
   @override
   bool operator ==(Object other) =>

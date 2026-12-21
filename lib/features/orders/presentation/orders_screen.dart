@@ -1,3 +1,4 @@
+import 'package:pos_app/core/utils/payment_icon.dart';
 import 'package:pos_app/l10n/pos_locale.dart';
 import 'dart:async';
 
@@ -306,7 +307,9 @@ class _SummaryBar extends StatelessWidget {
             child: _StatCell(
               label: posStrings.todaySRevenue,
               value: fmt.format(revenue),
-              icon: Icons.attach_money_rounded,
+              icon: indonesiaOnly
+                  ? Icons.account_balance_wallet_outlined
+                  : Icons.attach_money_rounded,
               cs: cs,
               tt: tt,
             ),
@@ -365,6 +368,50 @@ class _OrderCard extends StatelessWidget {
     final tt = Theme.of(context).textTheme;
     final timeFmt = DateFormat('HH:mm');
     final statusColor = _statusColor(order.status, cs);
+    if (indonesiaOnly) {
+      return Card(
+          margin: EdgeInsets.zero,
+          child: InkWell(
+              onTap: () => context.push('/orders/${order.id}'),
+              child: Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Wrap(
+                          alignment: WrapAlignment.spaceBetween,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: 8,
+                          runSpacing: 4,
+                          children: [
+                            Text(posStrings.order861(order.billNo.toString()),
+                                style: tt.titleSmall),
+                            if (order.status != 'completed')
+                              _StatusDot(status: order.status),
+                          ]),
+                      const SizedBox(height: 6),
+                      Wrap(
+                          spacing: 8,
+                          runSpacing: 4,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Icon(paymentIcon(order.paymentMethod),
+                                size: 18, color: statusColor),
+                            Text(paymentText(order.paymentMethod)),
+                            Text(timeFmt.format(order.createdAt),
+                                style: tt.bodySmall),
+                            if (customerName != null)
+                              Text(customerName!, style: tt.bodySmall),
+                          ]),
+                      const SizedBox(height: 6),
+                      Text(fmt.format(order.total), style: tt.titleMedium),
+                      if (order.discountTotal > 0)
+                        Text(posStrings.off905(fmt.format(order.discountTotal)),
+                            style: tt.bodySmall),
+                    ],
+                  ))));
+    }
 
     return Card(
       margin: EdgeInsets.zero,
@@ -434,9 +481,7 @@ class _OrderCard extends StatelessWidget {
                         ] else ...[
                           const SizedBox(width: 8),
                           Icon(
-                            order.paymentMethod == 'cash'
-                                ? Icons.payments_outlined
-                                : Icons.credit_card_outlined,
+                            paymentIcon(order.paymentMethod),
                             size: 12,
                             color: cs.onSurfaceVariant,
                           ),
@@ -514,7 +559,10 @@ class _StatusDot extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final (label, color) = switch (status) {
       'voided' => (posStrings.voided, cs.error),
-      'refunded' => (posStrings.localRefund, cs.tertiary),
+      'refunded' => (
+          indonesiaOnly ? 'Dikembalikan' : posStrings.localRefund,
+          cs.tertiary
+        ),
       'held' => (posStrings.held896, cs.secondary),
       _ => (null, cs.primary), // completed — dot only
     };
