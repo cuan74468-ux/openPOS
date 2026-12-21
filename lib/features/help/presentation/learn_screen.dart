@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:pos_app/features/guides/presentation/guides_section.dart';
 import 'package:pos_app/features/help/presentation/article_detail_screen.dart';
@@ -13,7 +14,7 @@ class LearnScreen extends StatelessWidget {
 
     return Scaffold(
       drawer: const PosDrawer(),
-      appBar: AppBar(title: const Text('Learn')),
+      appBar: AppBar(title: Text(posStrings.learn)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -66,90 +67,88 @@ class _Article {
 }
 
 final _articles = <_Article>[
-  const _Article(
-    category: 'Getting Started',
-    title: 'Setting up your store',
-    description: 'Set your store name, currency, and tax.',
-    readTime: '2 min',
+  _Article(
+    category: posStrings.gettingStarted,
+    title: posStrings.settingUpYourStore,
+    description: posStrings.setYourStoreNameCurrencyAndTax,
+    readTime: posStrings.min,
     icon: Icons.store_outlined,
     sections: [
       ArticleSection(
-        heading: 'Open Store Settings',
+        heading: posStrings.openStoreSettings,
         steps: [
-          'Tap the ☰ menu in the top-left corner to open the sidebar.',
-          'Select "Settings" from the navigation drawer.',
-          'Tap the "Store Profile" card to open your store details.',
+          posStrings.tapTheMenuInTheTopLeft,
+          posStrings.selectSettingsFromTheNavigationDrawer,
+          posStrings.tapTheStoreProfileCardToOpen,
         ],
       ),
       ArticleSection(
-        heading: 'Configure Your Store',
+        heading: posStrings.configureYourStore,
         steps: [
-          'Enter your business name — this appears on receipts.',
-          'Optionally add a tagline, tax registration number, phone and address, then tap "Save Profile".',
-          'Back in Settings, tap "Currency" in the Currency section and pick your currency. All prices and totals show in your currency.',
+          posStrings.enterYourBusinessNameThisAppearsOn,
+          posStrings.optionallyAddATaglineTaxRegistrationNumber,
+          posStrings.backInSettingsTapCurrencyInThe,
         ],
-        tip: 'You can change these details any time from Settings.',
+        tip: posStrings.youCanChangeTheseDetailsAnyTime,
       ),
       ArticleSection(
-        heading: 'Set Your Tax Rates',
+        heading: posStrings.setYourTaxRates,
         steps: [
-          'Taxes must be on (turn on Taxes in Features).',
-          'The country you chose during setup gives you a starting tax name and rate. Change it to match your local tax.',
-          'Open "Tax" from the sidebar to see your tax rates. Tap "+" to add one tax at a time, or a rate\'s ⋮ menu to edit it.',
-          'Choose the "Inclusion type" from the dropdown: Exclusive (added on top) or Inclusive (embedded in price).',
-          'Taxes are added side by side, each on the price. Switch on "Charge on top of other taxes" for a tax charged on the price plus the other taxes, like VAT on a service charge.',
-          'Each rate has a switch on the list: every rate switched on is added to new sales. Change them for one sale on the Cart screen with "+ Add Tax" or "Change Taxes".',
-          'A product can have its own rates ("Tax rates for this product" on its page). Its lines then use only those, whatever the sale has on.',
+          posStrings.taxesMustBeOnTurnOnTaxes,
+          posStrings.theCountryYouChoseDuringSetupGives,
+          posStrings.openTaxFromTheSidebarToSee,
+          posStrings.chooseTheInclusionTypeFromTheDropdown,
+          posStrings.taxesAreAddedSideBySideEach,
+          posStrings.eachRateHasASwitchOnThe,
+          posStrings.aProductCanHaveItsOwnRates,
         ],
-        tip:
-            'Only products with "Apply tax" switched on are taxed at checkout.',
+        tip: posStrings.onlyProductsWithApplyTaxSwitchedOn,
       ),
     ],
   ),
-  const _Article(
-    category: 'Getting Started',
-    title: 'Turning features on or off',
-    description: 'Switch off the parts of the app your shop doesn\'t use.',
-    readTime: '1 min',
+  _Article(
+    category: posStrings.gettingStarted,
+    title: posStrings.turningFeaturesOnOrOff,
+    description: posStrings.switchOffThePartsOfTheApp,
+    readTime: posStrings.min611,
     icon: Icons.toggle_on_outlined,
     sections: [
       ArticleSection(
-        heading: 'The Features Screen',
+        heading: posStrings.theFeaturesScreen,
         steps: [
-          'Open the sidebar and tap "Features" (under SHOP).',
-          'Each feature has its own switch. A switched-off feature hides its buttons, fields and sidebar items.',
-          'Switching a feature off never deletes data. Switch it back on and your data is still there.',
-          'Some features need another one. While the parent is off, the feature shows "Needs <parent>" (for example, Tables needs Held tickets).',
-          'Turning Taxes off asks you to confirm first.',
-          'A factory reset returns every switch to its default, including Usage counting being back on, with its one-time notice.',
+          posStrings.openTheSidebarAndTapFeaturesUnder,
+          posStrings.eachFeatureHasItsOwnSwitchA,
+          posStrings.switchingAFeatureOffNeverDeletesData,
+          posStrings.someFeaturesNeedAnotherOneWhileThe,
+          posStrings.turningTaxesOffAsksYouToConfirm,
+          posStrings.aFactoryResetReturnsEverySwitchTo,
         ],
       ),
     ],
   ),
-  const _Article(
-    category: 'Getting Started',
-    title: 'Adding your first product',
-    description:
-        'Create products with a price, category, tax, stock and units.',
-    readTime: '3 min',
+  _Article(
+    category: posStrings.gettingStarted,
+    title: posStrings.addingYourFirstProduct,
+    description: posStrings.createProductsWithAPriceCategoryTax,
+    readTime: posStrings.min621,
     icon: Icons.inventory_2_outlined,
     sections: [
       ArticleSection(
-        heading: 'Create a Product',
+        heading: posStrings.createAProduct,
         steps: [
-          'Go to Products from the sidebar menu.',
-          'Tap the "Add product" button.',
-          'Enter the product name and selling price.',
-          'Optionally add a SKU / Barcode. One is generated for you if you leave it blank.',
-          'Choose a category to organise your catalog (e.g. Beverages, Food, Retail). Create categories from Categories in the sidebar.',
-          'Tap "Add product" at the bottom to save.',
+          posStrings.goToProductsFromTheSidebarMenu,
+          posStrings.tapTheAddProductButton,
+          posStrings.enterTheProductNameAndSellingPrice,
+          posStrings.optionallyAddASkuBarcodeOneIs,
+          posStrings.chooseACategoryToOrganiseYourCatalog,
+          posStrings.tapAddProductAtTheBottomTo,
         ],
       ),
       ArticleSection(
-        heading: 'Tax, Cost & Stock',
+        heading: posStrings.taxCostStock,
         steps: [
-          'Switch on "Apply tax" to include the product in tax calculations (turn on Taxes in Features). Pick "Tax rates for this product" to give it its own rates, for example 7 % on food and 19 % on drinks; leave them all off to use the default taxes.',
-          'Enter a "Purchase price" to see cost of goods and profit in Reports (turn on Cost and profit in Features).',
+          posStrings.switchOnApplyTaxToIncludeThe,
+          posStrings.enterAPurchasePriceToSeeCost,
           'In the "Inventory" section, switch on "Track stock" and enter the stock quantity (turn on Stock tracking in Features).',
           'The stock count automatically decreases with each sale.',
         ],
@@ -160,142 +159,136 @@ final _articles = <_Article>[
           'Every product has a main unit (e.g. pcs). Stock and price are per main unit.',
           'To also sell in bulk, add a secondary unit (e.g. box, dozen) and its conversion (turn on Units in Features).',
         ],
-        tip:
-            'Switch on "Hide in POS" to keep a product off the POS screen while still using it as a bundle component.',
+        tip: posStrings.switchOnHideInPosToKeep,
       ),
     ],
   ),
-  const _Article(
-    category: 'Sales',
-    title: 'Making a sale',
-    description:
-        'Walk through a complete sale: add to cart, apply a discount, collect payment.',
-    readTime: '3 min',
+  _Article(
+    category: posStrings.sales,
+    title: posStrings.makingASale,
+    description: posStrings.walkThroughACompleteSaleAddTo,
+    readTime: posStrings.min621,
     icon: Icons.point_of_sale_outlined,
     sections: [
       ArticleSection(
-        heading: 'Add Items to Cart',
+        heading: posStrings.addItemsToCart,
         steps: [
-          'From the POS screen, browse the product catalog or use the search bar.',
-          'Tap a product to add it to the cart. Tap again to increase quantity.',
+          posStrings.fromThePosScreenBrowseTheProduct,
+          posStrings.tapAProductToAddItTo642,
           'For a product with a second unit, long-press it and pick the unit (turn on Units in Features).',
         ],
       ),
       ArticleSection(
-        heading: 'Apply a Discount',
+        heading: posStrings.applyADiscount,
         steps: [
-          'Open the Cart screen and tap "+ Add Discount" (turn on Discounts in Features).',
-          'Choose "Flat amount" or "Percentage (%)", enter the value, and tap "Apply".',
-          'The discount applies to the whole order.',
+          posStrings.openTheCartScreenAndTapAdd,
+          posStrings.chooseFlatAmountOrPercentageEnterThe,
+          posStrings.theDiscountAppliesToTheWholeOrder,
         ],
       ),
       ArticleSection(
-        heading: 'Checkout & Payment',
+        heading: posStrings.checkoutPayment,
         steps: [
-          'Tap the cart button (cart icon and item count) in the bottom bar to open the Cart screen.',
-          'Review the order summary: items, subtotal, discount, tax, and total.',
-          'Tap "Checkout • <total>" at the bottom.',
-          'Select a payment method: Cash or Card.',
-          'For cash payments, enter the amount received — the change is calculated automatically.',
-          'To add a tip, pick a percentage or enter an amount; it is kept apart from the sale in reports (turn on Tips in Features, then set the percentages in Tips in the sidebar).',
-          'Tap "Confirm & Charge <total>" to complete the sale.',
+          posStrings.tapTheCartButtonCartIconAnd,
+          posStrings.reviewTheOrderSummaryItemsSubtotalDiscount,
+          posStrings.tapCheckoutTotalAtTheBottom,
+          posStrings.selectAPaymentMethodCashOrCard,
+          posStrings.forCashPaymentsEnterTheAmountReceived,
+          posStrings.toAddATipPickAPercentage,
+          posStrings.tapConfirmChargeTotalToCompleteThe,
         ],
       ),
       ArticleSection(
-        heading: 'After the Sale',
+        heading: posStrings.afterTheSale,
         steps: [
-          'A digital receipt is shown on screen after each sale.',
-          'If a printer is saved in Settings → Hardware, the receipt prints automatically (turn on Auto-print receipts in Features).',
-          'The sale is recorded in your order history and reflected in reports immediately.',
+          posStrings.aDigitalReceiptIsShownOnScreen,
+          posStrings.ifAPrinterIsSavedInSettings,
+          posStrings.theSaleIsRecordedInYourOrder,
         ],
-        tip:
-            'All sales are stored locally on your device. No internet connection is needed at any point.',
+        tip: posStrings.allSalesAreStoredLocallyOnYour,
       ),
     ],
   ),
-  const _Article(
-    category: 'Sales',
-    title: 'Held tickets',
-    description: 'Park a sale and come back to it later without losing items.',
-    readTime: '2 min',
+  _Article(
+    category: posStrings.sales,
+    title: posStrings.heldTickets,
+    description: posStrings.parkASaleAndComeBackTo,
+    readTime: posStrings.min,
     icon: Icons.bookmark_border_rounded,
     sections: [
       ArticleSection(
-        heading: 'Save a Ticket',
+        heading: posStrings.saveATicket,
         steps: [
-          'Held tickets must be on (turn on Held tickets in Features).',
-          'Add items to the cart as usual.',
-          'Tap "Save" (pause icon) in the bottom bar.',
-          'The cart is saved as a ticket, named after the customer or "Ticket N", and a fresh, empty cart is ready for the next customer.',
+          posStrings.heldTicketsMustBeOnTurnOn,
+          posStrings.addItemsToTheCartAsUsual,
+          posStrings.tapSavePauseIconInTheBottom,
+          posStrings.theCartIsSavedAsATicket,
         ],
-        tip:
-            'You can hold multiple tickets at the same time — useful for restaurants or busy counters.',
+        tip: posStrings.youCanHoldMultipleTicketsAtThe,
       ),
       ArticleSection(
-        heading: 'Resume a Ticket',
+        heading: posStrings.resumeATicket,
         steps: [
-          'Tap the banner above the bottom bar ("N held tickets", "Tap to resume →").',
-          'A list of active tickets appears with their names, item counts and totals.',
-          'To give a ticket your own name, tap the pencil icon on it ("Rename ticket").',
-          'Tap a ticket to load it back into the cart. If the cart already has items, you can save them as a ticket first or discard them.',
+          posStrings.tapTheBannerAboveTheBottomBar,
+          posStrings.aListOfActiveTicketsAppearsWith,
+          posStrings.toGiveATicketYourOwnName,
+          posStrings.tapATicketToLoadItBack,
         ],
       ),
       ArticleSection(
-        heading: 'Archive & Delete Tickets',
+        heading: posStrings.archiveDeleteTickets,
         steps: [
-          'Tap the archive icon on an active ticket, or "Archive all tickets", to move tickets to the Archived tab.',
-          'In the Archived tab, restore a ticket, or delete it (or "Delete all archived") after confirming.',
+          posStrings.tapTheArchiveIconOnAnActive,
+          posStrings.inTheArchivedTabRestoreATicket,
         ],
-        tip:
-            'Held tickets stay even if you close and reopen the app. They are stored safely on your device.',
+        tip: posStrings.heldTicketsStayEvenIfYouClose,
       ),
     ],
   ),
-  const _Article(
-    category: 'Sales',
-    title: 'Closing the day',
-    description: 'Count the cash drawer and save a summary of the day.',
-    readTime: '2 min',
+  _Article(
+    category: posStrings.sales,
+    title: posStrings.closingTheDay,
+    description: posStrings.countTheCashDrawerAndSaveA,
+    readTime: posStrings.min,
     icon: Icons.lock_clock_outlined,
     sections: [
       ArticleSection(
-        heading: 'Open the Till',
+        heading: posStrings.openTheTill,
         steps: [
-          'End-of-day close must be on (turn on End-of-day close in Features).',
-          'Open "Close day" from the sidebar.',
-          'Enter the opening cash and tap "Open". It is filled in from the last close: the cash counted then, or, if that day was not counted, the cash expected then.',
-          'Selling never waits for this. Once a day has been closed, sales made while no day is open are counted in the next day you open. On your first day, sales made before you open it are not included.',
+          posStrings.endOfDayCloseMustBeOn,
+          posStrings.openCloseDayFromTheSidebar,
+          posStrings.enterTheOpeningCashAndTapOpen,
+          posStrings.sellingNeverWaitsForThisOnceA,
         ],
       ),
       ArticleSection(
-        heading: 'Close the Day',
+        heading: posStrings.closeTheDay684,
         steps: [
-          'The screen shows net sales, orders and the cash drawer: opening cash, cash sales, cash tips, cash refunds, cash voids, cash tips returned and paid out, giving the expected cash. Tips handed back with a refund or void are listed on their own line, so the drawer adds up. Pull down to refresh the figures.',
-          'Enter any cash paid out of the drawer, then the cash you counted. The screen shows whether the drawer is over, short or balanced.',
-          'Add a note if you like, tap "Close day" and confirm. A closed day cannot be reopened.',
-          'The summary is saved as it was at the close. Print it, share it, email it or copy it.',
+          posStrings.theScreenShowsNetSalesOrdersAnd,
+          posStrings.enterAnyCashPaidOutOfThe,
+          posStrings.addANoteIfYouLikeTap,
+          posStrings.theSummaryIsSavedAsItWas,
         ],
-        tip:
-            'Imported orders are history, not till activity, and are never in the drawer.',
+        tip: posStrings.importedOrdersAreHistoryNotTillActivity,
       ),
       ArticleSection(
-        heading: 'Past Closes',
+        heading: posStrings.pastCloses,
         steps: [
-          'Tap "History" on the Close day screen to see past days, newest first, with net sales and over or short.',
-          'If the till was closed for a long time and sales were made, you can save them as their own day with "Keep them separate". That day is marked "Not counted".',
-          'Closes are stored on your device, like your sales.',
+          posStrings.tapHistoryOnTheCloseDayScreen,
+          posStrings.ifTheTillWasClosedForA,
+          posStrings.closesAreStoredOnYourDeviceLike,
         ],
       ),
     ],
   ),
-  const _Article(
+  _Article(
     category: 'Inventory',
     title: 'Stock tracking',
     description: 'Set stock levels, adjust them, and spot low stock.',
-    readTime: '3 min',
+    readTime: posStrings.min621,
     icon: Icons.warehouse_outlined,
     sections: [
-      ArticleSection(
+      const ArticleSection(
         heading: 'Enable Stock Tracking',
         steps: [
           'Stock tracking must be on (turn on Stock tracking in Features).',
@@ -304,7 +297,7 @@ final _articles = <_Article>[
           'Save the product — stock tracking is now active for this item.',
         ],
       ),
-      ArticleSection(
+      const ArticleSection(
         heading: 'How Stock Decreases',
         steps: [
           'Every time this product is sold, the stock count is reduced automatically.',
@@ -312,7 +305,7 @@ final _articles = <_Article>[
           'A product with "Track stock" switched off isn\'t restocked by a void or refund; its stock can be corrected in Inventory.',
         ],
       ),
-      ArticleSection(
+      const ArticleSection(
         heading: 'Adjust Stock Manually',
         steps: [
           'Go to Inventory from the sidebar.',
@@ -321,7 +314,7 @@ final _articles = <_Article>[
           'The ⋮ menu on a card can mark a product out of stock, back in stock, or stop tracking it.',
         ],
       ),
-      ArticleSection(
+      const ArticleSection(
         heading: 'Low-Stock Alerts',
         steps: [
           'Set one shop-wide "Low Stock Threshold" in Settings → Inventory (e.g. 5 units).',
@@ -331,35 +324,33 @@ final _articles = <_Article>[
       ),
     ],
   ),
-  const _Article(
+  _Article(
     category: 'Inventory',
-    title: 'Composite / bundle products',
-    description:
-        'Build product bundles that deduct stock from multiple components.',
-    readTime: '2 min',
+    title: posStrings.compositeBundleProducts,
+    description: posStrings.buildProductBundlesThatDeductStockFrom,
+    readTime: posStrings.min,
     icon: Icons.workspaces_outlined,
     sections: [
       ArticleSection(
-        heading: 'What Are Bundles?',
+        heading: posStrings.whatAreBundles,
         steps: [
-          'A bundle is a single product made up of multiple component items (turn on Bundles in Features; it needs Stock tracking).',
-          'Example: A "Breakfast Combo" might include 1× Coffee, 1× Sandwich, and 1× Juice.',
-          'When the bundle is sold, stock is deducted from each component automatically.',
+          posStrings.aBundleIsASingleProductMade,
+          posStrings.exampleABreakfastComboMightIncludeCoffee,
+          posStrings.whenTheBundleIsSoldStockIs,
         ],
       ),
       ArticleSection(
-        heading: 'Create a Bundle Product',
+        heading: posStrings.createABundleProduct,
         steps: [
-          'Go to Products → tap "Add product".',
-          'Switch on "Composite / Bundle".',
-          'Tap "Add component", pick a product, and enter its quantity per bundle.',
-          'Set the bundle selling price — this can be different from the sum of component prices.',
-          'Save the product. It now appears in your catalog like any regular item.',
+          posStrings.goToProductsTapAddProduct,
+          posStrings.switchOnCompositeBundle,
+          posStrings.tapAddComponentPickAProductAnd,
+          posStrings.setTheBundleSellingPriceThisCan,
+          posStrings.saveTheProductItNowAppearsIn,
         ],
-        tip:
-            'Bundle pricing lets you offer discounts on combos while still tracking each component\'s stock accurately.',
+        tip: posStrings.bundlePricingLetsYouOfferDiscountsOn,
       ),
-      ArticleSection(
+      const ArticleSection(
         heading: 'How Bundle Stock Works',
         steps: [
           'The bundle itself doesn\'t track its own stock.',
@@ -368,49 +359,47 @@ final _articles = <_Article>[
       ),
     ],
   ),
-  const _Article(
-    category: 'Reports',
-    title: 'Understanding your reports',
-    description: 'Revenue, tax, profit, and top-selling products at a glance.',
-    readTime: '2 min',
+  _Article(
+    category: posStrings.reports,
+    title: posStrings.understandingYourReports,
+    description: posStrings.revenueTaxProfitAndTopSellingProducts,
+    readTime: posStrings.min,
     icon: Icons.bar_chart_rounded,
     sections: [
       ArticleSection(
-        heading: 'Choose a Period',
+        heading: posStrings.chooseAPeriod,
         steps: [
-          'Open Reports from the sidebar menu.',
-          'Choose Today, Week, Month or Year, or tap the calendar icon for a custom date range.',
+          posStrings.openReportsFromTheSidebarMenu,
+          posStrings.chooseTodayWeekMonthOrYearOr,
         ],
       ),
       ArticleSection(
-        heading: 'Summary Cards',
+        heading: posStrings.summaryCards,
         steps: [
-          'Revenue, Tax Collected (shown with your shop\'s tax name) and the number of Orders.',
-          'Cost of Goods and Net Profit (turn on Cost and profit in Features). Net profit is sales without tax, minus cost of goods and expenses.',
-          'Expenses (turn on Expenses in Features). Record expenses on the Expenses screen.',
-          'The Summary also shows the average order value.',
+          posStrings.revenueTaxCollectedShownWithYourShop,
+          posStrings.costOfGoodsAndNetProfitTurn,
+          posStrings.expensesTurnOnExpensesInFeaturesRecord,
+          posStrings.theSummaryAlsoShowsTheAverageOrder,
         ],
-        tip:
-            'Set a purchase price on your products so cost of goods and profit stay accurate.',
+        tip: posStrings.setAPurchasePriceOnYourProducts,
       ),
       ArticleSection(
-        heading: 'Chart, Payment Mix & Top Products',
+        heading: posStrings.chartPaymentMixTopProducts,
         steps: [
-          'Turn on Dashboard extras in Features to see these.',
-          'The sales chart shows sales over the selected period.',
-          'The payment mix shows the orders and amount paid by cash and by card.',
-          'Top products are ranked by units sold.',
+          posStrings.turnOnDashboardExtrasInFeaturesTo,
+          posStrings.theSalesChartShowsSalesOverThe,
+          posStrings.thePaymentMixShowsTheOrdersAnd,
+          posStrings.topProductsAreRankedByUnitsSold,
         ],
       ),
       ArticleSection(
-        heading: 'Export Your Data',
+        heading: posStrings.exportYourData,
         steps: [
-          'Go to Settings → Backup & Restore.',
-          'Export products, customers, expenses or order history as CSV files (turn on CSV import and export in Features).',
-          'Or back up everything into one .zip file.',
+          posStrings.goToSettingsBackupRestore,
+          posStrings.exportProductsCustomersExpensesOrOrderHistory,
+          posStrings.orBackUpEverythingIntoOneZip,
         ],
-        tip:
-            'All reports are worked out on your device from your own data — no internet required.',
+        tip: posStrings.allReportsAreWorkedOutOnYour,
       ),
     ],
   ),
@@ -491,7 +480,7 @@ class _ArticleCard extends StatelessWidget {
                           const SizedBox(width: 4),
                           Flexible(
                             child: Text(
-                              '$readTime read',
+                              posStrings.read((readTime).toString()),
                               style: tt.labelSmall
                                   ?.copyWith(color: cs.onSurfaceVariant),
                             ),

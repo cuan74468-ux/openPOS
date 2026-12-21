@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -16,9 +17,9 @@ import 'package:pos_app/features/guides/presentation/guide_route_observer.dart';
 import 'package:pos_app/features/guides/presentation/guide_signals.dart';
 import 'package:pos_app/features/guides/presentation/guide_target.dart';
 
-const kGuideSkip = 'Skip';
-const kGuideSkipHint = 'Skip guide';
-const kGuideClose = 'Close';
+final kGuideSkip = posStrings.skip;
+final kGuideSkipHint = posStrings.skipGuide;
+final kGuideClose = posStrings.close;
 
 /// Radius of the dot itself.
 const kGuideDotRadius = 8.0;
@@ -305,8 +306,8 @@ class _GuideLayerState extends ConsumerState<_GuideLayer>
       ));
     } else if (step != null && guide != null) {
       final text = (showDot ? _detourText : null) ?? step.text;
-      final label = 'Guide, step ${state.step + 1} of ${guide.steps.length}: '
-          '$text';
+      final label = posStrings.guideStepOf((state.step + 1).toString(),
+          (guide.steps.length).toString(), (text).toString());
       final bubble = _GuideBubble(
         text: text,
         // The dot carries the words for screen readers; without it, the
@@ -664,7 +665,7 @@ class _GuideBubble extends StatelessWidget {
                   onPressed: onSkip,
                   style: TextButton.styleFrom(
                       foregroundColor: cs.onInverseSurface),
-                  child: const Text(kGuideSkip),
+                  child: Text(kGuideSkip),
                 ),
               ),
             ),
@@ -730,7 +731,7 @@ class _OutcomeCard extends StatelessWidget {
                   onPressed: onClose,
                   style: TextButton.styleFrom(
                       foregroundColor: cs.onInverseSurface),
-                  child: const Text(kGuideClose),
+                  child: Text(kGuideClose),
                 ),
               ),
             ],

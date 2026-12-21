@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'dart:io';
 
 import 'package:sqlite3/sqlite3.dart' show SqliteException;
@@ -16,14 +17,12 @@ class DatabaseTooNewError extends StateError {
 
 /// Shown when the data was saved by a newer app. No retry: nothing this
 /// version can do will open it, and nothing destructive is offered.
-const kDataTooNewTitle = 'Update Open POS';
-const kDataTooNewMessage =
-    'This data was saved by a newer version of Open POS. '
-    'Update the app to open it.';
+final kDataTooNewTitle = posStrings.updateOpenPos;
+final kDataTooNewMessage = posStrings.thisDataWasSavedByANewer;
 
 /// Shown for any other failure to open the database.
-const kDataOpenFailedTitle = 'Something went wrong';
-const kDataOpenFailedMessage = "Open POS couldn't open its data.";
+final kDataOpenFailedTitle = posStrings.somethingWentWrong;
+final kDataOpenFailedMessage = posStrings.openPosCouldnTOpenItsData;
 
 /// Whether [error] (as thrown by the first database query) means the file
 /// is from a newer app. The text check covers an error that crossed an

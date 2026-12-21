@@ -161,7 +161,7 @@ class _UsageHostState extends ConsumerState<UsageHost> {
     usageDisclosureShowing.value = true;
     final shown = messenger.showSnackBar(_usageSnackBar(
       key: const ValueKey('usage-disclosure'),
-      content: const Text(kUsageDisclosureText),
+      content: Text(kUsageDisclosureText),
       duration: kUsageDisclosureDuration,
       actionLabel: kUsageDisclosureAction,
       onAction: widget.openUsage,
@@ -185,13 +185,13 @@ class _UsageHostState extends ConsumerState<UsageHost> {
     _ask.markShown();
     messenger.showSnackBar(_usageSnackBar(
       key: const ValueKey('feedback-ask'),
-      content: const Column(
+      content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(kFeedbackAskText),
-          SizedBox(height: 2),
-          Text(kOfflineFirstShortLine, style: TextStyle(fontSize: 12)),
+          const SizedBox(height: 2),
+          Text(kOfflineFirstShortLine, style: const TextStyle(fontSize: 12)),
         ],
       ),
       duration: kFeedbackAskDuration,

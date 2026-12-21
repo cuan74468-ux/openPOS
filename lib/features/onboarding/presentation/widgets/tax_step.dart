@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -49,12 +50,12 @@ class TaxStep extends StatelessWidget {
           ),
           const SizedBox(height: 28),
           Text(
-            'Set up your tax rate',
+            posStrings.setUpYourTaxRate,
             style: tt.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
           Text(
-            'We\'ve pre-filled values from your selected country. You can customise them here.',
+            posStrings.weVePreFilledValuesFromYour,
             style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
           ),
           const SizedBox(height: 32),
@@ -62,25 +63,24 @@ class TaxStep extends StatelessWidget {
             controller: nameController,
             suggestion: suggestedName,
             textCapitalization: TextCapitalization.words,
-            decoration: const InputDecoration(
-              labelText: 'Tax name',
-              prefixIcon: Icon(Icons.label_rounded),
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: posStrings.taxName,
+              prefixIcon: const Icon(Icons.label_rounded),
+              border: const OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 16),
           SuggestField(
             controller: rateController,
             suggestion: suggestedRate,
-            keyboardType:
-                const TextInputType.numberWithOptions(decimal: true),
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
             inputFormatters: [
               FilteringTextInputFormatter.allow(kPercentInputPattern),
             ],
-            decoration: const InputDecoration(
-              labelText: 'Tax rate (%)',
-              prefixIcon: Icon(Icons.percent_rounded),
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: posStrings.taxRate844,
+              prefixIcon: const Icon(Icons.percent_rounded),
+              border: const OutlineInputBorder(),
               suffixText: '%',
             ),
           ),
@@ -99,7 +99,7 @@ class TaxStep extends StatelessWidget {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'Tax is calculated as exclusive — added on top of the item price.',
+                    posStrings.taxIsCalculatedAsExclusiveAddedOn,
                     style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                   ),
                 ),

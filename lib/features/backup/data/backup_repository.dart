@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'dart:io';
 import 'dart:ui' show Rect;
 import 'package:csv/csv.dart';
@@ -28,28 +29,11 @@ final backupRepositoryProvider = Provider((ref) {
 
 /// What each CSV import does to records that are already here, as the
 /// import screen tells it before the file is picked.
-const csvImportExplanation = (
-  products: 'Each row is matched to a product by SKU, or by exact name when '
-      'the row has no SKU. A matching product is updated in place with the '
-      "file's name, price, category, stock and flags, and a deleted product "
-      'is restored. Rows with no match are added as new products.\n\n'
-      'Importing the same file again creates no duplicates; it sets the '
-      "file's values again.",
-  customers: 'Each row is matched to a customer by phone number, or by exact '
-      'name and email when the row has no phone. A matching customer is '
-      "updated in place, including their loyalty points, with the file's "
-      'values. Rows with no match are added as new customers.\n\n'
-      'Importing the same file again creates no duplicates; it sets the '
-      "file's values again.",
-  expenses: 'Every row is added as a new expense. Expense files carry no '
-      'identifier, so nothing is matched or updated: importing a file that '
-      'was imported before records every expense in it a second time.',
-  orders: 'Orders already in this database (same Order ID, date and total) '
-      'are skipped, so importing the same file again adds nothing. The rest '
-      'are added as new orders numbered IMP-<Order ID>, separate from your own '
-      'invoice numbers. Stock and loyalty points are not changed.\n\n'
-      'Import Products and Customers first: an order line whose product is '
-      'not found by SKU or name is left out and listed in the order notes.',
+final csvImportExplanation = (
+  products: posStrings.eachRowIsMatchedToAProduct,
+  customers: posStrings.eachRowIsMatchedToACustomer,
+  expenses: posStrings.everyRowIsAddedAsANew,
+  orders: posStrings.ordersAlreadyInThisDatabaseSameOrder,
 );
 
 /// How many rejected rows an import summary names before "… and N more".
@@ -97,31 +81,45 @@ class CsvImportReport {
   /// One line for the cashier, e.g. `Products: 3 added, 5 updated`.
   String summary(String noun) {
     final parts = [
-      if (added > 0 || written + skipped == 0) '$added added',
-      if (updated > 0) '$updated updated',
+      if (added > 0 || written + skipped == 0)
+        posStrings.added((added).toString()),
+      if (updated > 0) posStrings.updated((updated).toString()),
       if (skipped > 0)
         noun == 'orders'
-            ? '$skipped already here (skipped)'
-            : '$skipped skipped',
+            ? posStrings.alreadyHereSkipped((skipped).toString())
+            : posStrings.skipped((skipped).toString()),
     ];
-    final title = '${noun[0].toUpperCase()}${noun.substring(1)}';
-    final lines = unmatchedLines == 1 ? '1 line' : '$unmatchedLines lines';
+    final title = switch (noun) {
+      'orders' => posStrings.orders,
+      'products' => posStrings.products,
+      'customers' => posStrings.customers,
+      'expenses' => posStrings.expenses,
+      _ => '${noun[0].toUpperCase()}${noun.substring(1)}',
+    };
+    final lines = unmatchedLines == 1
+        ? posStrings.line
+        : posStrings.lines((unmatchedLines).toString());
     final taxNote = unknownTaxNames.isEmpty
         ? ''
-        : '. Tax rates not found (skipped): ${unknownTaxNames.join(', ')}';
+        : posStrings
+            .taxRatesNotFoundSkipped((unknownTaxNames.join(', ')).toString());
     final mixNote = invalidTaxMixProducts.isEmpty
         ? ''
-        : '. Invalid tax mix, rates not applied: '
-            '${invalidTaxMixProducts.join(', ')}';
+        : posStrings.invalidTaxMixRatesNotApplied(
+            (invalidTaxMixProducts.join(', ')).toString());
     // A long list is cut short: the first few say what was wrong.
     final shownRejected = rejectedRows.take(kRejectedRowsShown).join('; ');
     final moreRejected = rejectedRows.length - kRejectedRowsShown;
     final rejectedNote = rejectedRows.isEmpty
         ? ''
-        : '. Not imported: $shownRejected'
-            '${moreRejected > 0 ? ' … and $moreRejected more' : ''}';
+        : posStrings.notImported(
+            (shownRejected).toString(),
+            (moreRejected > 0
+                    ? posStrings.andMore((moreRejected).toString())
+                    : '')
+                .toString());
     return '$title: ${parts.join(', ')}'
-        '${unmatchedLines > 0 ? '. $lines left out: product not found (see order notes)' : ''}'
+        '${unmatchedLines > 0 ? posStrings.leftOutProductNotFoundSeeOrder((lines).toString()) : ''}'
         '$taxNote$mixNote$rejectedNote';
   }
 }
@@ -365,9 +363,8 @@ class BackupRepository {
     // unambiguous; anything else would be a guess.
     final active = sameName.where((p) => p.isActive).toList();
     if (active.length == 1) return active.single;
-    throw row.error(
-        '"$name" has no SKU and ${sameName.length} products have that '
-        'name. Add the SKU so the right one is updated');
+    throw row.error(posStrings.hasNoSkuAndProductsHaveThat(
+        (name).toString(), (sameName.length).toString()));
   }
 
   /// A SKU for a row that came without one, as the product form makes them.
@@ -576,9 +573,9 @@ class BackupRepository {
           rejectedRows.add('$e');
           continue;
         }
-        if (amount == null) throw row.error('Amount is blank');
+        if (amount == null) throw row.error(posStrings.amountIsBlank);
         final date = row.dateOf('date');
-        if (date == null) throw row.error('Date is blank');
+        if (date == null) throw row.error(posStrings.dateIsBlank);
         final catName = row.textOrNull('category') ?? 'General';
 
         // 1. Category
@@ -759,7 +756,7 @@ class BackupRepository {
     for (final row in table.rows) {
       if (row.isBlank) continue;
       final key = row.text('order id');
-      if (key.isEmpty) throw row.error('Order ID is blank');
+      if (key.isEmpty) throw row.error(posStrings.orderIdIsBlank);
       orderGroups.putIfAbsent(key, () => []).add(row);
     }
 
@@ -769,9 +766,9 @@ class BackupRepository {
         final first = group.first;
 
         final createdAt = first.dateOf('created at');
-        if (createdAt == null) throw first.error('Created At is blank');
+        if (createdAt == null) throw first.error(posStrings.createdAtIsBlank);
         final total = first.numberOf('total');
-        if (total == null) throw first.error('Total is blank');
+        if (total == null) throw first.error(posStrings.totalIsBlank);
 
         // 1. Already here?
         final sourceId = int.tryParse(fileId);
@@ -856,7 +853,8 @@ class BackupRepository {
         var notes = first.textOrNull('notes');
         if (leftOut.isNotEmpty) {
           unmatchedLines += leftOut.length;
-          final lines = leftOut.length == 1 ? '1 line' : '${leftOut.length} lines';
+          final lines =
+              leftOut.length == 1 ? '1 line' : '${leftOut.length} lines';
           notes = [
             if (notes != null) notes,
             'CSV import: $lines left out, product not found — '
@@ -998,7 +996,7 @@ class BackupRepository {
     try {
       await _share(
         [XFile(file.path)],
-        text: 'POS Data Backup',
+        text: posStrings.posDataBackup,
         sharePositionOrigin: shareOrigin,
       );
     } finally {
@@ -1021,8 +1019,9 @@ class BackupRepository {
 /// its quotes doubled.
 String productTaxCsvName(TaxRate rate, List<TaxRate> active) {
   final shared = active.where((t) => t.id != rate.id && t.name == rate.name);
-  final name =
-      shared.isEmpty ? rate.name : '${rate.name} ${formatRatePercent(rate.rate)}';
+  final name = shared.isEmpty
+      ? rate.name
+      : '${rate.name} ${formatRatePercent(rate.rate)}';
   return name.contains(RegExp(r'[;|"]'))
       ? '"${name.replaceAll('"', '""')}"'
       : name;
@@ -1062,7 +1061,10 @@ List<String> splitProductTaxCsvNames(String cell) {
 /// The active rate a products-CSV tax name refers to: one rate with that
 /// exact name, else one whose "Name 7%" form matches, else null.
 TaxRate? matchProductTaxCsvName(String wanted, List<TaxRate> active) {
-  final byName = [for (final t in active) if (t.name.trim() == wanted) t];
+  final byName = [
+    for (final t in active)
+      if (t.name.trim() == wanted) t
+  ];
   if (byName.length == 1) return byName.single;
   final byLabel = [
     for (final t in active)

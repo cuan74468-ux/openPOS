@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -78,7 +79,7 @@ class _PrinterSetupScreenState extends ConsumerState<PrinterSetupScreen> {
         .request();
     if (!statuses.values.every((s) => s.isGranted || s.isLimited)) {
       _showPermissionSnackBar(
-        'Bluetooth permission is required',
+        posStrings.bluetoothPermissionIsRequired,
         offerSettings: statuses.values.any((s) => s.isPermanentlyDenied),
       );
       return false;
@@ -99,20 +100,18 @@ class _PrinterSetupScreenState extends ConsumerState<PrinterSetupScreen> {
       final proceed = await showDialog<bool>(
         context: context,
         builder: (ctx) => AppDialog(
-          title: const Text('Location access'),
-          content: const Text(
-            'Android 11 and older require location access to find Bluetooth '
-            'printers. Open POS uses it only to find printers. It does not '
-            'read or store your location.',
+          title: Text(posStrings.locationAccess),
+          content: Text(
+            posStrings.androidAndOlderRequireLocationAccessTo,
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Not now'),
+              child: Text(posStrings.notNow),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Continue'),
+              child: Text(posStrings.posContinue),
             ),
           ],
         ),
@@ -122,8 +121,7 @@ class _PrinterSetupScreenState extends ConsumerState<PrinterSetupScreen> {
 
     if (status.isGranted || status.isLimited) return true;
     _showPermissionSnackBar(
-      'Bluetooth printers can\'t be found without location access. '
-      'Paired printers still work.',
+      posStrings.bluetoothPrintersCanTBeFoundWithout,
       offerSettings: status.isPermanentlyDenied,
     );
     return false;
@@ -135,8 +133,8 @@ class _PrinterSetupScreenState extends ConsumerState<PrinterSetupScreen> {
       SnackBar(
         content: Text(message),
         action: offerSettings
-            ? const SnackBarAction(
-                label: 'Open settings',
+            ? SnackBarAction(
+                label: posStrings.openSettings,
                 onPressed: openAppSettings,
               )
             : null,
@@ -156,7 +154,9 @@ class _PrinterSetupScreenState extends ConsumerState<PrinterSetupScreen> {
       if (mounted) {
         setState(() => _scanning = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to start Bluetooth scan: $e')),
+          SnackBar(
+              content:
+                  Text(posStrings.failedToStartBluetoothScan((e).toString()))),
         );
       }
     }
@@ -175,7 +175,9 @@ class _PrinterSetupScreenState extends ConsumerState<PrinterSetupScreen> {
         );
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Saved "${device.name}" as the active printer')),
+        SnackBar(
+            content: Text(
+                posStrings.savedAsTheActivePrinter((device.name).toString()))),
       );
     }
   }
@@ -203,7 +205,7 @@ class _PrinterSetupScreenState extends ConsumerState<PrinterSetupScreen> {
             );
         return true;
       },
-      failurePrefix: 'Test print failed',
+      failurePrefix: posStrings.testPrintFailed,
     );
     if (mounted) setState(() => _testing = false);
   }
@@ -221,7 +223,7 @@ class _PrinterSetupScreenState extends ConsumerState<PrinterSetupScreen> {
     final paper = ref.watch(printerPaperWidthProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Printer')),
+      appBar: AppBar(title: Text(posStrings.printer952)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -232,18 +234,17 @@ class _PrinterSetupScreenState extends ConsumerState<PrinterSetupScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Active Printer', style: tt.titleMedium),
+                  Text(posStrings.activePrinter, style: tt.titleMedium),
                   const SizedBox(height: 8),
                   if (savedAddr == null)
-                    Text('None paired yet',
+                    Text(posStrings.nonePairedYet,
                         style:
                             tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant))
                   else ...[
-                    Text(savedName ?? 'Unknown', style: tt.titleSmall),
+                    Text(savedName ?? posStrings.unknown, style: tt.titleSmall),
                     Text(
                       '$savedAddr · ${_driverLabel(savedDriver)}',
-                      style:
-                          tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                      style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                     ),
                     const SizedBox(height: 12),
                     Row(
@@ -259,7 +260,7 @@ class _PrinterSetupScreenState extends ConsumerState<PrinterSetupScreen> {
                                         strokeWidth: 2),
                                   )
                                 : const Icon(Icons.print_outlined),
-                            label: const Text('Print Test Page'),
+                            label: Text(posStrings.printTestPage),
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -267,7 +268,7 @@ class _PrinterSetupScreenState extends ConsumerState<PrinterSetupScreen> {
                           child: TextButton.icon(
                             onPressed: _disconnectSavedPrinter,
                             icon: const Icon(Icons.link_off_rounded),
-                            label: const Text('Forget'),
+                            label: Text(posStrings.forget),
                           ),
                         ),
                       ],
@@ -286,7 +287,7 @@ class _PrinterSetupScreenState extends ConsumerState<PrinterSetupScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Printer Type', style: tt.titleMedium),
+                  Text(posStrings.printerType, style: tt.titleMedium),
                   const SizedBox(height: 4),
                   Text(
                     _driverHelp(_driver),
@@ -300,12 +301,12 @@ class _PrinterSetupScreenState extends ConsumerState<PrinterSetupScreen> {
                         value: PrinterDriver.escPos,
                         label: Text('Bluetooth LE'),
                       ),
-                      if (classicBluetoothDriversAvailable) ...const [
+                      if (classicBluetoothDriversAvailable) ...[
                         ButtonSegment(
                           value: PrinterDriver.spp,
-                          label: Text('Classic'),
+                          label: Text(posStrings.classic),
                         ),
-                        ButtonSegment(
+                        const ButtonSegment(
                           value: PrinterDriver.star,
                           label: Text('Star'),
                         ),
@@ -318,8 +319,7 @@ class _PrinterSetupScreenState extends ConsumerState<PrinterSetupScreen> {
                     const SizedBox(height: 8),
                     Text(
                       kStarUnsupportedNote,
-                      style:
-                          tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                      style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                     ),
                   ],
                 ],
@@ -335,10 +335,10 @@ class _PrinterSetupScreenState extends ConsumerState<PrinterSetupScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Paper Width', style: tt.titleMedium),
+                  Text(posStrings.paperWidth, style: tt.titleMedium),
                   const SizedBox(height: 4),
                   Text(
-                    'Match your printer roll. Receipts are reformatted automatically.',
+                    posStrings.matchYourPrinterRollReceiptsAreReformatted,
                     style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                   ),
                   const SizedBox(height: 12),
@@ -368,9 +368,10 @@ class _PrinterSetupScreenState extends ConsumerState<PrinterSetupScreen> {
                       Expanded(
                         child: Text(
                           switch (_driver) {
-                            PrinterDriver.escPos => 'Nearby Bluetooth Printers',
-                            PrinterDriver.spp => 'Paired Printers',
-                            PrinterDriver.star => 'Paired Star Printers',
+                            PrinterDriver.escPos =>
+                              posStrings.nearbyBluetoothPrinters,
+                            PrinterDriver.spp => posStrings.pairedPrinters,
+                            PrinterDriver.star => posStrings.pairedStarPrinters,
                           },
                           style: tt.titleMedium,
                         ),
@@ -379,15 +380,15 @@ class _PrinterSetupScreenState extends ConsumerState<PrinterSetupScreen> {
                         TextButton.icon(
                           onPressed: _stopScan,
                           icon: const Icon(Icons.stop_circle_outlined),
-                          label: const Text('Stop'),
+                          label: Text(posStrings.stop),
                         )
                       else
                         FilledButton.icon(
                           onPressed: _startScan,
                           icon: const Icon(Icons.bluetooth_searching_rounded),
                           label: Text(_driver == PrinterDriver.spp
-                              ? 'List'
-                              : 'Scan'),
+                              ? posStrings.list
+                              : posStrings.scan),
                         ),
                     ],
                   ),
@@ -397,11 +398,10 @@ class _PrinterSetupScreenState extends ConsumerState<PrinterSetupScreen> {
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       child: Text(
                         _scanning
-                            ? 'Scanning for printers…'
+                            ? posStrings.scanningForPrinters
                             : _driver == PrinterDriver.spp
-                                ? 'Tap List to show printers paired in your '
-                                    'device Bluetooth settings.'
-                                : 'Tap Scan to find a printer.',
+                                ? posStrings.tapListToShowPrintersPairedIn
+                                : posStrings.tapScanToFindAPrinter,
                         style:
                             tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
                       ),
@@ -438,20 +438,13 @@ class _PrinterSetupScreenState extends ConsumerState<PrinterSetupScreen> {
 
   String _driverLabel(PrinterDriver driver) => switch (driver) {
         PrinterDriver.escPos => 'Bluetooth LE',
-        PrinterDriver.spp => 'Bluetooth Classic',
+        PrinterDriver.spp => posStrings.bluetoothClassic,
         PrinterDriver.star => 'Star',
       };
 
   String _driverHelp(PrinterDriver driver) => switch (driver) {
-        PrinterDriver.escPos =>
-          'Most newer ESC/POS printers. Switch the printer on and scan — no '
-              'pairing needed.',
-        PrinterDriver.spp =>
-          'Older and cheaper ESC/POS printers. Pair the printer in your '
-              'device Bluetooth settings first, then list it here. Not '
-              'available on every device.',
-        PrinterDriver.star =>
-          'Star TSP100III and friends. Pair in Bluetooth settings first. '
-              'These print receipts as images — they cannot be sent text.',
+        PrinterDriver.escPos => posStrings.mostNewerEscPosPrintersSwitchThe,
+        PrinterDriver.spp => posStrings.olderAndCheaperEscPosPrintersPair,
+        PrinterDriver.star => posStrings.starTspIiiAndFriendsPairIn,
       };
 }

@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -5,12 +6,10 @@ import 'package:pos_app/app_root.dart';
 import 'package:pos_app/core/providers/hive_provider.dart';
 import 'package:pos_app/shared/widgets/app_dialog.dart';
 
-const kSampleBannerText = 'Sample shop: practice freely.';
-const kSampleBannerButton = 'Start my real shop';
-const kSampleExitTitle = 'Start your real shop?';
-const kSampleExitBody = 'This erases the sample products, customers and '
-    'practice sales, anything you added while trying it, and its settings. '
-    'No backup is made. Your real shop starts empty.';
+final kSampleBannerText = posStrings.sampleShopPracticeFreely;
+final kSampleBannerButton = posStrings.startMyRealShop;
+final kSampleExitTitle = posStrings.startYourRealShop;
+final kSampleExitBody = posStrings.thisErasesTheSampleProductsCustomersAnd;
 
 /// Puts a slim banner above every screen while the shop is the sample shop
 /// (and setup is done): [kSampleBannerText] and [kSampleBannerButton]. A
@@ -67,14 +66,15 @@ class SampleShopBanner extends ConsumerWidget {
                 );
                 final button = TextButton(
                   onPressed: () => _confirmExit(),
-                  child: const Text(kSampleBannerButton,
+                  child: Text(kSampleBannerButton,
                       textAlign: TextAlign.end,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis),
                 );
                 // The button's label on one line, with its padding.
                 final label = TextPainter(
-                  text: TextSpan(text: kSampleBannerButton, style: tt.labelLarge),
+                  text:
+                      TextSpan(text: kSampleBannerButton, style: tt.labelLarge),
                   textScaler: MediaQuery.textScalerOf(context),
                   textDirection: TextDirection.ltr,
                   maxLines: 1,
@@ -120,16 +120,16 @@ class SampleShopBanner extends ConsumerWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AppDialog(
-        title: const Text(kSampleExitTitle),
-        content: const Text(kSampleExitBody),
+        title: Text(kSampleExitTitle),
+        content: Text(kSampleExitBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: Text(posStrings.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text(kSampleBannerButton),
+            child: Text(kSampleBannerButton),
           ),
         ],
       ),

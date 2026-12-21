@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'dart:io';
 import 'dart:isolate';
 import 'dart:ui' show Rect;
@@ -47,8 +48,7 @@ const kAutoBackupKeep = 7;
 const kStartFreshKeptBackupsKey = 'start_fresh_kept_backups';
 
 /// The Backup & Restore line while those backups are kept.
-const kPrunePausedNotice = 'Backups from before Start fresh are kept. '
-    'Restore one, or dismiss to let new backups replace them.';
+final kPrunePausedNotice = posStrings.backupsFromBeforeStartFreshAreKept;
 
 /// The backups kept by "Start fresh", or null when none are (one key read).
 Set<String>? autoBackupsKeptByStartFresh() {
@@ -172,32 +172,24 @@ Future<RestoreRecovery?> recoverInterruptedRestoreAtStartup(
 
 /// Shown instead of the app when [recoverInterruptedRestoreAtStartup]
 /// returns null.
-const kRecoveryFailedMessage =
-    "A restore was interrupted and the app couldn't finish undoing it, so "
-    "it hasn't opened your data yet. Your previous data is still saved on "
-    'this device. Tap "Try again". If this keeps happening, contact support.';
+final kRecoveryFailedMessage = posStrings.aRestoreWasInterruptedAndTheApp;
 
 /// Toast for the first frame after [recoverInterruptedRestoreAtStartup].
 String? restoreRecoveryNotice(RestoreRecovery? r) => switch (r) {
       RestoreRecovery.rolledBack =>
-        'A restore was interrupted. Your previous data was put back.',
+        posStrings.aRestoreWasInterruptedYourPreviousData,
       RestoreRecovery.recoveredWithoutJournal =>
-        "A restore was interrupted and its progress record couldn't be "
-            'read. Your previous data was put back, but some receipt photos '
-            'from the backup may remain. Please check your recent records.',
+        posStrings.aRestoreWasInterruptedAndItsProgress,
       RestoreRecovery.recoveredWithoutJournalUncertain =>
-        "A restore was interrupted and its progress record couldn't be "
-            'read. Your previous data may have been put back. Please check '
-            'your recent records.',
+        posStrings.aRestoreWasInterruptedAndItsProgress224,
       RestoreRecovery.missingFilesPutBack =>
-        'A restore was interrupted and some data was missing. The saved '
-            'copy was put back. Please check your recent records.',
+        posStrings.aRestoreWasInterruptedAndSomeData,
       RestoreRecovery.none || RestoreRecovery.completed || null => null,
     };
 
 /// Shown after "Try again" finds that the restore had in fact been
 /// accepted (its commit was recorded but the app could not confirm it).
-const kRestoreCompletedOnRetryNotice = 'The backup was restored.';
+final kRestoreCompletedOnRetryNotice = posStrings.theBackupWasRestored;
 
 /// How long a restart notice stays up: long ones (the recovery notices
 /// that ask the shopkeeper to check their records) get twice as long.
@@ -312,7 +304,7 @@ class SnapshotCoordinator {
       await _ref.read(shareFilesProvider)(
         [XFile(zip.path, mimeType: 'application/zip')],
         subject: p.basename(zip.path),
-        text: 'POS full backup',
+        text: posStrings.posFullBackup,
         sharePositionOrigin: shareOrigin,
       );
     } finally {

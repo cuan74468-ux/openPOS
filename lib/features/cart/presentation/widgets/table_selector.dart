@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pos_app/core/database/app_database.dart';
@@ -52,8 +53,9 @@ class TableSelectorRow extends ConsumerWidget {
                 selectedTable == null
                     ? (tablesAsync.hasValue && tables.isEmpty
                         ? kNoTablesDefined
-                        : 'Select table (optional)')
-                    : '${selectedTable.name} · ${selectedTable.capacity} seats',
+                        : posStrings.selectTableOptional)
+                    : posStrings.seats((selectedTable.name).toString(),
+                        (selectedTable.capacity).toString()),
                 style: tt.bodyMedium?.copyWith(
                   color: selectedTable != null
                       ? cs.onSurface
@@ -126,7 +128,7 @@ class _TablePickerSheet extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
           child: Align(
             alignment: Alignment.centerLeft,
-            child: Text('Select table', style: tt.titleMedium),
+            child: Text(posStrings.selectTable, style: tt.titleMedium),
           ),
         ),
         const Divider(height: 1),
@@ -145,8 +147,9 @@ class _TablePickerSheet extends StatelessWidget {
                 title: Text(t.name),
                 subtitle: Text(
                   isOccupied
-                      ? '${t.capacity} seats · already on another ticket'
-                      : '${t.capacity} seats',
+                      ? posStrings
+                          .seatsAlreadyOnAnotherTicket((t.capacity).toString())
+                      : posStrings.seats463((t.capacity).toString()),
                   style: TextStyle(
                     color: isOccupied ? cs.error : cs.onSurfaceVariant,
                   ),

@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/foundation.dart' show immutable, listEquals;
 
 import 'package:pos_app/core/build_flags.dart' show cloudBackupAvailable;
@@ -13,64 +14,102 @@ import 'package:pos_app/core/build_flags.dart' show cloudBackupAvailable;
 /// listed straight after its parent.
 ///
 enum Feature {
-  customers('Customers', 'Keep a customer list and add a customer to a sale.'),
-  loyalty('Loyalty points',
-      'Customers earn points on sales and spend them at payment.',
+  customers(),
+  loyalty(
+      label: 'Loyalty points',
+      description: 'Customers earn points on sales and spend them at payment.',
       parent: Feature.customers),
-  heldTickets('Held tickets', 'Save a cart as a ticket and finish it later.'),
-  tables('Tables', 'Give a ticket a table, for table service.',
-      parent: Feature.heldTickets),
-  discounts('Discounts', 'Take an amount or a percentage off a sale.'),
-  taxes('Taxes', 'Add tax to sales and keep a list of tax rates.'),
-  tips('Tips', 'Add a tip at payment and track tips in reports.',
-      defaultOn: false),
-  endOfDay('End-of-day close',
-      'Count the cash drawer, close the day and see or share a summary.',
-      defaultOn: false),
-  stockTracking('Stock tracking',
-      'Count stock, take it off on each sale, and show low-stock badges.'),
-  bundles('Bundles', 'Sell a product made of other products.',
-      parent: Feature.stockTracking),
-  units('Units', 'Sell a product in a second unit too, like a box or a dozen.'),
-  costProfit('Cost and profit',
-      'Record purchase prices and see cost of goods and net profit.'),
-  expenses('Expenses', 'Record shop expenses and take them off profit.'),
-  dashboardExtras('Dashboard extras',
-      'Sales chart, payment mix and top products in Reports.'),
-  csvImportExport('CSV import and export',
-      'Move products, customers, expenses and orders in and out as CSV files.'),
-  autoPrint('Auto-print receipts',
-      'Print the receipt as soon as a sale is paid. Print by hand always works.'),
-  reviewReminder('Review reminder',
-      'Now and then, after a sale, ask for a store review or for feedback.'),
-  usageCounting('Usage counting',
-      'Count which features you use. The counts stay on this device and in your backups.'),
-  whatsNew('Show what\'s new after updates',
-      'After a big update, show what changed, once. What\'s new in Support always works.'),
-  themeToggle('Day/night button',
-      'A sun/moon button at the top of the sales screen to switch light and dark.'),
-  guides('Guides',
-      'Learn a task by following the orange dot through the real screens. '
-          'In Help > Learn.'),
+  heldTickets(),
+  tables(parent: Feature.heldTickets),
+  discounts(),
+  taxes(),
+  tips(defaultOn: false),
+  endOfDay(defaultOn: false),
+  stockTracking(
+      label: 'Stock tracking',
+      description:
+          'Count stock, take it off on each sale, and show low-stock badges.'),
+  bundles(parent: Feature.stockTracking),
+  units(
+      label: 'Units',
+      description:
+          'Sell a product in a second unit too, like a box or a dozen.'),
+  costProfit(),
+  expenses(),
+  dashboardExtras(),
+  csvImportExport(),
+  autoPrint(),
+  reviewReminder(),
+  usageCounting(),
+  whatsNew(),
+  themeToggle(),
+  guides(),
   // Exists only in a cloud build on a device with store purchases (see
   // [available]); never in a preset or kAlwaysSuggested.
-  cloudBackup('Cloud backup',
-      'Keeps a copy of your shop on our server. Optional and paid. Not '
+  cloudBackup(
+      label: 'Cloud backup',
+      description:
+          'Keeps a copy of your shop on our server. Optional and paid. Not '
           'encrypted by the app.',
       defaultOn: false);
 
-  const Feature(
-    this.label,
-    this.description, {
+  const Feature({
+    String label = '',
+    String description = '',
     this.parent,
     this.defaultOn = true,
-  });
+  })  : _label = label,
+        _description = description;
 
   /// Name on the Features screen.
-  final String label;
+  final String _label;
+  String get label => switch (this) {
+        Feature.customers => posStrings.customers,
+        Feature.heldTickets => posStrings.heldTickets,
+        Feature.tables => posStrings.tables,
+        Feature.discounts => posStrings.discounts,
+        Feature.taxes => posStrings.taxes,
+        Feature.tips => posStrings.tips,
+        Feature.endOfDay => posStrings.endOfDayClose,
+        Feature.bundles => posStrings.bundles,
+        Feature.costProfit => posStrings.costAndProfit,
+        Feature.expenses => posStrings.expenses,
+        Feature.dashboardExtras => posStrings.dashboardExtras,
+        Feature.csvImportExport => posStrings.csvImportAndExport,
+        Feature.autoPrint => posStrings.autoPrintReceipts,
+        Feature.reviewReminder => posStrings.reviewReminder,
+        Feature.usageCounting => posStrings.usageCounting,
+        Feature.whatsNew => posStrings.showWhatSNewAfterUpdates,
+        Feature.themeToggle => posStrings.dayNightButton,
+        Feature.guides => posStrings.guides,
+        _ => _label,
+      };
 
   /// One plain line on what it does.
-  final String description;
+  final String _description;
+  String get description => switch (this) {
+        Feature.customers => posStrings.keepACustomerListAndAddA,
+        Feature.heldTickets => posStrings.saveACartAsATicketAnd,
+        Feature.tables => posStrings.giveATicketATableForTable,
+        Feature.discounts => posStrings.takeAnAmountOrAPercentageOff,
+        Feature.taxes => posStrings.addTaxToSalesAndKeepA,
+        Feature.tips => posStrings.addATipAtPaymentAndTrack,
+        Feature.endOfDay => posStrings.countTheCashDrawerCloseTheDay,
+        Feature.bundles => posStrings.sellAProductMadeOfOtherProducts,
+        Feature.costProfit => posStrings.recordPurchasePricesAndSeeCostOf,
+        Feature.expenses => posStrings.recordShopExpensesAndTakeThemOff,
+        Feature.dashboardExtras =>
+          posStrings.salesChartPaymentMixAndTopProducts,
+        Feature.csvImportExport =>
+          posStrings.moveProductsCustomersExpensesAndOrdersIn,
+        Feature.autoPrint => posStrings.printTheReceiptAsSoonAsA,
+        Feature.reviewReminder => posStrings.nowAndThenAfterASaleAsk,
+        Feature.usageCounting => posStrings.countWhichFeaturesYouUseTheCounts,
+        Feature.whatsNew => posStrings.afterABigUpdateShowWhatChanged,
+        Feature.themeToggle => posStrings.aSunMoonButtonAtTheTop,
+        Feature.guides => posStrings.learnATaskByFollowingTheOrange,
+        _ => _description,
+      };
 
   /// The feature this one needs: it is off whenever its parent is off.
   final Feature? parent;
@@ -87,8 +126,10 @@ enum Feature {
 
   /// The features that exist on this install ([available]), in order: what
   /// the Features screen and the setup suggestions list.
-  static List<Feature> get shown =>
-      [for (final f in Feature.values) if (f.available) f];
+  static List<Feature> get shown => [
+        for (final f in Feature.values)
+          if (f.available) f
+      ];
 }
 
 /// Settings-box key of the stored switches: a map of [Feature.name] → bool.
@@ -134,8 +175,7 @@ class FeatureFlags {
     // Parents are declared before their children, so one pass is enough.
     for (final f in Feature.values) {
       final p = f.parent;
-      on[f.index] =
-          own[f.index] && (p == null || on[p.index]) && f.available;
+      on[f.index] = own[f.index] && (p == null || on[p.index]) && f.available;
     }
     return List.unmodifiable(on);
   }

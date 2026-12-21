@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 
 class OnboardingNavBar extends StatelessWidget {
@@ -28,7 +29,7 @@ class OnboardingNavBar extends StatelessWidget {
             Expanded(
               child: OutlinedButton(
                 onPressed: saving ? null : onBack,
-                child: const Text('Back'),
+                child: Text(posStrings.back),
               ),
             ),
             const SizedBox(width: 12),
@@ -43,7 +44,8 @@ class OnboardingNavBar extends StatelessWidget {
                       height: 20,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : Text(isLast ? 'Finish Setup' : 'Continue'),
+                  : Text(
+                      isLast ? posStrings.finishSetup : posStrings.posContinue),
             ),
           ),
         ],

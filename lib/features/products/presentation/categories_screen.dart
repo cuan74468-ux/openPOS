@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -37,7 +38,7 @@ class CategoriesScreen extends ConsumerWidget {
     return Scaffold(
       drawer: const PosDrawer(),
       appBar: AppBar(
-        title: const Text('Categories'),
+        title: Text(posStrings.categories),
         actions: [
           categoriesAsync.maybeWhen(
             data: (cats) => cats.isNotEmpty
@@ -46,7 +47,7 @@ class CategoriesScreen extends ConsumerWidget {
                     child: TextButton.icon(
                       onPressed: () => _showForm(context, ref, null),
                       icon: const Icon(Icons.add_rounded, size: 18),
-                      label: const Text('Add'),
+                      label: Text(posStrings.add),
                     ),
                   )
                 : const SizedBox.shrink(),
@@ -84,7 +85,7 @@ class CategoriesScreen extends ConsumerWidget {
                 ),
               ),
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('Error: $e')),
+        error: (e, _) => Center(child: Text(posStrings.error((e).toString()))),
       ),
       floatingActionButton: categoriesAsync.maybeWhen(
         data: (cats) => cats.isEmpty
@@ -130,7 +131,9 @@ class CategoriesScreen extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              existing == null ? 'New Category' : 'Edit Category',
+              existing == null
+                  ? posStrings.newCategory
+                  : posStrings.editCategory,
               style: Theme.of(ctx).textTheme.titleLarge,
             ),
             const SizedBox(height: 20),
@@ -138,16 +141,16 @@ class CategoriesScreen extends ConsumerWidget {
               controller: nameCtrl,
               autofocus: true,
               textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(
-                labelText: 'Category name',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: posStrings.categoryName,
+                border: const OutlineInputBorder(),
               ),
               onSubmitted: (_) => _save(ctx, ref, existing, nameCtrl.text),
             ),
             const SizedBox(height: 20),
             FilledButton(
               onPressed: () => _save(ctx, ref, existing, nameCtrl.text),
-              child: Text(existing == null ? 'Add' : 'Save'),
+              child: Text(existing == null ? posStrings.add : posStrings.save),
             ),
           ],
         ),
@@ -181,14 +184,14 @@ class CategoriesScreen extends ConsumerWidget {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (_) => AppDialog(
-        title: const Text('Delete category?'),
+        title: Text(posStrings.deleteCategory),
         content: Text(
-          '"${cat.name}" will be removed. Products in this category will become uncategorised.',
+          posStrings.willBeRemovedProductsInThisCategory((cat.name).toString()),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(posStrings.cancel),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
@@ -196,7 +199,7 @@ class CategoriesScreen extends ConsumerWidget {
               foregroundColor: Theme.of(context).colorScheme.onError,
             ),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete'),
+            child: Text(posStrings.delete439),
           ),
         ],
       ),
@@ -243,9 +246,7 @@ class _CategoryCard extends ConsumerWidget {
           ),
           child: Center(
             child: Text(
-              category.name.isNotEmpty
-                  ? category.name[0].toUpperCase()
-                  : '?',
+              category.name.isNotEmpty ? category.name[0].toUpperCase() : '?',
               style: tt.titleMedium?.copyWith(
                 color: color,
                 fontWeight: FontWeight.w800,
@@ -258,7 +259,9 @@ class _CategoryCard extends ConsumerWidget {
           style: tt.bodyLarge?.copyWith(fontWeight: FontWeight.w700),
         ),
         subtitle: Text(
-          count == 1 ? '1 product' : '$count products',
+          count == 1
+              ? posStrings.product982
+              : posStrings.products983((count).toString()),
           style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
         ),
         trailing: Row(
@@ -272,11 +275,11 @@ class _CategoryCard extends ConsumerWidget {
                 if (v == 'delete') onDelete();
               },
               itemBuilder: (_) => [
-                const PopupMenuItem(
+                PopupMenuItem(
                   value: 'edit',
                   child: ListTile(
-                    leading: Icon(Icons.edit_outlined),
-                    title: Text('Edit'),
+                    leading: const Icon(Icons.edit_outlined),
+                    title: Text(posStrings.edit),
                     contentPadding: EdgeInsets.zero,
                     visualDensity: VisualDensity.compact,
                   ),
@@ -286,7 +289,7 @@ class _CategoryCard extends ConsumerWidget {
                   child: ListTile(
                     leading: Icon(Icons.delete_outline_rounded,
                         color: Theme.of(context).colorScheme.error),
-                    title: Text('Delete',
+                    title: Text(posStrings.delete439,
                         style: TextStyle(
                             color: Theme.of(context).colorScheme.error)),
                     contentPadding: EdgeInsets.zero,
@@ -303,4 +306,3 @@ class _CategoryCard extends ConsumerWidget {
     );
   }
 }
-

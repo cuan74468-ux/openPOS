@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'dart:async';
 
 import 'package:flutter/foundation.dart' show kReleaseMode;
@@ -127,8 +128,8 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
             content: Text(tip > 0
-                ? 'Tendered amount is less than the total with tip'
-                : 'Tendered amount is less than the total')),
+                ? posStrings.tenderedAmountIsLessThanTheTotal
+                : posStrings.tenderedAmountIsLessThanTheTotal376)),
       );
       return;
     }
@@ -149,16 +150,17 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
       final keep = await showDialog<bool>(
         context: context,
         builder: (ctx) => AppDialog(
-          title: const Text('Large tip'),
-          content: Text('Tip is larger than the sale: ${fmt.format(tip)} on '
-              '${fmt.format(summary.total)}. Keep it?'),
+          title: Text(posStrings.largeTip),
+          content: Text(posStrings.tipIsLargerThanTheSaleOn(
+              (fmt.format(tip)).toString(),
+              (fmt.format(summary.total)).toString())),
           actions: [
             TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Change tip')),
+                child: Text(posStrings.changeTip)),
             FilledButton(
                 onPressed: () => Navigator.pop(ctx, true),
-                child: const Text('Keep tip')),
+                child: Text(posStrings.keepTip)),
           ],
         ),
       );
@@ -299,7 +301,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Payment'),
+        title: Text(posStrings.payment),
       ),
       bottomNavigationBar: _PaymentActionBar(
         onConfirm: _placeOrder,
@@ -317,7 +319,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
               runSpacing: 8,
               children: [
                 ChoiceChip(
-                  label: const Text('No tip'),
+                  label: Text(posStrings.noTip),
                   selected: _tipPercent == null && !_customTip,
                   onSelected: (_) {
                     setState(() {
@@ -342,7 +344,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
                           },
                   ),
                 ChoiceChip(
-                  label: const Text('Custom'),
+                  label: Text(posStrings.custom),
                   selected: _customTip,
                   onSelected: (_) {
                     setState(() {
@@ -356,7 +358,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
             ),
             if (noBase) ...[
               const SizedBox(height: 8),
-              Text('Nothing to tip on: use a custom amount.',
+              Text(posStrings.nothingToTipOnUseACustom,
                   key: const ValueKey('tip-no-base'), style: tt.bodySmall),
             ],
             if (_customTip) ...[
@@ -370,7 +372,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
                   FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
                 ],
                 decoration: InputDecoration(
-                  labelText: 'Tip amount',
+                  labelText: posStrings.tipAmount,
                   prefixText: '$symbol ',
                   border: const OutlineInputBorder(),
                 ),
@@ -384,26 +386,26 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
               const SizedBox(height: 12),
               _TipLine(label: 'Tip', value: fmt.format(tip)),
               _TipLine(
-                  label: 'Total with tip',
+                  label: posStrings.totalWithTip,
                   value: fmt.format(due),
                   strong: true),
             ],
             const SizedBox(height: 20),
           ],
-          Text('Payment method', style: tt.titleMedium),
+          Text(posStrings.paymentMethod, style: tt.titleMedium),
           const SizedBox(height: 12),
           Wrap(
             spacing: 10,
             runSpacing: 8,
             children: [
               _PaymentChip(
-                label: 'Cash',
+                label: posStrings.cash,
                 icon: Icons.payments_rounded,
                 selected: _paymentMethod == 'cash',
                 onTap: () => setState(() => _paymentMethod = 'cash'),
               ),
               _PaymentChip(
-                label: 'Card',
+                label: posStrings.card,
                 icon: Icons.credit_card_rounded,
                 selected: _paymentMethod == 'card',
                 onTap: () => setState(() => _paymentMethod = 'card'),
@@ -412,7 +414,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
           ),
           if (_paymentMethod == 'cash') ...[
             const SizedBox(height: 20),
-            Text('Cash tendered', style: tt.titleSmall),
+            Text(posStrings.cashTendered, style: tt.titleSmall),
             const SizedBox(height: 8),
             TextField(
               controller: _tenderedCtrl,
@@ -422,7 +424,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
                 FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
               ],
               decoration: InputDecoration(
-                labelText: 'Amount received from customer',
+                labelText: posStrings.amountReceivedFromCustomer,
                 prefixText: '$symbol ',
                 border: const OutlineInputBorder(),
               ),
@@ -436,11 +438,13 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
                   color: cs.secondaryContainer,
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
                   children: [
                     Text(
-                      'Change',
+                      posStrings.change,
                       style: tt.titleMedium
                           ?.copyWith(color: cs.onSecondaryContainer),
                     ),
@@ -505,8 +509,8 @@ class _PaymentActionBar extends ConsumerWidget {
         child: GuideTarget(
           id: kTargetConfirmCharge,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(
-                minHeight: 56, minWidth: double.infinity),
+            constraints:
+                const BoxConstraints(minHeight: 56, minWidth: double.infinity),
             child: FilledButton(
               onPressed: (placing || cart.isEmpty) ? null : onConfirm,
               style: AppTheme.ctaButtonStyle(cs),
@@ -517,7 +521,9 @@ class _PaymentActionBar extends ConsumerWidget {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : Text(
-                      'Confirm & Charge  ${fmt.format(paidWithTip(summary.total, tip))}',
+                      posStrings.confirmCharge(
+                          (fmt.format(paidWithTip(summary.total, tip)))
+                              .toString()),
                       textAlign: TextAlign.center,
                     ),
             ),

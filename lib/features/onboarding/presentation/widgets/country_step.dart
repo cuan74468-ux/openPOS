@@ -1,9 +1,9 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 
 import 'package:pos_app/features/onboarding/domain/country_default.dart';
 
-const kUnmatchedRegionText =
-    "We couldn't match your region — pick your country";
+final kUnmatchedRegionText = posStrings.weCouldnTMatchYourRegionPick;
 
 class CountryStep extends StatelessWidget {
   const CountryStep({
@@ -41,12 +41,12 @@ class CountryStep extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Where are you located?',
+                posStrings.whereAreYouLocated,
                 style: tt.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 6),
               Text(
-                'Sets your currency, timezone, and default tax.',
+                posStrings.setsYourCurrencyTimezoneAndDefaultTax,
                 style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
               ),
               if (unmatchedRegion) ...[
@@ -60,7 +60,7 @@ class CountryStep extends StatelessWidget {
                 controller: searchController,
                 onChanged: onSearch,
                 decoration: InputDecoration(
-                  hintText: 'Search country...',
+                  hintText: posStrings.searchCountry,
                   prefixIcon: const Icon(Icons.search_rounded),
                   border: const OutlineInputBorder(),
                   filled: true,

@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -28,27 +29,27 @@ class SettingsScreen extends ConsumerWidget {
     final stock = ref.watch(featureOnProvider(Feature.stockTracking));
     return Scaffold(
       drawer: const PosDrawer(),
-      appBar: AppBar(title: const Text('Settings')),
+      appBar: AppBar(title: Text(posStrings.settings)),
       body: ListView(
         children: [
-          const SettingsSectionHeader('Store Profile'),
+          SettingsSectionHeader(posStrings.storeProfile),
           const StoreProfileSection(),
-          const SettingsSectionHeader('Currency'),
+          SettingsSectionHeader(posStrings.currency),
           const CurrencySection(),
-          const SettingsSectionHeader('Invoices'),
+          SettingsSectionHeader(posStrings.invoices),
           const InvoiceSection(),
           if (stock) ...const [
             SettingsSectionHeader('Inventory'),
             InventorySection(),
           ],
-          const SettingsSectionHeader('Appearance'),
+          SettingsSectionHeader(posStrings.appearance),
           const AppearanceSection(),
-          const SettingsSectionHeader('Hardware'),
+          SettingsSectionHeader(posStrings.hardware),
           const PrinterSection(),
-          const SettingsSectionHeader('Data Management'),
+          SettingsSectionHeader(posStrings.dataManagement),
           const BackupSection(),
           const TrySampleShopTile(),
-          const SettingsSectionHeader('Danger Zone'),
+          SettingsSectionHeader(posStrings.dangerZone),
           const DangerSection(),
           const SizedBox(height: 32),
         ],

@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -100,38 +101,38 @@ class _CartScreenState extends ConsumerState<CartScreen> {
               final customersOn =
                   ref.read(featureOnProvider(Feature.customers));
               return [
-                const PopupMenuItem(
+                PopupMenuItem(
                   value: 'products',
                   child: ListTile(
-                    leading: Icon(Icons.inventory_2_outlined),
-                    title: Text('Products'),
+                    leading: const Icon(Icons.inventory_2_outlined),
+                    title: Text(posStrings.products),
                     contentPadding: EdgeInsets.zero,
                   ),
                 ),
-                const PopupMenuItem(
+                PopupMenuItem(
                   value: 'orders',
                   child: ListTile(
-                    leading: Icon(Icons.receipt_long_outlined),
-                    title: Text('Orders'),
+                    leading: const Icon(Icons.receipt_long_outlined),
+                    title: Text(posStrings.orders),
                     contentPadding: EdgeInsets.zero,
                   ),
                 ),
                 if (customersOn)
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: 'customers',
                     child: ListTile(
-                      leading: Icon(Icons.people_outline_rounded),
-                      title: Text('Customers'),
+                      leading: const Icon(Icons.people_outline_rounded),
+                      title: Text(posStrings.customers),
                       contentPadding: EdgeInsets.zero,
                     ),
                   ),
                 if (!cartEmpty) ...[
                   const PopupMenuDivider(),
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: 'clear_cart',
                     child: ListTile(
-                      leading: Icon(Icons.remove_shopping_cart_outlined),
-                      title: Text('Clear Cart'),
+                      leading: const Icon(Icons.remove_shopping_cart_outlined),
+                      title: Text(posStrings.clearCart361),
                       contentPadding: EdgeInsets.zero,
                     ),
                   ),
@@ -176,7 +177,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                         controller: _searchCtrl,
                         focusNode: _searchFocus,
                         decoration: InputDecoration(
-                          hintText: 'Search products...',
+                          hintText: posStrings.searchProducts,
                           prefixIcon:
                               const Icon(Icons.search_rounded, size: 20),
                           suffixIcon: filter.search.isNotEmpty
@@ -218,47 +219,47 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                             ? cs.onSurfaceVariant
                             : cs.primary,
                       ),
-                      tooltip: 'Sort',
+                      tooltip: posStrings.sort,
                       initialValue: filter.sortMode,
                       onSelected: filterN.setSortMode,
-                      itemBuilder: (_) => const [
+                      itemBuilder: (_) => [
                         PopupMenuItem(
                           value: PosSortMode.mostSold,
                           child: ListTile(
-                            leading: Icon(Icons.trending_up_rounded),
-                            title: Text('Most sold'),
+                            leading: const Icon(Icons.trending_up_rounded),
+                            title: Text(posStrings.mostSold),
                             contentPadding: EdgeInsets.zero,
                           ),
                         ),
                         PopupMenuItem(
                           value: PosSortMode.nameAZ,
                           child: ListTile(
-                            leading: Icon(Icons.sort_by_alpha_rounded),
-                            title: Text('Name A → Z'),
+                            leading: const Icon(Icons.sort_by_alpha_rounded),
+                            title: Text(posStrings.nameAZ),
                             contentPadding: EdgeInsets.zero,
                           ),
                         ),
                         PopupMenuItem(
                           value: PosSortMode.nameZA,
                           child: ListTile(
-                            leading: Icon(Icons.sort_by_alpha_rounded),
-                            title: Text('Name Z → A'),
+                            leading: const Icon(Icons.sort_by_alpha_rounded),
+                            title: Text(posStrings.nameZA),
                             contentPadding: EdgeInsets.zero,
                           ),
                         ),
                         PopupMenuItem(
                           value: PosSortMode.priceLH,
                           child: ListTile(
-                            leading: Icon(Icons.arrow_upward_rounded),
-                            title: Text('Price low → high'),
+                            leading: const Icon(Icons.arrow_upward_rounded),
+                            title: Text(posStrings.priceLowHigh),
                             contentPadding: EdgeInsets.zero,
                           ),
                         ),
                         PopupMenuItem(
                           value: PosSortMode.priceHL,
                           child: ListTile(
-                            leading: Icon(Icons.arrow_downward_rounded),
-                            title: Text('Price high → low'),
+                            leading: const Icon(Icons.arrow_downward_rounded),
+                            title: Text(posStrings.priceHighLow),
                             contentPadding: EdgeInsets.zero,
                           ),
                         ),
@@ -268,7 +269,9 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                       icon: Icon(filter.isGrid
                           ? Icons.view_list_rounded
                           : Icons.grid_view_rounded),
-                      tooltip: filter.isGrid ? 'List view' : 'Grid view',
+                      tooltip: filter.isGrid
+                          ? posStrings.listView
+                          : posStrings.gridView,
                       onPressed: filterN.toggleView,
                     ),
                   ],
@@ -320,7 +323,8 @@ class _ThemeToggleButton extends ConsumerWidget {
       ThemeMode.system =>
         MediaQuery.platformBrightnessOf(context) == Brightness.dark,
     };
-    final label = dark ? 'Switch to light mode' : 'Switch to dark mode';
+    final label =
+        dark ? posStrings.switchToLightMode : posStrings.switchToDarkMode;
     return IconButton(
       icon: Icon(dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined),
       tooltip: label,
@@ -344,7 +348,7 @@ class _ClearCartButton extends ConsumerWidget {
     final cartEmpty = ref.watch(cartProvider.select((c) => c.isEmpty));
     return IconButton(
       icon: const Icon(Icons.remove_shopping_cart_rounded),
-      tooltip: 'Clear cart',
+      tooltip: posStrings.clearCart373,
       onPressed: cartEmpty ? null : () => clearCartWithUndo(context, ref),
     );
   }
@@ -377,7 +381,7 @@ class _ProductArea extends ConsumerWidget {
             : _PosProductList(products: view.products);
       },
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, _) => Center(child: Text('Error: $e')),
+      error: (e, _) => Center(child: Text(posStrings.error((e).toString()))),
     );
   }
 }
@@ -478,7 +482,7 @@ class _CategoryRow extends StatelessWidget {
               onTap: onToggleFavoritesOnly,
             ),
             _Chip(
-              label: 'All',
+              label: posStrings.all,
               selected: selected == null && !favoritesOnly,
               onTap: onSelectAll,
             ),
@@ -539,8 +543,8 @@ class _PosProductGrid extends ConsumerWidget {
         childAspectRatio: 0.9,
       ),
       itemCount: products.length,
-      itemBuilder: (_, i) => _firstForGuide(i,
-          GridProductTile(product: products[i], units: units, stock: stock)),
+      itemBuilder: (_, i) => _firstForGuide(
+          i, GridProductTile(product: products[i], units: units, stock: stock)),
     );
   }
 }
@@ -563,8 +567,8 @@ class _PosProductList extends ConsumerWidget {
         productId: products[i].id,
         nextProductId: products[i + 1 < products.length ? i + 1 : i].id,
       ),
-      itemBuilder: (_, i) => _firstForGuide(i,
-          PosProductTile(product: products[i], units: units, stock: stock)),
+      itemBuilder: (_, i) => _firstForGuide(
+          i, PosProductTile(product: products[i], units: units, stock: stock)),
     );
   }
 }

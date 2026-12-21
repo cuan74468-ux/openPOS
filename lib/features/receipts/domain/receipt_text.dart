@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:intl/intl.dart';
 
 import 'package:pos_app/features/receipts/domain/receipt_labels.dart';
@@ -10,14 +11,16 @@ String buildReceiptText(ReceiptBodyData data, CurrencyFormatter fmt) {
   final o = data.order;
   final lines = <String>[
     data.businessName,
-    'Bill ${o.billNo} · ${dateFmt.format(o.createdAt)}',
+    posStrings.bill1043(
+        (o.billNo).toString(), (dateFmt.format(o.createdAt)).toString()),
     if (receiptCustomerName(o, data.customer) case final name?) name,
     '',
     for (final i in data.items)
       '${i.productName} x${i.quantity} @ ${fmt.formatPlain(i.unitPrice)} = ${fmt.formatPlain(i.lineTotal)}',
     '',
     'Subtotal: ${fmt.format(o.subtotal)}',
-    if (o.showsDiscount) 'Discount: -${fmt.format(o.discountTotal)}',
+    if (o.showsDiscount)
+      posStrings.discount1046((fmt.format(o.discountTotal)).toString()),
     // One row per tax, labelled like the printed receipt (inclusive tax is
     // marked as such). Orders with a tax total but no breakdown — CSV
     // imports — fall back to the single figure.
@@ -25,12 +28,12 @@ String buildReceiptText(ReceiptBodyData data, CurrencyFormatter fmt) {
       for (final t in data.taxes)
         '${taxLineLabel(t)}: ${fmt.format(t.taxAmount)}'
     else if (o.taxTotal > 0)
-      'Tax: ${fmt.format(o.taxTotal)}',
+      posStrings.tax1047((fmt.format(o.taxTotal)).toString()),
     if (o.loyaltyDiscount > 0)
       'Loyalty (${o.pointsRedeemed} pts): -${fmt.format(o.loyaltyDiscount)}',
     if (o.hasTip) 'Tip: ${fmt.format(o.tipAmount)}',
-    '${o.hasTip ? 'Total paid' : 'Total'}: ${fmt.format(o.paidTotal)}',
-    'Paid: ${o.paymentMethod}',
+    '${o.hasTip ? posStrings.totalPaid : 'Total'}: ${fmt.format(o.paidTotal)}',
+    posStrings.paid((paymentText(o.paymentMethod)).toString()),
   ];
   return lines.join('\n');
 }

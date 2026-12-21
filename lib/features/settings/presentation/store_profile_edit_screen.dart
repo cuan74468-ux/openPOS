@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -68,12 +69,12 @@ class _StoreProfileEditScreenState
     final tt = Theme.of(context).textTheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Store Profile')),
+      appBar: AppBar(title: Text(posStrings.storeProfile)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
         children: [
           // ── Business ──────────────────────────────────────────────────
-          _label('Business', tt, cs),
+          _label(posStrings.business, tt, cs),
           Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
@@ -82,20 +83,20 @@ class _StoreProfileEditScreenState
                   TextFormField(
                     controller: _nameCtrl,
                     textCapitalization: TextCapitalization.words,
-                    decoration: const InputDecoration(
-                      labelText: 'Business Name',
-                      prefixIcon: Icon(Icons.storefront_rounded),
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: posStrings.businessName1183,
+                      prefixIcon: const Icon(Icons.storefront_rounded),
+                      border: const OutlineInputBorder(),
                     ),
                   ),
                   const SizedBox(height: 14),
                   TextFormField(
                     controller: _taglineCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Tagline',
-                      hintText: 'e.g. Fresh coffee all day',
-                      prefixIcon: Icon(Icons.short_text_rounded),
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: posStrings.tagline,
+                      hintText: posStrings.eGFreshCoffeeAllDay,
+                      prefixIcon: const Icon(Icons.short_text_rounded),
+                      border: const OutlineInputBorder(),
                     ),
                   ),
                   const SizedBox(height: 14),
@@ -103,11 +104,11 @@ class _StoreProfileEditScreenState
                     controller: _panCtrl,
                     textCapitalization: TextCapitalization.characters,
                     keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(
-                      labelText: 'PAN / Tax Registration No.',
-                      hintText: 'e.g. 123456789',
-                      prefixIcon: Icon(Icons.numbers_rounded),
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: posStrings.panTaxRegistrationNo,
+                      hintText: posStrings.posEG,
+                      prefixIcon: const Icon(Icons.numbers_rounded),
+                      border: const OutlineInputBorder(),
                     ),
                   ),
                 ],
@@ -118,7 +119,7 @@ class _StoreProfileEditScreenState
           const SizedBox(height: 20),
 
           // ── Contact ───────────────────────────────────────────────────
-          _label('Contact', tt, cs),
+          _label(posStrings.contact, tt, cs),
           Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
@@ -131,22 +132,22 @@ class _StoreProfileEditScreenState
                       FilteringTextInputFormatter.allow(
                           RegExp(r'[\d\s\+\-\(\)]')),
                     ],
-                    decoration: const InputDecoration(
-                      labelText: 'Phone',
-                      hintText: 'Shop phone number, with country code',
-                      prefixIcon: Icon(Icons.phone_outlined),
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: posStrings.phone,
+                      hintText: posStrings.shopPhoneNumberWithCountryCode,
+                      prefixIcon: const Icon(Icons.phone_outlined),
+                      border: const OutlineInputBorder(),
                     ),
                   ),
                   const SizedBox(height: 14),
                   TextFormField(
                     controller: _addressCtrl,
                     maxLines: 3,
-                    decoration: const InputDecoration(
-                      labelText: 'Address',
-                      hintText: 'Street, town or city',
-                      prefixIcon: Icon(Icons.location_on_outlined),
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: posStrings.address,
+                      hintText: posStrings.streetTownOrCity,
+                      prefixIcon: const Icon(Icons.location_on_outlined),
+                      border: const OutlineInputBorder(),
                       alignLabelWithHint: true,
                     ),
                   ),
@@ -161,8 +162,8 @@ class _StoreProfileEditScreenState
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
           // At least 56 high, taller when large text needs it.
           child: ConstrainedBox(
-            constraints: const BoxConstraints(
-                minHeight: 56, minWidth: double.infinity),
+            constraints:
+                const BoxConstraints(minHeight: 56, minWidth: double.infinity),
             child: FilledButton(
               onPressed: _loading ? null : _save,
               style: AppTheme.ctaButtonStyle(cs),
@@ -172,7 +173,7 @@ class _StoreProfileEditScreenState
                       width: 20,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : const Text('Save Profile'),
+                  : Text(posStrings.saveProfile),
             ),
           ),
         ),

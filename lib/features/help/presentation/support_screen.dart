@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:pos_app/core/theme/app_theme.dart';
 import 'package:pos_app/core/whats_new/release_notes.dart';
@@ -22,18 +23,18 @@ class SupportScreen extends ConsumerWidget {
 
     return Scaffold(
       drawer: const PosDrawer(),
-      appBar: AppBar(title: const Text('Support')),
+      appBar: AppBar(title: Text(posStrings.support)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          _SectionHeader('Contact', tt, cs),
+          _SectionHeader(posStrings.contact, tt, cs),
           FilledButton.icon(
             key: const ValueKey('support-whatsapp'),
             style: FilledButton.styleFrom(
               minimumSize: const Size.fromHeight(56),
             ),
             icon: const Icon(Icons.chat_rounded),
-            label: const Text('Chat on WhatsApp'),
+            label: Text(posStrings.chatOnWhatsapp),
             onPressed: () => openSupportWhatsAppOrExplain(context),
           ),
           const SizedBox(height: 6),
@@ -53,12 +54,12 @@ class SupportScreen extends ConsumerWidget {
             child: TextButton.icon(
               key: const ValueKey('support-email'),
               icon: const Icon(Icons.email_outlined, size: 18),
-              label: const Text('Or email $kSupportEmail'),
+              label: Text(posStrings.orEmail((kSupportEmail).toString())),
               onPressed: () => openSupportMailOrExplain(context),
             ),
           ),
           const SizedBox(height: 20),
-          _SectionHeader('Resources', tt, cs),
+          _SectionHeader(posStrings.resources, tt, cs),
           // Replaces the old "Report a Bug" / "Request a Feature" rows.
           // Always shown: feedback is welcome even with usage counting off.
           _SupportTile(
@@ -73,8 +74,8 @@ class SupportScreen extends ConsumerWidget {
           if (storeReviewSupported)
             _SupportTile(
               icon: Icons.star_outline_rounded,
-              title: 'Rate Open POS',
-              subtitle: 'Leave a review on the store',
+              title: posStrings.rateOpenPos,
+              subtitle: posStrings.leaveAReviewOnTheStore,
               cs: cs,
               tt: tt,
               onTap: () => ref
@@ -82,37 +83,39 @@ class SupportScreen extends ConsumerWidget {
                   .openStoreListing(appStoreId: kAppStoreId),
             ),
           const SizedBox(height: 20),
-          _SectionHeader('More from the team', tt, cs),
+          _SectionHeader(posStrings.moreFromTheTeam, tt, cs),
           _UpgradeCard(
             icon: Icons.rocket_launch_rounded,
             title: 'RebuzzPOS',
-            subtitle: 'Online POS with 40+ additional features',
+            subtitle: posStrings.onlinePosWithAdditionalFeatures,
             gradient: const [AppTheme.matteBlack, AppTheme.stormGrey],
             cs: cs,
             tt: tt,
             onTap: () => openRebuzzSiteOrExplain(context),
           ),
           const SizedBox(height: 20),
-          _SectionHeader('App Info', tt, cs),
-          _InfoRow(label: 'Version', value: kAppVersion, cs: cs, tt: tt),
+          _SectionHeader(posStrings.appInfo, tt, cs),
+          _InfoRow(
+              label: posStrings.version, value: kAppVersion, cs: cs, tt: tt),
           _InfoRow(label: 'Build', value: kAppBuildNumber, cs: cs, tt: tt),
           const SizedBox(height: 8),
           if (currentReleaseNote(kAppVersion) case final note?)
             _SupportTile(
               icon: Icons.celebration_outlined,
-              title: "What's new",
-              subtitle: 'Changes in version ${note.version}',
+              title: posStrings.whatSNew791,
+              subtitle: posStrings.changesInVersion((note.version).toString()),
               cs: cs,
               tt: tt,
               onTap: () => showWhatsNewDialog(context,
-                  notes: [note], headline: "What's new in ${note.version}"),
+                  notes: [note],
+                  headline: posStrings.whatSNewIn((note.version).toString())),
             ),
           if (currentReleaseNote(kAppVersion) != null)
             const SizedBox(height: 8),
           _SupportTile(
             icon: Icons.description_outlined,
-            title: 'Open-source licences',
-            subtitle: 'Fonts and libraries Open POS is built with',
+            title: posStrings.openSourceLicences,
+            subtitle: posStrings.fontsAndLibrariesOpenPosIsBuilt,
             cs: cs,
             tt: tt,
             onTap: () => showLicensePage(

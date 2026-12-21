@@ -1,0 +1,85 @@
+name: Kasir UMKM offline
+on:
+  push:
+    branches: [l10n-id]
+    paths-ignore: ['docs/**', 'README.md', 'landing/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: kasir-offline-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    if: github.repository == 'cuan74468-ux/openPOS' && github.ref == 'refs/heads/l10n-id'
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.2'
+          channel: stable
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter gen-l10n
+      - run: flutter analyze --no-pub
+      - name: Uji kasir Indonesia
+        run: flutter test --no-pub --dart-define=OPENPOS_LANGUAGE=id test/l10n
+      - name: Periksa manifest hasil penggabungan
+        run: bash tool/check_offline_manifest.sh
+      - name: Buat APK offline tanpa kunci privat
+        working-directory: android
+        run: |
+          set -euo pipefail
+          lang=$(printf 'OPENPOS_LANGUAGE=id' | base64)
+          cloud=$(printf 'OPENPOS_CLOUD=false' | base64)
+          ./gradlew :app:assembleOfflineRelease -PlocalSigningLater=true "-Pdart-defines=$lang,$cloud"
+      - name: Periksa APK dan izin akhir
+        run: |
+          set -euo pipefail
+          mkdir dist
+          apk=dist/Kasir-UMKM-unsigned.apk
+          cp build/app/outputs/apk/offline/release/*-unsigned.apk "$apk"
+          tools=$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -1)
+          test -x "$tools"
+          "$tools" dump permissions "$apk" > dist/permissions.txt
+          cat dist/permissions.txt
+          grep -q 'android.permission.BLUETOOTH' dist/permissions.txt
+          if grep -Eq 'android.permission.(INTERNET|ACCESS_NETWORK_STATE)' dist/permissions.txt; then exit 1; fi
+          "$tools" dump badging "$apk" > "$RUNNER_TEMP/apk-info"
+          grep -F "application-label:'Kasir UMKM'" "$RUNNER_TEMP/apk-info"
+          unzip -p "$apk" assets/flutter_assets/LICENSE | cmp - LICENSE
+          cp LICENSE tool/TandaTangani.ps1 dist/
+          cd dist
+          sha256sum Kasir-UMKM-unsigned.apk > SHA256SUMS
+          cat SHA256SUMS >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Kasir-UMKM-untuk-ditandatangani
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+  regression:
+    if: github.repository == 'cuan74468-ux/openPOS' && github.ref == 'refs/heads/l10n-id'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.2'
+          channel: stable
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter test --no-pub

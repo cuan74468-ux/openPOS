@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -70,7 +71,7 @@ class _CustomerFormState extends ConsumerState<CustomerForm> {
         defaultDiscount: Value(discountVal),
         defaultDiscountIsPercent: Value(_discountIsPercent),
       )),
-      failurePrefix: 'Save failed',
+      failurePrefix: posStrings.saveFailed,
     );
     if (!mounted) return;
     setState(() => _loading = false);
@@ -81,13 +82,12 @@ class _CustomerFormState extends ConsumerState<CustomerForm> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (_) => AppDialog(
-        title: const Text('Delete customer?'),
-        content:
-            const Text('This will permanently remove the customer profile.'),
+        title: Text(posStrings.deleteCustomer),
+        content: Text(posStrings.thisWillPermanentlyRemoveTheCustomerProfile),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(posStrings.cancel),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
@@ -95,7 +95,7 @@ class _CustomerFormState extends ConsumerState<CustomerForm> {
               foregroundColor: Theme.of(context).colorScheme.onError,
             ),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete'),
+            child: Text(posStrings.delete439),
           ),
         ],
       ),
@@ -127,7 +127,9 @@ class _CustomerFormState extends ConsumerState<CustomerForm> {
                 children: [
                   Expanded(
                     child: Text(
-                      _isEdit ? 'Edit Customer' : 'New Customer',
+                      _isEdit
+                          ? posStrings.editCustomer
+                          : posStrings.newCustomer,
                       style: tt.titleLarge,
                     ),
                   ),
@@ -135,7 +137,7 @@ class _CustomerFormState extends ConsumerState<CustomerForm> {
                     IconButton(
                       icon: Icon(Icons.delete_outline_rounded, color: cs.error),
                       onPressed: _delete,
-                      tooltip: 'Delete',
+                      tooltip: posStrings.delete439,
                     ),
                 ],
               ),
@@ -143,13 +145,14 @@ class _CustomerFormState extends ConsumerState<CustomerForm> {
               TextFormField(
                 controller: _nameCtrl,
                 textCapitalization: TextCapitalization.words,
-                decoration: const InputDecoration(
-                  labelText: 'Name *',
-                  prefixIcon: Icon(Icons.person_outline_rounded),
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: posStrings.name492,
+                  prefixIcon: const Icon(Icons.person_outline_rounded),
+                  border: const OutlineInputBorder(),
                 ),
-                validator: (v) =>
-                    (v == null || v.trim().isEmpty) ? 'Name is required' : null,
+                validator: (v) => (v == null || v.trim().isEmpty)
+                    ? posStrings.nameIsRequired
+                    : null,
               ),
               const SizedBox(height: 14),
               TextFormField(
@@ -158,10 +161,10 @@ class _CustomerFormState extends ConsumerState<CustomerForm> {
                 inputFormatters: [
                   FilteringTextInputFormatter.allow(RegExp(r'[0-9+\-\s()]'))
                 ],
-                decoration: const InputDecoration(
-                  labelText: 'Phone',
-                  prefixIcon: Icon(Icons.phone_outlined),
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: posStrings.phone,
+                  prefixIcon: const Icon(Icons.phone_outlined),
+                  border: const OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 14),
@@ -177,26 +180,28 @@ class _CustomerFormState extends ConsumerState<CustomerForm> {
                   if (v == null || v.trim().isEmpty) return null;
                   return RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(v.trim())
                       ? null
-                      : 'Enter a valid email';
+                      : posStrings.enterAValidEmail;
                 },
               ),
               const SizedBox(height: 14),
               TextFormField(
                 controller: _addressCtrl,
                 maxLines: 2,
-                decoration: const InputDecoration(
-                  labelText: 'Address',
-                  prefixIcon: Icon(Icons.location_on_outlined),
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: posStrings.address,
+                  prefixIcon: const Icon(Icons.location_on_outlined),
+                  border: const OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 20),
-              Text('Default Discount', style: tt.labelLarge),
+              Text(posStrings.defaultDiscount, style: tt.labelLarge),
               const SizedBox(height: 8),
               SegmentedButton<bool>(
-                segments: const [
-                  ButtonSegment(value: false, label: Text('Flat amount')),
-                  ButtonSegment(value: true, label: Text('Percentage (%)')),
+                segments: [
+                  ButtonSegment(
+                      value: false, label: Text(posStrings.flatAmount)),
+                  ButtonSegment(
+                      value: true, label: Text(posStrings.percentage)),
                 ],
                 selected: {_discountIsPercent},
                 onSelectionChanged: (s) => setState(() {
@@ -214,8 +219,8 @@ class _CustomerFormState extends ConsumerState<CustomerForm> {
                 ],
                 decoration: InputDecoration(
                   labelText: _discountIsPercent
-                      ? 'Discount percentage'
-                      : 'Discount amount',
+                      ? posStrings.discountPercentage
+                      : posStrings.discountAmount,
                   hintText: '0',
                   suffixText: _discountIsPercent ? '%' : null,
                   prefixIcon: const Icon(Icons.local_offer_outlined),
@@ -224,8 +229,8 @@ class _CustomerFormState extends ConsumerState<CustomerForm> {
                 validator: (v) {
                   if (v == null || v.trim().isEmpty) return null;
                   final n = double.tryParse(v);
-                  if (n == null || n < 0) return 'Enter a valid number';
-                  if (_discountIsPercent && n > 100) return 'Max 100%';
+                  if (n == null || n < 0) return posStrings.enterAValidNumber;
+                  if (_discountIsPercent && n > 100) return posStrings.max;
                   return null;
                 },
               ),
@@ -238,7 +243,9 @@ class _CustomerFormState extends ConsumerState<CustomerForm> {
                         width: 20,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : Text(_isEdit ? 'Save Changes' : 'Add Customer'),
+                    : Text(_isEdit
+                        ? posStrings.saveChanges
+                        : posStrings.addCustomer),
               ),
             ],
           ),

@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:pos_app/core/database/app_database.dart';
 
 /// [OrderNumberX.billNo] for code that holds an order's columns rather than
@@ -19,12 +20,12 @@ extension OrderNumberX on Order {
   int get displayNo => invoiceNo ?? id;
 
   /// e.g. `#17`, or `2082/83-17` when the order carries a prefix.
-  String get billNo => formatBillNo(
-      id: id, invoiceNo: invoiceNo, invoicePrefix: invoicePrefix);
+  String get billNo =>
+      formatBillNo(id: id, invoiceNo: invoiceNo, invoicePrefix: invoicePrefix);
 
   /// The payment method as a receipt prints it: `Cash`, `Card`. An order
   /// with none on record (an old CSV import) reads `Not recorded`.
   String get paymentLabel => paymentMethod.isEmpty
-      ? 'Not recorded'
-      : '${paymentMethod[0].toUpperCase()}${paymentMethod.substring(1)}';
+      ? posStrings.paymentUnrecorded
+      : paymentText(paymentMethod, capitalize: true);
 }

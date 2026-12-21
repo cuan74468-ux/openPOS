@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -26,10 +27,10 @@ class AuditLogScreen extends ConsumerWidget {
 
     return Scaffold(
       drawer: const PosDrawer(),
-      appBar: AppBar(title: const Text('Audit Log')),
+      appBar: AppBar(title: Text(posStrings.auditLog)),
       body: logsAsync.when(
         data: (logs) => logs.isEmpty
-            ? const AppEmptyState(
+            ? AppEmptyState(
                 icon: Icons.history_rounded,
                 title: kEmptyAuditTitle,
                 subtitle: kEmptyAuditBody,
@@ -45,8 +46,7 @@ class AuditLogScreen extends ConsumerWidget {
 
                   return ListTile(
                     leading: CircleAvatar(
-                      backgroundColor:
-                          actionColor.withValues(alpha: 0.12),
+                      backgroundColor: actionColor.withValues(alpha: 0.12),
                       child: Icon(
                         _actionIcon(log.action),
                         size: 18,
@@ -91,7 +91,7 @@ class AuditLogScreen extends ConsumerWidget {
                 },
               ),
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('Error: $e')),
+        error: (e, _) => Center(child: Text(posStrings.error((e).toString()))),
       ),
     );
   }
@@ -115,14 +115,14 @@ class AuditLogScreen extends ConsumerWidget {
       };
 
   String _entityLabel(String entityType) => switch (entityType) {
-        'order' => 'Order',
-        'product' => 'Product',
-        'setting' => 'Setting',
-        'tax_rate' => 'Tax Rate',
-        'tax_override' => 'Tax Override',
-        'expense' => 'Expense',
+        'order' => posStrings.order,
+        'product' => posStrings.product,
+        'setting' => posStrings.setting,
+        'tax_rate' => posStrings.taxRate,
+        'tax_override' => posStrings.taxOverride,
+        'expense' => posStrings.expense,
         'stock' => 'Stock',
-        'customer' => 'Customer',
+        'customer' => posStrings.customer,
         _ => entityType,
       };
 

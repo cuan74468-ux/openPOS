@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:pos_app/core/utils/money.dart';
 import 'package:pos_app/features/cart/domain/cart_summary.dart';
 
@@ -49,8 +50,7 @@ class TipTooLargeException implements Exception {
 
 /// "That tip is too large for this sale. The most you can add is 1,000.00."
 String tipTooLargeText(String formattedMax) =>
-    'That tip is too large for this sale. The most you can add is '
-    '$formattedMax.';
+    posStrings.maxTipExceeded(formattedMax);
 
 /// [percent] of [base], rounded to the cent.
 double tipForPercent(double base, double percent) =>

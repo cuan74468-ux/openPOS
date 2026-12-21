@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/foundation.dart' show immutable, listEquals;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -78,20 +79,22 @@ bool tipsEnabled(WidgetRef ref) => ref.watch(tipsEnabledProvider);
 String? parseTipPresets(String raw, List<double> out) {
   final parts =
       raw.split(RegExp(r'[,\s]+')).where((p) => p.isNotEmpty).toList();
-  if (parts.isEmpty) return 'Enter at least one percentage';
+  if (parts.isEmpty) return posStrings.enterAtLeastOnePercentage;
   final values = <double>[];
   for (final p in parts) {
     final parsed = double.tryParse(p.replaceAll('%', ''));
-    if (parsed == null || !parsed.isFinite) return '"$p" is not a number';
+    if (parsed == null || !parsed.isFinite) {
+      return posStrings.isNotANumber((p).toString());
+    }
     // One decimal at most: 12.5 stays, 12.34 becomes 12.3.
     final v = (parsed * 10).round() / 10;
     if (v <= 0 || v > 100) {
-      return 'Each percentage must be above 0 and at most 100';
+      return posStrings.eachPercentageMustBeAboveAndAt;
     }
     if (!values.contains(v)) values.add(v);
   }
   if (values.length > kMaxTipPresets) {
-    return 'At most $kMaxTipPresets percentages';
+    return posStrings.atMostPercentages((kMaxTipPresets).toString());
   }
   out
     ..clear()
@@ -110,14 +113,17 @@ String tipPercentLabel(double p) =>
     String raw, List<double> others) {
   final parsed = double.tryParse(raw.trim().replaceAll('%', ''));
   if (parsed == null || !parsed.isFinite) {
-    return (value: null, error: 'Enter a number');
+    return (value: null, error: posStrings.enterANumber);
   }
   final v = (parsed * 10).round() / 10;
   if (v <= 0 || v > 100) {
-    return (value: null, error: 'Must be above 0 and at most 100');
+    return (value: null, error: posStrings.mustBeAboveAndAtMost);
   }
   if (others.contains(v)) {
-    return (value: null, error: '${tipPercentLabel(v)} is already in the list');
+    return (
+      value: null,
+      error: posStrings.isAlreadyInTheList((tipPercentLabel(v)).toString())
+    );
   }
   return (value: v, error: null);
 }

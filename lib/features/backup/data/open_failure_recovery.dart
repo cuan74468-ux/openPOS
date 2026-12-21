@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'dart:io';
 
 import 'package:intl/intl.dart';
@@ -10,35 +11,29 @@ import 'package:pos_app/features/backup/data/snapshot_service.dart';
 /// never has to clear the app's data — which on Android also deletes the
 /// automatic backups. Nothing here runs without the user choosing it.
 
-const kRestoreLatestBackupButton = 'Restore latest automatic backup';
-const kPickBackupTitle = 'Restore which backup?';
-const kNoAutoBackups = 'There are no automatic backups on this device.';
-const kNewestBackupTag = ' (newest)';
+final kRestoreLatestBackupButton = posStrings.restoreLatestAutomaticBackup;
+final kPickBackupTitle = posStrings.restoreWhichBackup;
+final kNoAutoBackups = posStrings.thereAreNoAutomaticBackupsOnThis;
+final kNewestBackupTag = posStrings.newest;
 
 /// A backup picked on that screen could not be restored.
-const kBackupRestoreFailedTryAnother =
-    "That backup couldn't be restored. Try another one.";
+final kBackupRestoreFailedTryAnother =
+    posStrings.thatBackupCouldnTBeRestoredTry;
 
-const kStartFreshButton = 'Start fresh';
-const kStartFreshTitle = 'Start fresh?';
-const kStartFreshMessage = 'This creates a new, empty database. The sales '
-    'data on this device is gone unless you restore a backup. The damaged '
-    'file is kept on this device for support.';
-const kStartFreshProgress = 'Starting fresh…';
+final kStartFreshButton = posStrings.startFresh;
+final kStartFreshTitle = posStrings.startFresh210;
+final kStartFreshMessage = posStrings.thisCreatesANewEmptyDatabaseThe;
+final kStartFreshProgress = posStrings.startingFresh;
 
 /// Start fresh refused: a restore's journal is still on disk.
-const kStartFreshRestorePending =
-    'A restore is still being finished. Tap Try again first.';
+final kStartFreshRestorePending = posStrings.aRestoreIsStillBeingFinishedTap;
 
 /// Start fresh refused: a pending factory reset could not be cleared first.
-const kStartFreshCannotSave = "Open POS couldn't save a change. Free up some "
-    'space on this device, then try again.';
+final kStartFreshCannotSave = posStrings.openPosCouldnTSaveAChange;
 
 /// Start fresh refused: the stores it needs are not open (nothing touched).
-const kStartFreshNeedsStores =
-    "Open POS can't start fresh right now. Tap Try again first.";
-const kStartFreshDoneNotice = 'Started with an empty database. Earlier '
-    'sales are gone unless you restore a backup.';
+final kStartFreshNeedsStores = posStrings.openPosCanTStartFreshRight;
+final kStartFreshDoneNotice = posStrings.startedWithAnEmptyDatabaseEarlierSales;
 
 /// The automatic backups in `backups/auto`, newest first, with their
 /// dates. Empty when there are none or the folder cannot be read.

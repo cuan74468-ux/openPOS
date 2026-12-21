@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -19,15 +20,14 @@ import 'package:pos_app/features/usage/usage_providers.dart';
 
 /// Shown when Print is tapped with no printer saved. Names the real row:
 /// Settings → Hardware → Thermal Printer.
-const kNoPrinterMessage = 'No printer is set up. Go to Settings, then '
-    'Thermal Printer under Hardware, to add one.';
+final kNoPrinterMessage = posStrings.noPrinterIsSetUpGoTo;
 
 /// The currency symbol the frozen [text] was written with, read back from
 /// its "Opening cash" line (always present, always money), or null.
 String? frozenSummarySymbol(String text) {
   for (final line in text.split('\n')) {
-    if (!line.startsWith('Opening cash')) continue;
-    final value = line.substring('Opening cash'.length).trim();
+    if (!line.startsWith(posStrings.openingCash)) continue;
+    final value = line.substring(posStrings.openingCash.length).trim();
     final symbol = value
         .replaceFirst(RegExp(r'^-'), '')
         .replaceFirst(RegExp(r'[\d.,]+$'), '')
@@ -65,15 +65,14 @@ Future<List<String>> summaryPrintLines(String text,
   if (printable == symbol) return lines;
 
   final columns = frozenSummaryColumns(text);
-  final money = RegExp(
-      '^(.*?) +(-?${RegExp.escape(symbol)}\\s?[\\d.,]+)\$');
+  final money = RegExp('^(.*?) +(-?${RegExp.escape(symbol)}\\s?[\\d.,]+)\$');
   return [
     for (final line in lines)
       if (!line.contains(symbol))
         line
       else if (money.firstMatch(line) case final m?)
-        _padRow(m.group(1)!, m.group(2)!.replaceFirst(symbol, printable),
-            columns)
+        _padRow(
+            m.group(1)!, m.group(2)!.replaceFirst(symbol, printable), columns)
       else
         line.replaceAll(symbol, printable),
   ];
@@ -108,7 +107,7 @@ class ShiftSummaryPanel extends ConsumerWidget {
     final code = ref.read(currencyFormatterProvider).currencyCode;
     if (address == null || name == null) {
       ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text(kNoPrinterMessage)));
+          .showSnackBar(SnackBar(content: Text(kNoPrinterMessage)));
       return;
     }
     await withErrorSnackbar(
@@ -121,8 +120,8 @@ class ShiftSummaryPanel extends ConsumerWidget {
         );
         return true;
       },
-      successMessage: 'Sent to $name',
-      failurePrefix: 'Print failed',
+      successMessage: posStrings.sentTo((name).toString()),
+      failurePrefix: posStrings.printFailed,
     );
   }
 
@@ -140,7 +139,7 @@ class ShiftSummaryPanel extends ConsumerWidget {
             subject: subject, sharePositionOrigin: origin);
         return true;
       },
-      failurePrefix: 'Share failed',
+      failurePrefix: posStrings.shareFailed,
     );
   }
 
@@ -154,8 +153,8 @@ class ShiftSummaryPanel extends ConsumerWidget {
     } catch (_) {}
     if (!ok) {
       await Clipboard.setData(ClipboardData(text: text));
-      messenger.showSnackBar(const SnackBar(
-          content: Text('No email app found. The summary was copied.')));
+      messenger.showSnackBar(
+          SnackBar(content: Text(posStrings.noEmailAppFoundTheSummaryWas)));
     }
   }
 
@@ -163,7 +162,7 @@ class ShiftSummaryPanel extends ConsumerWidget {
     await Clipboard.setData(ClipboardData(text: text));
     if (context.mounted) {
       ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Summary copied')));
+          .showSnackBar(SnackBar(content: Text(posStrings.summaryCopied)));
     }
   }
 
@@ -199,14 +198,14 @@ class ShiftSummaryPanel extends ConsumerWidget {
             FilledButton.icon(
               key: const ValueKey('summary-print'),
               icon: const Icon(Icons.print_rounded),
-              label: const Text('Print'),
+              label: Text(posStrings.print),
               onPressed: () => _print(context, ref),
             ),
             Builder(
               builder: (bctx) => OutlinedButton.icon(
                 key: const ValueKey('summary-share'),
                 icon: const Icon(Icons.ios_share_rounded),
-                label: const Text('Share'),
+                label: Text(posStrings.share),
                 onPressed: () => _share(bctx, ref),
               ),
             ),
@@ -219,7 +218,7 @@ class ShiftSummaryPanel extends ConsumerWidget {
             OutlinedButton.icon(
               key: const ValueKey('summary-copy'),
               icon: const Icon(Icons.copy_rounded),
-              label: const Text('Copy'),
+              label: Text(posStrings.copy),
               onPressed: () => _copy(context),
             ),
           ],

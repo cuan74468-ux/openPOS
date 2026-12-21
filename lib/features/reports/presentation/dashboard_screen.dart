@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -35,10 +36,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         from: _customRange!.start,
         to: _customRange!.end
             .add(const Duration(hours: 23, minutes: 59, seconds: 59)),
-        label: 'Custom Range',
+        label: posStrings.customRange,
       );
     }
-    return ReportQuery(from: _period.from, to: _period.to, label: _period.label);
+    return ReportQuery(
+        from: _period.from, to: _period.to, label: _period.label);
   }
 
   Future<void> _pickDateRange() async {
@@ -65,14 +67,14 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     return Scaffold(
       drawer: const PosDrawer(),
       appBar: AppBar(
-        title: const Text('Reports'),
+        title: Text(posStrings.reports),
         actions: [
           IconButton(
             icon: Icon(
               Icons.calendar_month_rounded,
               color: _customRange != null ? cs.primary : null,
             ),
-            tooltip: 'Custom date range',
+            tooltip: posStrings.customDateRange,
             onPressed: _pickDateRange,
           ),
         ],
@@ -154,7 +156,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                   children: [
                     Padding(
                       padding: const EdgeInsets.all(32),
-                      child: Center(child: Text('Error: $e')),
+                      child:
+                          Center(child: Text(posStrings.error((e).toString()))),
                     ),
                   ],
                 ),

@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'dart:async';
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
@@ -55,7 +56,7 @@ Future<void> confirmAndRestoreBackup(
   } catch (e) {
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Not a usable backup: $e')),
+        SnackBar(content: Text(posStrings.notAUsableBackup((e).toString()))),
       );
     }
     return;
@@ -67,31 +68,34 @@ Future<void> confirmAndRestoreBackup(
   if (!context.mounted) return;
   final photos = manifest.photos.isEmpty
       ? ''
-      : ', with ${manifest.photos.length} '
-          'receipt photo${manifest.photos.length == 1 ? '' : 's'}';
+      : posStrings.withReceiptPhoto((manifest.photos.length).toString(),
+          (manifest.photos.length == 1 ? '' : 's').toString());
   final head = origin == null
-      ? 'Backup from $when ($size)$photos.'
-      : '$origin\n\nSize: $size$photos.';
+      ? posStrings.backupFrom(
+          (when).toString(), (size).toString(), (photos).toString())
+      : posStrings.size(
+          (origin).toString(), (size).toString(), (photos).toString());
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (context) => AppDialog(
-      title:
-          Text(warning ? 'Not the date in the list' : 'Restore this backup?'),
+      title: Text(warning
+          ? posStrings.notTheDateInTheList
+          : posStrings.restoreThisBackup),
       content: Text(
         key: const ValueKey('restore-confirm-text'),
-        '$head\n\n'
-        '${manifest.photosIncluded ? '' : "This backup doesn't include "
-            'receipt photos; the ones on this device are kept.\n\n'}'
-        'This REPLACES all current data — products, orders, customers, '
-        'settings — with the backup. The app will restart.\n\n'
-        'Tip: create a fresh backup first if you might need today\'s data.',
+        posStrings.thisReplacesAllCurrentDataProductsOrders(
+            (head).toString(),
+            (manifest.photosIncluded
+                    ? ''
+                    : posStrings.thisBackupDoesnTIncludeReceiptPhotos)
+                .toString()),
       ),
       actions: [
         TextButton(
           key: const ValueKey('restore-confirm-cancel'),
           autofocus: warning,
           onPressed: () => Navigator.pop(context, false),
-          child: const Text('Cancel'),
+          child: Text(posStrings.cancel),
         ),
         FilledButton(
           key: const ValueKey('restore-confirm-restore'),
@@ -100,7 +104,7 @@ Future<void> confirmAndRestoreBackup(
             foregroundColor: Theme.of(context).colorScheme.onError,
           ),
           onPressed: () => Navigator.pop(context, true),
-          child: const Text('Restore & restart'),
+          child: Text(posStrings.restoreRestart),
         ),
       ],
     ),
@@ -155,7 +159,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Backup failed: $e')),
+          SnackBar(content: Text(posStrings.backupFailed((e).toString()))),
         );
       }
     } finally {
@@ -167,7 +171,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
     final result = await FilePicker.platform.pickFiles(
       type: FileType.custom,
       allowedExtensions: ['zip'],
-      dialogTitle: 'Choose a POS backup (.zip)',
+      dialogTitle: posStrings.chooseAPosBackupZip,
     );
     final path = result?.files.single.path;
     if (path == null) return;
@@ -209,13 +213,15 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
       usage.record(UsageEvent.csvExported);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('$type exported successfully')),
+          SnackBar(
+              content:
+                  Text(posStrings.exportedSuccessfully((type).toString()))),
         );
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Export failed: $e')),
+          SnackBar(content: Text(posStrings.exportFailed((e).toString()))),
         );
       }
     } finally {
@@ -228,7 +234,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AppDialog(
-        title: Text('Import $type?'),
+        title: Text(posStrings.posImport((type).toString())),
         content: Text(isOrders
             ? csvImportExplanation.orders
             : isExpenses
@@ -239,11 +245,11 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(posStrings.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Proceed'),
+            child: Text(posStrings.proceed),
           ),
         ],
       ),
@@ -298,8 +304,8 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content: Text(
-                  'Import failed, nothing was changed: ${e is FormatException ? e.message : e}')),
+              content: Text(posStrings.importFailedNothingWasChanged(
+                  (e is FormatException ? e.message : e).toString()))),
         );
       }
     } finally {
@@ -319,11 +325,11 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Backup & Restore'),
+        title: Text(posStrings.backupRestore),
         actions: [
           Builder(
             builder: (buttonContext) => IconButton(
-              tooltip: 'Back up everything',
+              tooltip: posStrings.backUpEverything,
               icon: const Icon(Icons.archive_outlined),
               onPressed: _isSnapshotting
                   ? null
@@ -335,18 +341,18 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          _SectionHeader('Full backup', cs, tt),
+          _SectionHeader(posStrings.fullBackup, cs, tt),
           _BackupTile(
-            title: 'Back up everything',
-            subtitle: 'Sales, catalog, customers & settings in one .zip',
+            title: posStrings.backUpEverything,
+            subtitle: posStrings.salesCatalogCustomersSettingsInOneZip,
             icon: Icons.archive_outlined,
             color: cs.primary,
             onTap: _isSnapshotting ? null : _createFullBackup,
             isLoading: _isSnapshotting,
           ),
           _BackupTile(
-            title: 'Restore from file',
-            subtitle: 'Replace all data with a backup .zip, then restart',
+            title: posStrings.restoreFromFile,
+            subtitle: posStrings.replaceAllDataWithABackupZip,
             icon: Icons.settings_backup_restore_rounded,
             color: cs.error,
             onTap: _isSnapshotting ? null : (_) => _restoreFromFile(),
@@ -363,7 +369,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(kPrunePausedNotice),
+                      Text(kPrunePausedNotice),
                       Align(
                         alignment: Alignment.centerRight,
                         child: TextButton(
@@ -371,7 +377,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                             await endAutoBackupPrunePause();
                             if (mounted) setState(() {});
                           },
-                          child: const Text('Dismiss'),
+                          child: Text(posStrings.dismiss),
                         ),
                       ),
                     ],
@@ -383,110 +389,111 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
           _buildInfoCard(cs, tt),
           if (csv) ...[
             const SizedBox(height: 24),
-            _SectionHeader('Products', cs, tt),
+            _SectionHeader(posStrings.products, cs, tt),
             _BackupTile(
-              title: 'Export Products',
-              subtitle: 'Download your catalog as CSV',
+              title: posStrings.exportProducts,
+              subtitle: posStrings.downloadYourCatalogAsCsv,
               icon: Icons.upload_rounded,
               color: cs.primary,
               onTap: _isExporting
                   ? null
-                  : (origin) => _runExport('Products',
+                  : (origin) => _runExport(posStrings.products,
                       () => repo.exportProducts(shareOrigin: origin)),
               isLoading: _isExporting,
             ),
             _BackupTile(
-              title: 'Import Products',
-              subtitle: 'Upload CSV to restore or update catalog',
+              title: posStrings.importProducts,
+              subtitle: posStrings.uploadCsvToRestoreOrUpdateCatalog,
               icon: Icons.download_rounded,
               color: cs.secondary,
               onTap: _isImporting
                   ? null
-                  : (_) => _confirmAndImport('Products', true),
+                  : (_) => _confirmAndImport(posStrings.products, true),
               isLoading: _isImporting,
             ),
             if (flags.customers) ...[
               const SizedBox(height: 20),
-              _SectionHeader('Customers', cs, tt),
+              _SectionHeader(posStrings.customers, cs, tt),
               _BackupTile(
-                title: 'Export Customers',
-                subtitle: 'Download customer list as CSV',
+                title: posStrings.exportCustomers,
+                subtitle: posStrings.downloadCustomerListAsCsv,
                 icon: Icons.people_outline_rounded,
                 color: cs.primary,
                 onTap: _isExporting
                     ? null
-                    : (origin) => _runExport('Customers',
+                    : (origin) => _runExport(posStrings.customers,
                         () => repo.exportCustomers(shareOrigin: origin)),
                 isLoading: _isExporting,
               ),
               _BackupTile(
-                title: 'Import Customers',
-                subtitle: 'Upload CSV to restore customers',
+                title: posStrings.importCustomers,
+                subtitle: posStrings.uploadCsvToRestoreCustomers,
                 icon: Icons.person_add_alt_1_rounded,
                 color: cs.secondary,
                 onTap: _isImporting
                     ? null
-                    : (_) => _confirmAndImport('Customers', false),
+                    : (_) => _confirmAndImport(posStrings.customers, false),
                 isLoading: _isImporting,
               ),
             ],
             if (flags.expenses) ...[
               const SizedBox(height: 20),
-              _SectionHeader('Financials', cs, tt),
+              _SectionHeader(posStrings.financials, cs, tt),
               _BackupTile(
-                title: 'Export Expenses',
-                subtitle: 'Download business expenses as CSV',
+                title: posStrings.exportExpenses,
+                subtitle: posStrings.downloadBusinessExpensesAsCsv,
                 icon: Icons.account_balance_wallet_outlined,
                 color: cs.primary,
                 onTap: _isExporting
                     ? null
-                    : (origin) => _runExport('Expenses',
+                    : (origin) => _runExport(posStrings.expenses,
                         () => repo.exportExpenses(shareOrigin: origin)),
                 isLoading: _isExporting,
               ),
               _BackupTile(
-                title: 'Import Expenses',
-                subtitle: 'Upload CSV to restore expenses',
+                title: posStrings.importExpenses,
+                subtitle: posStrings.uploadCsvToRestoreExpenses,
                 icon: Icons.receipt_long_rounded,
                 color: cs.secondary,
                 onTap: _isImporting
                     ? null
-                    : (_) =>
-                        _confirmAndImport('Expenses', false, isExpenses: true),
+                    : (_) => _confirmAndImport(posStrings.expenses, false,
+                        isExpenses: true),
                 isLoading: _isImporting,
               ),
             ],
             const SizedBox(height: 20),
-            _SectionHeader('Sales & History', cs, tt),
+            _SectionHeader(posStrings.salesHistory, cs, tt),
             _BackupTile(
-              title: 'Export Order History',
-              subtitle: 'Full database of orders and items',
+              title: posStrings.exportOrderHistory,
+              subtitle: posStrings.fullDatabaseOfOrdersAndItems,
               icon: Icons.history_rounded,
               color: cs.primary,
               onTap: _isExporting
                   ? null
-                  : (origin) => _runExport('Order History',
+                  : (origin) => _runExport(posStrings.orderHistory,
                       () => repo.exportOrders(shareOrigin: origin)),
               isLoading: _isExporting,
             ),
             _BackupTile(
-              title: 'Import Order History',
-              subtitle: 'Reconstruct orders from CSV',
+              title: posStrings.importOrderHistory,
+              subtitle: posStrings.reconstructOrdersFromCsv,
               icon: Icons.upload_file_rounded,
               color: cs.secondary,
               onTap: _isImporting
                   ? null
-                  : (_) => _confirmAndImport('Orders', false, isOrders: true),
+                  : (_) => _confirmAndImport(posStrings.orders, false,
+                      isOrders: true),
               isLoading: _isImporting,
             ),
             _BackupTile(
-              title: 'Export Sales Report',
-              subtitle: 'Concise summary for accounting',
+              title: posStrings.exportSalesReport,
+              subtitle: posStrings.conciseSummaryForAccounting,
               icon: Icons.analytics_outlined,
               color: cs.tertiary,
               onTap: _isExporting
                   ? null
-                  : (origin) => _runExport('Sales Report',
+                  : (origin) => _runExport(posStrings.salesReport,
                       () => repo.exportSalesReport(shareOrigin: origin)),
               isLoading: _isExporting,
             ),
@@ -511,16 +518,14 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
             children: [
               Icon(Icons.info_outline_rounded, color: cs.primary, size: 20),
               const SizedBox(width: 12),
-              Text('Data Management Guide',
+              Text(posStrings.dataManagementGuide,
                   style: tt.labelLarge?.copyWith(
                       color: cs.primary, fontWeight: FontWeight.bold)),
             ],
           ),
           const SizedBox(height: 8),
           Text(
-            '• Full backup (.zip) is the complete, restorable copy — keep one off-device.\n'
-            '• CSV exports below are for spreadsheets; CSV import cannot rebuild tax lines, stock history or audit log.\n'
-            '• CSV IMPORT ORDER: Products → Customers → Expenses → Orders.',
+            posStrings.fullBackupZipIsTheCompleteRestorable,
             style:
                 tt.bodySmall?.copyWith(color: cs.onSurfaceVariant, height: 1.5),
           ),
@@ -629,8 +634,8 @@ class _BackupTile extends StatelessWidget {
 // ── Auto-backup tile ─────────────────────────────────────────────────────────
 
 /// Shown on the auto-backup tile: automatic backups skip receipt photos.
-const kAutoBackupNoPhotosNote = "Automatic backups don't include receipt "
-    'photos. Create a backup manually to save them.';
+final kAutoBackupNoPhotosNote =
+    posStrings.automaticBackupsDonTIncludeReceiptPhotos;
 
 class _AutoBackupTile extends ConsumerWidget {
   const _AutoBackupTile({required this.onOpen});
@@ -668,14 +673,15 @@ class _AutoBackupTile extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Device backups',
+                    Text(posStrings.deviceBackups,
                         style: tt.titleSmall
                             ?.copyWith(fontWeight: FontWeight.w600)),
                     const SizedBox(height: 2),
                     Text(
                       enabled
-                          ? 'Daily on launch · last $last · keeps $kAutoBackupKeep'
-                          : 'Auto-backup off · tap to browse',
+                          ? posStrings.dailyOnLaunchLastKeeps(
+                              (last).toString(), (kAutoBackupKeep).toString())
+                          : posStrings.autoBackupOffTapToBrowse,
                       style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                     ),
                     Text(
@@ -687,7 +693,7 @@ class _AutoBackupTile extends ConsumerWidget {
                       builder: (context, err, _) => err == null
                           ? const SizedBox.shrink()
                           : Text(
-                              'Last auto-backup failed: $err',
+                              posStrings.lastAutoBackupFailed((err).toString()),
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: tt.bodySmall?.copyWith(color: cs.error),
@@ -742,7 +748,7 @@ class _LocalSnapshotsSheet extends ConsumerWidget {
       );
     }
     if (sample) {
-      return const AppEmptyState(
+      return AppEmptyState(
         shrinkWrap: true,
         icon: Icons.history_toggle_off_rounded,
         title: kEmptyDeviceBackupsSampleTitle,
@@ -780,9 +786,9 @@ class _LocalSnapshotsSheet extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
             child: Row(
               children: [
-                Text('Device backups', style: tt.titleMedium),
+                Text(posStrings.deviceBackups, style: tt.titleMedium),
                 const Spacer(),
-                Text('${files.length} on device',
+                Text(posStrings.onDevice((files.length).toString()),
                     style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
               ],
             ),

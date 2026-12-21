@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -123,7 +124,8 @@ class _HeldTicketsBarState extends ConsumerState<HeldTicketsBar>
                         size: 18, color: cs.secondary),
                     const SizedBox(width: 8),
                     Text(
-                      '$count held ${count == 1 ? 'ticket' : 'tickets'}',
+                      posStrings.held((count).toString(),
+                          (count == 1 ? 'ticket' : 'tickets').toString()),
                       style: tt.labelMedium?.copyWith(
                         color: cs.secondary,
                         fontWeight: FontWeight.w700,
@@ -131,7 +133,7 @@ class _HeldTicketsBarState extends ConsumerState<HeldTicketsBar>
                     ),
                     const Spacer(),
                     Text(
-                      'Tap to resume →',
+                      posStrings.tapToResume,
                       style: tt.labelSmall?.copyWith(
                         color: cs.secondary.withValues(alpha: 0.7),
                       ),
@@ -200,14 +202,14 @@ class _HeldTicketsSheetState extends ConsumerState<_HeldTicketsSheet>
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-          child: Text('Held Tickets',
+          child: Text(posStrings.heldTickets428,
               style: Theme.of(context).textTheme.titleLarge),
         ),
         TabBar(
           controller: _tabCtrl,
           tabs: [
-            Tab(text: 'Active (${active.length})'),
-            Tab(text: 'Archived (${archived.length})'),
+            Tab(text: posStrings.active((active.length).toString())),
+            Tab(text: posStrings.archived((archived.length).toString())),
           ],
         ),
         Expanded(
@@ -228,7 +230,7 @@ class _HeldTicketsSheetState extends ConsumerState<_HeldTicketsSheet>
   Widget _buildActiveList(BuildContext ctx, List<HeldOrder> active,
       ColorScheme cs, DateFormat dateFmt) {
     if (active.isEmpty) {
-      return const AppEmptyState(
+      return AppEmptyState(
         icon: Icons.pause_circle_outline_rounded,
         title: kEmptyHeldTitle,
         subtitle: kEmptyHeldBody,
@@ -242,7 +244,7 @@ class _HeldTicketsSheetState extends ConsumerState<_HeldTicketsSheet>
         if (i == active.length) {
           return ListTile(
             leading: Icon(Icons.archive_rounded, color: cs.onSurfaceVariant),
-            title: Text('Archive all tickets',
+            title: Text(posStrings.archiveAllTickets,
                 style: TextStyle(color: cs.onSurfaceVariant)),
             onTap: () {
               ref.read(heldOrdersProvider.notifier).archiveAll();
@@ -265,12 +267,12 @@ class _HeldTicketsSheetState extends ConsumerState<_HeldTicketsSheet>
             children: [
               IconButton(
                 icon: Icon(Icons.edit_outlined, color: cs.onSurfaceVariant),
-                tooltip: 'Rename ticket',
+                tooltip: posStrings.renameTicket,
                 onPressed: () => _rename(ctx, ticket),
               ),
               IconButton(
                 icon: Icon(Icons.archive_outlined, color: cs.onSurfaceVariant),
-                tooltip: 'Archive',
+                tooltip: posStrings.archive,
                 onPressed: () =>
                     ref.read(heldOrdersProvider.notifier).archive(ticket.id),
               ),
@@ -287,7 +289,7 @@ class _HeldTicketsSheetState extends ConsumerState<_HeldTicketsSheet>
   Widget _buildArchivedList(BuildContext ctx, List<HeldOrder> archived,
       ColorScheme cs, DateFormat dateFmt) {
     if (archived.isEmpty) {
-      return const AppEmptyState(
+      return AppEmptyState(
         icon: Icons.archive_outlined,
         title: kEmptyArchivedTitle,
         subtitle: kEmptyArchivedBody,
@@ -301,20 +303,23 @@ class _HeldTicketsSheetState extends ConsumerState<_HeldTicketsSheet>
         if (i == archived.length) {
           return ListTile(
             leading: Icon(Icons.delete_sweep_rounded, color: cs.error),
-            title:
-                Text('Delete all archived', style: TextStyle(color: cs.error)),
+            title: Text(posStrings.deleteAllArchived,
+                style: TextStyle(color: cs.error)),
             onTap: () async {
               final confirm = await showDialog<bool>(
                 context: ctx,
                 builder: (dCtx) => AppDialog(
-                  title: const Text('Delete all archived?'),
+                  title: Text(posStrings.deleteAllArchived435),
                   content: Text(
-                    'This will permanently delete ${archived.length} archived ${archived.length == 1 ? 'ticket' : 'tickets'}.',
+                    posStrings.thisWillPermanentlyDeleteArchived(
+                        (archived.length).toString(),
+                        (archived.length == 1 ? 'ticket' : 'tickets')
+                            .toString()),
                   ),
                   actions: [
                     TextButton(
                       onPressed: () => Navigator.pop(dCtx, false),
-                      child: const Text('Cancel'),
+                      child: Text(posStrings.cancel),
                     ),
                     FilledButton(
                       style: FilledButton.styleFrom(
@@ -322,7 +327,7 @@ class _HeldTicketsSheetState extends ConsumerState<_HeldTicketsSheet>
                         foregroundColor: cs.onError,
                       ),
                       onPressed: () => Navigator.pop(dCtx, true),
-                      child: const Text('Delete all'),
+                      child: Text(posStrings.deleteAll),
                     ),
                   ],
                 ),
@@ -349,26 +354,27 @@ class _HeldTicketsSheetState extends ConsumerState<_HeldTicketsSheet>
             children: [
               IconButton(
                 icon: Icon(Icons.unarchive_outlined, color: cs.primary),
-                tooltip: 'Restore',
+                tooltip: posStrings.restore,
                 onPressed: () =>
                     ref.read(heldOrdersProvider.notifier).unarchive(ticket.id),
               ),
               IconButton(
                 icon: Icon(Icons.delete_outline_rounded, color: cs.error),
-                tooltip: 'Delete',
+                tooltip: posStrings.delete439,
                 onPressed: () async {
                   final confirm = await showDialog<bool>(
                     context: ctx,
                     builder: (dCtx) => AppDialog(
-                      title: const Text('Delete this ticket?'),
+                      title: Text(posStrings.deleteThisTicket),
                       content: Text(
-                        '${ticket.label} (${ticket.ticketNumber}) will be '
-                        'permanently deleted. This cannot be undone.',
+                        posStrings.willBePermanentlyDeletedThisCannotBe(
+                            (ticket.label).toString(),
+                            (ticket.ticketNumber).toString()),
                       ),
                       actions: [
                         TextButton(
                           onPressed: () => Navigator.pop(dCtx, false),
-                          child: const Text('Cancel'),
+                          child: Text(posStrings.cancel),
                         ),
                         FilledButton(
                           style: FilledButton.styleFrom(
@@ -376,7 +382,7 @@ class _HeldTicketsSheetState extends ConsumerState<_HeldTicketsSheet>
                             foregroundColor: cs.onError,
                           ),
                           onPressed: () => Navigator.pop(dCtx, true),
-                          child: const Text('Delete'),
+                          child: Text(posStrings.delete439),
                         ),
                       ],
                     ),
@@ -398,8 +404,8 @@ class _HeldTicketsSheetState extends ConsumerState<_HeldTicketsSheet>
     final notifier = ref.read(heldOrdersProvider.notifier);
     final name = await showTicketNameDialog(
       context,
-      title: 'Rename ticket',
-      confirmLabel: 'Save',
+      title: posStrings.renameTicket,
+      confirmLabel: posStrings.save,
       suggestion: HeldOrdersNotifier.autoLabelOf(ticket),
       initial: ticket.label,
     );
@@ -420,21 +426,20 @@ class _HeldTicketsSheetState extends ConsumerState<_HeldTicketsSheet>
       showDialog<_ResumeAction>(
         context: context,
         builder: (ctx) => AppDialog(
-          title: const Text('Save current cart?'),
-          content: const Text(
-              'You have items in your cart. Save them as a ticket or discard before resuming.'),
+          title: Text(posStrings.saveCurrentCart),
+          content: Text(posStrings.youHaveItemsInYourCartSave),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, _ResumeAction.cancel),
-              child: const Text('Cancel'),
+              child: Text(posStrings.cancel),
             ),
             TextButton(
               onPressed: () => Navigator.pop(ctx, _ResumeAction.discard),
-              child: const Text('Discard'),
+              child: Text(posStrings.discard),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, _ResumeAction.save),
-              child: const Text('Save & Resume'),
+              child: Text(posStrings.saveResume),
             ),
           ],
         ),
@@ -486,7 +491,7 @@ class _HeldTicketsSheetState extends ConsumerState<_HeldTicketsSheet>
         content: const Text(kTicketEmptyMessage),
         duration: const Duration(seconds: 8),
         action: SnackBarAction(
-          label: 'Delete ticket',
+          label: posStrings.deleteTicket,
           onPressed: () => notifier.delete(held.id),
         ),
       ));
@@ -528,7 +533,7 @@ class _HeldTicketsSheetState extends ConsumerState<_HeldTicketsSheet>
 }
 
 /// A held ticket's detail when none of its items exist any more.
-const kHeldTicketEmptyLabel = 'No items left';
+final kHeldTicketEmptyLabel = posStrings.noItemsLeft;
 
 /// A ticket's detail line, led by its table's name when it has one, so a
 /// custom ticket name never hides the table. The amount is the total the
@@ -549,7 +554,8 @@ class _TicketSubtitle extends ConsumerWidget {
     } else {
       final fmt = ref.watch(currencyFormatterProvider);
       final total = ref.watch(heldTicketTotalProvider(ticket));
-      text = '${checked.itemCount} items · ${fmt.format(total)} · $when';
+      text = posStrings.items((checked.itemCount).toString(),
+          (fmt.format(total)).toString(), (when).toString());
     }
     final id = ticket.tableId;
     // The table list is read only for a ticket that has a table.

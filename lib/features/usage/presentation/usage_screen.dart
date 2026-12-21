@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -82,9 +83,9 @@ class _UsageScreenState extends ConsumerState<UsageScreen> {
         r = await send();
       } catch (_) {/* e.g. the share sheet failed: same as nothing opened */}
       if (r == UsageSendResult.sharedAsFile) {
-        messenger.showSnackBar(const SnackBar(
+        messenger.showSnackBar(SnackBar(
           content: Text(kUsageSharedAsFileHint),
-          duration: Duration(seconds: 8),
+          duration: const Duration(seconds: 8),
         ));
       }
       if (r == UsageSendResult.noApp) {
@@ -105,16 +106,15 @@ class _UsageScreenState extends ConsumerState<UsageScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AppDialog(
-        title: const Text('Reset usage counts?'),
-        content: const Text(
-            'This deletes every count on this device. It cannot be undone.'),
+        title: Text(posStrings.resetUsageCounts),
+        content: Text(posStrings.thisDeletesEveryCountOnThisDevice),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancel')),
+              child: Text(posStrings.cancel)),
           FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Reset')),
+              child: Text(posStrings.reset)),
         ],
       ),
     );
@@ -141,7 +141,7 @@ class _UsageScreenState extends ConsumerState<UsageScreen> {
         );
 
     return Scaffold(
-      appBar: AppBar(title: const Text(kUsageScreenTitle)),
+      appBar: AppBar(title: Text(kUsageScreenTitle)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -165,7 +165,7 @@ class _UsageScreenState extends ConsumerState<UsageScreen> {
                 ),
             ],
           ),
-          header('Your message'),
+          header(posStrings.yourMessage),
           TextField(
             key: const ValueKey('feedback-message'),
             controller: _message,
@@ -173,12 +173,12 @@ class _UsageScreenState extends ConsumerState<UsageScreen> {
             maxLengthEnforcement: MaxLengthEnforcement.enforced,
             minLines: 3,
             maxLines: 6,
-            decoration: const InputDecoration(
-              hintText: "What's missing, or what would you change?",
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              hintText: posStrings.whatSMissingOrWhatWouldYou,
+              border: const OutlineInputBorder(),
             ),
           ),
-          header('Usage details to include'),
+          header(posStrings.usageDetailsToInclude),
           for (final a in FeatureArea.values)
             CheckboxListTile(
               key: ValueKey('tick-${a.name}'),
@@ -187,7 +187,7 @@ class _UsageScreenState extends ConsumerState<UsageScreen> {
               value: _selection.tickedAreas.contains(a),
               onChanged: (_) =>
                   setState(() => _selection = _selection.toggleArea(a)),
-              title: Text('${a.label} usage counts'),
+              title: Text(posStrings.usageCounts((a.label).toString())),
             ),
           CheckboxListTile(
             key: const ValueKey('tick-app-info'),
@@ -196,7 +196,7 @@ class _UsageScreenState extends ConsumerState<UsageScreen> {
             value: _selection.appInfo,
             onChanged: (v) =>
                 setState(() => _selection = _selection.withAppInfo(v ?? false)),
-            title: const Text('App version, platform, OS, locale, currency'),
+            title: Text(posStrings.appVersionPlatformOsLocaleCurrency),
           ),
           CheckboxListTile(
             key: const ValueKey('tick-shop-size'),
@@ -205,8 +205,7 @@ class _UsageScreenState extends ConsumerState<UsageScreen> {
             value: _selection.shopSize,
             onChanged: (v) => setState(
                 () => _selection = _selection.withShopSize(v ?? false)),
-            title: const Text(
-                'Shop size ranges (products, orders in last 7 days, customers)'),
+            title: Text(posStrings.shopSizeRangesProductsOrdersInLast),
           ),
           // Only when setup stored a business type; unticked by default.
           if (_businessType != null)
@@ -217,7 +216,7 @@ class _UsageScreenState extends ConsumerState<UsageScreen> {
               value: _selection.businessType,
               onChanged: (v) => setState(
                   () => _selection = _selection.withBusinessType(v ?? false)),
-              title: const Text('Business type'),
+              title: Text(posStrings.businessType),
             ),
           header(kUsagePreviewHeading),
           Container(
@@ -243,7 +242,7 @@ class _UsageScreenState extends ConsumerState<UsageScreen> {
                       minimumSize: const Size.fromHeight(56)),
                   key: const ValueKey('send-whatsapp'),
                   icon: const Icon(Icons.chat_rounded),
-                  label: const Text('Chat on WhatsApp'),
+                  label: Text(posStrings.chatOnWhatsapp),
                   onPressed: !canSend
                       ? null
                       : () {
@@ -266,7 +265,7 @@ class _UsageScreenState extends ConsumerState<UsageScreen> {
                 child: TextButton.icon(
                   key: const ValueKey('send-email'),
                   icon: const Icon(Icons.email_outlined),
-                  label: const Text('Or send by email'),
+                  label: Text(posStrings.orSendByEmail),
                   onPressed: !canSend
                       ? null
                       : () => _send(
@@ -279,10 +278,9 @@ class _UsageScreenState extends ConsumerState<UsageScreen> {
               ),
             ],
           ),
-          header('Usage summary'),
+          header(posStrings.usageSummary),
           Text(
-            'Counts stay on this device and in your backups unless you choose to send '
-            'them.',
+            posStrings.countsStayOnThisDeviceAndIn,
             style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
           ),
           Text(
@@ -293,7 +291,7 @@ class _UsageScreenState extends ConsumerState<UsageScreen> {
           SwitchListTile(
             key: const ValueKey('stop-counting'),
             contentPadding: EdgeInsets.zero,
-            title: const Text('Stop counting'),
+            title: Text(posStrings.stopCounting),
             // The same flag as Usage counting in Features.
             value: !countingOn,
             onChanged: (stop) => ref
@@ -324,7 +322,7 @@ class _UsageScreenState extends ConsumerState<UsageScreen> {
               child: OutlinedButton.icon(
                 key: const ValueKey('reset-usage'),
                 icon: const Icon(Icons.restart_alt_rounded),
-                label: const Text('Reset counts'),
+                label: Text(posStrings.resetCounts),
                 onPressed: _counter.isLoaded ? _confirmReset : null,
               ),
             ),

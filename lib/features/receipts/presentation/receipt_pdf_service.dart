@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'dart:typed_data';
 import 'dart:ui' show Rect;
 
@@ -34,10 +35,23 @@ Future<pw.Document> buildReceiptPdf(
 
   // Styles
   final baseStyle = pw.TextStyle(fontSize: 10, font: font);
-  final boldStyle = pw.TextStyle(fontSize: 10, font: fontBold, fontWeight: pw.FontWeight.bold, fontFallback: boldFallback);
-  final headerStyle = pw.TextStyle(fontSize: 11, font: fontBold, fontWeight: pw.FontWeight.bold, fontFallback: boldFallback);
-  final smallStyle = pw.TextStyle(fontSize: 9, font: font, color: PdfColors.grey600);
-  final titleStyle = pw.TextStyle(fontSize: 14, font: fontBold, fontWeight: pw.FontWeight.bold, fontFallback: boldFallback);
+  final boldStyle = pw.TextStyle(
+      fontSize: 10,
+      font: fontBold,
+      fontWeight: pw.FontWeight.bold,
+      fontFallback: boldFallback);
+  final headerStyle = pw.TextStyle(
+      fontSize: 11,
+      font: fontBold,
+      fontWeight: pw.FontWeight.bold,
+      fontFallback: boldFallback);
+  final smallStyle =
+      pw.TextStyle(fontSize: 9, font: font, color: PdfColors.grey600);
+  final titleStyle = pw.TextStyle(
+      fontSize: 14,
+      font: fontBold,
+      fontWeight: pw.FontWeight.bold,
+      fontFallback: boldFallback);
 
   final order = data.order;
   final customerName = receiptCustomerName(order, data.customer);
@@ -71,7 +85,7 @@ Future<pw.Document> buildReceiptPdf(
           divider(),
           if (order.printCount > 0) ...[
             pw.Center(
-              child: pw.Text('*** COPY OF ORIGINAL ***', style: boldStyle),
+              child: pw.Text(posStrings.copyOfOriginal, style: boldStyle),
             ),
             divider(),
           ],
@@ -83,24 +97,26 @@ Future<pw.Document> buildReceiptPdf(
                   child: customerName == null
                       ? pw.SizedBox()
                       : pw.Text(customerName, style: baseStyle)),
-              pw.Text('Paid Bill No.: ${order.displayNo}', style: baseStyle),
+              pw.Text(posStrings.paidBillNo((order.displayNo).toString()),
+                  style: baseStyle),
             ],
           ),
           if (data.table != null)
             pw.Padding(
               padding: const pw.EdgeInsets.only(top: 2),
-              child: pw.Text('Table: ${data.table!.name}', style: baseStyle),
+              child: pw.Text(posStrings.table((data.table!.name).toString()),
+                  style: baseStyle),
             ),
           divider(),
 
           // ── Items header ────────────────────────────────────────────────
-          pw.Text('Items Ordered', style: headerStyle),
+          pw.Text(posStrings.itemsOrdered, style: headerStyle),
           pw.SizedBox(height: 4),
           pw.Row(
             children: [
               pw.Expanded(
                 flex: 5,
-                child: pw.Text('Name',
+                child: pw.Text(posStrings.name,
                     style: pw.TextStyle(
                         fontSize: 9,
                         font: fontBold,
@@ -108,9 +124,11 @@ Future<pw.Document> buildReceiptPdf(
                         fontFallback: boldFallback,
                         decoration: pw.TextDecoration.underline)),
               ),
-              _headerCell('Qty', fontBold, boldFallback),
-              _headerCell('Rate ($symbolLabel)', fontBold, boldFallback),
-              _headerCell('Amt ($symbolLabel)', fontBold, boldFallback),
+              _headerCell(posStrings.qty, fontBold, boldFallback),
+              _headerCell(posStrings.rate((symbolLabel).toString()), fontBold,
+                  boldFallback),
+              _headerCell(posStrings.amt((symbolLabel).toString()), fontBold,
+                  boldFallback),
             ],
           ),
           pw.SizedBox(height: 2),
@@ -136,7 +154,7 @@ Future<pw.Document> buildReceiptPdf(
           // ── Subtotals ───────────────────────────────────────────────────
           billRow('Total', fmt.format(order.subtotal)),
           if (order.showsDiscount)
-            billRow('Discount', fmt.format(order.discountTotal)),
+            billRow(posStrings.discount161, fmt.format(order.discountTotal)),
           ...data.taxes.map((t) => billRow(
                 taxLineLabel(t),
                 fmt.format(t.taxAmount),
@@ -148,19 +166,19 @@ Future<pw.Document> buildReceiptPdf(
             ),
           if (order.hasTip) billRow('Tip', fmt.format(order.tipAmount)),
           divider(),
-          billRow(order.totalRowLabel('Grand Total'),
+          billRow(order.totalRowLabel(posStrings.grandTotal),
               fmt.format(order.paidTotal),
               bold: true),
           divider(),
 
           // ── Payment info ────────────────────────────────────────────────
-          pw.Text('Payment', style: headerStyle),
+          pw.Text(posStrings.payment, style: headerStyle),
           pw.SizedBox(height: 4),
           pw.Row(
             children: [
               pw.Expanded(
                 child: pw.Text(
-                  'Payment Mode: ${order.paymentLabel}',
+                  posStrings.paymentMode((order.paymentLabel).toString()),
                   style: baseStyle,
                 ),
               ),
@@ -169,8 +187,9 @@ Future<pw.Document> buildReceiptPdf(
           ),
           if (order.tenderedAmount != null) ...[
             pw.SizedBox(height: 2),
-            billRow('Cash Tendered', fmt.format(order.tenderedAmount!)),
-            billRow('Change', fmt.format(order.changeAmount ?? 0)),
+            billRow(
+                posStrings.cashTendered1061, fmt.format(order.tenderedAmount!)),
+            billRow(posStrings.change, fmt.format(order.changeAmount ?? 0)),
           ],
           divider(),
 
@@ -193,7 +212,7 @@ Future<pw.Document> buildReceiptPdf(
 
           pw.Center(
             child: pw.Text(
-              'Thank you for your purchase!',
+              posStrings.thankYouForYourPurchase,
               style: pw.TextStyle(
                   fontSize: 9,
                   font: fontItalic,

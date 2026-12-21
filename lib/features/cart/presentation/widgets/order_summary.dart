@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pos_app/core/providers/hive_provider.dart';
@@ -53,8 +54,11 @@ class OrderSummary extends ConsumerWidget {
             _TappableRow(
               key: const ValueKey('summary-discount'),
               label: summary.orderDiscount > 0
-                  ? 'Discount${session.orderDiscountIsPercent ? ' (${formatPercent(session.orderDiscount)})' : ''}'
-                  : '+ Add Discount',
+                  ? posStrings.discount449((session.orderDiscountIsPercent
+                          ? ' (${formatPercent(session.orderDiscount)})'
+                          : '')
+                      .toString())
+                  : posStrings.addDiscount,
               value: summary.orderDiscount > 0
                   ? '− ${fmt.format(summary.orderDiscount)}'
                   : null,
@@ -76,8 +80,8 @@ class OrderSummary extends ConsumerWidget {
             final (index, line) = entry;
             final removable = selectedIds.contains(line.taxRateId);
             final label = '${line.name} (${formatRatePercent(line.rate)}'
-                '${line.isInclusive ? ', incl.' : ''}'
-                '${line.isCompound ? ', on top' : ''})';
+                '${line.isInclusive ? posStrings.incl : ''}'
+                '${line.isCompound ? posStrings.onTop : ''})';
             return Padding(
               padding: const EdgeInsets.only(bottom: 4),
               child: Row(
@@ -150,7 +154,9 @@ class OrderSummary extends ConsumerWidget {
           if (taxes)
             _TappableRow(
               key: const ValueKey('summary-tax'),
-              label: summary.taxLines.isEmpty ? '+ Add Tax' : 'Change Taxes',
+              label: summary.taxLines.isEmpty
+                  ? posStrings.addTax
+                  : posStrings.changeTaxes,
               value: null,
               addColor: cs.primary,
               tt: tt,
@@ -228,13 +234,13 @@ class _TaxPickerSheetState extends ConsumerState<_TaxPickerSheet> {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
-          child: Text('Taxes for this sale', style: tt.titleMedium),
+          child: Text(posStrings.taxesForThisSale, style: tt.titleMedium),
         ),
         if (someOwn)
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
             child: Text(
-              'Products with their own tax rates keep them.',
+              posStrings.productsWithTheirOwnTaxRatesKeep,
               style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
             ),
           ),
@@ -251,11 +257,10 @@ class _TaxPickerSheetState extends ConsumerState<_TaxPickerSheet> {
                   ? Center(
                       child: Padding(
                         padding: const EdgeInsets.all(24),
-                        child: Text("Couldn't load tax rates",
+                        child: Text(posStrings.couldnTLoadTaxRates,
                             key: const ValueKey('cart-tax-error'),
                             textAlign: TextAlign.center,
-                            style: tt.bodyMedium
-                                ?.copyWith(color: cs.error)),
+                            style: tt.bodyMedium?.copyWith(color: cs.error)),
                       ),
                     )
                   : const Center(child: CircularProgressIndicator()))
@@ -301,7 +306,8 @@ class _TaxPickerSheetState extends ConsumerState<_TaxPickerSheet> {
                             if (v) {
                               final next = [
                                 for (final r in allRates)
-                                  if (selectedIds.contains(r.id) || r.id == rate.id)
+                                  if (selectedIds.contains(r.id) ||
+                                      r.id == rate.id)
                                     r,
                               ];
                               final problem = taxMixProblem(next);
@@ -326,7 +332,7 @@ class _TaxPickerSheetState extends ConsumerState<_TaxPickerSheet> {
             width: double.infinity,
             child: FilledButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Done'),
+              child: Text(posStrings.done),
             ),
           ),
         ),

@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -20,10 +21,11 @@ class InvoiceSection extends ConsumerWidget {
       child: Column(children: [
         ListTile(
           leading: const Icon(Icons.receipt_long_rounded),
-          title: const Text('Invoice Prefix'),
+          title: Text(posStrings.invoicePrefix),
           subtitle: Text(invoicePrefix.isEmpty
-              ? 'None — bills numbered #1, #2, …'
-              : '$invoicePrefix — bills numbered $invoicePrefix-1, $invoicePrefix-2, …'),
+              ? posStrings.noneBillsNumbered
+              : posStrings.billsNumbered((invoicePrefix).toString(),
+                  (invoicePrefix).toString(), (invoicePrefix).toString())),
           trailing: const Icon(Icons.chevron_right_rounded),
           onTap: () => _editInvoicePrefix(context, ref, invoicePrefix),
         ),
@@ -39,7 +41,7 @@ class InvoiceSection extends ConsumerWidget {
       builder: (ctx) => StatefulBuilder(builder: (ctx, setState) {
         final error = invoicePrefixError(ctrl.text);
         return AppDialog(
-          title: const Text('Invoice prefix'),
+          title: Text(posStrings.invoicePrefix1209),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -48,8 +50,8 @@ class InvoiceSection extends ConsumerWidget {
                 autofocus: true,
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
-                  labelText: 'Prefix',
-                  hintText: 'e.g. 2082/83',
+                  labelText: posStrings.prefix,
+                  hintText: posStrings.posEG1211,
                   border: const OutlineInputBorder(),
                   errorText: error,
                 ),
@@ -58,15 +60,15 @@ class InvoiceSection extends ConsumerWidget {
                 const SizedBox(height: 12),
                 Text(
                   kReservedPrefixHint,
-                  style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(ctx).colorScheme.error),
+                  style: Theme.of(ctx)
+                      .textTheme
+                      .bodySmall
+                      ?.copyWith(color: Theme.of(ctx).colorScheme.error),
                 ),
               ],
               const SizedBox(height: 12),
               Text(
-                'Bills are numbered without gaps inside a prefix. Setting a new '
-                'prefix (e.g. at fiscal-year start) restarts numbering at 1; '
-                'existing bills keep their numbers.',
+                posStrings.billsAreNumberedWithoutGapsInsideA,
                 style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
                     color: Theme.of(ctx).colorScheme.onSurfaceVariant),
               ),
@@ -75,13 +77,13 @@ class InvoiceSection extends ConsumerWidget {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Cancel'),
+              child: Text(posStrings.cancel),
             ),
             FilledButton(
               onPressed: error == null
                   ? () => Navigator.pop(ctx, ctrl.text.trim())
                   : null,
-              child: const Text('Save'),
+              child: Text(posStrings.save),
             ),
           ],
         );

@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:pos_app/core/providers/feature_flags.dart';
 import 'package:pos_app/features/guides/guide.dart';
 
@@ -48,22 +49,21 @@ const kTargetConfirmClose = 'close-day-confirm';
 const kTargetClearFilter = 'pos-clear-filter';
 
 /// The line while a search or filter hides every product the step needs.
-const kGuideClearFilterLine = 'No products match. Tap Clear to show them all.';
+final kGuideClearFilterLine = posStrings.noProductsMatchTapClearToShow;
 
 /// A search or filter on the sales screen that shows no product.
-const _clearFilter =
+final _clearFilter =
     GuideDetour(target: kTargetClearFilter, text: kGuideClearFilterLine);
 
 // ── Make your first sale ─────────────────────────────────────────────────────
 
-const kFirstSaleTitle = 'Make your first sale';
-const kFirstSaleDescription =
-    'Sell one item in the sample shop, from tap to receipt.';
-const kFirstSaleStepProduct = 'Tap a product to add it to the sale.';
-const kFirstSaleStepCart = 'Tap the cart button to see the sale.';
-const kFirstSaleStepCheckout = 'Tap Checkout to take payment.';
-const kFirstSaleStepConfirm = 'Cash is chosen for you. Tap Confirm & Charge.';
-const kFirstSaleDone = 'Done. You made a sale and this is its receipt.';
+final kFirstSaleTitle = posStrings.makeYourFirstSale;
+final kFirstSaleDescription = posStrings.sellOneItemInTheSampleShop;
+final kFirstSaleStepProduct = posStrings.tapAProductToAddItTo;
+final kFirstSaleStepCart = posStrings.tapTheCartButtonToSeeThe;
+final kFirstSaleStepCheckout = posStrings.tapCheckoutToTakePayment;
+final kFirstSaleStepConfirm = posStrings.cashIsChosenForYouTapConfirm;
+final kFirstSaleDone = posStrings.doneYouMadeASaleAndThis;
 
 bool _onReceipt(GuideWorld w, GuideWorld _) => w.under('/receipt/');
 
@@ -83,7 +83,7 @@ final kFirstSaleGuide = Guide(
       route: '/pos',
       targets: const [kTargetFirstProduct],
       text: kFirstSaleStepProduct,
-      detours: const [_clearFilter],
+      detours: [_clearFilter],
       // Payment only opens on a full cart; once paid, the cart is empty.
       isDone: (w, _) => w.cartItems > 0 || w.at('/payment'),
     ),
@@ -99,9 +99,9 @@ final kFirstSaleGuide = Guide(
       text: kFirstSaleStepCheckout,
       isDone: (w, _) => w.at('/payment'),
     ),
-    const GuideStep(
+    GuideStep(
       route: '/payment',
-      targets: [kTargetConfirmCharge],
+      targets: const [kTargetConfirmCharge],
       text: kFirstSaleStepConfirm,
       isDone: _onReceipt,
     ),
@@ -110,11 +110,11 @@ final kFirstSaleGuide = Guide(
 
 // ── Add a product ────────────────────────────────────────────────────────────
 
-const kAddProductTitle = 'Add a product';
-const kAddProductDescription = 'Add a product of your own, ready to sell.';
-const kAddProductStepOpen = 'Tap Add product.';
-const kAddProductStepSave = 'Type a name and a price, then tap Add product.';
-const kAddProductDone = 'Done. Your product is saved and ready to sell.';
+final kAddProductTitle = posStrings.addAProduct;
+final kAddProductDescription = posStrings.addAProductOfYourOwnReady;
+final kAddProductStepOpen = posStrings.tapAddProduct;
+final kAddProductStepSave = posStrings.typeANameAndAPriceThen;
+final kAddProductDone = posStrings.doneYourProductIsSavedAndReady;
 
 bool _productAdded(GuideWorld w, GuideWorld start) =>
     w.products > start.products;
@@ -137,9 +137,9 @@ final kAddProductGuide = Guide(
       text: kAddProductStepOpen,
       isDone: (w, _) => w.at('/products/add'),
     ),
-    const GuideStep(
+    GuideStep(
       route: '/products/add',
-      targets: [kTargetSaveProduct],
+      targets: const [kTargetSaveProduct],
       text: kAddProductStepSave,
       isDone: _productAdded,
     ),
@@ -148,14 +148,12 @@ final kAddProductGuide = Guide(
 
 // ── Hold and reopen a ticket ─────────────────────────────────────────────────
 
-const kHoldTicketTitle = 'Hold and reopen a ticket';
-const kHoldTicketDescription =
-    'Park a sale as a ticket, then bring it back, in the sample shop.';
-const kHoldTicketStepProduct = 'Tap a product to start a sale.';
-const kHoldTicketStepSave = 'Tap Save to hold this sale as a ticket.';
-const kHoldTicketStepResume =
-    'Tap the held tickets bar, then your ticket, to bring it back.';
-const kHoldTicketDone = 'Done. Your ticket is back in the cart.';
+final kHoldTicketTitle = posStrings.holdAndReopenATicket;
+final kHoldTicketDescription = posStrings.parkASaleAsATicketThen;
+final kHoldTicketStepProduct = posStrings.tapAProductToStartASale;
+final kHoldTicketStepSave = posStrings.tapSaveToHoldThisSaleAs;
+final kHoldTicketStepResume = posStrings.tapTheHeldTicketsBarThenYour;
+final kHoldTicketDone = posStrings.doneYourTicketIsBackInThe;
 
 bool _ticketHeld(GuideWorld w, GuideWorld start) =>
     w.heldTickets.difference(start.heldTickets).isNotEmpty ||
@@ -188,18 +186,18 @@ final kHoldTicketGuide = Guide(
       route: '/pos',
       targets: const [kTargetFirstProduct],
       text: kHoldTicketStepProduct,
-      detours: const [_clearFilter],
+      detours: [_clearFilter],
       isDone: (w, s) => w.cartItems > 0 || _ticketHeld(w, s),
     ),
-    const GuideStep(
+    GuideStep(
       route: '/pos',
-      targets: [kTargetHoldTicket],
+      targets: const [kTargetHoldTicket],
       text: kHoldTicketStepSave,
       isDone: _ticketHeld,
     ),
-    const GuideStep(
+    GuideStep(
       route: '/pos',
-      targets: [kTargetHeldBar, kTargetHeldTicket],
+      targets: const [kTargetHeldBar, kTargetHeldTicket],
       text: kHoldTicketStepResume,
       isDone: _ticketResumed,
     ),
@@ -208,13 +206,11 @@ final kHoldTicketGuide = Guide(
 
 // ── Close the day ────────────────────────────────────────────────────────────
 
-const kCloseDayTitle = 'Close the day';
-const kCloseDayDescription =
-    'Open the till, count the cash and close the day, in the sample shop.';
-const kCloseDayStepOpen = 'Enter the opening cash, then tap Open.';
-const kCloseDayStepClose =
-    'Enter the cash you counted, tap Close day, then confirm.';
-const kCloseDayDone = 'Done. The day is closed and its summary is saved.';
+final kCloseDayTitle = posStrings.closeTheDay;
+final kCloseDayDescription = posStrings.openTheTillCountTheCashAnd;
+final kCloseDayStepOpen = posStrings.enterTheOpeningCashThenTapOpen;
+final kCloseDayStepClose = posStrings.enterTheCashYouCountedTapClose;
+final kCloseDayDone = posStrings.doneTheDayIsClosedAndIts;
 
 bool _dayClosed(GuideWorld w, GuideWorld start) =>
     w.daysClosed > start.daysClosed;
@@ -238,9 +234,9 @@ final kCloseDayGuide = Guide(
       text: kCloseDayStepOpen,
       isDone: (w, s) => w.dayOpen || _dayClosed(w, s),
     ),
-    const GuideStep(
+    GuideStep(
       route: _closeDayRoute,
-      targets: [kTargetCloseDay, kTargetConfirmClose],
+      targets: const [kTargetCloseDay, kTargetConfirmClose],
       text: kCloseDayStepClose,
       isDone: _dayClosed,
     ),

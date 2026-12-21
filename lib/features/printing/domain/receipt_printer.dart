@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,7 +11,7 @@ import 'package:pos_app/features/printing/data/thermal_plugin_printer.dart';
 import 'package:pos_app/features/receipts/presentation/receipt_body.dart';
 
 /// Shown wherever Star / Classic printing is unavailable.
-const kStarUnsupportedNote = 'Star printers are not supported on this device.';
+final kStarUnsupportedNote = posStrings.starUnsupported;
 
 /// Whether the classic-Bluetooth drivers ([PrinterDriver.spp] and
 /// [PrinterDriver.star]) can be offered. False on iOS and macOS: Apple only
@@ -162,9 +163,8 @@ final starPrinterProvider = Provider<ReceiptPrinter>((ref) {
 
 /// The driver for an explicit [PrinterDriver] — used by printer setup, which
 /// scans with one driver before anything is saved.
-final printerForDriverProvider =
-    Provider.family<ReceiptPrinter, PrinterDriver>((ref, driver) =>
-        switch (driver) {
+final printerForDriverProvider = Provider.family<ReceiptPrinter, PrinterDriver>(
+    (ref, driver) => switch (driver) {
           PrinterDriver.escPos => ref.watch(escPosPrinterProvider),
           PrinterDriver.spp => ref.watch(sppPrinterProvider),
           PrinterDriver.star => ref.watch(starPrinterProvider),

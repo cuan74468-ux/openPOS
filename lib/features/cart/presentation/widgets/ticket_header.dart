@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -126,7 +127,7 @@ class _CustomerRow extends ConsumerWidget {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                selectedCustomer?.name ?? 'Select customer (optional)',
+                selectedCustomer?.name ?? posStrings.selectCustomerOptional,
                 style: tt.bodyMedium?.copyWith(
                   color: selectedCustomer != null
                       ? cs.onSurface

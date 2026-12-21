@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -64,8 +65,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     if (sample != null && hasData && await _resumeSample(sample)) return;
     if (!mounted) return;
     // A held ticket is data too: the sample shop is not offered over it.
-    setState(() => _mode =
-        hasData || heldTickets ? _SetupMode.wizard : _SetupMode.choose);
+    setState(() =>
+        _mode = hasData || heldTickets ? _SetupMode.wizard : _SetupMode.choose);
   }
 
   /// The sample shop's data is saved but setup is not: save it now.
@@ -248,7 +249,7 @@ class _SetupWizardState extends ConsumerState<SetupWizard> {
       ref.read(onboardingNotifierProvider.notifier).setSaving(false);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Setup failed: $e')),
+          SnackBar(content: Text(posStrings.setupFailed((e).toString()))),
         );
       }
     }
@@ -326,8 +327,8 @@ class _SetupWizardState extends ConsumerState<SetupWizard> {
                           nameController: _taxNameCtrl,
                           rateController: _taxRateCtrl,
                           currencySymbol: state.country?.symbol ?? '\$',
-                          suggestedName: (state.country ?? kUnmatchedCountry)
-                              .taxName,
+                          suggestedName:
+                              (state.country ?? kUnmatchedCountry).taxName,
                           suggestedRate: state.country == null
                               ? null
                               : formatPercentNumber(state.country!.taxRate),

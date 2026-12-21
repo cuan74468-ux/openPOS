@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:pos_app/core/database/app_database.dart' show TaxRate;
 
 /// One line of text when [rates] cannot be charged together, else null.
@@ -14,11 +15,11 @@ String? taxMixProblem(Iterable<TaxRate> rates) {
       .where((r) => !r.isCompound && r.inclusionType != 'inclusive')
       .firstOrNull;
   if (inclusiveOnTop == null || exclusiveSide == null) return null;
-  return "${inclusiveOnTop.name} is in the price and on top of other taxes, "
-      "so it can't go with ${exclusiveSide.name}, which is added to the price.";
+  return posStrings.isInThePriceAndOnTop(
+      (inclusiveOnTop.name).toString(), (exclusiveSide.name).toString());
 }
 
 /// "Exclusive", "Inclusive · on top", … for lists of rates.
 String taxRateKindLabel(TaxRate r) =>
-    '${r.inclusionType == 'inclusive' ? 'Inclusive' : 'Exclusive'}'
-    '${r.isCompound ? ' · on top' : ''}';
+    '${r.inclusionType == 'inclusive' ? posStrings.inclusive : posStrings.exclusive}'
+    '${r.isCompound ? posStrings.onTop1344 : ''}';

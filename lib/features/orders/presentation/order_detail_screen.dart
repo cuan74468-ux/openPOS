@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -53,7 +54,8 @@ String voidHandBackText(String total, String tip) =>
 /// "3 units put back in stock." / "No stock to put back." — what a void or
 /// refund actually restocked, as its transaction found it.
 @visibleForTesting
-String restockedText(RestockResult r, {String none = 'No stock to put back.'}) =>
+String restockedText(RestockResult r,
+        {String none = 'No stock to put back.'}) =>
     !r.any
         ? none
         : '${r.units} ${r.units == 1 ? 'unit' : 'units'} put back in stock.';
@@ -87,7 +89,9 @@ final _orderDetailProvider =
     FutureProvider.family<_DetailData, int>((ref, orderId) async {
   final db = ref.read(databaseProvider);
   final order = await db.ordersDao.getById(orderId);
-  if (order == null) throw Exception('Order #$orderId not found');
+  if (order == null) {
+    throw Exception(posStrings.orderNotFound((orderId).toString()));
+  }
   final items = await db.ordersDao.getItems(orderId);
   final taxes = await db.ordersDao.getTaxBreakdown(orderId);
   final businessName = ref.read(settingsProvider).businessNameOrDefault;
@@ -129,8 +133,8 @@ class OrderDetailScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-            'Order ${detailAsync.valueOrNull?.order.billNo ?? '#$orderId'}'),
+        title: Text(posStrings.order861(
+            (detailAsync.valueOrNull?.order.billNo ?? '#$orderId').toString())),
         actions: [
           // The Builder gives the PDF share the menu button's own rectangle
           // to anchor to (iPad shows the share sheet as a popover).
@@ -148,9 +152,9 @@ class OrderDetailScreen extends ConsumerWidget {
                           // (right for auto-print, confusing for a tapped Print).
                           if (ref.read(printerDeviceAddressProvider) == null) {
                             ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                              content: const Text('No printer set up yet'),
+                              content: Text(posStrings.noPrinterSetUpYet),
                               action: SnackBarAction(
-                                label: 'Set up',
+                                label: posStrings.setUp,
                                 onPressed: () =>
                                     context.push('/settings/printer'),
                               ),
@@ -169,20 +173,20 @@ class OrderDetailScreen extends ConsumerWidget {
                           }
                       }
                     },
-                    itemBuilder: (_) => const [
+                    itemBuilder: (_) => [
                       PopupMenuItem(
                         value: 'pdf',
                         child: ListTile(
-                          leading: Icon(Icons.picture_as_pdf_outlined),
-                          title: Text('Download PDF'),
+                          leading: const Icon(Icons.picture_as_pdf_outlined),
+                          title: Text(posStrings.downloadPdf),
                           contentPadding: EdgeInsets.zero,
                         ),
                       ),
                       PopupMenuItem(
                         value: 'print',
                         child: ListTile(
-                          leading: Icon(Icons.print_outlined),
-                          title: Text('Print'),
+                          leading: const Icon(Icons.print_outlined),
+                          title: Text(posStrings.print),
                           contentPadding: EdgeInsets.zero,
                         ),
                       ),
@@ -194,7 +198,7 @@ class OrderDetailScreen extends ConsumerWidget {
         data: (data) =>
             _DetailBody(data: data, fmt: fmt, orderId: orderId, ref: ref),
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('Error: $e')),
+        error: (e, _) => Center(child: Text(posStrings.error((e).toString()))),
       ),
     );
   }
@@ -257,7 +261,8 @@ class _DetailBody extends StatelessWidget {
                         ),
                         const SizedBox(width: 6),
                         Flexible(
-                          child: Text(order.paymentMethod.toUpperCase(),
+                          child: Text(
+                              paymentText(order.paymentMethod).toUpperCase(),
                               style: tt.labelMedium
                                   ?.copyWith(color: cs.onSurfaceVariant)),
                         ),
@@ -299,7 +304,7 @@ class _DetailBody extends StatelessWidget {
                   Expanded(
                     child: FilledButton.icon(
                       icon: const Icon(Icons.block_rounded),
-                      label: const Text('Void'),
+                      label: Text(posStrings.posVoid),
                       style: FilledButton.styleFrom(
                           backgroundColor: cs.error,
                           foregroundColor: cs.onError),
@@ -321,8 +326,8 @@ class _DetailBody extends StatelessWidget {
     final trackStock = ref.read(featureOnProvider(Feature.stockTracking));
     // The tip still with the shop goes back with the sale.
     final handBack = data.tipLeft > 0
-        ? voidHandBackText(
-            fmt.format(data.refundable + data.tipLeft), fmt.format(data.tipLeft))
+        ? voidHandBackText(fmt.format(data.refundable + data.tipLeft),
+            fmt.format(data.tipLeft))
         : null;
     final text = voidDialogText(
       // Only when something is owed back to the shelf.
@@ -333,7 +338,7 @@ class _DetailBody extends StatelessWidget {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AppDialog(
-        title: const Text('Void transaction?'),
+        title: Text(posStrings.voidTransaction),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -342,9 +347,9 @@ class _DetailBody extends StatelessWidget {
             const SizedBox(height: 16),
             TextField(
               controller: reasonCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Reason (optional)',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: posStrings.reasonOptional,
+                border: const OutlineInputBorder(),
               ),
             ),
           ],
@@ -352,13 +357,13 @@ class _DetailBody extends StatelessWidget {
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancel')),
+              child: Text(posStrings.cancel)),
           FilledButton(
             style: FilledButton.styleFrom(
                 backgroundColor: Theme.of(ctx).colorScheme.error,
                 foregroundColor: Theme.of(ctx).colorScheme.onError),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Void'),
+            child: Text(posStrings.posVoid),
           ),
         ],
       ),
@@ -379,7 +384,7 @@ class _DetailBody extends StatelessWidget {
         reason: reason.isEmpty ? '(no reason given)' : reason,
         trackStock: trackStock,
       ),
-      failurePrefix: 'Void failed',
+      failurePrefix: posStrings.voidFailed,
     );
     if (restocked == null) return;
     usage.record(UsageEvent.orderVoided);
@@ -388,9 +393,9 @@ class _DetailBody extends StatelessWidget {
       ref.invalidate(_orderDetailProvider(orderId));
       // What the transaction did, not what the dialog expected.
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text('Order voided. '
-              '${handBack != null ? '$handBack ' : ''}'
-              '${restockedText(restocked)}')));
+          content: Text(posStrings.orderVoided(
+              (handBack != null ? '$handBack ' : '').toString(),
+              (restockedText(restocked)).toString()))));
       Navigator.pop(context);
     }
   }
@@ -455,9 +460,9 @@ class _DetailBody extends StatelessWidget {
                     ],
                     onChanged: (_) => setState(() {
                       if (!restockTouched) {
-                        restock = (double.tryParse(amountCtrl.text.trim()) ??
-                                0) >=
-                            refundable - 0.005;
+                        restock =
+                            (double.tryParse(amountCtrl.text.trim()) ?? 0) >=
+                                refundable - 0.005;
                       }
                     }),
                     decoration: InputDecoration(
@@ -472,9 +477,9 @@ class _DetailBody extends StatelessWidget {
                 const SizedBox(height: 12),
                 TextField(
                   controller: reasonCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Reason (optional)',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: posStrings.reasonOptional,
+                    border: const OutlineInputBorder(),
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -500,7 +505,8 @@ class _DetailBody extends StatelessWidget {
                   SwitchListTile(
                     key: const ValueKey('refund-restock'),
                     title: const Text('Restock items'),
-                    subtitle: const Text('Puts every item of this order back in stock'),
+                    subtitle: const Text(
+                        'Puts every item of this order back in stock'),
                     value: restock,
                     onChanged: (v) => setState(() {
                       restock = v;
@@ -581,11 +587,11 @@ class _StatusChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final (label, color) = switch (status) {
-      'voided' => ('Voided', cs.error),
+      'voided' => (posStrings.voided, cs.error),
       'refunded' => ('Refunded', cs.tertiary),
       'partly_refunded' => ('Partly refunded', cs.tertiary),
-      'held' => ('Held', cs.secondary),
-      _ => ('Completed', cs.primary),
+      'held' => (posStrings.held896, cs.secondary),
+      _ => (posStrings.orderComplete, cs.primary),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),

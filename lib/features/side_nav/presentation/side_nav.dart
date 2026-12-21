@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:pos_app/features/cloud_backup/cloud_backup_entry.dart'
     show cloudBackupNavFooter;
@@ -105,10 +106,10 @@ int? selectedNavIndex(List<NavEntry> entries, String location) {
 }
 
 /// Text of the one-time drawer line shown after an upgrade.
-const kFeaturesIntroText = 'New: turn features on or off in Features';
+final kFeaturesIntroText = posStrings.newTurnFeaturesOnOrOffIn;
 
 /// The same line for a fresh install that skipped setup's suggestions.
-const kFeaturesIntroFreshText = 'Turn features on or off any time in Features';
+final kFeaturesIntroFreshText = posStrings.turnFeaturesOnOrOffAnyTime;
 
 class PosDrawer extends ConsumerStatefulWidget {
   const PosDrawer({super.key});
@@ -193,7 +194,7 @@ class _PosDrawerState extends ConsumerState<PosDrawer> {
               child: Text('Open POS',
                   style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
             ),
-            Text('Point of Sale',
+            Text(posStrings.pointOfSale,
                 style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
           ],
         ),
@@ -263,6 +264,15 @@ class _NavGroup extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context);
     final muted = t.colorScheme.onSurfaceVariant;
+    final displayGroup = switch (name) {
+      'Sales' => posStrings.sales,
+      'Customers' => posStrings.customers,
+      'Catalogue' => posStrings.catalogue,
+      'Money' => posStrings.money,
+      'Shop' => posStrings.shop,
+      'Help' => posStrings.help,
+      _ => name,
+    };
     final marked = current && !expanded;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -271,8 +281,10 @@ class _NavGroup extends StatelessWidget {
           container: true,
           button: true,
           expanded: expanded,
-          label: marked ? '$name, current section' : name,
-          hint: expanded ? 'Collapse' : 'Expand',
+          label: marked
+              ? posStrings.currentSection((displayGroup).toString())
+              : displayGroup,
+          hint: expanded ? posStrings.collapse : posStrings.expand,
           excludeSemantics: true,
           onTap: onToggle,
           child: InkWell(
@@ -296,7 +308,7 @@ class _NavGroup extends StatelessWidget {
                       ),
                     Expanded(
                       child: Text(
-                        name.toUpperCase(),
+                        displayGroup.toUpperCase(),
                         style: t.textTheme.labelSmall?.copyWith(
                           color: marked ? t.colorScheme.onSurface : muted,
                           fontWeight:
@@ -372,7 +384,28 @@ class _NavTile extends StatelessWidget {
                   children: [
                     Icon(entry.icon, color: icon?.color, size: 24),
                     const SizedBox(width: 12),
-                    Expanded(child: Text(entry.label, style: style)),
+                    Expanded(
+                        child: Text(
+                            switch (entry.route) {
+                              '/orders' => posStrings.orders,
+                              '/tables' => posStrings.tables,
+                              '/close-day' => posStrings.closeDay1276,
+                              '/customers' => posStrings.customers,
+                              '/products' => posStrings.products,
+                              '/categories' => posStrings.categories,
+                              '/reports' => posStrings.reports,
+                              '/expenses' => posStrings.expenses,
+                              '/tax' => posStrings.tax,
+                              '/tips' => posStrings.tips,
+                              '/settings' => posStrings.settings,
+                              '/features' => posStrings.features,
+                              '/audit' => posStrings.auditLog,
+                              '/help/support' => posStrings.support,
+                              '/help/learn' => posStrings.learn,
+                              '/help/shortcuts' => posStrings.shortcuts,
+                              _ => entry.label,
+                            },
+                            style: style)),
                   ],
                 ),
               ),
@@ -411,7 +444,7 @@ class _FeaturesIntroLine extends ConsumerWidget {
           TextButton(
             key: const ValueKey('features-intro-dismiss'),
             onPressed: seen,
-            child: const Text('Dismiss'),
+            child: Text(posStrings.dismiss),
           ),
         ],
       ),

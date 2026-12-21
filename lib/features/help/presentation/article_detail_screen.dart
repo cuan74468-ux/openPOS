@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 
 /// A simple detail screen that renders a learn article with structured steps.
@@ -75,7 +76,7 @@ class ArticleDetailScreen extends StatelessWidget {
                               size: 14, color: cs.onSurfaceVariant),
                           const SizedBox(width: 4),
                           Text(
-                            '$readTime read',
+                            posStrings.read((readTime).toString()),
                             style: tt.labelSmall?.copyWith(
                               color: cs.onSurfaceVariant,
                             ),

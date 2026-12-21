@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -34,7 +35,7 @@ class CurrencySection extends ConsumerWidget {
             ),
           ),
         ),
-        title: const Text('Currency'),
+        title: Text(posStrings.currency),
         subtitle: Text(displayName),
         trailing: const Icon(Icons.chevron_right_rounded),
         onTap: () => _showCurrencyPicker(context, ref, code),
@@ -68,7 +69,7 @@ class _CurrencyPickerSheet extends ConsumerWidget {
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
           child: Align(
             alignment: Alignment.centerLeft,
-            child: Text('Select Currency',
+            child: Text(posStrings.selectCurrency,
                 style: Theme.of(context).textTheme.titleLarge),
           ),
         ),

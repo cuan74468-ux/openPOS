@@ -33,7 +33,7 @@
          statement for Android 11 and older. The app's own zip backup is a
          separate, user-driven feature and is not affected. -->
     <application
-        android:label="Open POS"
+        android:label="Kasir UMKM"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:allowBackup="false"

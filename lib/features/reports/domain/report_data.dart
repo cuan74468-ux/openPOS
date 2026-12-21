@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:drift/drift.dart' show TableUpdateQuery;
 import 'package:flutter/foundation.dart' show immutable;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,10 +18,10 @@ enum ReportPeriod { today, week, month, year }
 
 extension ReportPeriodX on ReportPeriod {
   String get label => switch (this) {
-        ReportPeriod.today => 'Today',
-        ReportPeriod.week => 'Week',
-        ReportPeriod.month => 'Month',
-        ReportPeriod.year => 'Year',
+        ReportPeriod.today => posStrings.today,
+        ReportPeriod.week => posStrings.week,
+        ReportPeriod.month => posStrings.month,
+        ReportPeriod.year => posStrings.year,
       };
 
   DateTime get from {
@@ -185,7 +186,7 @@ String resolveTaxLabel({
     final rates = distinct(activeRateNames);
     if (rates.length == 1) return rates.single;
   }
-  return ReportData.genericTaxLabel;
+  return posStrings.tax;
 }
 
 // ── Provider ──────────────────────────────────────────────────────────────────
@@ -208,8 +209,8 @@ class ReportSections {
     this.tips = true,
   });
 
-  static const all =
-      ReportSections(costProfit: true, expenses: true, extras: true, tips: true);
+  static const all = ReportSections(
+      costProfit: true, expenses: true, extras: true, tips: true);
 
   factory ReportSections.of(FeatureFlags f) => ReportSections(
         costProfit: f.costProfit,
@@ -242,8 +243,8 @@ class ReportSections {
   int get hashCode => Object.hash(costProfit, expenses, extras, tips);
 }
 
-final reportSectionsProvider = Provider<ReportSections>((ref) =>
-    ref.watch(featureFlagsProvider.select(ReportSections.of)));
+final reportSectionsProvider = Provider<ReportSections>(
+    (ref) => ref.watch(featureFlagsProvider.select(ReportSections.of)));
 
 final reportProvider =
     FutureProvider.family<ReportData, ReportQuery>((ref, query) async {
@@ -283,9 +284,8 @@ Future<ReportData> loadReport(
   final goods = sections.costProfit
       ? await db.ordersDao.costOfGoodsForPeriod(from, to)
       : null;
-  final netTips = sections.tips
-      ? await db.ordersDao.netTipsForPeriod(from, to)
-      : 0.0;
+  final netTips =
+      sections.tips ? await db.ordersDao.netTipsForPeriod(from, to) : 0.0;
 
   final topProducts = !sections.extras
       ? const <TopProduct>[]
@@ -337,7 +337,7 @@ Future<ReportData> loadReport(
     chartHighlightIndex = -1;
   } else if (days < 1) {
     // ── Hourly (2-hour slots, full 24h) ──────────────────────────────────
-    chartTitle = 'Hourly Sales';
+    chartTitle = posStrings.hourlySales;
     const slotCount = 12;
     final totals = List<double>.filled(slotCount, 0.0);
     for (final o in periodOrders) {
@@ -348,7 +348,7 @@ Future<ReportData> loadReport(
     chartHighlightIndex = DateTime.now().hour ~/ 2;
   } else if (days <= 14) {
     // ── Daily ─────────────────────────────────────────────────────────────
-    chartTitle = 'Daily Sales';
+    chartTitle = posStrings.dailySales;
     final keyFmt = DateFormat('yyyy-MM-dd');
     final labelFmt = DateFormat('d/M');
     final daysList = <DateTime>[
@@ -372,7 +372,7 @@ Future<ReportData> loadReport(
     if (chartHighlightIndex < 0) chartHighlightIndex = chartDates.length - 1;
   } else if (days <= 93) {
     // ── Weekly buckets ────────────────────────────────────────────────────
-    chartTitle = 'Weekly Sales';
+    chartTitle = posStrings.weeklySales;
     // Build week buckets starting from 'from'
     final buckets = <DateTime>[];
     var ws = DateTime(from.year, from.month, from.day);
@@ -402,7 +402,7 @@ Future<ReportData> loadReport(
     }
   } else {
     // ── Monthly ───────────────────────────────────────────────────────────
-    chartTitle = 'Monthly Sales';
+    chartTitle = posStrings.monthlySales;
     final monthFmt = DateFormat('MMM');
     final now = DateTime.now();
     final months = <DateTime>[];

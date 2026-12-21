@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:pos_app/core/database/app_database.dart'
     show Customer, Order, OrderTaxe;
 import 'package:pos_app/features/tips/tip_math.dart';
@@ -12,7 +13,7 @@ import 'package:pos_app/core/utils/percent.dart';
 ///                      receipt does not add up
 String taxLineLabel(OrderTaxe tax) =>
     '${tax.taxRateName} (${formatRatePercent(tax.taxRatePercent)}'
-    '${tax.isInclusive ? ', incl.' : ''})';
+    '${tax.isInclusive ? posStrings.incl : ''})';
 
 /// Which optional sections a receipt prints, shared by every format (on
 /// screen, A4 PDF, roll PDF, ESC/POS, share text). Decided by the ORDER's
@@ -50,7 +51,7 @@ extension ReceiptTip on Order {
   /// [shout] upper-cases it ("TOTAL PAID") for the roll and ESC/POS, where
   /// every total is in capitals; everywhere else it is "Total paid".
   String totalRowLabel(String plain, {bool shout = false}) {
-    final label = hasTip ? 'Total paid' : plain;
+    final label = hasTip ? posStrings.totalPaid : plain;
     return shout ? label.toUpperCase() : label;
   }
 }

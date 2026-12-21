@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -10,22 +11,16 @@ import 'package:pos_app/features/cloud_backup/cloud_backup_entry.dart';
 import 'package:pos_app/features/side_nav/presentation/side_nav.dart';
 import 'package:pos_app/shared/widgets/app_dialog.dart';
 
-const kFeaturesScreenIntro =
-    "Switch off what your shop doesn't use. Nothing is deleted: switch a "
-    'feature back on and its data is still there.';
+final kFeaturesScreenIntro = posStrings.switchOffWhatYourShopDoesnT;
 
-const kTaxesOffTitle = 'Turn off Taxes?';
-const kTaxesOffBody =
-    "New sales won't add tax, and neither will held tickets when you finish "
-    'them. Your tax rates and default rate are kept, so they come back when '
-    'you turn Taxes on again.';
+final kTaxesOffTitle = posStrings.turnOffTaxes;
+final kTaxesOffBody = posStrings.newSalesWonTAddTaxAnd;
 
 /// Switching End-of-day close off while a day is open.
-const kEndOfDayOpenBody =
-    'A day is open. It stays open and you can close it after turning this '
-    'back on.';
+final kEndOfDayOpenBody = posStrings.aDayIsOpenItStaysOpen;
 
-String _tickets(int n) => n == 1 ? '1 saved ticket' : '$n saved tickets';
+String _tickets(int n) =>
+    n == 1 ? posStrings.savedTicket : posStrings.savedTickets((n).toString());
 
 /// What switching [f] off would hide that is in use right now, as the
 /// confirm text — null when nothing is (then it switches off at once).
@@ -39,22 +34,21 @@ String? hideConfirmBody(Feature f,
   return switch (f) {
     Feature.endOfDay when dayOpen => kEndOfDayOpenBody,
     Feature.taxes => kTaxesOffBody,
-    Feature.heldTickets when heldTickets > 0 =>
-      '${_tickets(heldTickets)} will be hidden until you turn this back on. '
-          'Nothing is deleted.',
+    Feature.heldTickets when heldTickets > 0 => posStrings
+        .willBeHiddenUntilYouTurnThis((_tickets(heldTickets)).toString()),
     Feature.tables when tableTickets > 0 =>
-      '${tableTickets == 1 ? '1 open ticket has' : '$tableTickets open tickets have'} '
-          'a table. Tables will be hidden until you turn this back on. '
-          'Nothing is deleted.',
+      posStrings.aTableTablesWillBeHiddenUntil((tableTickets == 1
+              ? posStrings.openTicketHas
+              : posStrings.openTicketsHave((tableTickets).toString()))
+          .toString()),
     Feature.customers when cartCustomer =>
-      'The customer on the current sale will be hidden until you turn this '
-          'back on. It is still saved with the sale.',
+      posStrings.theCustomerOnTheCurrentSaleWill,
     _ => null,
   };
 }
 
 /// "Needs Customers" under a child whose parent is off.
-String needsLine(Feature parent) => 'Needs ${parent.label}';
+String needsLine(Feature parent) => posStrings.needs((parent.label).toString());
 
 /// The recount line shown once Stock tracking is back on.
 String stockRecountText(DateTime since) =>
@@ -127,19 +121,20 @@ class _FeaturesScreenState extends ConsumerState<FeaturesScreen> {
       final ok = await showDialog<bool>(
         context: context,
         builder: (ctx) => AppDialog(
-          title: Text(
-              f == Feature.taxes ? kTaxesOffTitle : 'Turn off ${f.label}?'),
+          title: Text(f == Feature.taxes
+              ? kTaxesOffTitle
+              : posStrings.turnOff((f.label).toString())),
           content: Text(body),
           actions: [
             TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Cancel')),
+                child: Text(posStrings.cancel)),
             FilledButton(
                 key: f == Feature.taxes
                     ? const ValueKey('taxes-off-confirm')
                     : const ValueKey('feature-off-confirm'),
                 onPressed: () => Navigator.pop(ctx, true),
-                child: const Text('Turn off')),
+                child: Text(posStrings.turnOff538)),
           ],
         ),
       );
@@ -156,7 +151,7 @@ class _FeaturesScreenState extends ConsumerState<FeaturesScreen> {
 
     return Scaffold(
       drawer: const PosDrawer(),
-      appBar: AppBar(title: const Text('Features')),
+      appBar: AppBar(title: Text(posStrings.features)),
       body: ListView(
         padding: const EdgeInsets.symmetric(vertical: 8),
         children: [
@@ -228,7 +223,7 @@ class StockRecountLine extends ConsumerWidget {
           TextButton(
             onPressed: () =>
                 ref.read(settingsProvider.notifier).dismissStockRecount(),
-            child: const Text('Done'),
+            child: Text(posStrings.done),
           ),
         ],
       ),

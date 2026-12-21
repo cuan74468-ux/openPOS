@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pos_app/features/guides/guides_catalog.dart';
@@ -54,19 +55,19 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
             ? TextField(
                 controller: _searchCtrl,
                 autofocus: true,
-                decoration: const InputDecoration(
-                  hintText: 'Search products...',
+                decoration: InputDecoration(
+                  hintText: posStrings.searchProducts,
                   border: InputBorder.none,
                 ),
                 onChanged: filter.setSearch,
               )
-            : const Text('Products'),
+            : Text(posStrings.products),
         actions: [
           IconButton(
             icon: Icon(
               _showSearch ? Icons.search_off_rounded : Icons.search_rounded,
             ),
-            tooltip: _showSearch ? 'Close search' : 'Search',
+            tooltip: _showSearch ? posStrings.closeSearch : posStrings.search,
             onPressed: () => setState(() {
               _showSearch = !_showSearch;
               if (!_showSearch) {
@@ -89,20 +90,20 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
               }
             },
             itemBuilder: (_) => [
-              const PopupMenuItem(
+              PopupMenuItem(
                 value: 'categories',
                 child: ListTile(
-                  leading: Icon(Icons.category_rounded),
-                  title: Text('Manage Categories'),
+                  leading: const Icon(Icons.category_rounded),
+                  title: Text(posStrings.manageCategories),
                   contentPadding: EdgeInsets.zero,
                 ),
               ),
               if (taxes)
-                const PopupMenuItem(
+                PopupMenuItem(
                   value: 'tax',
                   child: ListTile(
-                    leading: Icon(Icons.percent_rounded),
-                    title: Text('Manage Tax Rates'),
+                    leading: const Icon(Icons.percent_rounded),
+                    title: Text(posStrings.manageTaxRates),
                     contentPadding: EdgeInsets.zero,
                   ),
                 ),
@@ -113,7 +114,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                   leading: Icon(
                     f.sortAZ ? Icons.sort_by_alpha_rounded : Icons.sort_rounded,
                   ),
-                  title: Text(f.sortAZ ? 'Sort: A → Z' : 'Sort: Z → A'),
+                  title: Text(f.sortAZ ? posStrings.sortAZ : posStrings.sortZA),
                   contentPadding: EdgeInsets.zero,
                 ),
               ),
@@ -129,7 +130,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                     ),
                     title: Text(
                       f.outOfStockOnly
-                          ? 'Show All Products'
+                          ? posStrings.showAllProducts
                           : 'Out of Stock Only',
                     ),
                     contentPadding: EdgeInsets.zero,
@@ -210,7 +211,9 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                       !f.outOfStockOnly;
                   return AppEmptyState(
                     icon: Icons.search_off_rounded,
-                    title: searchOnly ? kNoProductsMatchSearch : kNoProductsMatchFilter,
+                    title: searchOnly
+                        ? kNoProductsMatchSearch
+                        : kNoProductsMatchFilter,
                     action: AppEmptyState.quietButton(
                       key: const ValueKey('products-clear-filter'),
                       label: searchOnly ? kClearSearch : kClearFilter,
@@ -238,25 +241,26 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                 );
               },
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, _) => Center(child: Text('Error: $e')),
+              error: (e, _) =>
+                  Center(child: Text(posStrings.error((e).toString()))),
             ),
           ),
         ],
       ),
       // The empty state's own button is the one main button there.
-      floatingActionButton: productsAsync.hasError ||
-              productsAsync.valueOrNull?.isEmpty == false
-          // Hidden while loading and while the list is empty (the empty
-          // state has the button); a failed load still lets you add.
-          ? GuideTarget(
-              id: kTargetAddProduct,
-              child: FloatingActionButton.extended(
-                onPressed: () => context.push('/products/add'),
-                icon: const Icon(Icons.add_rounded),
-                label: const Text(kAddProduct),
-              ),
-            )
-          : null,
+      floatingActionButton:
+          productsAsync.hasError || productsAsync.valueOrNull?.isEmpty == false
+              // Hidden while loading and while the list is empty (the empty
+              // state has the button); a failed load still lets you add.
+              ? GuideTarget(
+                  id: kTargetAddProduct,
+                  child: FloatingActionButton.extended(
+                    onPressed: () => context.push('/products/add'),
+                    icon: const Icon(Icons.add_rounded),
+                    label: Text(kAddProduct),
+                  ),
+                )
+              : null,
     );
   }
 }
@@ -283,7 +287,7 @@ class _CategoryChips extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         children: [
           _Chip(
-              label: 'All',
+              label: posStrings.all,
               selected: selected == null,
               onTap: () => onSelect(null)),
           ...categories.map((c) => _Chip(

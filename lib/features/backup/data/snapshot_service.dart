@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math' show min;
@@ -89,7 +90,8 @@ class SnapshotService {
     String? deviceName,
   }) async {
     if (!await dbFile.exists()) {
-      throw StateError('Database file not found: ${dbFile.path}');
+      throw StateError(
+          posStrings.databaseFileNotFound((dbFile.path).toString()));
     }
     final createdAt = now ?? DateTime.now();
     final photos = includePhotos
@@ -102,8 +104,8 @@ class SnapshotService {
       final name = p.basename(f.path);
       final other = seen[name.toLowerCase()];
       if (other != null) {
-        throw StateError('Cannot back up receipt photos "$other" and "$name": '
-            'their names differ only by letter case.');
+        throw StateError(posStrings.cannotBackUpReceiptPhotosAndTheir(
+            (other).toString(), (name).toString()));
       }
       seen[name.toLowerCase()] = name;
     }
@@ -116,9 +118,9 @@ class SnapshotService {
       total += f.lengthSync();
     }
     if (total > maxBackupBytes) {
-      throw StateError('Data is too large to back up '
-          '(${formatBytes(total)}; the limit is '
-          '${formatBytes(maxBackupBytes)}).');
+      throw StateError(posStrings.dataIsTooLargeToBackUp(
+          (formatBytes(total)).toString(),
+          (formatBytes(maxBackupBytes)).toString()));
     }
 
     await outDir.create(recursive: true);
@@ -238,7 +240,7 @@ class SnapshotService {
       final archive = _decodeStream(input);
       final manifest = _manifestOf(archive);
       if (archive.find(dbEntryName) == null) {
-        throw const SnapshotFormatException('Snapshot has no database file');
+        throw SnapshotFormatException(posStrings.snapshotHasNoDatabaseFile);
       }
       return manifest;
     } finally {
@@ -334,14 +336,13 @@ class SnapshotService {
     final manifest = _manifestOf(archive);
     if (manifest.schemaVersion > currentSchemaVersion) {
       throw SnapshotFormatException(
-        'Backup was made by a newer app version '
-        '(schema ${manifest.schemaVersion} > $currentSchemaVersion). '
-        'Update the app, then restore.',
+        posStrings.backupWasMadeByANewerApp((manifest.schemaVersion).toString(),
+            (currentSchemaVersion).toString()),
       );
     }
     final dbEntry = archive.find(dbEntryName);
     if (dbEntry == null) {
-      throw const SnapshotFormatException('Snapshot has no database file');
+      throw SnapshotFormatException(posStrings.snapshotHasNoDatabaseFile);
     }
 
     // 0. Decide what will be staged and check it fits, before writing.
@@ -361,13 +362,13 @@ class SnapshotService {
         final name = e.name.substring(prefix.length);
         if (!_isSafeName(name)) {
           throw SnapshotFormatException(
-              'Backup contains an unsafe file name: ${e.name}');
+              posStrings.backupContainsAnUnsafeFileName((e.name).toString()));
         }
         // Would overwrite each other on case-insensitive file systems
         // (iOS, macOS, Android shared storage).
         if (!seen.add(name.toLowerCase())) {
           throw SnapshotFormatException(
-              'Backup contains clashing photo names: ${e.name}');
+              posStrings.backupContainsClashingPhotoNames((e.name).toString()));
         }
         photoEntries[name] = e;
       }
@@ -375,9 +376,9 @@ class SnapshotService {
     final declared = [dbEntry, ...hiveEntries.values, ...photoEntries.values]
         .fold<int>(0, (sum, e) => sum + e.size);
     if (declared > maxStagedBytes) {
-      throw SnapshotFormatException(
-          'Backup is too large to restore (${formatBytes(declared)}; '
-          'the limit is ${formatBytes(maxStagedBytes)})');
+      throw SnapshotFormatException(posStrings.backupIsTooLargeToRestoreThe(
+          (formatBytes(declared)).toString(),
+          (formatBytes(maxStagedBytes)).toString()));
     }
     final budget = _Budget(maxStagedBytes);
 
@@ -737,8 +738,8 @@ class SnapshotService {
   }) async {
     var changed = await _putBack(dbFile.path, _sidecars, overLive: overLive);
     for (final h in hivePaths) {
-      changed = await _putBack(h, const ['.lock'], overLive: overLive) ||
-          changed;
+      changed =
+          await _putBack(h, const ['.lock'], overLive: overLive) || changed;
     }
     if (receiptsDir != null) {
       final bakDir = Directory('${receiptsDir.path}$_bakSuffix');
@@ -886,8 +887,8 @@ class SnapshotService {
       if (!_hasColumn(db, 'expenses', _receiptColumn)) return 0;
       final rows = db.select('SELECT id, $_receiptColumn FROM expenses '
           'WHERE $_receiptColumn IS NOT NULL');
-      final update = db.prepare(
-          'UPDATE expenses SET $_receiptColumn = ? WHERE id = ?');
+      final update =
+          db.prepare('UPDATE expenses SET $_receiptColumn = ? WHERE id = ?');
       try {
         db.execute('BEGIN');
         for (final r in rows) {
@@ -930,15 +931,15 @@ class SnapshotService {
       raf.closeSync();
     }
     if (!_startsWith(head, _sqliteHeader)) {
-      throw const SnapshotFormatException(
-          'Backup database is not a SQLite file');
+      throw SnapshotFormatException(posStrings.backupDatabaseIsNotASqliteFile);
     }
 
     final Database db;
     try {
       db = _openReadOnly(f);
     } catch (e) {
-      throw SnapshotFormatException('Backup database cannot be opened: $e');
+      throw SnapshotFormatException(
+          posStrings.backupDatabaseCannotBeOpened((e).toString()));
     }
     try {
       final String integrity;
@@ -951,21 +952,21 @@ class SnapshotService {
         userVersion =
             (db.select('PRAGMA user_version').first.columnAt(0) as int?) ?? 0;
       } catch (e) {
-        throw SnapshotFormatException('Backup database is corrupt: $e');
+        throw SnapshotFormatException(
+            posStrings.backupDatabaseIsCorrupt((e).toString()));
       }
       if (integrity != 'ok') {
-        throw SnapshotFormatException(
-            'Backup database failed integrity check: $integrity');
+        throw SnapshotFormatException(posStrings
+            .backupDatabaseFailedIntegrityCheck((integrity).toString()));
       }
       if (userVersion <= 0) {
-        throw const SnapshotFormatException(
-            'Backup database has no schema version — not a POS database');
+        throw SnapshotFormatException(
+            posStrings.backupDatabaseHasNoSchemaVersionNot);
       }
       if (userVersion > currentSchemaVersion) {
         throw SnapshotFormatException(
-          'Backup database was made by a newer app version '
-          '(schema $userVersion > $currentSchemaVersion). '
-          'Update the app, then restore.',
+          posStrings.backupDatabaseWasMadeByANewer(
+              (userVersion).toString(), (currentSchemaVersion).toString()),
         );
       }
     } finally {
@@ -1034,15 +1035,16 @@ class SnapshotService {
     try {
       return ZipDecoder().decodeStream(input);
     } catch (e) {
-      throw SnapshotFormatException('Not a valid zip file: $e');
+      throw SnapshotFormatException(
+          posStrings.notAValidZipFile((e).toString()));
     }
   }
 
   static SnapshotManifest _manifestOf(Archive archive) {
     final entry = archive.find(manifestName);
     if (entry == null) {
-      throw const SnapshotFormatException(
-          'Not a POS backup (manifest.json missing)');
+      throw SnapshotFormatException(
+          posStrings.notAPosBackupManifestJsonMissing);
     }
     final SnapshotManifest manifest;
     try {
@@ -1051,12 +1053,12 @@ class SnapshotService {
     } on SnapshotFormatException {
       rethrow;
     } catch (e) {
-      throw SnapshotFormatException('Corrupt manifest: $e');
+      throw SnapshotFormatException(posStrings.corruptManifest((e).toString()));
     }
     if (manifest.formatVersion < 1 || manifest.formatVersion > formatVersion) {
       throw SnapshotFormatException(
-        'Unsupported backup format ${manifest.formatVersion} '
-        '(this app reads format $formatVersion). Update the app, then restore.',
+        posStrings.unsupportedBackupFormatThisAppReadsFormat(
+            (manifest.formatVersion).toString(), (formatVersion).toString()),
       );
     }
     return manifest;
@@ -1066,15 +1068,14 @@ class SnapshotService {
   /// from the sizes the zip directory gives, and, because those can lie,
   /// inflated chunk by chunk into a sink that stops at the cap.
   static Uint8List _manifestBytes(ArchiveFile entry) {
-    const tooLarge = SnapshotFormatException(
-        'Not a POS backup (manifest is too large)');
+    final tooLarge =
+        SnapshotFormatException(posStrings.notAPosBackupManifestIsToo);
     final zf = entry.rawContent;
     if (zf is! ZipFile) {
-      throw const SnapshotFormatException('Corrupt manifest: unreadable entry');
+      throw SnapshotFormatException(posStrings.corruptManifestUnreadableEntry);
     }
     if (zf.flags & 0x1 != 0) {
-      throw const SnapshotFormatException(
-          'Encrypted backups are not supported');
+      throw SnapshotFormatException(posStrings.unsupportedProtectedZip);
     }
     if (zf.uncompressedSize > maxManifestBytes ||
         zf.compressedSize > maxManifestBytes) {
@@ -1085,8 +1086,8 @@ class SnapshotService {
       CompressionType.none => sink,
       CompressionType.deflate =>
         ZLibCodec(raw: true).decoder.startChunkedConversion(sink),
-      CompressionType.bzip2 => throw const SnapshotFormatException(
-          'Corrupt manifest: unsupported compression'),
+      CompressionType.bzip2 => throw SnapshotFormatException(
+          posStrings.corruptManifestUnsupportedCompression),
     };
     final raw = zf.getStream(decompress: false);
     while (!raw.isEOS) {
@@ -1149,23 +1150,22 @@ class SnapshotService {
   static void _extractTo(ArchiveFile entry, File dst, _Budget budget) {
     final zf = entry.rawContent;
     if (zf is! ZipFile) {
-      throw SnapshotFormatException('Unreadable backup entry ${entry.name}');
+      throw SnapshotFormatException(
+          posStrings.unreadableBackupEntry((entry.name).toString()));
     }
     if (zf.flags & 0x1 != 0) {
-      throw const SnapshotFormatException(
-          'Encrypted backups are not supported');
+      throw SnapshotFormatException(posStrings.unsupportedProtectedZip);
     }
     dst.parent.createSync(recursive: true);
     final out = dst.openSync(mode: FileMode.write);
     try {
-      final sink =
-          _FileSink(out, limit: zf.uncompressedSize, budget: budget);
+      final sink = _FileSink(out, limit: zf.uncompressedSize, budget: budget);
       final Sink<List<int>> target = switch (zf.compressionMethod) {
         CompressionType.none => sink,
         CompressionType.deflate =>
           ZLibCodec(raw: true).decoder.startChunkedConversion(sink),
-        CompressionType.bzip2 => throw SnapshotFormatException(
-            'Unsupported compression in backup entry ${entry.name}'),
+        CompressionType.bzip2 => throw SnapshotFormatException(posStrings
+            .unsupportedCompressionInBackupEntry((entry.name).toString())),
       };
       final raw = zf.getStream(decompress: false);
       while (!raw.isEOS) {
@@ -1174,13 +1174,14 @@ class SnapshotService {
       target.close();
       out.flushSync();
       if (sink.length != zf.uncompressedSize || sink.crc != zf.crc32) {
-        throw SnapshotFormatException(
-            'Backup entry ${entry.name} is corrupt (checksum mismatch)');
+        throw SnapshotFormatException(posStrings
+            .backupEntryIsCorruptChecksumMismatch((entry.name).toString()));
       }
     } on SnapshotFormatException {
       rethrow;
     } catch (e) {
-      throw SnapshotFormatException('Backup entry ${entry.name} is corrupt: $e');
+      throw SnapshotFormatException(posStrings.backupEntryIsCorrupt(
+          (entry.name).toString(), (e).toString()));
     } finally {
       out.closeSync();
     }
@@ -1194,9 +1195,8 @@ class SnapshotService {
     return sqlite3.open(uri.toString(), mode: OpenMode.readOnly, uri: true);
   }
 
-  static bool _hasColumn(Database db, String table, String column) => db
-      .select('PRAGMA table_info($table)')
-      .any((r) => r['name'] == column);
+  static bool _hasColumn(Database db, String table, String column) =>
+      db.select('PRAGMA table_info($table)').any((r) => r['name'] == column);
 
   /// File name of a stored path from any platform.
   static String _baseName(String path) => path.split(RegExp(r'[/\\]')).last;
@@ -1250,8 +1250,8 @@ class _FileSink implements Sink<List<int>> {
   void add(List<int> chunk) {
     length += chunk.length;
     if (limit != null && length > limit!) {
-      throw const SnapshotFormatException(
-          'Backup entry is larger than its declared size');
+      throw SnapshotFormatException(
+          posStrings.backupEntryIsLargerThanItsDeclared);
     }
     budget?.take(chunk.length);
     if (limit != null) crc = getCrc32(chunk, crc);
@@ -1299,9 +1299,8 @@ class _Budget {
   void take(int n) {
     remaining -= n;
     if (remaining < 0) {
-      throw SnapshotFormatException(
-          'Backup expands past the '
-          '${SnapshotService.formatBytes(limit)} restore limit');
+      throw SnapshotFormatException(posStrings.backupExpandsPastTheRestoreLimit(
+          (SnapshotService.formatBytes(limit)).toString()));
     }
   }
 }
@@ -1416,7 +1415,7 @@ class SnapshotManifest {
 
   factory SnapshotManifest.fromJson(Map<String, dynamic> j) {
     if (j['app'] != 'pos_app') {
-      throw const SnapshotFormatException('Manifest is not from this app');
+      throw SnapshotFormatException(posStrings.manifestIsNotFromThisApp);
     }
     return SnapshotManifest(
       formatVersion: j['formatVersion'] as int,
@@ -1474,8 +1473,7 @@ class RestoreRolledBackException implements Exception {
   final Object cause;
   @override
   String toString() =>
-      'The backup could not be opened ($cause). Your previous data was '
-      'restored.';
+      posStrings.theBackupCouldNotBeOpenedYour((cause).toString());
 }
 
 /// Neither the backup nor the previous data could be opened. The `.bak`
@@ -1485,9 +1483,8 @@ class RestoreFatalException implements Exception {
   final Object cause;
   final Object reopenError;
   @override
-  String toString() =>
-      'Restore failed ($cause) and the app could not reopen its data '
-      '($reopenError). Restart the app; if this persists, contact support.';
+  String toString() => posStrings.restoreFailedAndTheAppCouldNot(
+      (cause).toString(), (reopenError).toString());
 }
 
 /// A restore's journal is still on disk, uncommitted: the stores must stay
@@ -1496,5 +1493,5 @@ class PendingRestoreException implements Exception {
   const PendingRestoreException(this.journalPath);
   final String journalPath;
   @override
-  String toString() => 'an interrupted restore has not been undone yet';
+  String toString() => posStrings.anInterruptedRestoreHasNotBeenUndone;
 }

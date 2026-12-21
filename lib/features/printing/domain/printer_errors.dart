@@ -1,6 +1,7 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/services.dart' show PlatformException;
 
-const kRepairPrinterNote = 'Pair this printer again on this device.';
+final kRepairPrinterNote = posStrings.pairThisPrinterAgainOnThisDevice;
 
 /// Turns a driver failure into something a shopkeeper can act on.
 ///
@@ -23,40 +24,40 @@ String friendlyPrinterError(Object error, {required String printerName}) {
 String? _match(String raw) {
   // Channel-level failures raised by our own bridges.
   if (raw.contains('bluetooth_off')) {
-    return 'Bluetooth is switched off';
+    return posStrings.bluetoothIsSwitchedOff;
   }
   if (raw.contains('permission_denied')) {
-    return 'Bluetooth permission is not granted';
+    return posStrings.bluetoothPermissionIsNotGranted;
   }
   if (raw.contains('bluetooth_unavailable')) {
-    return 'This device has no Bluetooth';
+    return posStrings.thisDeviceHasNoBluetooth;
   }
 
   // Star StarXpand SDK error types (same names on Android and iOS).
   if (raw.contains('NotFound')) {
-    return 'Printer not found — check it is switched on, paired and in range';
+    return posStrings.printerNotFoundCheckItIsSwitched;
   }
   if (raw.contains('InUse')) {
-    return 'Printer is busy — another device or app is connected to it';
+    return posStrings.printerIsBusyAnotherDeviceOrApp;
   }
   if (raw.contains('Communication') || raw.contains('IOException')) {
-    return 'Lost connection to the printer — move closer and try again';
+    return posStrings.lostConnectionToThePrinterMoveCloser;
   }
   if (raw.contains('Unprintable')) {
-    return 'Printer cannot print — check the paper roll and that the cover is shut';
+    return posStrings.printerCannotPrintCheckThePaperRoll;
   }
   if (raw.contains('DeviceHasError')) {
-    return 'Printer reports an error — check paper, cover and any jam';
+    return posStrings.printerReportsAnErrorCheckPaperCover;
   }
   if (raw.contains('Unsupported')) {
-    return 'This printer model is not supported by the Star driver';
+    return posStrings.thisPrinterModelIsNotSupportedBy;
   }
 
   // Classic-Bluetooth socket failures surface as plain IO text.
   if (raw.contains('read failed') ||
       raw.contains('socket might closed') ||
       raw.contains('Connection refused')) {
-    return 'Could not open the printer connection — switch the printer off and on, then retry';
+    return posStrings.couldNotOpenThePrinterConnectionSwitch;
   }
   return null;
 }

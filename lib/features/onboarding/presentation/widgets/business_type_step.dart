@@ -1,10 +1,10 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 
 import 'package:pos_app/features/onboarding/domain/business_type.dart';
 
-const kBusinessTypeTitle = 'What kind of business?';
-const kBusinessTypeSubtitle =
-    "Pick the closest one. We'll suggest which features to turn on.";
+final kBusinessTypeTitle = posStrings.whatKindOfBusiness;
+final kBusinessTypeSubtitle = posStrings.pickTheClosestOneWeLlSuggest;
 
 /// Step 1: a plain text list; one tap picks a type and moves on.
 class BusinessTypeStep extends StatelessWidget {

@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 
 class WizardHeader extends StatelessWidget {
@@ -24,13 +25,13 @@ class WizardHeader extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Set up your store',
+                posStrings.setUpYourStore,
                 style: tt.titleMedium?.copyWith(color: cs.onSurfaceVariant),
               ),
               Row(
                 children: [
                   Text(
-                    '${step + 1} of $count',
+                    posStrings.posOf((step + 1).toString(), (count).toString()),
                     style: tt.labelMedium?.copyWith(color: cs.onSurfaceVariant),
                   ),
                   if (onSkip != null) ...[
@@ -42,7 +43,7 @@ class WizardHeader extends StatelessWidget {
                         minimumSize: Size.zero,
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
-                      child: const Text('Skip'),
+                      child: Text(posStrings.skip),
                     ),
                   ],
                 ],

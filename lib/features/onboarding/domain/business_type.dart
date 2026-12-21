@@ -1,21 +1,30 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:pos_app/core/providers/feature_flags.dart';
 
 /// "What kind of business?" — the first setup step. Stored as its [name]
 /// under the settings key `business_type`; read back only through
 /// [parseBusinessType].
 enum BusinessType {
-  foodTruck('Food truck or stand', 'food truck or stand'),
-  cafe('Café or counter service', 'cafe or counter'),
-  restaurant('Restaurant with tables', 'restaurant with tables'),
-  retail('Retail shop', 'retail shop'),
-  marketStall('Market stall or craft seller', 'market stall or craft seller'),
-  services('Services (salon, repair)', 'services'),
-  other('Something else', 'something else');
+  foodTruck('food truck or stand'),
+  cafe('cafe or counter'),
+  restaurant('restaurant with tables'),
+  retail('retail shop'),
+  marketStall('market stall or craft seller'),
+  services('services'),
+  other('something else');
 
-  const BusinessType(this.label, this.usageLabel);
+  const BusinessType(this.usageLabel);
 
   /// Shown in setup.
-  final String label;
+  String get label => switch (this) {
+        BusinessType.foodTruck => posStrings.foodTruckOrStand,
+        BusinessType.cafe => posStrings.cafOrCounterService,
+        BusinessType.restaurant => posStrings.restaurantWithTables,
+        BusinessType.retail => posStrings.retailShop,
+        BusinessType.marketStall => posStrings.marketStallOrCraftSeller,
+        BusinessType.services => posStrings.servicesSalonRepair,
+        BusinessType.other => posStrings.somethingElse,
+      };
 
   /// The fixed lowercase text of the usage summary's "Business type:" line.
   final String usageLabel;
