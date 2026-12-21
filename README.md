@@ -1,3 +1,29 @@
+# Kasir UMKM • Bahasa Indonesia
+
+**Kasir UMKM berbasis Open POS (lisensi MIT).** Fork ini menambahkan antarmuka Indonesia dan alur pembuatan APK Android offline. Kode sumber asli berasal dari [onepiece92/openPOS](https://github.com/onepiece92/openPOS). Nama di layar utama HP adalah **Kasir UMKM**. Nama, logo, dan kredit Open POS tetap merujuk pada proyek asal.
+
+Copyright (c) 2026 Open POS contributors
+
+[Lisensi MIT lengkap](LICENSE) disertakan dalam aplikasi dan paket uji. Sertakan salinan lisensi beserta pemberitahuan hak cipta saat mendistribusikan aplikasi.
+
+## Mencoba di Android
+
+1. Baca [panduan penandatanganan dan pengujian](docs/kasir-umkm-id.md). Lihat hasil [GitHub Actions pada cabang l10n-id](https://github.com/cuan74468-ux/openPOS/actions?query=branch%3Al10n-id).
+2. Unduh artefak dari proses yang berhasil. APK di dalamnya **belum ditandatangani**. Kunci dibuat dan disimpan sendiri di komputer pemilik. Simpan kata sandi secara terpisah.
+3. Gunakan perangkat uji Android 8 atau lebih baru. Identitas paket tetap `com.brandbuilder.openpos`. Bila Open POS sudah terpasang, gunakan perangkat lain. Menghapus aplikasi dapat menghilangkan data toko.
+
+Lokalisasi mencakup alur kasir, penyiapan toko, produk, pembayaran, struk, dan laporan. Beberapa teks masih berbahasa Inggris. Transaksi dan printer fisik perlu diuji sebelum dipakai untuk usaha.
+
+## Jasa Linggau AI Studio
+
+Linggau AI Studio membantu menyiapkan aplikasi dan printer, menjual printer portabel, menghubungkan printer yang sudah dimiliki, serta melatih kasir dan pemilik usaha. Hubungi kami dengan tipe HP dan printer untuk memeriksa kecocokan.
+
+[WhatsApp 0831 6069 7880](https://wa.me/6283160697880) · [Portofolio](https://cuan74468-ux.github.io/) · [Draf halaman layanan](landing/index.html)
+
+---
+
+**Dokumentasi proyek asal** di bawah menjelaskan Open POS. Tautan toko aplikasi, situs, rilis, dan dukungan di bagian tersebut milik proyek asal. Untuk versi Indonesia, ikuti panduan di atas.
+
 # Open POS
 
 **Free Offline POS: a point-of-sale app for small shops, cafes and market stands.**
