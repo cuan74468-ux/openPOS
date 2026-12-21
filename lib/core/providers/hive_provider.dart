@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/foundation.dart' show immutable;
 import 'package:flutter/material.dart' show ThemeMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -208,7 +209,7 @@ class AppSettings {
 
   /// Business name for receipts/print — never blank.
   String get businessNameOrDefault =>
-      businessName.isEmpty ? 'My Store' : businessName;
+      businessName.isEmpty ? posStrings.myStore : businessName;
 
   /// Reads every key from the box, tolerating the loose types older builds
   /// wrote (paper width as String, loyalty rates as int, …).

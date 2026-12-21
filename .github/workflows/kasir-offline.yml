@@ -51,6 +51,7 @@ jobs:
           cp build/app/outputs/apk/offline/release/*-unsigned.apk "$apk"
           tools=$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -1)
           test -x "$tools"
+          "$(dirname "$tools")/zipalign" -c -P 16 4 "$apk"
           "$tools" dump permissions "$apk" > dist/permissions.txt
           cat dist/permissions.txt
           grep -q 'android.permission.BLUETOOTH' dist/permissions.txt
@@ -61,7 +62,7 @@ jobs:
           cp LICENSE tool/TandaTangani.ps1 dist/
           cd dist
           sha256sum Kasir-UMKM-unsigned.apk > SHA256SUMS
-          cat SHA256SUMS >> "$GITHUB_STEP_SUMMARY"
+          cat SHA256SUMS | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: Kasir-UMKM-untuk-ditandatangani

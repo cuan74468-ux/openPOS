@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'dart:typed_data';
 
 import 'package:printing/printing.dart';
@@ -71,7 +72,7 @@ Future<List<Uint8List>> _rasterise(Uint8List pdf) async {
     pages.add(await page.toPng());
   }
   if (pages.isEmpty) {
-    throw StateError('Receipt produced no printable page');
+    throw StateError(posStrings.emptyPrint);
   }
   return pages;
 }

@@ -5,9 +5,10 @@ export 'package:pos_app/l10n/app_localizations.dart' show AppLocalizations;
 /// Freeze the language for the process so startup, widgets, background
 /// receipt renderers and immutable guides always agree. Reopen to pick up
 /// a device-language change. The Indonesian APK explicitly selects id.
+const _language = String.fromEnvironment('OPENPOS_LANGUAGE');
 final Locale posLocale = resolvePosLocale(
-  const String.fromEnvironment('OPENPOS_LANGUAGE'),
-  PlatformDispatcher.instance.locale,
+  _language,
+  _language.isEmpty ? PlatformDispatcher.instance.locale : const Locale('en'),
 );
 Locale resolvePosLocale(String requested, Locale device) =>
     Locale((requested.isEmpty ? device.languageCode : requested) == 'id'

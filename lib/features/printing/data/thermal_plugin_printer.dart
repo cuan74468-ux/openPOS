@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'dart:async' show TimeoutException;
 import 'dart:io' show Platform;
 import 'dart:typed_data';
@@ -29,7 +30,7 @@ class ThermalPluginPrinter implements ReceiptPrinter {
               if (d.address != null && d.address!.isNotEmpty)
                 DiscoveredPrinter(
                   address: d.address!,
-                  name: d.name ?? 'Unknown',
+                  name: d.name ?? posStrings.unknown,
                   transport: d.connectionType == ConnectionType.USB
                       ? PrinterTransport.usb
                       : PrinterTransport.ble,
@@ -111,8 +112,7 @@ class ThermalPluginPrinter implements ReceiptPrinter {
   /// Not the plugin's `connect` on BLE: that always sleeps 3 s after
   /// connecting, even once the link is up.
   Future<void> _connect(PrinterTarget target) async {
-    final notReachable = StateError('${target.name}: could not connect — '
-        'check it is switched on and in range');
+    final notReachable = StateError(posStrings.connectionFailed(target.name));
     if (Platform.isWindows) {
       // flutter_blue_plus does not run on Windows; keep the plugin there.
       final bool connected;
@@ -172,8 +172,7 @@ class ThermalPluginPrinter implements ReceiptPrinter {
     }
     final bt = BluetoothDevice.fromId(target.address);
     if (!bt.isConnected) {
-      throw StateError('${target.name}: not connected — check it is '
-          'switched on and in range');
+      throw StateError(posStrings.printerDisconnected(target.name));
     }
     BluetoothCharacteristic? out;
     for (final service in await bt.discoverServices()) {
@@ -186,8 +185,7 @@ class ThermalPluginPrinter implements ReceiptPrinter {
       if (out != null) break;
     }
     if (out == null) {
-      throw StateError('${target.name}: does not accept print data over '
-          'Bluetooth — is it an ESC/POS printer?');
+      throw StateError(posStrings.printerNotEscPos(target.name));
     }
     final withResponse = out.properties.write;
     // 3 bytes of ATT header per write; keep a margin like the plugin does.

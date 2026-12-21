@@ -2550,5 +2550,142 @@
     }
   },
   "moneyInputHint": "Enter the amount as a number, for example 1234.50",
-  "orderComplete": "Completed"
+  "orderComplete": "Completed",
+  "setupType": "Type",
+  "setupConfirm": "Confirm",
+  "suggestedValue": "Suggested: {value}",
+  "@suggestedValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "useSuggestedValue": "Use suggested value {value}",
+  "@useSuggestedValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "useSuggestion": "Use",
+  "releaseBuild": "Build",
+  "importOnly": "{prefix} is reserved for imported orders.",
+  "@importOnly": {
+    "placeholders": {
+      "prefix": {
+        "type": "String"
+      }
+    }
+  },
+  "prefixHelp": "IMP is reserved for imported orders — choose another prefix for new sales",
+  "taxConflict": "Not charged: {first} can't go with {second}",
+  "@taxConflict": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "otherTaxes": "the other taxes",
+  "classicUnavailable": "Classic Bluetooth printers are not supported on this device.",
+  "connectionFailed": "{name}: could not connect — check it is switched on and in range",
+  "@connectionFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "printerDisconnected": "{name}: not connected — check it is switched on and in range",
+  "@printerDisconnected": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "printerNotEscPos": "{name}: does not accept print data over Bluetooth — is it an ESC/POS printer?",
+  "@printerNotEscPos": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "emptyPrint": "Receipt produced no printable page",
+  "imageUnreadable": "Receipt image could not be decoded",
+  "csvMissingOne": "Missing required column: {names}",
+  "@csvMissingOne": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "csvMissingMany": "Missing required columns: {names}",
+  "@csvMissingMany": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "csvNumber": "a number",
+  "csvWhole": "a whole number",
+  "csvDate": "a date such as 2026-03-01 or 2026-03-01T09:30:00",
+  "csvBelow": "{column} {value} is below 0",
+  "@csvBelow": {
+    "placeholders": {
+      "column": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "csvOver": "{column} {value} is over {limit}",
+  "@csvOver": {
+    "placeholders": {
+      "column": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "csvRow": "Row {row}: {message}",
+  "@csvRow": {
+    "placeholders": {
+      "row": {
+        "type": "String"
+      },
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "csvBad": "{column} \"{value}\" is not {expected}",
+  "@csvBad": {
+    "placeholders": {
+      "column": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      },
+      "expected": {
+        "type": "String"
+      }
+    }
+  }
 }

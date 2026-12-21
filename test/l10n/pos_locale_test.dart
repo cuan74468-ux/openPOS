@@ -10,6 +10,9 @@ import 'package:pos_app/core/providers/database_provider.dart';
 import 'package:pos_app/core/providers/hive_provider.dart';
 import 'package:pos_app/core/theme/app_theme.dart';
 import 'package:pos_app/core/utils/currency_formatter.dart';
+import 'package:pos_app/features/backup/data/csv_text.dart';
+import 'package:pos_app/features/onboarding/domain/onboarding_state.dart';
+import 'package:pos_app/features/onboarding/presentation/widgets/wizard_header.dart';
 import 'package:pos_app/features/cart/data/ticket_sequence.dart'
     show heldOrdersBoxProvider;
 import 'package:pos_app/features/cart/domain/cart_item.dart';
@@ -52,6 +55,18 @@ void main() {
     expect(posStrings.cash, tr('Cash', 'Tunai'));
     expect(paymentText('external'), 'external');
   });
+  test('Judul CSV tetap, kesalahan baris mengikuti bahasa kasir', () {
+    final table = CsvTable.parse('SKU,Price\n00123,wrong');
+    table.require(['SKU', 'Price']);
+    expect(table.rows.single.text('sku'), '00123');
+    expect(
+        () => table.rows.single.moneyOf('price'),
+        throwsA(isA<FormatException>().having(
+            (e) => e.message,
+            'message',
+            tr('Row 2: Price "wrong" is not a number',
+                'Baris 2: Isi kolom Price "wrong" harus berupa angka'))));
+  });
   testWidgets('Penyiapan toko dan nama usaha pada layar 360 px',
       (tester) async {
     useScreen(tester, size: const Size(360, 740), textScale: 1);
@@ -64,6 +79,16 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
         theme: AppTheme.light(),
         home: body);
+    await tester.pumpWidget(app(Scaffold(
+        body: WizardHeader(
+            step: 0,
+            labels: [for (final step in kOnboardingSteps) step.label],
+            onSkip: () {}))));
+    await tester.pumpAndSettle();
+    expect(find.text(tr('Type', 'Jenis')), findsOneWidget);
+    expect(find.text(tr('Tax', 'Pajak')), findsOneWidget);
+    expect(find.text(tr('Confirm', 'Cek')), findsOneWidget);
+    expect(tester.takeException(), isNull);
     await tester.pumpWidget(
         app(SetupChoice(onSetUp: () => tapped = true, onTrySample: () {})));
     await tester.pumpAndSettle();

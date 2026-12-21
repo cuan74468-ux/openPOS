@@ -97,7 +97,11 @@ class SupportScreen extends ConsumerWidget {
           _SectionHeader(posStrings.appInfo, tt, cs),
           _InfoRow(
               label: posStrings.version, value: kAppVersion, cs: cs, tt: tt),
-          _InfoRow(label: 'Build', value: kAppBuildNumber, cs: cs, tt: tt),
+          _InfoRow(
+              label: posStrings.releaseBuild,
+              value: kAppBuildNumber,
+              cs: cs,
+              tt: tt),
           const SizedBox(height: 8),
           if (currentReleaseNote(kAppVersion) case final note?)
             _SupportTile(

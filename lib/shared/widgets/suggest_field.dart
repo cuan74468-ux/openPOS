@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -130,7 +131,7 @@ class _SuggestFieldState extends State<SuggestField> {
       children: [
         Expanded(
           child: Semantics(
-            hint: hasSuggestion ? 'Suggested: $_suggestion' : null,
+            hint: hasSuggestion ? posStrings.suggestedValue(_suggestion) : null,
             child: TextFormField(
               controller: widget.controller,
               focusNode: _focus,
@@ -159,11 +160,11 @@ class _SuggestFieldState extends State<SuggestField> {
                 padding: const EdgeInsets.only(left: 8, top: 12),
                 child: Semantics(
                   button: true,
-                  label: 'Use suggested value $_suggestion',
+                  label: posStrings.useSuggestedValue(_suggestion),
                   excludeSemantics: true,
                   onTap: _fill,
                   child: ActionChip(
-                    label: const Text('Use'),
+                    label: Text(posStrings.useSuggestion),
                     onPressed: _fill,
                   ),
                 ),
