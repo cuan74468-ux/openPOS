@@ -536,7 +536,6 @@ abstract final class AppTheme {
       // ── Segmented button ────────────────────────────────────────────────
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: SegmentedButton.styleFrom(
-          textStyle: indonesiaOnly ? tt.labelLarge : null,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
           ),
@@ -550,7 +549,8 @@ abstract final class AppTheme {
                 ? Colors.white.withValues(alpha: 0.10)
                 : Colors.black.withValues(alpha: 0.09),
           ),
-          textStyle: const TextStyle(fontWeight: FontWeight.w600),
+          textStyle: const TextStyle(
+              fontFamily: _fontFamily, fontWeight: FontWeight.w600),
         ),
       ),
 
