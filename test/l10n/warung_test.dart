@@ -114,6 +114,10 @@ void main() {
         expect(tester.getSize(add).shortestSide, greaterThanOrEqualTo(48));
         await tap(add);
         expect(find.text('x2'), findsWidgets);
+        expect(find.text('Keranjang (2)'), findsOneWidget);
+        final cartButton = find.widgetWithText(FilledButton, 'Keranjang (2)');
+        expect(tester.getSize(cartButton).width, greaterThanOrEqualTo(136));
+        expect(tester.takeException(), isNull);
         await tap(find.widgetWithIcon(StepButton, Icons.remove_rounded).first);
         await tap(find
             .widgetWithIcon(StepButton, Icons.delete_outline_rounded)
