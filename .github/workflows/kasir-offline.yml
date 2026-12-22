@@ -1,8 +1,10 @@
-name: Kasir UMKM offline
+name: BAKSO LEN POS offline
 on:
   push:
     branches: [l10n-id]
     paths-ignore: ['docs/**', 'README.md', 'landing/**']
+  pull_request:
+    branches: [l10n-id, 'blp/**']
   workflow_dispatch:
 
 permissions:
@@ -13,7 +15,10 @@ concurrency:
 
 jobs:
   apk:
-    if: github.repository == 'cuan74468-ux/openPOS' && github.ref == 'refs/heads/l10n-id'
+    if: >-
+      github.repository == 'cuan74468-ux/openPOS' &&
+      (github.ref == 'refs/heads/l10n-id' ||
+       (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository))
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
@@ -55,7 +60,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir dist
-          apk=dist/Kasir-UMKM-unsigned.apk
+          apk=dist/BAKSO-LEN-POS-unsigned.apk
           cp build/app/outputs/apk/offline/release/*-unsigned.apk "$apk"
           tools=$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -1)
           test -x "$tools"
@@ -65,15 +70,21 @@ jobs:
           grep -q 'android.permission.BLUETOOTH' dist/permissions.txt
           if grep -Eq 'android.permission.(INTERNET|ACCESS_NETWORK_STATE)' dist/permissions.txt; then exit 1; fi
           "$tools" dump badging "$apk" > "$RUNNER_TEMP/apk-info"
-          grep -F "application-label:'Kasir UMKM'" "$RUNNER_TEMP/apk-info"
-          unzip -p "$apk" assets/flutter_assets/LICENSE | cmp - LICENSE
+          grep -F "application-label:'BAKSO LEN POS'" "$RUNNER_TEMP/apk-info"
+          grep -F "name='id.linggauai.kasirumkm' versionCode='16' versionName='1.5.0'" "$RUNNER_TEMP/apk-info"
+          grep -F "sdkVersion:'26'" "$RUNNER_TEMP/apk-info"
+          for file in LICENSE assets/images/app_icon_144.png assets/images/struk.png; do
+            unzip -p "$apk" "assets/flutter_assets/$file" | cmp - "$file"
+          done
           cp LICENSE tool/TandaTangani.ps1 dist/
           cd dist
-          sha256sum Kasir-UMKM-unsigned.apk > SHA256SUMS
+          sha256sum BAKSO-LEN-POS-unsigned.apk > SHA256SUMS
           cat SHA256SUMS | tee -a "$GITHUB_STEP_SUMMARY"
+      # A PR validates the build in the runner only. No public APK.
       - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
         with:
-          name: Kasir-UMKM-untuk-ditandatangani
+          name: BAKSO-LEN-POS-untuk-ditandatangani
           path: dist/
           if-no-files-found: error
           retention-days: 7
@@ -92,3 +103,23 @@ jobs:
           cache: true
       - run: flutter pub get --enforce-lockfile
       - run: flutter test --no-pub
+  landing:
+    if: >-
+      github.repository == 'cuan74468-ux/openPOS' &&
+      github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Periksa draf luring pada 360, 768 dan 1366 piksel
+        run: |
+          npm install --prefix "$RUNNER_TEMP/qa" --ignore-scripts --no-audit --no-fund --no-save playwright-core@1.56.1
+          NODE_PATH="$RUNNER_TEMP/qa/node_modules" node tool/check_landing.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Bukti-landing
+          path: bukti-landing/*.png
+          if-no-files-found: error
+          retention-days: 7

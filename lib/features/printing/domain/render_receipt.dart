@@ -173,6 +173,10 @@ Future<List<int>> renderReceiptBytes(
     posStrings.thankYou,
     styles: const PosStyles(align: PosAlign.center, bold: true),
   ));
+  if (indonesiaOnly) {
+    bytes.addAll(
+        g.text(kasirName, styles: const PosStyles(align: PosAlign.center)));
+  }
   bytes.addAll(g.feed(2));
   bytes.addAll(g.cut());
 
@@ -218,6 +222,10 @@ Future<List<int>> renderTestPageBytes({
     posStrings.ifYouCanReadThisClearlyYour,
     styles: const PosStyles(align: PosAlign.center),
   ));
+  if (indonesiaOnly) {
+    bytes.addAll(
+        g.text(kasirName, styles: const PosStyles(align: PosAlign.center)));
+  }
   bytes.addAll(g.feed(2));
   bytes.addAll(g.cut());
 

@@ -1,3 +1,5 @@
+import 'package:pos_app/features/onboarding/domain/country_default.dart';
+import 'package:pos_app/shared/widgets/step_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -106,6 +108,23 @@ void main() {
         if (find.text('Nanti saja').evaluate().isNotEmpty) {
           await tap(find.text('Nanti saja'));
         }
+        expect(find.text(kasirName), findsOneWidget);
+        await tap(find.text('Mi ayam').first);
+        final add = find.widgetWithIcon(StepButton, Icons.add_rounded).first;
+        expect(tester.getSize(add).shortestSide, greaterThanOrEqualTo(48));
+        await tap(add);
+        expect(find.text('x2'), findsWidgets);
+        expect(find.text('Keranjang (2)'), findsOneWidget);
+        final cartButton = find.widgetWithText(FilledButton, 'Keranjang (2)');
+        expect(tester.getSize(cartButton).width, greaterThanOrEqualTo(136));
+        expect(tester.takeException(), isNull);
+        await tap(find.widgetWithIcon(StepButton, Icons.remove_rounded).first);
+        await tap(find
+            .widgetWithIcon(StepButton, Icons.delete_outline_rounded)
+            .first);
+        expect(tester.takeException(), isNull);
+        expect(await tester.runAsync(() => db.select(db.orders).get()),
+            hasLength(kSampleOrderCount));
         for (final route in [
           '/orders',
           '/reports',
@@ -120,8 +139,7 @@ void main() {
           if (route == '/orders') expect(find.text('QRIS'), findsWidgets);
           if (route == '/reports') {
             expect(find.text('Omzet'), findsOneWidget);
-            expect(
-                find.textContaining(RegExp(r'Rp\s+[0-9.]+,00')), findsWidgets);
+            expect(find.textContaining(RegExp(r'Rp\s+[0-9.]+$')), findsWidgets);
           }
           if (route == '/audit') {
             expect(find.text('TERJUAL'), findsWidgets);
@@ -159,7 +177,8 @@ void main() {
       final settings = c.read(settingsProvider);
       expect(settings.currencyCode, 'IDR');
       expect(settings.countryCode, 'ID');
-      expect(settings.timezone, 'Asia/Jakarta');
+      expect(settings.timezone,
+          waktuIndonesia(DateTime.now().timeZoneOffset).zone);
       expect(settings.printerPaperWidth, 58);
       expect(c.read(featureFlagsProvider).taxes, isFalse);
       expect(c.read(featureFlagsProvider).usageCounting, isFalse);

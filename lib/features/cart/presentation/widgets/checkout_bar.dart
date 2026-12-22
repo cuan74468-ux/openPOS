@@ -18,7 +18,8 @@ import 'package:pos_app/features/guides/presentation/guide_target.dart';
 /// labelled Save (as before this rule), so 60 keeps that phone as it was;
 /// at 320 px with 2x text Save becomes an icon and the cart button gets
 /// 120 px.
-const _kMinCartWidth = 60.0;
+// Keep a readable checkout label in Indonesian alongside the item count.
+const _kMinCartWidth = indonesiaOnly ? 136.0 : 60.0;
 
 class CheckoutBar extends ConsumerWidget {
   const CheckoutBar({super.key});
@@ -72,7 +73,7 @@ class CheckoutBar extends ConsumerWidget {
             ? box.maxWidth - squares * (square + gap)
             : box.maxWidth - iconButtons - saveWidth;
         // A narrow cart button: less padding, so its icon and count fit.
-        final cartStyle = cartWidth < 100
+        final cartStyle = indonesiaOnly || cartWidth < 100
             ? AppTheme.ctaButtonStyle(cs).copyWith(
                 padding: const WidgetStatePropertyAll(
                     EdgeInsets.symmetric(horizontal: 10)))
@@ -189,20 +190,31 @@ class CheckoutBar extends ConsumerWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         const Icon(Icons.shopping_cart_checkout_rounded,
-                            color: AppTheme.onBrandOrange),
-                        Flexible(
-                          child: Text(
-                            '$itemCount',
-                            maxLines: 1,
-                            softWrap: false,
-                            overflow: TextOverflow.ellipsis,
-                            style: tt.titleSmall?.copyWith(
-                              color:
-                                  AppTheme.onBrandOrange.withValues(alpha: 0.8),
-                              fontWeight: FontWeight.w700,
+                            color: AppTheme.onBrandRed),
+                        if (indonesiaOnly)
+                          Flexible(
+                            child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text('Keranjang ($itemCount)',
+                                    maxLines: 1,
+                                    style: tt.titleSmall?.copyWith(
+                                        color: AppTheme.onBrandRed,
+                                        fontWeight: FontWeight.w700))),
+                          )
+                        else
+                          Flexible(
+                            child: Text(
+                              '$itemCount',
+                              maxLines: 1,
+                              softWrap: false,
+                              overflow: TextOverflow.ellipsis,
+                              style: tt.titleSmall?.copyWith(
+                                color:
+                                    AppTheme.onBrandRed.withValues(alpha: 0.8),
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
-                        ),
                       ],
                     ),
                   ),

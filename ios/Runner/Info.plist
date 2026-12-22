@@ -11,7 +11,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Kasir UMKM</string>
+	<string>BAKSO LEN POS</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -19,7 +19,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>Open POS</string>
+	<string>BAKSO LEN POS</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -39,9 +39,9 @@
 	<key>NSBluetoothPeripheralUsageDescription</key>
 	<string>This app uses Bluetooth to connect to thermal receipt printers.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Open POS uses the camera to take photos of expense receipts and bills that you attach to an expense.</string>
+	<string>Gunakan kamera untuk memotret bukti pengeluaran.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Open POS lets you choose a photo of a receipt or bill from your photo library to attach to an expense.</string>
+	<string>Pilih foto bukti pengeluaran dari galeri.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

@@ -4,32 +4,13 @@ import 'package:flutter/services.dart';
 
 import 'package:pos_app/core/theme/tokens.dart';
 
-/// iOS 26 / iPhone 17 "Liquid Glass" inspired theme.
-///
-/// Key ideas:
-///  – Transparent scaffold + global gradient background  → glass feel without
-///    wrapping every widget in BackdropFilter.
-///  – Cards: semi-transparent surface + subtle white border.
-///  – Chips, buttons, inputs: heavily rounded with glass-tinted fills.
-///  – Colour: the brand's 60/30/10 split. Storm-grey tints for surfaces,
-///    matte black for text, the side nav and dark surfaces, and safety
-///    orange only for the main action and active/selected states.
-///
-/// Safety orange (#FF6600) fails AA as text or a thin line on every brand
-/// surface (2.2–4.3:1), so it is only used as a FILL with matte-black on it
-/// ([brandOrange] / [onBrandOrange]: main buttons, FAB, selected nav item,
-/// segmented selection, switches). `colorScheme.primary` is an orange "ink"
-/// tuned per brightness so text, icons and focus rings in orange pass AA.
+/// BAKSO LEN POS. Solid red for actions, separate ink for each surface.
 abstract final class AppTheme {
-  // ── Brand palette ─────────────────────────────────────────────────────────
-  /// Safety orange: fills for the primary action / selected state only.
-  static const brandOrange = Color(0xFFFF6600);
-
-  /// Text and icons on [brandOrange] (5.00:1). Never white on orange.
-  static const onBrandOrange = Color(0xFF28282B);
+  static const brandRed = Color(0xFFE50914);
+  static const onBrandRed = Color(0xFFFFFFFF);
 
   /// Matte black: text, side nav, dark surfaces.
-  static const matteBlack = Color(0xFF28282B);
+  static const matteBlack = Color(0xFF151515);
 
   /// Storm grey (mid). Low contrast: borders/decoration, not body text.
   static const stormGrey = Color(0xFF717486);
@@ -59,8 +40,8 @@ abstract final class AppTheme {
   // Height should be enforced by a SizedBox(height: 56) at the call site.
 
   static ButtonStyle ctaButtonStyle(ColorScheme cs) => FilledButton.styleFrom(
-        backgroundColor: brandOrange,
-        foregroundColor: onBrandOrange,
+        backgroundColor: brandRed,
+        foregroundColor: onBrandRed,
         // Override shape only — textStyle/elevation inherited from filledButtonTheme
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
@@ -179,8 +160,8 @@ abstract final class AppTheme {
     colorScheme: _lightScheme(),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        backgroundColor: brandOrange,
-        foregroundColor: onBrandOrange,
+        backgroundColor: brandRed,
+        foregroundColor: onBrandRed,
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
@@ -193,28 +174,28 @@ abstract final class AppTheme {
 
   static ColorScheme _lightScheme() => const ColorScheme(
         brightness: Brightness.light,
-        // Orange ink: 5.0:1 on tint #E8E9EE, 6.1:1 on white.
-        primary: Color(0xFFA84300),
+        // Red ink for primary text on light surfaces.
+        primary: Color(0xFFAC0916),
         onPrimary: Color(0xFFFFFFFF),
         primaryContainer: Color(0xFFDCDDE4),
-        onPrimaryContainer: Color(0xFF28282B),
+        onPrimaryContainer: Color(0xFF151515),
         // Storm-grey ink (held tickets, orders, secondary data).
         secondary: Color(0xFF4F5162),
         onSecondary: Color(0xFFFFFFFF),
         secondaryContainer: Color(0xFFE8E9EE),
-        onSecondaryContainer: Color(0xFF28282B),
-        // Violet: refunds, VAT, favourites; distinct from orange and red.
+        onSecondaryContainer: Color(0xFF151515),
+        // Violet: refunds, VAT, favourites; distinct from the action and error colours.
         tertiary: Color(0xFF6D35A0),
         onTertiary: Color(0xFFFFFFFF),
         tertiaryContainer: Color(0xFFEDE3F7),
         onTertiaryContainer: Color(0xFF3B1D57),
-        // Crimson, kept away from the orange accent's hue.
-        error: Color(0xFFB0103A),
+        // Keep errors visually distinct from the action colour.
+        error: Color(0xFF92006F),
         onError: Color(0xFFFFFFFF),
-        errorContainer: Color(0xFFFADBE1),
+        errorContainer: Color(0xFFF9DAF2),
         onErrorContainer: Color(0xFF5C0B1F),
         surface: Color(0xFFF5F5F8),
-        onSurface: Color(0xFF28282B),
+        onSurface: Color(0xFF151515),
         onSurfaceVariant: Color(0xFF4F5162),
         surfaceDim: Color(0xFFDCDDE4),
         surfaceBright: Color(0xFFFFFFFF),
@@ -227,9 +208,9 @@ abstract final class AppTheme {
         outlineVariant: Color(0xFFC9CAD3),
         shadow: Color(0xFF000000),
         scrim: Color(0xFF000000),
-        inverseSurface: Color(0xFF28282B),
+        inverseSurface: Color(0xFF151515),
         onInverseSurface: Color(0xFFF1F1F4),
-        inversePrimary: Color(0xFFFFA366),
+        inversePrimary: Color(0xFFFFADA9),
         surfaceTint: Color(0x00000000),
       );
 
@@ -239,23 +220,23 @@ abstract final class AppTheme {
 
   static ColorScheme _darkScheme() => const ColorScheme(
         brightness: Brightness.dark,
-        // Light orange ink: 4.7:1 on tint #464754, 5.5:1 on card.
-        primary: Color(0xFFFFA366),
-        onPrimary: Color(0xFF28282B),
+        // Light red for primary text on dark surfaces.
+        primary: Color(0xFFFFADA9),
+        onPrimary: Color(0xFF151515),
         primaryContainer: Color(0xFF505261),
         onPrimaryContainer: Color(0xFFF1F1F4),
         secondary: Color(0xFFC6C8D2),
-        onSecondary: Color(0xFF28282B),
+        onSecondary: Color(0xFF151515),
         secondaryContainer: Color(0xFF464754),
         onSecondaryContainer: Color(0xFFF1F1F4),
         tertiary: Color(0xFFD0B3F5),
-        onTertiary: Color(0xFF28282B),
+        onTertiary: Color(0xFF151515),
         tertiaryContainer: Color(0xFF4A3D5E),
         onTertiaryContainer: Color(0xFFEDE3F7),
-        error: Color(0xFFF79CBA),
-        onError: Color(0xFF28282B),
+        error: Color(0xFFFFA2E7),
+        onError: Color(0xFF151515),
         errorContainer: Color(0xFF5C1A2A),
-        onErrorContainer: Color(0xFFFFDAE0),
+        onErrorContainer: Color(0xFFFFDAF3),
         surface: Color(0xFF32333B),
         onSurface: Color(0xFFF1F1F4),
         onSurfaceVariant: Color(0xFFC6C8D2),
@@ -271,8 +252,8 @@ abstract final class AppTheme {
         shadow: Color(0xFF000000),
         scrim: Color(0xFF000000),
         inverseSurface: Color(0xFFF1F1F4),
-        onInverseSurface: Color(0xFF28282B),
-        inversePrimary: Color(0xFFA84300),
+        onInverseSurface: Color(0xFF151515),
+        inversePrimary: Color(0xFFAC0916),
         surfaceTint: Color(0x00000000),
       );
 
@@ -387,21 +368,21 @@ abstract final class AppTheme {
       navigationDrawerTheme: NavigationDrawerThemeData(
         backgroundColor: matteBlack.withValues(alpha: 0.97),
         elevation: 0,
-        indicatorColor: brandOrange,
+        indicatorColor: brandRed,
         indicatorShape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
         ),
         labelTextStyle: WidgetStateProperty.resolveWith(
           (s) => tt.labelLarge?.copyWith(
             color: s.contains(WidgetState.selected)
-                ? onBrandOrange
+                ? onBrandRed
                 : scheme.onSurface,
           ),
         ),
         iconTheme: WidgetStateProperty.resolveWith(
           (s) => IconThemeData(
             color: s.contains(WidgetState.selected)
-                ? onBrandOrange
+                ? onBrandRed
                 : scheme.onSurfaceVariant,
           ),
         ),
@@ -466,8 +447,8 @@ abstract final class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
-          backgroundColor: brandOrange,
-          foregroundColor: onBrandOrange,
+          backgroundColor: brandRed,
+          foregroundColor: onBrandRed,
           textStyle: const TextStyle(
             fontWeight: FontWeight.w700,
             fontSize: 15,
@@ -478,7 +459,7 @@ abstract final class AppTheme {
       ),
 
       // ── Text button ─────────────────────────────────────────────────────
-      // Secondary actions stay matte black / light grey so orange stays
+      // Secondary actions stay matte black / light grey so red stays
       // reserved for the main action.
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(foregroundColor: scheme.onSurface),
@@ -505,8 +486,8 @@ abstract final class AppTheme {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
         ),
-        backgroundColor: brandOrange,
-        foregroundColor: onBrandOrange,
+        backgroundColor: brandRed,
+        foregroundColor: onBrandRed,
         elevation: 0,
         extendedTextStyle: const TextStyle(
           fontWeight: FontWeight.w700,
@@ -558,8 +539,8 @@ abstract final class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
           ),
-          selectedBackgroundColor: brandOrange,
-          selectedForegroundColor: onBrandOrange,
+          selectedBackgroundColor: brandRed,
+          selectedForegroundColor: onBrandRed,
           backgroundColor: dark
               ? Colors.white.withValues(alpha: 0.06)
               : Colors.white.withValues(alpha: 0.65),
@@ -568,20 +549,21 @@ abstract final class AppTheme {
                 ? Colors.white.withValues(alpha: 0.10)
                 : Colors.black.withValues(alpha: 0.09),
           ),
-          textStyle: const TextStyle(fontWeight: FontWeight.w600),
+          textStyle: const TextStyle(
+              fontFamily: _fontFamily, fontWeight: FontWeight.w600),
         ),
       ),
 
       // ── Switch ──────────────────────────────────────────────────────────
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.selected) ? onBrandOrange : null,
+          (s) => s.contains(WidgetState.selected) ? onBrandRed : null,
         ),
         trackColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.selected) ? brandOrange : null,
+          (s) => s.contains(WidgetState.selected) ? brandRed : null,
         ),
         trackOutlineColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.selected) ? brandOrange : null,
+          (s) => s.contains(WidgetState.selected) ? brandRed : null,
         ),
       ),
 
@@ -605,7 +587,7 @@ abstract final class AppTheme {
         backgroundColor: dark ? const Color(0xFF505261) : matteBlack,
         contentTextStyle: const TextStyle(color: Color(0xFFF1F1F4)),
         actionTextColor:
-            dark ? const Color(0xFFFFBE8F) : const Color(0xFFFFA366),
+            dark ? const Color(0xFFFFC5C1) : const Color(0xFFFFADA9),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         behavior: SnackBarBehavior.floating,
       ),
@@ -613,10 +595,8 @@ abstract final class AppTheme {
   }
 }
 
-/// Status colours that are not in [ColorScheme]. Hues are kept clearly
-/// apart from the orange accent (#FF6600, hue 24°) so orange never reads as
-/// a warning: success is green, warning / low stock is yellow-gold (hue ~46°),
-/// errors are crimson and refunds use the scheme's violet tertiary.
+/// Success is green, low stock is yellow-gold, errors are magenta,
+/// and refunds use the scheme's violet tertiary.
 abstract final class StatusColors {
   /// Success / profit. 5.3:1 (light, on tint-2) and 5.3:1 (dark, on tint).
   static Color success(ColorScheme cs) => cs.brightness == Brightness.dark

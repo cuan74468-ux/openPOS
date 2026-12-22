@@ -77,12 +77,24 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     return Scaffold(
       drawer: const PosDrawer(),
       appBar: AppBar(
-        title: const Text(kasirName),
+        titleSpacing: indonesiaOnly ? 4 : null,
+        title: indonesiaOnly
+            ? const FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(kasirName,
+                    maxLines: 1,
+                    style: TextStyle(
+                        fontWeight: FontWeight.w900, letterSpacing: -0.5)),
+              )
+            : const Text(kasirName),
         actions: [
           const _ClearCartButton(),
           // Cloud backup status (subscribed, iOS cloud build only).
           cloudBackupStatusButton(),
-          const _ThemeToggleButton(),
+          // Keep the full title and the 48 dp actions on narrow phones.
+          // Appearance is also available in Settings.
+          if (!indonesiaOnly || MediaQuery.sizeOf(context).width >= 420)
+            const _ThemeToggleButton(),
           PopupMenuButton<String>(
             onSelected: (v) async {
               switch (v) {
@@ -534,14 +546,26 @@ class _PosProductGrid extends ConsumerWidget {
     // Watched once here, not per tile.
     final units = ref.watch(featureOnProvider(Feature.units));
     final stock = ref.watch(featureOnProvider(Feature.stockTracking));
+    // Two columns on a 360 dp phone, one when the text needs more room.
+    final scale = MediaQuery.textScalerOf(context).scale(15) / 15;
+    final width = MediaQuery.sizeOf(context).width;
+    final columns =
+        ((width - 10) / (scale > 1.35 ? 255 : 155)).floor().clamp(1, 6);
     return GridView.builder(
       padding: const EdgeInsets.fromLTRB(10, 6, 10, 10),
-      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-        maxCrossAxisExtent: 160,
-        crossAxisSpacing: 10,
-        mainAxisSpacing: 10,
-        childAspectRatio: 0.9,
-      ),
+      gridDelegate: indonesiaOnly
+          ? SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: columns,
+              mainAxisExtent: 88 + 60 * scale,
+              mainAxisSpacing: 10,
+              crossAxisSpacing: 10,
+            )
+          : const SliverGridDelegateWithMaxCrossAxisExtent(
+              maxCrossAxisExtent: 160,
+              crossAxisSpacing: 10,
+              mainAxisSpacing: 10,
+              childAspectRatio: 0.9,
+            ),
       itemCount: products.length,
       itemBuilder: (_, i) => _firstForGuide(
           i, GridProductTile(product: products[i], units: units, stock: stock)),

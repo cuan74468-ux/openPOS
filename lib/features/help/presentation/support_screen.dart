@@ -26,8 +26,17 @@ class SupportScreen extends ConsumerWidget {
         drawer: const PosDrawer(),
         appBar: AppBar(title: const Text('Bantuan')),
         body: ListView(padding: const EdgeInsets.all(18), children: [
-          Text(kasirName, style: tt.headlineSmall),
-          const Text('Versi $kAppVersion · Linggau AI Studio'),
+          Row(children: [
+            Image.asset('assets/images/app_icon_144.png',
+                width: 44, height: 44, excludeFromSemantics: true),
+            const SizedBox(width: 12),
+            Expanded(
+                child: Text(kasirName,
+                    style:
+                        tt.titleLarge?.copyWith(fontWeight: FontWeight.w800))),
+          ]),
+          const SizedBox(height: 8),
+          const Text('Versi $kAppVersionFull · Linggau AI Studio'),
           const SizedBox(height: 18),
           ListTile(
               contentPadding: EdgeInsets.zero,
@@ -56,6 +65,8 @@ class SupportScreen extends ConsumerWidget {
               onTap: () => showLicensePage(
                   context: context,
                   applicationName: kasirName,
+                  applicationIcon: Image.asset('assets/images/app_icon_144.png',
+                      width: 56, height: 56),
                   applicationVersion: kAppVersion)),
         ]),
       );

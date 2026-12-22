@@ -82,9 +82,9 @@ void main() {
       'Tunai',
       'QRIS',
       'Transfer',
-      '45.000,00',
-      '125.000,00',
-      '100.000,00'
+      '45.000',
+      '125.000',
+      '100.000'
     ]) {
       expect(totals.summaryText, contains(tag));
     }

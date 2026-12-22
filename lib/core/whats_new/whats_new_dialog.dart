@@ -122,7 +122,7 @@ class _WhatsNewDialogState extends State<WhatsNewDialog>
         cs.primary,
         cs.secondary,
         cs.tertiary,
-        AppTheme.brandOrange,
+        AppTheme.brandRed,
         AppTheme.stormGrey,
         const Color(0xFFDCDDE4),
       ]);

@@ -4,6 +4,7 @@ import 'dart:ui' show Rect;
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/material.dart' show BuildContext;
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
@@ -24,6 +25,10 @@ Future<pw.Document> buildReceiptPdf(
   // A typed symbol the fonts can't draw prints as its currency code.
   final fmt = await receiptCurrencyFormatter(shopFmt);
   final doc = pw.Document(theme: fonts.theme);
+  final mark = indonesiaOnly
+      ? pw.MemoryImage(
+          (await rootBundle.load(receiptMark)).buffer.asUint8List())
+      : null;
   final dateFmt = receiptTimeSeconds;
   final symbolLabel = fmt.symbol.trim();
 
@@ -225,6 +230,11 @@ Future<pw.Document> buildReceiptPdf(
                   color: PdfColors.grey600),
             ),
           ),
+          if (mark != null) ...[
+            pw.SizedBox(height: 5),
+            pw.Center(child: pw.Image(mark, width: 26, height: 26)),
+            pw.Center(child: pw.Text(kasirName, style: baseStyle)),
+          ],
         ],
       ),
     ),

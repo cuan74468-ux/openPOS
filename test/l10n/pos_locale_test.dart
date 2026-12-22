@@ -215,7 +215,7 @@ void main() {
       if (method != 'cash') {
         final label = paymentText(method);
         final confirm = find.byKey(const ValueKey('konfirmasi-dana'));
-        final pay = find.widgetWithText(FilledButton, 'Terima  Rp 30.000,00');
+        final pay = find.widgetWithText(FilledButton, 'Terima  Rp 30.000');
         Future<void> tap(Finder target) async {
           await tester.ensureVisible(target);
           await tester.pumpAndSettle();
@@ -280,10 +280,15 @@ void main() {
           businessName: 'Kedai Uji');
       final fmt = c.read(currencyFormatterProvider);
       expect(fmt.formatPlain(15000.25), tr('15,000.25', '15.000,25'));
-      final total = tr('Rp 30,000.00', 'Rp 30.000,00');
-      final change = tr('Rp 20,000.00', 'Rp 20.000,00');
+      final total = tr('Rp 30,000.00', 'Rp 30.000');
+      final change = tr('Rp 20,000.00', 'Rp 20.000');
       expect(fmt.format(order.total), total);
       expect(buildReceiptText(receipt, fmt), contains(total));
+      if (indonesiaOnly) {
+        expect(kasirName, 'BAKSO LEN POS');
+        expect(buildReceiptText(receipt, fmt), startsWith('Kedai Uji'));
+        expect(buildReceiptText(receipt, fmt), endsWith(kasirName));
+      }
       expect(buildReceiptText(receipt, fmt),
           contains(tr('Paid: cash', 'Dibayar: Tunai')));
       for (final width in [58, 80]) {
@@ -292,6 +297,10 @@ void main() {
         final text = String.fromCharCodes(bytes!);
         expect(text, contains(tr('Change', 'Kembalian')));
         if (id) expect(text, contains(receiptTime.format(order.createdAt)));
+        if (indonesiaOnly) {
+          expect(text, contains('Kedai Uji'));
+          expect(text, contains(kasirName));
+        }
         expect(text, contains(total));
         expect(text, contains(change));
         expect(text, contains(tr('Cash', 'Tunai')));

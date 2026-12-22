@@ -178,18 +178,15 @@ class _PosDrawerState extends ConsumerState<PosDrawer> {
                 borderRadius: BorderRadius.circular(12),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(12),
-                  child: indonesiaOnly
-                      ? const Icon(Icons.storefront_rounded, size: 44)
-                      : Image.asset(
-                          kNavLogoAsset,
-                          width: 44,
-                          height: 44,
-                          fit: BoxFit.cover,
-                          cacheWidth:
-                              (44 * MediaQuery.devicePixelRatioOf(context))
-                                  .ceil(),
-                          excludeFromSemantics: true,
-                        ),
+                  child: Image.asset(
+                    kNavLogoAsset,
+                    width: 44,
+                    height: 44,
+                    fit: BoxFit.cover,
+                    cacheWidth:
+                        (44 * MediaQuery.devicePixelRatioOf(context)).ceil(),
+                    excludeFromSemantics: true,
+                  ),
                 ),
               ),
             ),
@@ -199,7 +196,7 @@ class _PosDrawerState extends ConsumerState<PosDrawer> {
               child: Text(kasirName,
                   style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
             ),
-            Text(posStrings.pointOfSale,
+            Text(indonesiaOnly ? 'Linggau AI Studio' : posStrings.pointOfSale,
                 style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
           ],
         ),

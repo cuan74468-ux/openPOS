@@ -278,6 +278,15 @@ class ReceiptBody extends StatelessWidget {
                         fontStyle: FontStyle.italic),
                   ),
                 ),
+                if (indonesiaOnly) ...[
+                  const SizedBox(height: 8),
+                  Center(
+                      child: Image.asset('assets/images/app_icon_144.png',
+                          width: 32, height: 32, excludeFromSemantics: true)),
+                  Center(
+                      child: Text(kasirName,
+                          style: Theme.of(context).textTheme.labelSmall)),
+                ],
                 const SizedBox(height: 8),
               ],
             ),
