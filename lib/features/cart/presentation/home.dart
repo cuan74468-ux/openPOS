@@ -77,12 +77,24 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     return Scaffold(
       drawer: const PosDrawer(),
       appBar: AppBar(
-        title: const Text(kasirName),
+        titleSpacing: indonesiaOnly ? 4 : null,
+        title: indonesiaOnly
+            ? const FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(kasirName,
+                    maxLines: 1,
+                    style: TextStyle(
+                        fontWeight: FontWeight.w900, letterSpacing: -0.5)),
+              )
+            : const Text(kasirName),
         actions: [
           const _ClearCartButton(),
           // Cloud backup status (subscribed, iOS cloud build only).
           cloudBackupStatusButton(),
-          const _ThemeToggleButton(),
+          // Keep the full title and the 48 dp actions on narrow phones.
+          // Appearance is also available in Settings.
+          if (!indonesiaOnly || MediaQuery.sizeOf(context).width >= 420)
+            const _ThemeToggleButton(),
           PopupMenuButton<String>(
             onSelected: (v) async {
               switch (v) {

@@ -536,6 +536,7 @@ abstract final class AppTheme {
       // ── Segmented button ────────────────────────────────────────────────
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: SegmentedButton.styleFrom(
+          textStyle: indonesiaOnly ? tt.labelLarge : null,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
           ),
