@@ -1,4 +1,5 @@
 import 'package:pos_app/features/onboarding/domain/country_default.dart';
+import 'package:pos_app/shared/widgets/step_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -107,6 +108,19 @@ void main() {
         if (find.text('Nanti saja').evaluate().isNotEmpty) {
           await tap(find.text('Nanti saja'));
         }
+        expect(find.text(kasirName), findsOneWidget);
+        await tap(find.text('Mi ayam').first);
+        final add = find.widgetWithIcon(StepButton, Icons.add_rounded).first;
+        expect(tester.getSize(add).shortestSide, greaterThanOrEqualTo(48));
+        await tap(add);
+        expect(find.text('x2'), findsWidgets);
+        await tap(find.widgetWithIcon(StepButton, Icons.remove_rounded).first);
+        await tap(find
+            .widgetWithIcon(StepButton, Icons.delete_outline_rounded)
+            .first);
+        expect(tester.takeException(), isNull);
+        expect(await tester.runAsync(() => db.select(db.orders).get()),
+            hasLength(kSampleOrderCount));
         for (final route in [
           '/orders',
           '/reports',
