@@ -1,4 +1,6 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
+import 'package:pos_app/features/onboarding/domain/country_default.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:pos_app/core/providers/hive_provider.dart';
@@ -16,6 +18,20 @@ class CurrencySection extends ConsumerWidget {
     final code = ref.watch(currencyCodeProvider);
     final cs = Theme.of(context).colorScheme;
 
+    if (indonesiaOnly) {
+      return Card(
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        child: ListTile(
+          leading: const Icon(Icons.payments_outlined),
+          title: Text(code == 'IDR'
+              ? 'Rupiah (Rp)'
+              : 'Mata uang tersimpan: $code ($symbol)'),
+          subtitle: Text(code == 'IDR'
+              ? '$jamPerangkat • Waktu transaksi mengikuti jam HP.'
+              : 'Nilai toko lama dipertahankan. Cadangkan data sebelum memulai toko baru.'),
+        ),
+      );
+    }
     final match = kPopularCurrencies.where((c) => c.code == code).firstOrNull;
     final displayName =
         match != null ? '${match.name} (${match.symbol})' : '$code ($symbol)';
@@ -34,7 +50,7 @@ class CurrencySection extends ConsumerWidget {
             ),
           ),
         ),
-        title: const Text('Currency'),
+        title: Text(posStrings.currency),
         subtitle: Text(displayName),
         trailing: const Icon(Icons.chevron_right_rounded),
         onTap: () => _showCurrencyPicker(context, ref, code),
@@ -68,7 +84,7 @@ class _CurrencyPickerSheet extends ConsumerWidget {
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
           child: Align(
             alignment: Alignment.centerLeft,
-            child: Text('Select Currency',
+            child: Text(posStrings.selectCurrency,
                 style: Theme.of(context).textTheme.titleLarge),
           ),
         ),

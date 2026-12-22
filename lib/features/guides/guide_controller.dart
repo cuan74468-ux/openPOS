@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'dart:async' show Timer;
 
 import 'package:flutter/foundation.dart' show immutable, setEquals;
@@ -8,20 +9,18 @@ import 'package:pos_app/core/providers/hive_provider.dart';
 import 'package:pos_app/features/guides/guide.dart';
 
 /// Shown when a step's control stays gone ([kGuideTargetGrace]).
-const kGuideStoppedMissing =
-    "Guide stopped: its next step isn't on this screen. Start it again in "
-    'Help > Learn.';
+final kGuideStoppedMissing = posStrings.guideStoppedItsNextStepIsnT;
 
 /// Shown when the shop stops being the sample shop mid-guide.
-const kGuideStoppedNotSample =
-    'Guide stopped: it runs only in the sample shop.';
+final kGuideStoppedNotSample = posStrings.guideStoppedItRunsOnlyInThe;
 
 /// Shown when the Features switch a running guide needs is turned off.
 String guideStoppedFeatureOff(Feature f) =>
-    'Guide stopped: ${f.label} was switched off.';
+    posStrings.guideStoppedWasSwitchedOff((f.label).toString());
 
 /// Under a guide in Help > Learn while its Features switch is off.
-String guideNeedsLine(Feature f) => 'Needs ${f.label}: turn it on in Features.';
+String guideNeedsLine(Feature f) =>
+    posStrings.needsTurnItOnInFeatures((f.label).toString());
 
 /// How long a step's control may be gone (another screen, a dialog on top,
 /// a switched-off feature) before the guide stops. The dot is hidden

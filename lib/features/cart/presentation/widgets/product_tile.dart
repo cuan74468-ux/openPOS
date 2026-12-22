@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -30,10 +31,10 @@ class PosProductTile extends ConsumerWidget {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final fmt = ref.watch(currencyFormatterProvider);
-    final qtyInCart = ref.watch(
-        cartMainUnitQtyProvider.select((qty) => qty[product.id] ?? 0));
-    final isFavorite = ref
-        .watch(favoritesProvider.select((ids) => ids.contains(product.id)));
+    final qtyInCart = ref
+        .watch(cartMainUnitQtyProvider.select((qty) => qty[product.id] ?? 0));
+    final isFavorite =
+        ref.watch(favoritesProvider.select((ids) => ids.contains(product.id)));
 
     void onTap() => PosCartActions.of(context).add(product);
     void onIncrement() => PosCartActions.of(context).step(product, 1);
@@ -83,15 +84,11 @@ class PosProductTile extends ConsumerWidget {
               child: Padding(
                 padding: const EdgeInsets.only(right: 10),
                 child: Icon(
-                  isFavorite
-                      ? Icons.star_rounded
-                      : Icons.star_border_rounded,
+                  isFavorite ? Icons.star_rounded : Icons.star_border_rounded,
                   size: 20,
                   color: isFavorite
                       ? cs.tertiary
-                      : (inCart
-                              ? cs.onPrimaryContainer
-                              : cs.onSurface)
+                      : (inCart ? cs.onPrimaryContainer : cs.onSurface)
                           .withValues(alpha: isFavorite ? 1.0 : 0.35),
                 ),
               ),
@@ -116,7 +113,7 @@ class PosProductTile extends ConsumerWidget {
             // ── Price ───────────────────────────────────────────────────
             if (outOfStock)
               Text(
-                'Out of stock',
+                posStrings.localOutOfStock,
                 style: tt.labelSmall?.copyWith(
                   color: cs.error.withValues(alpha: 0.6),
                   fontWeight: FontWeight.w600,
@@ -194,8 +191,8 @@ class _Stepper extends StatelessWidget {
         _StepBtn(
           icon: Icons.add_rounded,
           onTap: onIncrement,
-          color: cs.onPrimaryContainer
-              .withValues(alpha: incDisabled ? 0.25 : 1.0),
+          color:
+              cs.onPrimaryContainer.withValues(alpha: incDisabled ? 0.25 : 1.0),
           bg: cs.onPrimaryContainer
               .withValues(alpha: incDisabled ? 0.04 : 0.15),
         ),

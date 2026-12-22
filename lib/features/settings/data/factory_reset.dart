@@ -1,9 +1,9 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-import 'package:intl/intl.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart' show getTemporaryDirectory;
 
@@ -32,36 +32,27 @@ import 'package:pos_app/features/usage/data/usage_counter.dart';
 /// `AppDatabase.eraseAllData` deletes, every Hive box and the receipts
 /// folder to a phrase in [kFactoryResetBody] — add the words there when
 /// the reset erases something new.
-const kFactoryResetTitle = 'Erase everything?';
-const kFactoryResetBody =
-    'This permanently deletes everything in Open POS on this device: sales, '
-    'refunds and day closes, products and categories, customers, expenses '
-    'and expense categories, tax rates, stock history, held tickets, tables, '
-    'receipt photos, usage counts, the activity log and your settings.';
+final kFactoryResetTitle = posStrings.eraseEverything;
+final kFactoryResetBody = posStrings.thisPermanentlyDeletesEverythingInOpenPos;
 
 /// Second sentence when at least one automatic backup is on the device.
-const kFactoryResetBackupsKept =
-    'Automatic backups already saved on this device are kept; they don\'t '
-    'include receipt photos. You can restore one from '
-    'Settings › Backup & Restore.';
+final kFactoryResetBackupsKept =
+    posStrings.automaticBackupsAlreadySavedOnThisDevice;
 
 /// Second sentence when a backup will be taken just before the erase (the
 /// shop has data, see [preResetBackupNeededProvider]): it replaces the two
 /// variants above, which would otherwise promise less than happens.
-const kFactoryResetWillBackUp =
-    "A backup will be saved first; it doesn't include receipt photos.";
+final kFactoryResetWillBackUp = posStrings.aBackupWillBeSavedFirstIt;
 
 /// Second sentence when there is none.
-const kFactoryResetNoBackups =
-    'There are no automatic backups on this device, so this cannot be '
-    'undone.';
+final kFactoryResetNoBackups = posStrings.thereAreNoAutomaticBackupsOnThis1146;
 
-const kFactoryResetConfirmButton = 'Erase everything';
+final kFactoryResetConfirmButton = posStrings.eraseEverything1147;
 
 /// The dialog's last line: the newest automatic backup's date.
-const kLatestBackupLabel = 'Latest automatic backup: ';
+final kLatestBackupLabel = posStrings.latestAutomaticBackup;
 String latestBackupLine(DateTime? latest) => '$kLatestBackupLabel'
-    '${latest == null ? 'none' : DateFormat.yMMMd().add_jm().format(latest)}';
+    '${latest == null ? (isIndonesian ? posStrings.none : 'none') : backupTime.format(latest)}';
 
 /// The dialog's text, read when it opens: [latestBackup] is the newest file
 /// in `backups/auto` (null when there is none), [willBackUp] whether a
@@ -79,10 +70,10 @@ String factoryResetConfirmText({
 }
 
 /// Shown while the one backup taken just before the erase is written.
-const kSavingBackupFirst = 'Saving a backup first…';
+final kSavingBackupFirst = posStrings.savingABackupFirst;
 
 /// Asked when that backup failed; the user may still cancel.
-const kBackupFirstFailed = "Couldn't save a backup first. Erase anyway?";
+final kBackupFirstFailed = posStrings.couldnTSaveABackupFirstErase;
 
 /// Whether the shop has anything a pre-reset backup would keep:
 /// [hasShopData] (one query) or a held ticket (Hive keys). Never for the
@@ -118,23 +109,22 @@ final preResetBackupProvider = Provider<Future<File?> Function()>(
 const kSettingsKeptByReset = [kAutoBackupLastAt];
 
 /// Shown on the reset's splash while the data is erased.
-const kFactoryResetProgress = 'Resetting…';
+final kFactoryResetProgress = posStrings.resetting;
 
 /// Shown when the database could not be erased (nothing was changed).
-const kFactoryResetFailedNotice =
-    "Reset didn't work. Your data was not changed.";
+final kFactoryResetFailedNotice = posStrings.resetDidnTWorkYourDataWas;
 
 /// The error screen when the reset erased the database but could not
 /// clear everything else. Nothing of the app opens on the half-erased
 /// stores: "Try again" (and any later launch) finishes the reset, because
 /// [kFactoryResetPendingKey] is still set.
-const kFactoryResetIncompleteTitle = "Reset didn't finish";
-const kFactoryResetIncompleteNotice =
-    "Open POS couldn't finish erasing this device. Try again to finish it.";
+final kFactoryResetIncompleteTitle = posStrings.resetDidnTFinish;
+final kFactoryResetIncompleteNotice =
+    posStrings.openPosCouldnTFinishErasingThis;
 
 /// Shown on the next launch after a reset interrupted part-way (app killed,
 /// phone switched off) was finished.
-const kFactoryResetFinishedNotice = 'The factory reset was finished.';
+final kFactoryResetFinishedNotice = posStrings.theFactoryResetWasFinished;
 
 /// Settings key set — and flushed — before a factory reset erases
 /// anything, and removed in the very last write of the reset. While it is
@@ -189,18 +179,15 @@ bool isSampleShopExit(Box<dynamic> settings) =>
     settings.get(kSampleShopKey) is String;
 
 /// The backups question in the confirm dialog.
-const kResetBackupsQuestion = 'What about the backups on this device?';
-const kResetKeepBackups = 'Keep my backups on this device';
-const kResetKeepBackupsMeans =
-    'Automatic backups stay on this device, so you can restore later.';
-const kResetDeleteBackups = 'Delete my backups too';
-const kResetDeleteBackupsMeans =
-    "All backups on this device are deleted too. This can't be undone. "
-    'Copies you saved elsewhere are not affected.';
+final kResetBackupsQuestion = posStrings.whatAboutTheBackupsOnThisDevice;
+final kResetKeepBackups = posStrings.keepMyBackupsOnThisDevice;
+final kResetKeepBackupsMeans = posStrings.automaticBackupsStayOnThisDeviceSo;
+final kResetDeleteBackups = posStrings.deleteMyBackupsToo;
+final kResetDeleteBackupsMeans = posStrings.allBackupsOnThisDeviceAreDeleted;
 
 /// The extra step when "Delete my backups too" is chosen.
-const kResetDeleteBackupsConfirmTitle = 'Delete your backups too?';
-const kResetDeleteBackupsConfirmButton = 'Delete backups and erase';
+final kResetDeleteBackupsConfirmTitle = posStrings.deleteYourBackupsToo;
+final kResetDeleteBackupsConfirmButton = posStrings.deleteBackupsAndErase;
 
 /// Whether the pending reset deletes the backups ([kFactoryResetDeleteBackupsKey]).
 bool resetDeletesBackups(Box<dynamic> settings) =>
@@ -292,14 +279,13 @@ Future<bool> clearFactoryResetPendingConfirmed(
 /// still there (see [PendingFactoryReset.askUser] and
 /// [FactoryResetOutcome.undecided]). Nothing is erased until the user
 /// chooses.
-const kResetChoiceTitle = 'Finish the factory reset?';
-const kResetChoiceMessage = "A factory reset on this device didn't finish, "
-    'and your data is still here. Erase everything now, or keep your data?';
-const kResetChoiceFinish = 'Finish erasing';
+final kResetChoiceTitle = posStrings.finishTheFactoryReset;
+final kResetChoiceMessage = posStrings.aFactoryResetOnThisDeviceDidn;
+final kResetChoiceFinish = posStrings.finishErasing;
 
 /// Added to [kResetChoiceMessage] when that reset deletes the backups.
-const kResetChoiceDeletesBackups =
-    'Finishing it also deletes the backups on this device.';
+final kResetChoiceDeletesBackups =
+    posStrings.finishingItAlsoDeletesTheBackupsOn;
 
 /// The question's text for the pending reset in [settings].
 String resetChoiceMessage(Box<dynamic> settings) =>
@@ -309,7 +295,7 @@ String resetChoiceMessage(Box<dynamic> settings) =>
 
 /// Told after a reset that could not delete every backup it was asked to:
 /// the reset itself is finished.
-const kResetBackupsLeftNotice = "Some backups couldn't be deleted.";
+final kResetBackupsLeftNotice = posStrings.someBackupsCouldnTBeDeleted;
 
 /// Set by [eraseLocalStores] when "Delete my backups too" could not delete
 /// them all; read (and cleared) by whoever reports the finished reset.
@@ -323,18 +309,16 @@ String finishedResetNotice() {
   return '$kFactoryResetFinishedNotice $kResetBackupsLeftNotice';
 }
 
-const kResetChoiceKeep = 'Keep my data';
+final kResetChoiceKeep = posStrings.keepMyData;
 
 /// "Keep my data" could not be saved (the flag would not clear).
-const kResetKeepFailed = "Couldn't save your choice. Free up some space on "
-    'this device, then tap Keep my data again.';
+final kResetKeepFailed = posStrings.couldnTSaveYourChoiceFreeUp;
 
 /// "Finish erasing" could not write (a full disk): the question stays.
-const kResetFinishFailed = "Couldn't finish erasing. Free up some space on "
-    'this device, then try again.';
+final kResetFinishFailed = posStrings.couldnTFinishErasingFreeUpSome;
 
 /// After "Keep my data".
-const kResetKeptNotice = 'Your data was kept. Nothing was erased.';
+final kResetKeptNotice = posStrings.yourDataWasKeptNothingWasErased;
 
 /// The Hive and file half of a factory reset (the database half is
 /// `AppDatabase.eraseAllData`, which runs first). In this order:

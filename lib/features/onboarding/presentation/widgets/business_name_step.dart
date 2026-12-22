@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 
 class BusinessNameStep extends StatelessWidget {
@@ -31,12 +32,12 @@ class BusinessNameStep extends StatelessWidget {
           ),
           const SizedBox(height: 28),
           Text(
-            'What\'s your business called?',
+            posStrings.whatSYourBusinessCalled,
             style: tt.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
           Text(
-            'This will appear on receipts and reports.',
+            posStrings.thisWillAppearOnReceiptsAndReports,
             style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
           ),
           const SizedBox(height: 32),
@@ -44,11 +45,11 @@ class BusinessNameStep extends StatelessWidget {
             controller: controller,
             autofocus: true,
             textCapitalization: TextCapitalization.words,
-            decoration: const InputDecoration(
-              labelText: 'Business name',
-              hintText: 'e.g. Corner Shop',
-              prefixIcon: Icon(Icons.business_rounded),
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: posStrings.businessName,
+              hintText: posStrings.eGCornerShop,
+              prefixIcon: const Icon(Icons.business_rounded),
+              border: const OutlineInputBorder(),
             ),
             onSubmitted: (_) => FocusScope.of(context).unfocus(),
           ),

@@ -27,3 +27,25 @@ class CountryDefault {
         taxRate: (j['taxRate'] as num).toDouble(),
       );
 }
+
+const tokoIndonesia = CountryDefault(
+  code: 'ID',
+  name: 'Indonesia',
+  currency: 'IDR',
+  symbol: 'Rp',
+  timezone: 'Asia/Jakarta',
+  taxName: 'Pajak',
+  taxRate: 0,
+);
+
+/// Device time governs receipt and reporting dates. Do not infer a store's
+/// location from language or silently convert its historic transactions.
+({String label, String zone}) waktuIndonesia(Duration offset) =>
+    switch (offset.inMinutes) {
+      420 => (label: 'WIB', zone: 'Asia/Jakarta'),
+      480 => (label: 'WITA', zone: 'Asia/Makassar'),
+      540 => (label: 'WIT', zone: 'Asia/Jayapura'),
+      _ => (label: 'Cek jam HP', zone: tokoIndonesia.timezone),
+    };
+
+String get jamPerangkat => waktuIndonesia(DateTime.now().timeZoneOffset).label;

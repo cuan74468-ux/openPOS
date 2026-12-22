@@ -1,3 +1,5 @@
+import 'package:pos_app/core/utils/payment_icon.dart';
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -103,14 +105,14 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
     return Scaffold(
       drawer: const PosDrawer(),
       appBar: AppBar(
-        title: const Text('Orders'),
+        title: Text(posStrings.orders),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(56),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
             child: SearchBar(
               controller: _searchController,
-              hintText: 'Search by bill no., customer or amount…',
+              hintText: posStrings.searchByBillNoCustomerOrAmount,
               leading: const Icon(Icons.search_rounded, size: 20),
               trailing: _query.isNotEmpty
                   ? [
@@ -136,7 +138,7 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
       return const Center(child: CircularProgressIndicator());
     }
     if (history.error != null && history.orders.isEmpty) {
-      return Center(child: Text('Error: ${history.error}'));
+      return Center(child: Text(posStrings.error((history.error).toString())));
     }
     if (history.orders.isEmpty) {
       if (history.search.isEmpty) {
@@ -221,16 +223,16 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final yesterday = today.subtract(const Duration(days: 1));
-    final fmt = DateFormat('d MMM yyyy');
+    final fmt = DateFormat(isIndonesian ? 'dd/MM/yyyy' : 'd MMM yyyy');
 
     final result = <String, List<Order>>{};
     for (final o in orders) {
       final d = DateTime(o.createdAt.year, o.createdAt.month, o.createdAt.day);
       final String label;
       if (d == today) {
-        label = 'Today';
+        label = posStrings.today;
       } else if (d == yesterday) {
-        label = 'Yesterday';
+        label = posStrings.yesterday;
       } else {
         label = fmt.format(d);
       }
@@ -260,7 +262,7 @@ class _LoadMore extends StatelessWidget {
                 )
               : TextButton(
                   onPressed: onPressed,
-                  child: const Text('Show older orders'),
+                  child: Text(posStrings.showOlderOrders),
                 ),
         ),
       );
@@ -293,7 +295,7 @@ class _SummaryBar extends StatelessWidget {
         children: [
           Expanded(
             child: _StatCell(
-              label: "Today's sales",
+              label: posStrings.todaySSales,
               value: orderCount.toString(),
               icon: Icons.receipt_long_rounded,
               cs: cs,
@@ -303,9 +305,11 @@ class _SummaryBar extends StatelessWidget {
           Container(width: 1, height: 40, color: cs.outlineVariant),
           Expanded(
             child: _StatCell(
-              label: "Today's revenue",
+              label: posStrings.todaySRevenue,
               value: fmt.format(revenue),
-              icon: Icons.attach_money_rounded,
+              icon: indonesiaOnly
+                  ? Icons.account_balance_wallet_outlined
+                  : Icons.attach_money_rounded,
               cs: cs,
               tt: tt,
             ),
@@ -337,7 +341,9 @@ class _StatCell extends StatelessWidget {
           const SizedBox(height: 4),
           Text(value,
               style: tt.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w800, fontFamily: AppFonts.mono, fontFamilyFallback: AppFonts.monoFallback)),
+                  fontWeight: FontWeight.w800,
+                  fontFamily: AppFonts.mono,
+                  fontFamilyFallback: AppFonts.monoFallback)),
           Text(label,
               style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant)),
         ],
@@ -362,6 +368,50 @@ class _OrderCard extends StatelessWidget {
     final tt = Theme.of(context).textTheme;
     final timeFmt = DateFormat('HH:mm');
     final statusColor = _statusColor(order.status, cs);
+    if (indonesiaOnly) {
+      return Card(
+          margin: EdgeInsets.zero,
+          child: InkWell(
+              onTap: () => context.push('/orders/${order.id}'),
+              child: Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Wrap(
+                          alignment: WrapAlignment.spaceBetween,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: 8,
+                          runSpacing: 4,
+                          children: [
+                            Text(posStrings.order861(order.billNo.toString()),
+                                style: tt.titleSmall),
+                            if (order.status != 'completed')
+                              _StatusDot(status: order.status),
+                          ]),
+                      const SizedBox(height: 6),
+                      Wrap(
+                          spacing: 8,
+                          runSpacing: 4,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Icon(paymentIcon(order.paymentMethod),
+                                size: 18, color: statusColor),
+                            Text(paymentText(order.paymentMethod)),
+                            Text(timeFmt.format(order.createdAt),
+                                style: tt.bodySmall),
+                            if (customerName != null)
+                              Text(customerName!, style: tt.bodySmall),
+                          ]),
+                      const SizedBox(height: 6),
+                      Text(fmt.format(order.total), style: tt.titleMedium),
+                      if (order.discountTotal > 0)
+                        Text(posStrings.off905(fmt.format(order.discountTotal)),
+                            style: tt.bodySmall),
+                    ],
+                  ))));
+    }
 
     return Card(
       margin: EdgeInsets.zero,
@@ -396,7 +446,7 @@ class _OrderCard extends StatelessWidget {
                     Row(
                       children: [
                         Text(
-                          'Order ${order.billNo}',
+                          posStrings.order861((order.billNo).toString()),
                           style: tt.bodyMedium
                               ?.copyWith(fontWeight: FontWeight.w700),
                         ),
@@ -431,9 +481,7 @@ class _OrderCard extends StatelessWidget {
                         ] else ...[
                           const SizedBox(width: 8),
                           Icon(
-                            order.paymentMethod == 'cash'
-                                ? Icons.payments_outlined
-                                : Icons.credit_card_outlined,
+                            paymentIcon(order.paymentMethod),
                             size: 12,
                             color: cs.onSurfaceVariant,
                           ),
@@ -457,14 +505,17 @@ class _OrderCard extends StatelessWidget {
                     fmt.format(order.total),
                     style: tt.titleSmall?.copyWith(
                         fontWeight: FontWeight.w800,
-                        fontFamily: AppFonts.mono, fontFamilyFallback: AppFonts.monoFallback),
+                        fontFamily: AppFonts.mono,
+                        fontFamilyFallback: AppFonts.monoFallback),
                   ),
                   if (order.discountTotal > 0)
                     Text(
-                      '−${fmt.format(order.discountTotal)} off',
+                      posStrings
+                          .off905((fmt.format(order.discountTotal)).toString()),
                       style: tt.labelSmall?.copyWith(
                           color: cs.onSurfaceVariant,
-                          fontFamily: AppFonts.mono, fontFamilyFallback: AppFonts.monoFallback),
+                          fontFamily: AppFonts.mono,
+                          fontFamilyFallback: AppFonts.monoFallback),
                     ),
                 ],
               ),
@@ -489,10 +540,10 @@ class _OrderCard extends StatelessWidget {
       method == 'cash' ? Icons.payments_rounded : Icons.credit_card_rounded;
 
   String _methodLabel(String method) => switch (method) {
-        'cash' => 'Cash',
-        'card' => 'Card',
-        'split' => 'Split',
-        _ => method,
+        'cash' => posStrings.cash,
+        'card' => posStrings.card,
+        'split' => posStrings.split,
+        _ => paymentText(method),
       };
 }
 
@@ -507,9 +558,12 @@ class _StatusDot extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final (label, color) = switch (status) {
-      'voided' => ('Voided', cs.error),
-      'refunded' => ('Refund', cs.tertiary),
-      'held' => ('Held', cs.secondary),
+      'voided' => (posStrings.voided, cs.error),
+      'refunded' => (
+          indonesiaOnly ? 'Dikembalikan' : posStrings.localRefund,
+          cs.tertiary
+        ),
+      'held' => (posStrings.held896, cs.secondary),
       _ => (null, cs.primary), // completed — dot only
     };
 
@@ -542,4 +596,3 @@ class _StatusDot extends StatelessWidget {
     );
   }
 }
-

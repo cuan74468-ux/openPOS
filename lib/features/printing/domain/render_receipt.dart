@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:esc_pos_utils_plus/esc_pos_utils_plus.dart';
 
 import 'package:pos_app/features/receipts/domain/receipt_labels.dart';
@@ -41,7 +42,7 @@ Future<List<int>> renderReceiptBytes(
 
   if (isCopy) {
     bytes.addAll(g.text(
-      '*** COPY OF ORIGINAL ***',
+      posStrings.copyOfOriginal,
       styles: const PosStyles(align: PosAlign.center, bold: true),
     ));
     bytes.addAll(g.hr());
@@ -51,29 +52,34 @@ Future<List<int>> renderReceiptBytes(
   final customerName = receiptCustomerName(data.order, data.customer);
   if (customerName == null) {
     // No customer: no line for one, the bill number alone.
-    bytes.addAll(g.text('Bill ${data.order.billNo}',
+    bytes.addAll(g.text(posStrings.bill((data.order.billNo).toString()),
         styles: const PosStyles(align: PosAlign.right)));
   } else {
     bytes.addAll(g.row([
       PosColumn(text: customerName, width: 6),
       PosColumn(
-        text: 'Bill ${data.order.billNo}',
+        text: posStrings.bill((data.order.billNo).toString()),
         width: 6,
         styles: const PosStyles(align: PosAlign.right),
       ),
     ]));
   }
+  if (isIndonesian) {
+    bytes.addAll(g.text(receiptTime.format(data.order.createdAt)));
+  }
   if (data.table != null) {
-    bytes.addAll(g.text('Table: ${data.table!.name}'));
+    bytes.addAll(g.text(posStrings.table((data.table!.name).toString())));
   }
   bytes.addAll(g.hr());
 
   // ── Items header ───────────────────────────────────────────────────────
-  bytes.addAll(g.text('ITEMS', styles: const PosStyles(bold: true)));
+  bytes
+      .addAll(g.text(posStrings.items943, styles: const PosStyles(bold: true)));
   bytes.addAll(g.row([
-    PosColumn(text: 'Name', width: 6, styles: const PosStyles(bold: true)),
     PosColumn(
-      text: 'Qty',
+        text: posStrings.name, width: 6, styles: const PosStyles(bold: true)),
+    PosColumn(
+      text: posStrings.qty,
       width: 2,
       styles: const PosStyles(bold: true, align: PosAlign.right),
     ),
@@ -105,8 +111,8 @@ Future<List<int>> renderReceiptBytes(
   // ── Totals ─────────────────────────────────────────────────────────────
   bytes.addAll(_kv(g, 'Subtotal', fmt.format(data.order.subtotal)));
   if (data.order.showsDiscount) {
-    bytes.addAll(
-        _kv(g, 'Discount', '- ${fmt.format(data.order.discountTotal)}'));
+    bytes.addAll(_kv(g, posStrings.discount161,
+        '- ${fmt.format(data.order.discountTotal)}'));
   }
   for (final t in data.taxes) {
     bytes.addAll(_kv(g, taxLineLabel(t), fmt.format(t.taxAmount)));
@@ -114,7 +120,7 @@ Future<List<int>> renderReceiptBytes(
   if (data.order.loyaltyDiscount > 0) {
     bytes.addAll(_kv(
       g,
-      'Loyalty (${data.order.pointsRedeemed} pts)',
+      posStrings.localLoyaltyPts((data.order.pointsRedeemed).toString()),
       '- ${fmt.format(data.order.loyaltyDiscount)}',
     ));
   }
@@ -132,13 +138,13 @@ Future<List<int>> renderReceiptBytes(
 
   // ── Payment ────────────────────────────────────────────────────────────
   final method = data.order.paymentMethod;
-  final methodLabel = method.isEmpty
-      ? method
-      : '${method[0].toUpperCase()}${method.substring(1)}';
-  bytes.addAll(_kv(g, 'Payment', methodLabel));
+  final methodLabel = paymentText(method, capitalize: true);
+  bytes.addAll(_kv(g, posStrings.payment, methodLabel));
   if (data.order.tenderedAmount != null) {
-    bytes.addAll(_kv(g, 'Tendered', fmt.format(data.order.tenderedAmount!)));
-    bytes.addAll(_kv(g, 'Change', fmt.format(data.order.changeAmount ?? 0)));
+    bytes.addAll(
+        _kv(g, posStrings.tendered, fmt.format(data.order.tenderedAmount!)));
+    bytes.addAll(
+        _kv(g, posStrings.change, fmt.format(data.order.changeAmount ?? 0)));
   }
 
   // ── Loyalty (optional) ─────────────────────────────────────────────────
@@ -147,24 +153,30 @@ Future<List<int>> renderReceiptBytes(
     if (data.order.pointsRedeemed > 0) {
       bytes.addAll(_kv(
         g,
-        'Pts Redeemed',
+        posStrings.localPtsRedeemed,
         '${data.order.pointsRedeemed} (${fmt.format(data.order.loyaltyDiscount)})',
       ));
     }
     if (data.order.pointsEarned > 0) {
-      bytes.addAll(_kv(g, 'Pts Earned', '+${data.order.pointsEarned}'));
+      bytes.addAll(
+          _kv(g, posStrings.localPtsEarned, '+${data.order.pointsEarned}'));
     }
     if (data.customer != null) {
-      bytes.addAll(_kv(g, 'Balance', '${data.customer!.loyaltyPoints} pts'));
+      bytes.addAll(_kv(g, posStrings.localBalance,
+          posStrings.localPts((data.customer!.loyaltyPoints).toString())));
     }
   }
 
   // ── Footer ─────────────────────────────────────────────────────────────
   bytes.addAll(g.feed(1));
   bytes.addAll(g.text(
-    'Thank you!',
+    posStrings.thankYou,
     styles: const PosStyles(align: PosAlign.center, bold: true),
   ));
+  if (indonesiaOnly) {
+    bytes.addAll(
+        g.text(kasirName, styles: const PosStyles(align: PosAlign.center)));
+  }
   bytes.addAll(g.feed(2));
   bytes.addAll(g.cut());
 
@@ -194,22 +206,26 @@ Future<List<int>> renderTestPageBytes({
   ));
   bytes.addAll(g.hr());
   bytes.addAll(g.text(
-    'Printer Test',
+    posStrings.printerTest,
     styles: const PosStyles(align: PosAlign.center),
   ));
   bytes.addAll(g.text(
-    DateTime.now().toIso8601String(),
+    printerTestTime(DateTime.now()),
     styles: const PosStyles(align: PosAlign.center),
   ));
   bytes.addAll(g.text(
-    'Paper: ${paperMm}mm',
+    posStrings.paperMm((paperMm).toString()),
     styles: const PosStyles(align: PosAlign.center),
   ));
   bytes.addAll(g.feed(1));
   bytes.addAll(g.text(
-    'If you can read this clearly, your printer is ready.',
+    posStrings.ifYouCanReadThisClearlyYour,
     styles: const PosStyles(align: PosAlign.center),
   ));
+  if (indonesiaOnly) {
+    bytes.addAll(
+        g.text(kasirName, styles: const PosStyles(align: PosAlign.center)));
+  }
   bytes.addAll(g.feed(2));
   bytes.addAll(g.cut());
 

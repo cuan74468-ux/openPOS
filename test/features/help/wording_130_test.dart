@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -14,7 +15,13 @@ import 'package:pos_app/shared/empty_state_text.dart';
 /// In-app text that went stale by 1.3.0 (optional Cloud backup on iPhone
 /// and iPad, the side menu's new groups) stays fixed.
 void main() {
-  String read(String path) => File(path).readAsStringSync();
+  // Resolve only the English messages each screen actually references.
+  // Removing a binding or changing its wording must still fail these checks.
+  final english = jsonDecode(File('lib/l10n/app_en.arb').readAsStringSync())
+      as Map<String, dynamic>;
+  String read(String path) => File(path).readAsStringSync().replaceAllMapped(
+      RegExp(r'\bposStrings\.(\w+)\b'),
+      (match) => "'${english[match[1]] as String}'");
   final learn = read('lib/features/help/presentation/learn_screen.dart');
 
   test('nothing in lib/ says data never leaves the device', () {
@@ -71,7 +78,7 @@ void main() {
     expect(kAddProduct, 'Add product');
     expect(kAddProductStepSave, endsWith('tap Add product.'));
     expect(read('lib/features/products/presentation/product_form_screen.dart'),
-        contains("'Save Changes' : 'Add product'"));
+        matches(RegExp(r"'Save Changes'\s*:\s*'Add product'")));
     expect(learn, isNot(contains('Add Product')));
   });
 
@@ -80,7 +87,7 @@ void main() {
     expect(read('lib/features/cart/presentation/home.dart'),
         contains("title: Text('Orders')"));
     expect(read('lib/features/orders/presentation/orders_screen.dart'),
-        contains("title: const Text('Orders')"));
+        contains("title: Text('Orders')"));
   });
 
   test('Learn, close day: stored on the device, like the sales', () {

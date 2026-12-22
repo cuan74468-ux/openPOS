@@ -1,5 +1,5 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import 'package:pos_app/features/receipts/domain/receipt_labels.dart';
 import 'package:pos_app/core/database/app_database.dart';
@@ -37,19 +37,36 @@ class ReceiptBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final order = data.order;
-    final dateFmt = DateFormat('MM/dd/yyyy hh:mm:ss a');
+    final dateFmt = receiptTimeSeconds;
     final customerName = receiptCustomerName(order, data.customer);
     final symbolLabel = fmt.symbol.trim();
 
-    const bodyStyle = TextStyle(fontSize: 13.5, height: 1.5, fontFamily: AppFonts.mono, fontFamilyFallback: AppFonts.monoFallback);
+    const bodyStyle = TextStyle(
+        fontSize: 13.5,
+        height: 1.5,
+        fontFamily: AppFonts.mono,
+        fontFamilyFallback: AppFonts.monoFallback);
     const labelStyle = TextStyle(
-        fontSize: 13.5, height: 1.5, color: Color(0xFF666666), fontFamily: AppFonts.mono, fontFamilyFallback: AppFonts.monoFallback);
+        fontSize: 13.5,
+        height: 1.5,
+        color: Color(0xFF666666),
+        fontFamily: AppFonts.mono,
+        fontFamilyFallback: AppFonts.monoFallback);
     const boldStyle = TextStyle(
-        fontSize: 13.5, height: 1.5, fontWeight: FontWeight.w700, fontFamily: AppFonts.mono, fontFamilyFallback: AppFonts.monoFallback);
+        fontSize: 13.5,
+        height: 1.5,
+        fontWeight: FontWeight.w700,
+        fontFamily: AppFonts.mono,
+        fontFamilyFallback: AppFonts.monoFallback);
     const headerStyle = TextStyle(
-        fontSize: 14, fontWeight: FontWeight.w700, height: 1.6, fontFamily: AppFonts.mono, fontFamilyFallback: AppFonts.monoFallback);
+        fontSize: 14,
+        fontWeight: FontWeight.w700,
+        height: 1.6,
+        fontFamily: AppFonts.mono,
+        fontFamilyFallback: AppFonts.monoFallback);
 
-    final divider = Divider(height: 20, thickness: 0.8, color: cs.outlineVariant);
+    final divider =
+        Divider(height: 20, thickness: 0.8, color: cs.outlineVariant);
 
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
@@ -63,7 +80,7 @@ class ReceiptBody extends StatelessWidget {
               children: [
                 // ── Business name ─────────────────────────────────────────
                 Text(
-                  'Business Name: ${data.businessName}',
+                  posStrings.businessName1052((data.businessName).toString()),
                   textAlign: TextAlign.center,
                   style: boldStyle.copyWith(fontSize: 16, color: cs.onSurface),
                 ),
@@ -80,7 +97,7 @@ class ReceiptBody extends StatelessWidget {
                       : Text(customerName,
                           style: bodyStyle.copyWith(color: cs.onSurface)),
                   end: Text(
-                    'Paid Bill No.: ${order.displayNo}',
+                    posStrings.paidBillNo((order.displayNo).toString()),
                     textAlign: TextAlign.end,
                     style: bodyStyle.copyWith(color: cs.onSurface),
                   ),
@@ -89,14 +106,14 @@ class ReceiptBody extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
                     child: Text(
-                      'Table: ${data.table!.name}',
+                      posStrings.table((data.table!.name).toString()),
                       style: bodyStyle.copyWith(color: cs.onSurface),
                     ),
                   ),
                 divider,
 
                 // ── Items section ─────────────────────────────────────────
-                Text('Items Ordered',
+                Text(posStrings.itemsOrdered,
                     style: headerStyle.copyWith(color: cs.onSurface)),
                 const SizedBox(height: 6),
 
@@ -104,16 +121,16 @@ class ReceiptBody extends StatelessWidget {
                   children: [
                     Expanded(
                       flex: 5,
-                      child: Text('Name',
+                      child: Text(posStrings.name,
                           style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
                               decoration: TextDecoration.underline,
                               color: cs.onSurface)),
                     ),
-                    const _HeaderCell('Qty'),
-                    _HeaderCell('Rate ($symbolLabel)'),
-                    _HeaderCell('Amt ($symbolLabel)'),
+                    _HeaderCell(posStrings.qty),
+                    _HeaderCell(posStrings.rate((symbolLabel).toString())),
+                    _HeaderCell(posStrings.amt((symbolLabel).toString())),
                   ],
                 ),
                 const SizedBox(height: 4),
@@ -146,7 +163,7 @@ class ReceiptBody extends StatelessWidget {
                 ),
                 if (order.showsDiscount)
                   _BillRow(
-                    label: 'Discount',
+                    label: posStrings.discount161,
                     value: fmt.format(order.discountTotal),
                     labelStyle: labelStyle.copyWith(color: cs.onSurface),
                     valueStyle: bodyStyle.copyWith(color: cs.onSurface),
@@ -161,8 +178,8 @@ class ReceiptBody extends StatelessWidget {
                 ],
                 if (order.loyaltyDiscount > 0)
                   _BillRow(
-                    label:
-                        'Loyalty Redeemed (${order.pointsRedeemed} pts)',
+                    label: posStrings.localLoyaltyRedeemedPts(
+                        (order.pointsRedeemed).toString()),
                     value: '- ${fmt.format(order.loyaltyDiscount)}',
                     labelStyle: labelStyle.copyWith(color: cs.onSurface),
                     valueStyle: bodyStyle.copyWith(color: cs.onSurface),
@@ -178,7 +195,7 @@ class ReceiptBody extends StatelessWidget {
 
                 // ── Grand total ───────────────────────────────────────────
                 _BillRow(
-                  label: order.totalRowLabel('Grand Total'),
+                  label: order.totalRowLabel(posStrings.grandTotal),
                   value: fmt.format(order.paidTotal),
                   labelStyle: boldStyle.copyWith(color: cs.onSurface),
                   valueStyle: boldStyle.copyWith(color: cs.onSurface),
@@ -186,12 +203,12 @@ class ReceiptBody extends StatelessWidget {
                 divider,
 
                 // ── Payment info ──────────────────────────────────────────
-                Text('Payment',
+                Text(posStrings.payment,
                     style: headerStyle.copyWith(color: cs.onSurface)),
                 const SizedBox(height: 6),
                 _SpreadRow(
                   start: Text(
-                    'Payment Mode: ${order.paymentLabel}',
+                    posStrings.paymentMode((order.paymentLabel).toString()),
                     style: bodyStyle.copyWith(color: cs.onSurface),
                   ),
                   end: Text(
@@ -203,13 +220,13 @@ class ReceiptBody extends StatelessWidget {
                 if (order.tenderedAmount != null) ...[
                   const SizedBox(height: 4),
                   _BillRow(
-                    label: 'Cash Tendered',
+                    label: posStrings.cashTendered1061,
                     value: fmt.format(order.tenderedAmount!),
                     labelStyle: labelStyle.copyWith(color: cs.onSurface),
                     valueStyle: bodyStyle.copyWith(color: cs.onSurface),
                   ),
                   _BillRow(
-                    label: 'Change',
+                    label: posStrings.change,
                     value: fmt.format(order.changeAmount ?? 0),
                     labelStyle: labelStyle.copyWith(color: cs.onSurface),
                     valueStyle: bodyStyle.copyWith(color: cs.onSurface),
@@ -219,28 +236,31 @@ class ReceiptBody extends StatelessWidget {
 
                 // ── Loyalty points ────────────────────────────────────────
                 if (order.showsLoyalty) ...[
-                  Text('Loyalty Points',
+                  Text(posStrings.localLoyaltyPoints,
                       style: headerStyle.copyWith(color: cs.onSurface)),
                   const SizedBox(height: 6),
                   if (order.pointsRedeemed > 0)
                     _BillRow(
-                      label: 'Redeemed (this sale)',
-                      value:
-                          '${order.pointsRedeemed} pts (${fmt.format(order.loyaltyDiscount)})',
+                      label: posStrings.localRedeemedThisSale,
+                      value: posStrings.localPts128(
+                          (order.pointsRedeemed).toString(),
+                          (fmt.format(order.loyaltyDiscount)).toString()),
                       labelStyle: labelStyle.copyWith(color: cs.onSurface),
                       valueStyle: bodyStyle.copyWith(color: cs.onSurface),
                     ),
                   if (order.pointsEarned > 0)
                     _BillRow(
-                      label: 'Earned (this sale)',
-                      value: '+${order.pointsEarned} pts',
+                      label: posStrings.localEarnedThisSale,
+                      value: posStrings
+                          .localPts130((order.pointsEarned).toString()),
                       labelStyle: labelStyle.copyWith(color: cs.onSurface),
                       valueStyle: bodyStyle.copyWith(color: cs.onSurface),
                     ),
                   if (data.customer != null)
                     _BillRow(
-                      label: 'Balance',
-                      value: '${data.customer!.loyaltyPoints} pts',
+                      label: posStrings.localBalance,
+                      value: posStrings
+                          .localPts((data.customer!.loyaltyPoints).toString()),
                       labelStyle: labelStyle.copyWith(color: cs.onSurface),
                       valueStyle: bodyStyle.copyWith(color: cs.onSurface),
                     ),
@@ -251,13 +271,22 @@ class ReceiptBody extends StatelessWidget {
 
                 Center(
                   child: Text(
-                    'Thank you for your purchase!',
+                    posStrings.thankYouForYourPurchase,
                     style: TextStyle(
                         fontSize: 13,
                         color: cs.onSurfaceVariant,
                         fontStyle: FontStyle.italic),
                   ),
                 ),
+                if (indonesiaOnly) ...[
+                  const SizedBox(height: 8),
+                  Center(
+                      child: Image.asset('assets/images/app_icon_144.png',
+                          width: 32, height: 32, excludeFromSemantics: true)),
+                  Center(
+                      child: Text(kasirName,
+                          style: Theme.of(context).textTheme.labelSmall)),
+                ],
                 const SizedBox(height: 8),
               ],
             ),
@@ -283,7 +312,8 @@ class _HeaderCell extends StatelessWidget {
         text,
         textAlign: TextAlign.right,
         style: TextStyle(
-          fontFamily: AppFonts.mono, fontFamilyFallback: AppFonts.monoFallback,
+          fontFamily: AppFonts.mono,
+          fontFamilyFallback: AppFonts.monoFallback,
           fontSize: 13,
           fontWeight: FontWeight.w600,
           decoration: TextDecoration.underline,
@@ -306,7 +336,11 @@ class _DataCell extends StatelessWidget {
       child: Text(
         text,
         textAlign: TextAlign.right,
-        style: TextStyle(fontFamily: AppFonts.mono, fontFamilyFallback: AppFonts.monoFallback, fontSize: 13.5, color: cs.onSurface),
+        style: TextStyle(
+            fontFamily: AppFonts.mono,
+            fontFamilyFallback: AppFonts.monoFallback,
+            fontSize: 13.5,
+            color: cs.onSurface),
       ),
     );
   }

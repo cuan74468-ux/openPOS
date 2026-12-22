@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -11,22 +12,20 @@ import 'package:pos_app/features/onboarding/domain/country_default.dart';
 import 'package:pos_app/features/sample_shop/data/sample_shop_data.dart';
 import 'package:pos_app/features/sample_shop/data/sample_shop_loader.dart';
 
-const kSetupChoiceTitle = 'Welcome to Open POS';
-const kSetupChoiceSubtitle = 'How do you want to start?';
-const kSetUpMyShop = 'Set up my shop';
-const kSetUpMyShopMeans = "Enter your shop's name, country and tax.";
-const kTrySampleShop = 'Try a sample shop';
-const kTrySampleShopMeans = 'Practice with sample products, customers and '
-    'sales. Start your real shop any time.';
+final kSetupChoiceTitle = posStrings.welcomeToOpenPos;
+final kSetupChoiceSubtitle = posStrings.howDoYouWantToStart;
+final kSetUpMyShop = posStrings.setUpMyShop;
+final kSetUpMyShopMeans = posStrings.enterYourShopSNameCountryAnd;
+final kTrySampleShop = posStrings.tryASampleShop;
+final kTrySampleShopMeans =
+    posStrings.practiceWithSampleProductsCustomersAndSales;
 
-const kSamplePickerTitle = 'Pick a country for the sample shop';
-const kSamplePickerSubtitle =
-    'It sets the currency, the tax and the sample products.';
-const kOpenSampleShop = 'Open sample shop';
-const kLoadingSampleShop = 'Loading the sample shop…';
-const kSampleLoadFailed = "Couldn't load the sample shop. Nothing was changed.";
-const kSampleRefusedNotice =
-    'This shop already has data, so the sample shop is not offered.';
+final kSamplePickerTitle = posStrings.pickACountryForTheSampleShop;
+final kSamplePickerSubtitle = posStrings.itSetsTheCurrencyTheTaxAnd;
+final kOpenSampleShop = posStrings.openSampleShop;
+final kLoadingSampleShop = posStrings.loadingTheSampleShop;
+final kSampleLoadFailed = posStrings.couldnTLoadTheSampleShopNothing;
+final kSampleRefusedNotice = posStrings.thisShopAlreadyHasDataSoThe;
 
 /// Setup's first screen on an empty shop: [kSetUpMyShop] or
 /// [kTrySampleShop].
@@ -123,6 +122,11 @@ class _SampleCountryPickerState extends ConsumerState<SampleCountryPicker> {
   @override
   void initState() {
     super.initState();
+    if (indonesiaOnly) {
+      _picked = 'ID';
+      _countries = const [tokoIndonesia];
+      return;
+    }
     _picked = kSampleShopCountries.contains(widget.preferred)
         ? widget.preferred
         : null;
@@ -162,7 +166,7 @@ class _SampleCountryPickerState extends ConsumerState<SampleCountryPicker> {
     } on SampleShopRefused {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text(kSampleRefusedNotice)));
+          .showSnackBar(SnackBar(content: Text(kSampleRefusedNotice)));
       widget.onRefused();
       return;
     } catch (e) {
@@ -170,7 +174,7 @@ class _SampleCountryPickerState extends ConsumerState<SampleCountryPicker> {
       if (!mounted) return;
       setState(() => _loading = false);
       ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text(kSampleLoadFailed)));
+          .showSnackBar(SnackBar(content: Text(kSampleLoadFailed)));
       return;
     }
     if (mounted) widget.onLoaded();
@@ -181,12 +185,40 @@ class _SampleCountryPickerState extends ConsumerState<SampleCountryPicker> {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final countries = _countries;
+    if (indonesiaOnly) {
+      return PopScope(
+        canPop: !_loading,
+        child: Scaffold(
+          appBar: AppBar(
+              leading: BackButton(onPressed: _loading ? null : widget.onBack)),
+          body: SafeArea(
+              child: ListView(
+            padding: const EdgeInsets.all(24),
+            children: [
+              Text('Warung Musi', style: tt.headlineMedium),
+              const SizedBox(height: 8),
+              Text('Toko latihan • Rupiah', style: tt.titleMedium),
+              const SizedBox(height: 20),
+              const Text(
+                  'Coba jual bakso, pempek, tekwan, atau es teh. Harga dan transaksi di sini hanya contoh.'),
+              const SizedBox(height: 12),
+              const Text(
+                  'Setelah mencoba, pilih Mulai toko saya untuk menghapus data latihan dan menyiapkan toko kosong.'),
+              const SizedBox(height: 24),
+              FilledButton(
+                  onPressed: _loading ? null : _open,
+                  child: Text(_loading ? kLoadingSampleShop : kOpenSampleShop)),
+            ],
+          )),
+        ),
+      );
+    }
     return Scaffold(
       backgroundColor: cs.surface,
       appBar: AppBar(
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded),
-          tooltip: 'Back',
+          tooltip: posStrings.back,
           onPressed: _loading ? null : widget.onBack,
         ),
       ),
@@ -235,7 +267,7 @@ class _SampleCountryPickerState extends ConsumerState<SampleCountryPicker> {
                       child: FilledButton(
                         onPressed:
                             _picked == null || countries == null ? null : _open,
-                        child: const Text(kOpenSampleShop),
+                        child: Text(kOpenSampleShop),
                       ),
                     ),
                   ),
@@ -251,7 +283,7 @@ class _SampleCountryPickerState extends ConsumerState<SampleCountryPicker> {
     final (currency, symbol) = sampleCurrency(shop, c);
     final selected = _picked == c.code;
     final tax = taxRate <= 0
-        ? 'No tax'
+        ? posStrings.noTax
         : [
             '$taxName ${formatPercentNumber(taxRate)}%',
             for (final r in shop.ownRates) '${formatPercentNumber(r)}%',

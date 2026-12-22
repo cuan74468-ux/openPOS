@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -14,9 +15,9 @@ class AppearanceSection extends ConsumerWidget {
     final themeMode = ref.watch(themeModeProvider);
 
     final label = switch (themeMode) {
-      ThemeMode.dark => 'Dark',
-      ThemeMode.light => 'Light',
-      _ => 'System default',
+      ThemeMode.dark => posStrings.dark,
+      ThemeMode.light => posStrings.light,
+      _ => posStrings.systemDefault,
     };
 
     final icon = switch (themeMode) {
@@ -29,7 +30,7 @@ class AppearanceSection extends ConsumerWidget {
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       child: ListTile(
         leading: Icon(icon),
-        title: const Text('Theme'),
+        title: Text(posStrings.theme),
         subtitle: Text(label),
         trailing: const Icon(Icons.chevron_right_rounded),
         onTap: () => _showThemePicker(context, ref, themeMode),
@@ -37,7 +38,8 @@ class AppearanceSection extends ConsumerWidget {
     );
   }
 
-  void _showThemePicker(BuildContext context, WidgetRef ref, ThemeMode current) {
+  void _showThemePicker(
+      BuildContext context, WidgetRef ref, ThemeMode current) {
     showAppSheet(
       context: context,
       builder: (_) => _ThemePickerSheet(current: current),
@@ -51,10 +53,10 @@ class _ThemePickerSheet extends ConsumerWidget {
   const _ThemePickerSheet({required this.current});
   final ThemeMode current;
 
-  static const _options = [
-    (ThemeMode.system, 'System default', Icons.brightness_auto_rounded),
-    (ThemeMode.light, 'Light', Icons.light_mode_rounded),
-    (ThemeMode.dark, 'Dark', Icons.dark_mode_rounded),
+  static final _options = [
+    (ThemeMode.system, posStrings.systemDefault, Icons.brightness_auto_rounded),
+    (ThemeMode.light, posStrings.light, Icons.light_mode_rounded),
+    (ThemeMode.dark, posStrings.dark, Icons.dark_mode_rounded),
   ];
 
   @override
@@ -66,7 +68,8 @@ class _ThemePickerSheet extends ConsumerWidget {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
-          child: Text('Theme', style: Theme.of(context).textTheme.titleLarge),
+          child: Text(posStrings.theme,
+              style: Theme.of(context).textTheme.titleLarge),
         ),
         ..._options.map((item) {
           final (mode, label, icon) = item;

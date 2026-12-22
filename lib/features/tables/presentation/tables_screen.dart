@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -29,28 +30,28 @@ class TablesScreen extends ConsumerWidget {
     final cartTableId = ref.watch(cartSessionProvider).tableId;
     final heldByTable = <int, String>{
       for (final t in ref.watch(activeHeldOrdersProvider))
-        if (t.tableId != null) t.tableId!: t.customerName ?? t.label,
+        if (t.tableId != null) t.tableId!: t.customerName ?? t.displayLabel,
     };
 
     return Scaffold(
       drawer: const PosDrawer(),
       appBar: AppBar(
         leading: showBack ? const BackButton() : null,
-        title: const Text('Tables'),
+        title: Text(posStrings.tables),
       ),
-      floatingActionButton: tablesAsync.hasError ||
-              tablesAsync.valueOrNull?.isEmpty == false
-          // Hidden while loading and while the list is empty (the empty
-          // state has the button); a failed load still lets you add.
-          ? FloatingActionButton.extended(
-                onPressed: () => _openForm(context, ref),
-                icon: const Icon(Icons.add_rounded),
-                label: const Text(kAddTable),
-              )
-          : null,
+      floatingActionButton:
+          tablesAsync.hasError || tablesAsync.valueOrNull?.isEmpty == false
+              // Hidden while loading and while the list is empty (the empty
+              // state has the button); a failed load still lets you add.
+              ? FloatingActionButton.extended(
+                  onPressed: () => _openForm(context, ref),
+                  icon: const Icon(Icons.add_rounded),
+                  label: Text(kAddTable),
+                )
+              : null,
       body: tablesAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('Error: $e')),
+        error: (e, _) => Center(child: Text(posStrings.error((e).toString()))),
         data: (tables) {
           if (tables.isEmpty) {
             return AppEmptyState(
@@ -110,14 +111,17 @@ class TablesScreen extends ConsumerWidget {
   }) {
     if (isCurrentCart) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${table.name} is already on this ticket')),
+        SnackBar(
+            content: Text(
+                posStrings.isAlreadyOnThisTicket((table.name).toString()))),
       );
       return;
     }
     ref.read(cartSessionProvider.notifier).setTable(table.id);
     final msg = occupant == null
-        ? '${table.name} assigned'
-        : '${table.name} reassigned (was on ticket for $occupant)';
+        ? posStrings.assigned((table.name).toString())
+        : posStrings.reassignedWasOnTicketFor(
+            (table.name).toString(), (occupant).toString());
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(msg)),
     );
@@ -133,7 +137,8 @@ class TablesScreen extends ConsumerWidget {
   }) async {
     await showAppSheet<void>(
       context: context,
-      builder: (_) => _TableForm(existing: existing),
+      builder: (_) =>
+          SingleChildScrollView(child: _TableForm(existing: existing)),
     );
   }
 
@@ -142,21 +147,20 @@ class TablesScreen extends ConsumerWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AppDialog(
-        title: Text('Delete ${table.name}?'),
-        content: const Text(
-          'This removes the table from the floor list. Past orders that '
-          'referenced it keep their record.',
+        title: Text(posStrings.delete1328((table.name).toString())),
+        content: Text(
+          posStrings.thisRemovesTheTableFromTheFloor,
         ),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancel')),
+              child: Text(posStrings.cancel)),
           FilledButton(
             style: FilledButton.styleFrom(
                 backgroundColor: Theme.of(ctx).colorScheme.error,
                 foregroundColor: Theme.of(ctx).colorScheme.onError),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Delete'),
+            child: Text(posStrings.delete439),
           ),
         ],
       ),
@@ -169,7 +173,7 @@ class TablesScreen extends ConsumerWidget {
         await db.tablesDao.deleteById(table.id);
         return true;
       },
-      failurePrefix: 'Delete failed',
+      failurePrefix: posStrings.deleteFailed,
     );
   }
 }
@@ -237,7 +241,7 @@ class _TableCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Text(
-                        isOccupied ? 'Occupied' : 'Free',
+                        isOccupied ? posStrings.occupied : posStrings.free,
                         style: tt.labelSmall?.copyWith(
                           color: accent,
                           fontWeight: FontWeight.bold,
@@ -249,7 +253,7 @@ class _TableCard extends StatelessWidget {
                   PopupMenuButton<_TableAction>(
                     icon: Icon(Icons.more_vert_rounded,
                         color: cs.onSurfaceVariant),
-                    tooltip: 'Table actions',
+                    tooltip: posStrings.tableActions,
                     onSelected: (a) {
                       switch (a) {
                         case _TableAction.edit:
@@ -259,11 +263,11 @@ class _TableCard extends StatelessWidget {
                       }
                     },
                     itemBuilder: (_) => [
-                      const PopupMenuItem(
+                      PopupMenuItem(
                         value: _TableAction.edit,
                         child: ListTile(
-                          leading: Icon(Icons.edit_outlined),
-                          title: Text('Edit'),
+                          leading: const Icon(Icons.edit_outlined),
+                          title: Text(posStrings.edit),
                           contentPadding: EdgeInsets.zero,
                         ),
                       ),
@@ -272,7 +276,7 @@ class _TableCard extends StatelessWidget {
                         child: ListTile(
                           leading: Icon(Icons.delete_outline_rounded,
                               color: cs.error),
-                          title: Text('Delete',
+                          title: Text(posStrings.delete439,
                               style: TextStyle(color: cs.error)),
                           contentPadding: EdgeInsets.zero,
                         ),
@@ -294,9 +298,9 @@ class _TableCard extends StatelessWidget {
                   Icon(Icons.people_alt_outlined,
                       size: 16, color: cs.onSurfaceVariant),
                   const SizedBox(width: 4),
-                  Text('${table.capacity} seats',
-                      style: tt.bodySmall
-                          ?.copyWith(color: cs.onSurfaceVariant)),
+                  Text(posStrings.seats463((table.capacity).toString()),
+                      style:
+                          tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
                 ],
               ),
               if (occupantLabel != null) ...[
@@ -357,7 +361,7 @@ class _TableFormState extends ConsumerState<_TableForm> {
     final name = _nameCtrl.text.trim();
     if (name.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Name is required')),
+        SnackBar(content: Text(posStrings.nameIsRequired)),
       );
       return;
     }
@@ -374,15 +378,14 @@ class _TableFormState extends ConsumerState<_TableForm> {
                 : const Value.absent(),
             name: Value(name),
             capacity: Value(capacity),
-            notes: Value(_notesCtrl.text.trim().isEmpty
-                ? null
-                : _notesCtrl.text.trim()),
+            notes: Value(
+                _notesCtrl.text.trim().isEmpty ? null : _notesCtrl.text.trim()),
             updatedAt: Value(DateTime.now()),
           ),
         );
         return true;
       },
-      failurePrefix: 'Save failed',
+      failurePrefix: posStrings.saveFailed,
     );
     if (mounted) setState(() => _saving = false);
     if (ok == true && mounted) Navigator.pop(context);
@@ -397,16 +400,16 @@ class _TableFormState extends ConsumerState<_TableForm> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(isEdit ? 'Edit Table' : 'Add Table',
+          Text(isEdit ? posStrings.editTable : posStrings.addTable,
               style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 16),
           TextField(
             controller: _nameCtrl,
             autofocus: !isEdit,
-            decoration: const InputDecoration(
-              labelText: 'Name / number',
-              hintText: 'T1, Window 4, Patio 2…',
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: posStrings.nameNumber,
+              hintText: posStrings.tWindowPatio,
+              border: const OutlineInputBorder(),
             ),
             textInputAction: TextInputAction.next,
           ),
@@ -415,23 +418,23 @@ class _TableFormState extends ConsumerState<_TableForm> {
             controller: _capacityCtrl,
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            decoration: const InputDecoration(
-              labelText: 'Seats',
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: posStrings.seats1338,
+              border: const OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 12),
           TextField(
             controller: _notesCtrl,
-            decoration: const InputDecoration(
-              labelText: 'Notes (optional)',
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: posStrings.notesOptional,
+              border: const OutlineInputBorder(),
             ),
             maxLines: 2,
           ),
           const SizedBox(height: 20),
-          SizedBox(
-            height: 48,
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
             child: FilledButton(
               onPressed: _saving ? null : _save,
               child: _saving
@@ -440,7 +443,9 @@ class _TableFormState extends ConsumerState<_TableForm> {
                       height: 16,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : Text(isEdit ? 'Save changes' : 'Add table'),
+                  : Text(isEdit
+                      ? posStrings.saveChanges1339
+                      : posStrings.addTable1340),
             ),
           ),
           const SizedBox(height: 8),

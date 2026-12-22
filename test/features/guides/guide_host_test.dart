@@ -34,8 +34,7 @@ void main() {
   });
 
   group('motion', () {
-    testWidgets('motion allowed: the dot pulses (brand orange)',
-        (tester) async {
+    testWidgets('motion allowed: the dot pulses (brand red)', (tester) async {
       await app.loadSample(tester);
       final c = await app.pump(tester, reducedMotion: false);
       c.read(guideControllerProvider.notifier).start(kFirstSaleGuide);
@@ -43,7 +42,7 @@ void main() {
       expect(find.byKey(const ValueKey('guide-dot-pulse')), findsOneWidget);
       expect(find.byKey(const ValueKey('guide-dot-still')), findsNothing);
       expect(tester.binding.transientCallbackCount, greaterThan(0));
-      expect(AppTheme.brandOrange, const Color(0xFFFF6600));
+      expect(AppTheme.brandRed, const Color(0xFFE50914));
       // Skip: the ticker goes with the layer.
       await tester.tap(find.text(kGuideSkip));
       await app.settle(tester);

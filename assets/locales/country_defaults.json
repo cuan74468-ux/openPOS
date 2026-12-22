@@ -37,7 +37,7 @@
   { "code": "HK", "name": "Hong Kong", "currency": "HKD", "symbol": "HK$", "timezone": "Asia/Hong_Kong", "taxName": "Tax", "taxRate": 0.0 },
   { "code": "HR", "name": "Croatia", "currency": "EUR", "symbol": "€", "timezone": "Europe/Zagreb", "taxName": "PDV", "taxRate": 25.0 },
   { "code": "HU", "name": "Hungary", "currency": "HUF", "symbol": "Ft", "timezone": "Europe/Budapest", "taxName": "AFA", "taxRate": 27.0 },
-  { "code": "ID", "name": "Indonesia", "currency": "IDR", "symbol": "Rp", "timezone": "Asia/Jakarta", "taxName": "PPN", "taxRate": 11.0 },
+  { "code": "ID", "name": "Indonesia", "currency": "IDR", "symbol": "Rp", "timezone": "Asia/Jakarta", "taxName": "Pajak", "taxRate": 0.0 },
   { "code": "IE", "name": "Ireland", "currency": "EUR", "symbol": "€", "timezone": "Europe/Dublin", "taxName": "VAT", "taxRate": 23.0 },
   { "code": "IL", "name": "Israel", "currency": "ILS", "symbol": "ILS", "timezone": "Asia/Jerusalem", "taxName": "VAT", "taxRate": 0.0 },
   { "code": "IN", "name": "India", "currency": "INR", "symbol": "₹", "timezone": "Asia/Kolkata", "taxName": "GST", "taxRate": 18.0 },

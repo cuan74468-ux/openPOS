@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -33,7 +34,7 @@ class StoreProfileSection extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      name.isEmpty ? 'Business name not set' : name,
+                      name.isEmpty ? posStrings.businessNameNotSet : name,
                       style: tt.titleMedium?.copyWith(
                         color: name.isEmpty ? cs.onSurfaceVariant : null,
                         fontStyle: name.isEmpty ? FontStyle.italic : null,
@@ -64,10 +65,10 @@ class StoreProfileSection extends ConsumerWidget {
                               tt: tt),
                         if (phone.isEmpty && address.isEmpty)
                           Text(
-                            'Phone & address not set',
+                            posStrings.phoneAddressNotSet,
                             style: tt.labelSmall?.copyWith(
-                              color: cs.onSurfaceVariant
-                                  .withValues(alpha: 0.55),
+                              color:
+                                  cs.onSurfaceVariant.withValues(alpha: 0.55),
                               fontStyle: FontStyle.italic,
                             ),
                           ),
@@ -77,8 +78,7 @@ class StoreProfileSection extends ConsumerWidget {
                 ),
               ),
               const SizedBox(width: 12),
-              Icon(Icons.edit_outlined,
-                  size: 18, color: cs.onSurfaceVariant),
+              Icon(Icons.edit_outlined, size: 18, color: cs.onSurfaceVariant),
             ],
           ),
         ),

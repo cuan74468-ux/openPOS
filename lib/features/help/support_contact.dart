@@ -1,13 +1,16 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// Support's WhatsApp number, as shown to people.
-const kSupportWhatsAppDisplay = '+977 9802850777';
-const _kSupportWhatsAppDigits = '9779802850777';
+const kSupportWhatsAppDisplay =
+    indonesiaOnly ? '0831 6069 7880' : '+977 9802850777';
+const _kSupportWhatsAppDigits =
+    indonesiaOnly ? '6283160697880' : '9779802850777';
 
 /// Shown when nothing could open the WhatsApp chat.
-const kSupportWhatsAppUnavailable =
-    "WhatsApp didn't open. Message us on WhatsApp at $kSupportWhatsAppDisplay.";
+final kSupportWhatsAppUnavailable = posStrings
+    .whatsappDidnTOpenMessageUsOn((kSupportWhatsAppDisplay).toString());
 
 /// How long the "didn't open" messages stay up.
 const kLinkFailureMessageDuration = Duration(seconds: 8);
@@ -49,7 +52,7 @@ Future<void> openSupportWhatsAppOrExplain(
 }) async {
   final messenger = ScaffoldMessenger.maybeOf(context);
   if (await openSupportWhatsApp(canLaunch: canLaunch, launch: launch)) return;
-  messenger?.showSnackBar(const SnackBar(
+  messenger?.showSnackBar(SnackBar(
     content: Text(kSupportWhatsAppUnavailable),
     duration: kLinkFailureMessageDuration,
   ));
@@ -59,8 +62,8 @@ Future<void> openSupportWhatsAppOrExplain(
 const kSupportEmail = 'support@rebuzzpos.com';
 
 /// Shown when no mail app opened.
-const kSupportMailUnavailable =
-    'No mail app opened. Email us at $kSupportEmail.';
+final kSupportMailUnavailable =
+    posStrings.noMailAppOpenedEmailUsAt((kSupportEmail).toString());
 
 /// Opens a new email to support in the mail app. Never throws: false from
 /// `launchUrl` and a `PlatformException` both give false.
@@ -81,14 +84,14 @@ Future<void> openSupportMailOrExplain(
 }) async {
   final messenger = ScaffoldMessenger.maybeOf(context);
   if (await openSupportMail(launch: launch)) return;
-  messenger?.showSnackBar(const SnackBar(
+  messenger?.showSnackBar(SnackBar(
     content: Text(kSupportMailUnavailable),
     duration: kLinkFailureMessageDuration,
   ));
 }
 
 /// Shown when the browser did not open the RebuzzPOS site.
-const kSiteUnavailable = "Couldn't open the browser. Visit rebuzzpos.com.";
+final kSiteUnavailable = posStrings.couldnTOpenTheBrowserVisitRebuzzpos;
 
 /// Opens rebuzzpos.com in the browser, and when nothing opens says so.
 /// A user-initiated hand-off; never throws.
@@ -104,7 +107,7 @@ Future<void> openRebuzzSiteOrExplain(
     ok = await open(Uri.parse('https://rebuzzpos.com'));
   } catch (_) {}
   if (ok) return;
-  messenger?.showSnackBar(const SnackBar(
+  messenger?.showSnackBar(SnackBar(
     content: Text(kSiteUnavailable),
     duration: kLinkFailureMessageDuration,
   ));

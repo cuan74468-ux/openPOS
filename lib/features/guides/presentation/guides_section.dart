@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -7,9 +8,9 @@ import 'package:pos_app/features/guides/guide_controller.dart';
 import 'package:pos_app/features/guides/guides_catalog.dart';
 import 'package:pos_app/features/guides/presentation/guide_launcher.dart';
 
-const kGuidesHeading = 'Try it yourself';
-const kGuidesIntro = 'Follow the orange dot through a real task.';
-const kGuideDoneLabel = 'Done';
+final kGuidesHeading = posStrings.tryItYourself;
+final kGuidesIntro = posStrings.followTheOrangeDotThroughAReal;
+final kGuideDoneLabel = posStrings.done;
 
 /// The guides at the top of Help > Learn, each with a tick once finished.
 /// Guides off: nothing at all (and the guide controller is never built).

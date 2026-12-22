@@ -5,6 +5,7 @@
 /// columns it knows are numeric, with [CsvRow.numberOf] and friends.
 library;
 
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:pos_app/core/utils/money.dart';
 
 /// Splits [content] into rows of text cells.
@@ -58,7 +59,9 @@ List<List<String>> parseCsvText(String content) {
     } else if (c == comma) {
       endCell();
     } else if (c == cr || c == lf) {
-      if (c == cr && i + 1 < content.length && content.codeUnitAt(i + 1) == lf) {
+      if (c == cr &&
+          i + 1 < content.length &&
+          content.codeUnitAt(i + 1) == lf) {
         i++;
       }
       endRow();
@@ -105,9 +108,9 @@ class CsvTable {
         if (!has(c.toLowerCase())) c,
     ];
     if (missing.isNotEmpty) {
-      throw FormatException(
-          'Missing required column${missing.length == 1 ? '' : 's'}: '
-          '${missing.join(', ')}');
+      throw FormatException(missing.length == 1
+          ? posStrings.csvMissingOne(missing.single)
+          : posStrings.csvMissingMany(missing.join(', ')));
     }
   }
 }
@@ -146,7 +149,7 @@ class CsvRow {
     final t = text(column);
     if (t.isEmpty) return null;
     final v = double.tryParse(t);
-    if (v == null || !v.isFinite) throw _bad(column, t, 'a number');
+    if (v == null || !v.isFinite) throw _bad(column, t, posStrings.csvNumber);
     return v;
   }
 
@@ -159,11 +162,13 @@ class CsvRow {
     if (v == null) return null;
     if (v < 0) {
       throw CsvRowRejected(
-          number, '${_title(column)} ${text(column)} is below 0');
+          number, posStrings.csvBelow(_title(column), text(column)));
     }
     if (v > kMaxMoneyAmount) {
-      throw CsvRowRejected(number,
-          '${_title(column)} ${text(column)} is over $kMaxMoneyAmountLabel');
+      throw CsvRowRejected(
+          number,
+          posStrings.csvOver(
+              _title(column), text(column), kMaxMoneyAmountLabel));
     }
     return roundMoney(v);
   }
@@ -173,7 +178,7 @@ class CsvRow {
     final v = numberOf(column);
     if (v == null) return null;
     if (v != v.truncateToDouble()) {
-      throw _bad(column, text(column), 'a whole number');
+      throw _bad(column, text(column), posStrings.csvWhole);
     }
     return v.toInt();
   }
@@ -193,17 +198,17 @@ class CsvRow {
     if (t.isEmpty) return null;
     final v = DateTime.tryParse(t);
     if (v == null) {
-      throw _bad(column, t, 'a date such as 2026-03-01 or 2026-03-01T09:30:00');
+      throw _bad(column, t, posStrings.csvDate);
     }
     return v;
   }
 
   /// A [FormatException] for this row.
   FormatException error(String message) =>
-      FormatException('Row $number: $message');
+      FormatException(posStrings.csvRow(number.toString(), message));
 
   FormatException _bad(String column, String value, String expected) =>
-      error('${_title(column)} "$value" is not $expected');
+      error(posStrings.csvBad(_title(column), value, expected));
 
   static String _title(String column) => column
       .split(' ')
@@ -222,5 +227,5 @@ class CsvRowRejected implements Exception {
   final String reason;
 
   @override
-  String toString() => 'Row $row: $reason';
+  String toString() => posStrings.csvRow(row.toString(), reason);
 }

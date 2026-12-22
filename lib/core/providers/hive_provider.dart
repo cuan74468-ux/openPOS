@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/foundation.dart' show immutable;
 import 'package:flutter/material.dart' show ThemeMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -28,6 +29,7 @@ const _kThemeMode = 'theme_mode'; // 'dark' | 'light' | 'system'
 /// The one default rate (1.2.0 and earlier). Still written — the first of
 /// [_kDefaultTaxIds] — so a downgrade keeps a default.
 const _kDefaultTaxId = 'default_tax_id';
+
 /// The rates switched on for new sales (List<int>). Missing on installs
 /// from before several taxes: read as `[default_tax_id]`.
 const _kDefaultTaxIds = 'default_tax_ids';
@@ -154,6 +156,7 @@ class AppSettings {
 
   final bool onboardingComplete;
   final ThemeMode themeMode;
+
   /// Rates applied to new sales by default (the Tax Rates list toggles),
   /// in the order they were switched on, no duplicates.
   final List<int> defaultTaxIds;
@@ -208,7 +211,7 @@ class AppSettings {
 
   /// Business name for receipts/print — never blank.
   String get businessNameOrDefault =>
-      businessName.isEmpty ? 'My Store' : businessName;
+      businessName.isEmpty ? posStrings.myStore : businessName;
 
   /// Reads every key from the box, tolerating the loose types older builds
   /// wrote (paper width as String, loyalty rates as int, …).
@@ -253,8 +256,20 @@ class AppSettings {
       // No currency stored: an existing install (setup done in an older
       // build, whose Skip saved none) keeps its Rs/NPR; a new install shows
       // $/USD only until setup saves the device region's currency.
-      currencySymbol: get(kCurrencySymbol, legacy ? 'Rs' : r'$'),
-      currencyCode: get(kCurrencyCode, legacy ? 'NPR' : 'USD'),
+      currencySymbol: get(
+          kCurrencySymbol,
+          legacy
+              ? 'Rs'
+              : indonesiaOnly
+                  ? 'Rp'
+                  : r'$'),
+      currencyCode: get(
+          kCurrencyCode,
+          legacy
+              ? 'NPR'
+              : indonesiaOnly
+                  ? 'IDR'
+                  : 'USD'),
       countryCode: get(kCountryCode, ''),
       invoicePrefix: get(kInvoicePrefix, ''),
       timezone: get(kTimezone, ''),
@@ -435,16 +450,20 @@ class SettingsNotifier extends Notifier<AppSettings> {
   Future<void> setDefaultTax(int id, bool on) {
     final current = state.defaultTaxIds;
     if (on == current.contains(id)) return Future.value();
-    return setDefaultTaxIds(
-        on ? [...current, id] : [for (final x in current) if (x != id) x]);
+    return setDefaultTaxIds(on
+        ? [...current, id]
+        : [
+            for (final x in current)
+              if (x != id) x
+          ]);
   }
 
   /// The single-default setter of 1.2.0: [id] becomes the only default
   /// (null: none). Setup uses it.
   Future<void> setDefaultTaxId(int? id) =>
       setDefaultTaxIds(id == null ? const [] : [id]);
-  Future<void> setLowStockThreshold(int v) => _write(
-      state.copyWith(lowStockThreshold: v), {_kLowStockThreshold: v});
+  Future<void> setLowStockThreshold(int v) =>
+      _write(state.copyWith(lowStockThreshold: v), {_kLowStockThreshold: v});
 
   // Loyalty
   Future<void> setLoyaltyEnabled(bool v) =>

@@ -4,6 +4,7 @@ import 'package:pos_app/core/database/app_database.dart';
 import 'package:pos_app/core/providers/database_provider.dart';
 import 'package:pos_app/core/providers/hive_provider.dart';
 import 'package:pos_app/core/utils/currency_formatter.dart';
+import 'package:pos_app/l10n/pos_locale.dart';
 
 /// All active products, reactively updated.
 /// POS catalog — excludes hidden-in-pos products.
@@ -67,8 +68,12 @@ final productSalesCountProvider =
 final currencyFormatterProvider = Provider<CurrencyFormatter>((ref) {
   final symbol = ref.watch(currencySymbolProvider);
   final code = ref.watch(currencyCodeProvider);
+  // IDR display only. Keep the original precision and the persisted amounts.
+  final locale = posLocale.languageCode == 'id' && code == 'IDR'
+      ? 'id_ID'
+      : 'en_US';
   return CurrencyFormatter(
-      symbol: '$symbol ', locale: 'en_US', currencyCode: code);
+      symbol: '$symbol ', locale: locale, currencyCode: code);
 });
 
 // ── Products screen filter state ──────────────────────────────────────────────

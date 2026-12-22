@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:pos_app/core/database/app_database.dart' show TaxRate;
 import 'package:pos_app/core/utils/money.dart';
 import 'package:pos_app/core/utils/tax_calculator.dart';
@@ -142,8 +143,8 @@ class CartCalculator {
         final other = groupSpecs[g]
             .where((r) => !r.isCompound && !r.isInclusive)
             .firstOrNull;
-        final notice = 'Not charged: ${rateById[spec.id]!.name} can\'t go '
-            'with ${other == null ? 'the other taxes' : rateById[other.id]!.name}';
+        final notice = posStrings.taxConflict(rateById[spec.id]!.name,
+            other == null ? posStrings.otherTaxes : rateById[other.id]!.name);
         if (!taxNotices.contains(notice)) taxNotices.add(notice);
       }
     }

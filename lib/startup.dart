@@ -67,7 +67,7 @@ Future<StartupResult> startUp({
   await (sweepTemp ?? sweepAppTempLeftovers)();
   await (initHive ?? () => Hive.initFlutter())();
   if (recovery == null) {
-    return const StartupResult(fatal: kRecoveryFailedMessage);
+    return StartupResult(fatal: kRecoveryFailedMessage);
   }
   await (openStores ?? openStartupStores)();
   if (checkDatabase != null) {
@@ -99,7 +99,7 @@ Future<StartupResult> startUp({
   // A restore killed on its error screen: finish its merge (one exists
   // check when there is none).
   if (await finishPendingRestoreMerge(recovery)) {
-    return const StartupResult(notice: kRestoreCompletedOnRetryNotice);
+    return StartupResult(notice: kRestoreCompletedOnRetryNotice);
   }
   return StartupResult(
       notice: restoreRecoveryNotice(recovery) ??

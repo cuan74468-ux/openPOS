@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pos_app/features/customers/presentation/widgets/customer_card.dart';
@@ -24,11 +25,11 @@ enum _SortBy { nameAsc, nameDesc, newest, oldest, loyaltyDesc }
 
 extension _SortByLabel on _SortBy {
   String get label => switch (this) {
-        _SortBy.nameAsc => 'Name A–Z',
-        _SortBy.nameDesc => 'Name Z–A',
-        _SortBy.newest => 'Newest first',
-        _SortBy.oldest => 'Oldest first',
-        _SortBy.loyaltyDesc => 'Most loyalty points',
+        _SortBy.nameAsc => posStrings.nameAZ473,
+        _SortBy.nameDesc => posStrings.nameZA474,
+        _SortBy.newest => posStrings.newestFirst,
+        _SortBy.oldest => posStrings.oldestFirst,
+        _SortBy.loyaltyDesc => posStrings.localMostLoyaltyPoints,
       };
   IconData get icon => switch (this) {
         _SortBy.nameAsc => Icons.sort_by_alpha_rounded,
@@ -88,8 +89,8 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
               child: Align(
                 alignment: Alignment.centerLeft,
-                child:
-                    Text('Sort by', style: Theme.of(ctx).textTheme.titleMedium),
+                child: Text(posStrings.sortBy,
+                    style: Theme.of(ctx).textTheme.titleMedium),
               ),
             ),
             for (final option in _SortBy.values)
@@ -131,24 +132,24 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
             ? TextField(
                 controller: _searchCtrl,
                 autofocus: true,
-                decoration: const InputDecoration(
-                  hintText: 'Search customers…',
+                decoration: InputDecoration(
+                  hintText: posStrings.searchCustomers479,
                   border: InputBorder.none,
                 ),
                 onChanged: (v) => setState(() => _search = v),
               )
-            : const Text('Customers'),
+            : Text(posStrings.customers),
         actions: [
           IconButton(
             icon: const Icon(Icons.sort_rounded),
-            tooltip: 'Sort',
+            tooltip: posStrings.sort,
             onPressed: _showSortSheet,
           ),
           IconButton(
             icon: Icon(
               _showSearch ? Icons.search_off_rounded : Icons.search_rounded,
             ),
-            tooltip: _showSearch ? 'Close search' : 'Search',
+            tooltip: _showSearch ? posStrings.closeSearch : posStrings.search,
             onPressed: () => setState(() {
               _showSearch = !_showSearch;
               if (!_showSearch) {
@@ -200,17 +201,17 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
           );
         },
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('Error: $e')),
+        error: (e, _) => Center(child: Text(posStrings.error((e).toString()))),
       ),
       floatingActionButton: customersAsync.hasError ||
               customersAsync.valueOrNull?.isEmpty == false
           // Hidden while loading and while the list is empty (the empty
           // state has the button); a failed load still lets you add.
           ? FloatingActionButton.extended(
-                onPressed: () => _openForm(),
-                icon: const Icon(Icons.person_add_rounded),
-                label: const Text(kAddCustomer),
-              )
+              onPressed: () => _openForm(),
+              icon: const Icon(Icons.person_add_rounded),
+              label: Text(kAddCustomer),
+            )
           : null,
     );
   }

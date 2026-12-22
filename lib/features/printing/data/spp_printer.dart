@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'dart:async';
 
 import 'package:flutter/foundation.dart'
@@ -123,8 +124,7 @@ class SppPrinter implements ReceiptPrinter {
 
   void _requireAndroid() {
     if (defaultTargetPlatform != TargetPlatform.android) {
-      throw StateError(
-          'Classic Bluetooth printers are not supported on this device.');
+      throw StateError(posStrings.classicUnavailable);
     }
   }
 }

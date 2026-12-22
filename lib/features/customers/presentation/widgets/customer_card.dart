@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -95,22 +96,30 @@ class CustomerCard extends ConsumerWidget {
                             _Badge(
                               icon: Icons.local_offer_rounded,
                               label: customer.defaultDiscountIsPercent
-                                  ? '${customer.defaultDiscount.toStringAsFixed(customer.defaultDiscount % 1 == 0 ? 0 : 1)}% off'
-                                  : '${customer.defaultDiscount.toStringAsFixed(0)} off',
+                                  ? posStrings.off((customer.defaultDiscount
+                                          .toStringAsFixed(
+                                              customer.defaultDiscount % 1 == 0
+                                                  ? 0
+                                                  : 1))
+                                      .toString())
+                                  : posStrings.off483((customer.defaultDiscount
+                                          .toStringAsFixed(0))
+                                      .toString()),
                               bg: cs.errorContainer,
                               fg: cs.onErrorContainer,
                             ),
                           if (customer.loyaltyPoints > 0)
                             _Badge(
                               icon: Icons.stars_rounded,
-                              label: '${customer.loyaltyPoints} pts',
+                              label: posStrings.localPts(
+                                  (customer.loyaltyPoints).toString()),
                               bg: cs.tertiaryContainer,
                               fg: cs.onTertiaryContainer,
                             ),
                           if (customer.isTaxExempt)
                             _Badge(
                               icon: Icons.receipt_long_outlined,
-                              label: 'Tax exempt',
+                              label: posStrings.taxExempt,
                               bg: cs.secondaryContainer,
                               fg: cs.onSecondaryContainer,
                             ),
@@ -129,7 +138,7 @@ class CustomerCard extends ConsumerWidget {
                         ? cs.onPrimaryContainer.withValues(alpha: 0.7)
                         : cs.onSurfaceVariant),
                 onPressed: onEdit,
-                tooltip: 'Edit',
+                tooltip: posStrings.edit,
                 visualDensity: VisualDensity.compact,
               ),
             ],

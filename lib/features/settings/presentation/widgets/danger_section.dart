@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -32,10 +33,10 @@ class DangerSection extends ConsumerWidget {
       child: ListTile(
         leading: Icon(Icons.delete_forever_rounded, color: cs.error),
         title: Text(
-          'Factory Reset',
+          posStrings.factoryReset1203,
           style: TextStyle(color: cs.error, fontWeight: FontWeight.w600),
         ),
-        subtitle: const Text('Erase all data and restart onboarding'),
+        subtitle: Text(posStrings.eraseAllDataAndRestartOnboarding),
         trailing: Icon(Icons.chevron_right_rounded, color: cs.error),
         onTap: () => confirmReset(context, ref),
       ),
@@ -97,7 +98,7 @@ class DangerSection extends ConsumerWidget {
     unawaited(showDialog<void>(
       context: context,
       barrierDismissible: false,
-      builder: (_) => const PopScope(
+      builder: (_) => PopScope(
         canPop: false,
         child: AppDialog(content: Text(kSavingBackupFirst)),
       ),
@@ -113,9 +114,7 @@ class DangerSection extends ConsumerWidget {
   }
 
   Future<bool> _ask(BuildContext context,
-      {String? title,
-      required String text,
-      String confirm = kFactoryResetConfirmButton}) async {
+      {String? title, required String text, String? confirm}) async {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AppDialog(
@@ -124,7 +123,7 @@ class DangerSection extends ConsumerWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: Text(posStrings.cancel),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
@@ -132,7 +131,7 @@ class DangerSection extends ConsumerWidget {
               foregroundColor: Theme.of(ctx).colorScheme.onError,
             ),
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(confirm),
+            child: Text(confirm ?? kFactoryResetConfirmButton),
           ),
         ],
       ),
@@ -176,7 +175,7 @@ class _ResetDialogState extends State<_ResetDialog> {
         : factoryResetConfirmText(
             latestBackup: widget.latestBackup, willBackUp: widget.willBackUp);
     return AppDialog(
-      title: const Text(kFactoryResetTitle),
+      title: Text(kFactoryResetTitle),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -191,18 +190,18 @@ class _ResetDialogState extends State<_ResetDialog> {
           RadioGroup<bool>(
             groupValue: _deleteBackups,
             onChanged: (v) => setState(() => _deleteBackups = v ?? false),
-            child: const Column(
+            child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 RadioListTile<bool>(
-                  key: ValueKey('reset-keep-backups'),
+                  key: const ValueKey('reset-keep-backups'),
                   value: false,
                   contentPadding: EdgeInsets.zero,
                   title: Text(kResetKeepBackups),
                   subtitle: Text(kResetKeepBackupsMeans),
                 ),
                 RadioListTile<bool>(
-                  key: ValueKey('reset-delete-backups'),
+                  key: const ValueKey('reset-delete-backups'),
                   value: true,
                   contentPadding: EdgeInsets.zero,
                   title: Text(kResetDeleteBackups),
@@ -216,7 +215,7 @@ class _ResetDialogState extends State<_ResetDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(posStrings.cancel),
         ),
         FilledButton(
           style: FilledButton.styleFrom(
@@ -224,7 +223,7 @@ class _ResetDialogState extends State<_ResetDialog> {
             foregroundColor: cs.onError,
           ),
           onPressed: () => Navigator.pop(context, _deleteBackups),
-          child: const Text(kFactoryResetConfirmButton),
+          child: Text(kFactoryResetConfirmButton),
         ),
       ],
     );

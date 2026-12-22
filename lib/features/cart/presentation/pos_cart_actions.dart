@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -42,8 +43,9 @@ class PosCartActions {
       ..clearSnackBars()
       ..showSnackBar(SnackBar(
         content: Text(cap == 0
-            ? '${p.name} is out of stock'
-            : 'Only $cap in stock for ${p.name}'),
+            ? posStrings.localIsOutOfStock((p.name).toString())
+            : posStrings.localOnlyInStockFor(
+                (cap).toString(), (p.name).toString())),
         duration: const Duration(seconds: 2),
       ));
     return false;

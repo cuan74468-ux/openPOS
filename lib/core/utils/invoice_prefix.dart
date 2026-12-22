@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:pos_app/core/database/tables/orders_table.dart'
     show kImportedInvoicePrefix;
 
@@ -6,9 +7,8 @@ import 'package:pos_app/core/database/tables/orders_table.dart'
 /// restocks nothing): a shop's own sales must not share it.
 String? invoicePrefixError(String prefix) =>
     prefix.trim().toUpperCase() == kImportedInvoicePrefix
-        ? '$kImportedInvoicePrefix is reserved for imported orders.'
+        ? posStrings.importOnly(kImportedInvoicePrefix)
         : null;
 
 /// One line shown when the shop's current prefix is already IMP.
-const kReservedPrefixHint =
-    'IMP is reserved for imported orders — choose another prefix for new sales';
+final kReservedPrefixHint = posStrings.prefixHelp;

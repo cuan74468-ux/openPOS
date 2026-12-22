@@ -41,6 +41,7 @@ import 'package:pos_app/features/tables/domain/tables_provider.dart';
 import 'package:pos_app/features/tables/presentation/tables_screen.dart';
 import 'package:pos_app/features/tax/presentation/tax_settings_screen.dart';
 import 'package:pos_app/shared/empty_state_text.dart';
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:pos_app/shared/widgets/app_empty_state.dart';
 import 'package:pos_app/features/reports/domain/report_data.dart';
 
@@ -113,6 +114,9 @@ void main() {
     await tester.pumpWidget(UncontrolledProviderScope(
       container: c,
       child: MaterialApp.router(
+        locale: posLocale,
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
         routerConfig: router,
         theme: AppTheme.light(),
         builder: (context, child) => MediaQuery(
@@ -1005,12 +1009,6 @@ void main() {
         expect(tester.takeException(), isNull);
         await tester.tap(button);
         await settle(tester);
-        // The Tax, Expense and Table add forms (existing, not part of this
-        // change) overflow on a 320 px screen at 2x text; every other
-        // screen must be clean after the tap too.
-        if (const {'tax', 'expenses', 'tables'}.contains(e.key)) {
-          while (tester.takeException() != null) {}
-        }
         expect(tester.takeException(), isNull);
         expect(e.value.$3(), findsWidgets);
       });

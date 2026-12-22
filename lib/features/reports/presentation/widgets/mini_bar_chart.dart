@@ -1,8 +1,24 @@
 import 'package:flutter/material.dart';
+import 'package:pos_app/l10n/pos_locale.dart';
 
 import 'package:pos_app/core/theme/tokens.dart';
 
 // ── Mini bar chart ────────────────────────────────────────────────────────────
+
+String _scaleLabel(double amount) {
+  if (amount < 1000) return amount.toStringAsFixed(0);
+  if (!indonesiaOnly) return '${(amount / 1000).toStringAsFixed(1)}k';
+  final (unit, label) = amount >= 1000000000
+      ? (1000000000, 'M')
+      : amount >= 1000000
+          ? (1000000, 'jt')
+          : (1000, 'rb');
+  final figure = (amount / unit)
+      .toStringAsFixed(1)
+      .replaceFirst(RegExp(r'\.0$'), '')
+      .replaceFirst('.', ',');
+  return '$figure$label';
+}
 
 class MiniBarChart extends StatelessWidget {
   const MiniBarChart({
@@ -46,17 +62,18 @@ class MiniBarChart extends StatelessWidget {
                         if (isHighlight && values[i] > 0)
                           Padding(
                             padding: const EdgeInsets.only(bottom: 3),
-                            child: Text(
-                              values[i] >= 1000
-                                  ? '${(values[i] / 1000).toStringAsFixed(1)}k'
-                                  : values[i].toStringAsFixed(0),
-                              style: TextStyle(
-                                fontSize: 9,
-                                fontWeight: FontWeight.bold,
-                                color: cs.primary,
-                                fontFamily: AppFonts.mono, fontFamilyFallback: AppFonts.monoFallback,
-                              ),
-                            ),
+                            child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  _scaleLabel(values[i]),
+                                  style: TextStyle(
+                                    fontSize: 9,
+                                    fontWeight: FontWeight.bold,
+                                    color: cs.primary,
+                                    fontFamily: AppFonts.mono,
+                                    fontFamilyFallback: AppFonts.monoFallback,
+                                  ),
+                                )),
                           ),
                         AnimatedContainer(
                           duration: const Duration(milliseconds: 450),

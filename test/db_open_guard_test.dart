@@ -146,7 +146,7 @@ void main() {
         (tester) async {
       final pending = Completer<StartupResult>();
       await tester.pumpWidget(AppRoot(startup: pending.future));
-      pending.complete(const StartupResult(fatal: kRecoveryFailedMessage));
+      pending.complete(StartupResult(fatal: kRecoveryFailedMessage));
       await tester.pump();
       await tester.pump();
       expect(find.text('Restore failed'), findsOneWidget);

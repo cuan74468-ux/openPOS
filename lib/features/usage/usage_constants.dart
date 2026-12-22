@@ -3,6 +3,8 @@
 /// in one place.
 library;
 
+import 'package:pos_app/l10n/pos_locale.dart';
+
 /// Whether the on-device usage counter is on until the shopkeeper turns it
 /// off ("Stop counting"). Owner decision: on from first launch.
 const bool kUsageCountingDefaultOn = true;
@@ -13,54 +15,44 @@ const bool kUsageFirstRunDisclosure = true;
 /// The one-time, non-modal disclosure (SnackBar). Shown to new installs and
 /// to existing installs upgrading to this version alike: it is keyed on
 /// "disclosure shown" being absent from the usage box.
-const kUsageDisclosureText =
-    'Open POS counts which features you use. The counts stay on this device '
-    'and in your backups unless you choose to send them. See them or turn counting off in Usage '
-    'summary.';
+final kUsageDisclosureText = posStrings.openPosCountsWhichFeaturesYouUse;
 
 /// Action label on the disclosure; opens the feedback & usage screen.
-const kUsageDisclosureAction = 'Usage summary';
+final kUsageDisclosureAction = posStrings.usageSummary;
 
 /// Title of the feedback & usage screen.
-const kUsageScreenTitle = 'Feedback & usage summary';
+final kUsageScreenTitle = posStrings.feedbackUsageSummary;
 
 /// Instruction at the top of the feedback & usage screen.
-const kFeedbackInstruction =
-    "Choose the feature you'd like us to improve and tell us what's missing. "
-    'Send only the usage details related to it.';
+final kFeedbackInstruction = posStrings.chooseTheFeatureYouDLikeUs;
 
 /// Friendly offline-first line shown under the instruction (UI only; never
 /// part of the sent text).
-const kOfflineFirstLine =
-    'Open POS works offline first. Text-based design and features that work '
-    'without the internet are always our top priority.';
+final kOfflineFirstLine = posStrings.openPosWorksOfflineFirstTextBased;
 
 /// Shorter form of [kOfflineFirstLine] used on the timed ask.
-const kOfflineFirstShortLine = 'Open POS works offline first.';
+final kOfflineFirstShortLine = posStrings.openPosWorksOfflineFirst;
 
 /// Under the counts on the Usage summary screen (UI only, not sent):
 /// popping back to a screen counts it again.
-const kUsageScreenCountsNote = 'Screen counts are times the screen was shown.';
+final kUsageScreenCountsNote = posStrings.screenCountsAreTimesTheScreenWas;
 
 /// Under "Stop counting" while it is on.
-const kUsageCountingOffNote =
-    'Counting is off. Your earlier counts are kept. The same switch is Usage '
-    'counting in Features.';
+final kUsageCountingOffNote = posStrings.countingIsOffYourEarlierCountsAre;
 
 /// Question above the feature-area choices.
-const kFeedbackAreaQuestion = 'Which part of Open POS should we improve?';
+final kFeedbackAreaQuestion = posStrings.whichPartOfOpenPosShouldWe;
 
 /// The single question of the timed ask (a SnackBar after a receipt is
 /// closed, see `UsageAskController`).
-const kFeedbackAskText = "What's the one thing you'd change about Open POS?";
+final kFeedbackAskText = posStrings.whatSTheOneThingYouD;
 
 /// Action on the timed ask; opens the feedback & usage screen.
-const kFeedbackAskAction = 'Tell us';
+final kFeedbackAskAction = posStrings.tellUs;
 
 /// Support screen row.
-const kFeedbackSupportRowTitle = 'Send feedback & usage';
-const kFeedbackSupportRowSubtitle =
-    'Tell us what to improve, and see what is counted';
+final kFeedbackSupportRowTitle = posStrings.sendFeedbackUsage;
+final kFeedbackSupportRowSubtitle = posStrings.tellUsWhatToImproveAndSee;
 
 /// Longest message the shopkeeper can type.
 const kFeedbackMessageMaxLength = 500;
@@ -69,7 +61,7 @@ const kFeedbackMessageMaxLength = 500;
 /// or their mail app (the app itself never sends anything).
 const kUsageWhatsAppNumber = '9779802850777';
 const kUsageEmailAddress = 'mail@brandbuilder.com.np';
-const kUsageEmailSubject = 'Open POS usage summary';
+final kUsageEmailSubject = posStrings.openPosUsageSummary;
 
 /// wa.me links longer than this go to the share sheet as a .txt file
 /// instead (some WhatsApp builds and browsers truncate long links).
@@ -80,20 +72,14 @@ const kUsageSummaryFileName = 'open-pos-usage-summary.txt';
 
 /// Shown (with the summary copied to the clipboard) when WhatsApp or the
 /// mail app did not open.
-const kUsageWhatsAppUnavailable =
-    "WhatsApp didn't open. The summary was copied. Send it on WhatsApp to "
-    '+977 9802850777.';
-const kUsageEmailUnavailable =
-    "No mail app opened. The summary was copied. Email it to "
-    '$kUsageEmailAddress.';
+final kUsageWhatsAppUnavailable = posStrings.whatsappDidnTOpenTheSummaryWas;
+final kUsageEmailUnavailable =
+    posStrings.noMailAppOpenedTheSummaryWas((kUsageEmailAddress).toString());
 
 /// Shown when a long summary went to the share sheet as a .txt file.
-const kUsageSharedAsFileHint =
-    'The summary is too long for a WhatsApp link, so it was shared as a '
-    'file. Send it on WhatsApp to +977 9802850777 or email it to '
-    '$kUsageEmailAddress.';
+final kUsageSharedAsFileHint =
+    posStrings.theSummaryIsTooLongForA((kUsageEmailAddress).toString());
 
 /// Heading of the live preview. The email adds only the fixed subject.
-const kUsagePreviewHeading =
-    'Preview: the text that will be sent (email subject: '
-    '"$kUsageEmailSubject")';
+final kUsagePreviewHeading =
+    posStrings.previewTheTextThatWillBeSent((kUsageEmailSubject).toString());

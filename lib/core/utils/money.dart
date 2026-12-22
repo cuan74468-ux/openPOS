@@ -4,6 +4,8 @@
 /// never reaches the DB, receipts, or reports.
 library;
 
+import 'package:pos_app/l10n/pos_locale.dart';
+
 enum RoundingMode { halfUp, halfEven, truncate }
 
 /// Rounds [value] to 2 decimal places.
@@ -88,27 +90,28 @@ const String kMaxMoneyAmountLabel = '9,999,999.99';
 /// where a free item or zero cost is legitimate.
 String? validateMoneyAmount(
   String? raw, {
-  String noun = 'Amount',
+  String? noun,
   bool isRequired = true,
   bool allowZero = false,
 }) {
+  noun ??= posStrings.amount146;
   final text = raw?.trim() ?? '';
-  if (text.isEmpty) return isRequired ? '$noun is required' : null;
+  if (text.isEmpty) return isRequired ? posStrings.moneyRequired(noun) : null;
 
   final value = double.tryParse(text);
   if (value == null || value.isNaN || value.isInfinite) {
-    return 'Enter a valid ${noun.toLowerCase()}';
+    return posStrings.moneyInvalid(noun.toLowerCase());
   }
-  if (value < 0) return '$noun cannot be negative';
-  if (value == 0 && !allowZero) return '$noun must be greater than zero';
+  if (value < 0) return posStrings.moneyNegative(noun);
+  if (value == 0 && !allowZero) return posStrings.moneyPositive(noun);
   if (value > kMaxMoneyAmount) {
-    return '$noun cannot exceed $kMaxMoneyAmountLabel';
+    return posStrings.moneyLimit(noun,kMaxMoneyAmountLabel);
   }
   return null;
 }
 
 /// What to show when a typed amount is not one [parseMoneyInput] accepts.
-const kMoneyInputHint = 'Enter the amount as a number, for example 1234.50';
+final kMoneyInputHint = posStrings.moneyInputHint;
 
 final _moneyInput = RegExp(r'^(\d*)(?:[.,](\d*))?$');
 

@@ -2,7 +2,10 @@
 /// fetched), and the pure rule for which of them to show.
 library;
 
-import 'package:pos_app/core/build_flags.dart' show cloudBackupAvailable, kCloudPurchasesAvailable;
+import 'package:pos_app/l10n/pos_locale.dart';
+
+import 'package:pos_app/core/build_flags.dart'
+    show cloudBackupAvailable, kCloudPurchasesAvailable;
 
 /// One release's notes.
 class ReleaseNote {
@@ -48,8 +51,7 @@ class ReleaseNote {
 }
 
 /// Shown under the bullets of every release.
-const kWhatsNewOfflineLine =
-    'Your data stays on this device. No account, no internet needed.';
+final kWhatsNewOfflineLine = posStrings.yourDataStaysOnThisDeviceNo;
 
 /// The footer where Cloud backup exists on this install.
 const kWhatsNewCloudLine =
@@ -63,27 +65,19 @@ String whatsNewFooter({bool? cloud}) =>
 /// The releases, in any order ([planWhatsNew] sorts). Add an entry per
 /// release; flag it `major: true` only when it brings major changes, since
 /// that is what makes the pop-up appear after an update.
-const kReleaseNotes = <ReleaseNote>[
+final kReleaseNotes = <ReleaseNote>[
   ReleaseNote(
     version: '1.3.0',
     major: true,
-    title: 'Taxes per product, a sample shop and a tidier menu',
+    title: posStrings.taxesPerProductASampleShopAnd,
     bullets: [
-      'Taxes: set a rate on each product, and switch taxes on or off for '
-          'each sale.',
-      'Learn by doing: follow the orange dot to add a product in your shop, '
-          'or to make a sale, hold a ticket and close the day in the sample '
-          'shop.',
-      'The side menu folds into groups, empty screens show what to do next, '
-          'held tickets can have your own names, and the app has a new icon.',
-      'Fixes: the discount preview, held-ticket totals and CSV import '
-          'rounding now match the cart. Dialogs fit small screens and large '
-          'text.',
-      'Support: WhatsApp is now the main way to reach us, from Help > '
-          'Support.',
+      posStrings.taxesSetARateOnEachProduct,
+      posStrings.learnByDoingFollowTheOrangeDot,
+      posStrings.theSideMenuFoldsIntoGroupsEmpty,
+      posStrings.fixesTheDiscountPreviewHeldTicketTotals,
+      posStrings.supportWhatsappIsNowTheMainWay,
     ],
-    iosBullet: 'On iPhone and iPad, Open POS data is no longer part of '
-        'iCloud or computer backups. Make a backup file in the app.',
+    iosBullet: posStrings.onIphoneAndIpadOpenPosData,
     iosCloudBullet: 'On iPhone and iPad, Open POS data is no longer part of '
         'iCloud or computer backups. Make a backup file in the app, or turn '
         'on the optional, paid Cloud backup (Sign in with Apple) in '
@@ -92,17 +86,14 @@ const kReleaseNotes = <ReleaseNote>[
   ReleaseNote(
     version: '1.2.0',
     major: true,
-    title: 'Tips, end-of-day close and feature switches',
+    title: posStrings.tipsEndOfDayCloseAndFeature,
     bullets: [
-      'Tips: add a tip at payment. Tips show on receipts and in reports. '
-          'Off until you turn it on in Features.',
-      'End-of-day close: count the cash drawer and see the day\'s summary. '
-          'Off until you turn it on in Features.',
-      'Features: turn off the parts of the app your shop doesn\'t use.',
+      posStrings.tipsAddATipAtPaymentTips,
+      posStrings.endOfDayCloseCountTheCash,
+      posStrings.featuresTurnOffThePartsOfThe,
       'Refunds and voids can put sold items back in stock.',
-      'Opens faster: the first screen appears sooner.',
-      'Safer reset: the app makes a backup before a factory reset, and can '
-          'finish a reset that was interrupted.',
+      posStrings.opensFasterTheFirstScreenAppearsSooner,
+      posStrings.saferResetTheAppMakesABackup,
     ],
   ),
 ];
@@ -168,7 +159,7 @@ WhatsNewPlan planWhatsNew({
   required String? lastSeen,
   required bool onboarded,
   required bool switchOn,
-  List<ReleaseNote> releases = kReleaseNotes,
+  List<ReleaseNote>? releases,
 }) {
   final seen = parseVersion(lastSeen) == null ? null : lastSeen;
   if (seen == null && !onboarded) return WhatsNewPlan(writeSeen: current);
@@ -177,7 +168,7 @@ WhatsNewPlan planWhatsNew({
   }
   final unseen = <ReleaseNote>[
     if (switchOn)
-      for (final r in releases)
+      for (final r in releases ?? kReleaseNotes)
         if (r.major &&
             (seen == null || compareVersions(r.version, seen) > 0) &&
             compareVersions(r.version, current) <= 0)
@@ -188,8 +179,8 @@ WhatsNewPlan planWhatsNew({
 
 /// The notes for "What's new" in Settings: the newest release not newer than
 /// [current] (major or not), else the newest there is.
-ReleaseNote? currentReleaseNote(String current,
-    {List<ReleaseNote> releases = kReleaseNotes}) {
+ReleaseNote? currentReleaseNote(String current, {List<ReleaseNote>? releases}) {
+  releases ??= kReleaseNotes;
   if (releases.isEmpty) return null;
   final sorted = [...releases]
     ..sort((a, b) => compareVersions(b.version, a.version));

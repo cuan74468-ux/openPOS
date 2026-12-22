@@ -1,19 +1,19 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 
 import 'package:pos_app/core/providers/feature_flags.dart';
 import 'package:pos_app/features/features/presentation/features_screen.dart'
     show needsLine;
 
-const kSuggestTitle = "Here's what we suggest";
-const kSuggestSubtitle =
-    'Turn on what you need. Switching a feature off never deletes data.';
-const kStartMinimal = 'Start minimal';
-const kSuggestFooter = 'You can change these any time in Features.';
+final kSuggestTitle = posStrings.hereSWhatWeSuggest;
+final kSuggestSubtitle = posStrings.turnOnWhatYouNeedSwitchingA;
+final kStartMinimal = posStrings.startMinimal;
+final kSuggestFooter = posStrings.youCanChangeTheseAnyTimeIn;
 
 /// Why the two always-suggested switches are on, under their line.
-const kSuggestWhy = {
-  Feature.reviewReminder: 'Why: helps other shopkeepers find Open POS.',
-  Feature.usageCounting: 'Why: lets you send us usage details, if you choose.',
+final kSuggestWhy = {
+  Feature.reviewReminder: posStrings.whyHelpsOtherShopkeepersFindOpenPos,
+  Feature.usageCounting: posStrings.whyLetsYouSendUsUsageDetails,
 };
 
 /// Step 2: every switch pre-set from the preset, one line each, editable.
@@ -50,7 +50,7 @@ class FeaturesStep extends StatelessWidget {
           child: TextButton(
             key: const ValueKey('start-minimal'),
             onPressed: onStartMinimal,
-            child: const Text(kStartMinimal),
+            child: Text(kStartMinimal),
           ),
         ),
         for (final f in Feature.shown)

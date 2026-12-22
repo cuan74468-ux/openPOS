@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -14,23 +15,18 @@ import 'package:pos_app/features/sample_shop/presentation/setup_choice.dart';
 import 'package:pos_app/features/settings/presentation/widgets/danger_section.dart';
 import 'package:pos_app/shared/widgets/app_dialog.dart';
 
-const kTrySampleTileMeans =
-    'Practice with sample products, customers and sales.';
+final kTrySampleTileMeans =
+    posStrings.practiceWithSampleProductsCustomersAndSales1136;
 
 /// A shop with data: the sample is never loaded over it.
-const kTrySampleHasDataTitle = 'Your shop has data';
-const kTrySampleHasDataBody =
-    'The sample shop only opens on an empty shop, so it never mixes with '
-    'or replaces your data. To try it, erase this shop with Factory Reset '
-    '(a backup is saved first), then choose "$kTrySampleShop" in setup.';
-const kTrySampleGoToReset = 'Factory Reset…';
+final kTrySampleHasDataTitle = posStrings.yourShopHasData;
+final kTrySampleHasDataBody =
+    posStrings.theSampleShopOnlyOpensOnAn((kTrySampleShop).toString());
+final kTrySampleGoToReset = posStrings.factoryReset;
 
 /// An empty shop that was set up: the sample replaces its settings.
-const kTrySampleConfirmTitle = 'Open the sample shop?';
-const kTrySampleConfirmBody =
-    'Your shop name, currency and tax settings are replaced by the '
-    "sample's. Later, \"Start my real shop\" erases the sample and all "
-    'settings on this device, then opens setup.';
+final kTrySampleConfirmTitle = posStrings.openTheSampleShop;
+final kTrySampleConfirmBody = posStrings.yourShopNameCurrencyAndTaxSettings;
 
 /// Settings › Data Management: "Try a sample shop" after setup. Not shown
 /// while the shop is the sample shop (its banner offers the way out).
@@ -50,8 +46,8 @@ class TrySampleShopTile extends ConsumerWidget {
       child: ListTile(
         key: const ValueKey('try-sample-shop'),
         leading: const Icon(Icons.school_outlined),
-        title: const Text(kTrySampleShop),
-        subtitle: const Text(kTrySampleTileMeans),
+        title: Text(kTrySampleShop),
+        subtitle: Text(kTrySampleTileMeans),
         trailing: const Icon(Icons.chevron_right_rounded),
         onTap: () => _start(context, ref),
       ),
@@ -65,16 +61,16 @@ class TrySampleShopTile extends ConsumerWidget {
       final reset = await showDialog<bool>(
         context: context,
         builder: (ctx) => AppDialog(
-          title: const Text(kTrySampleHasDataTitle),
-          content: const Text(kTrySampleHasDataBody),
+          title: Text(kTrySampleHasDataTitle),
+          content: Text(kTrySampleHasDataBody),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancel'),
+              child: Text(posStrings.cancel),
             ),
             TextButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text(kTrySampleGoToReset),
+              child: Text(kTrySampleGoToReset),
             ),
           ],
         ),
@@ -109,16 +105,16 @@ Future<bool> openSampleShopOnEmptyShop(BuildContext context, WidgetRef ref,
   final ok = await showDialog<bool>(
     context: context,
     builder: (ctx) => AppDialog(
-      title: const Text(kTrySampleConfirmTitle),
-      content: const Text(kTrySampleConfirmBody),
+      title: Text(kTrySampleConfirmTitle),
+      content: Text(kTrySampleConfirmBody),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(ctx, false),
-          child: const Text('Cancel'),
+          child: Text(posStrings.cancel),
         ),
         FilledButton(
           onPressed: () => Navigator.pop(ctx, true),
-          child: const Text(kOpenSampleShop),
+          child: Text(kOpenSampleShop),
         ),
       ],
     ),

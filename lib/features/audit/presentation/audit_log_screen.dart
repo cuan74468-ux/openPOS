@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -22,14 +23,15 @@ class AuditLogScreen extends ConsumerWidget {
     final logsAsync = ref.watch(auditLogsProvider);
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    final dateFmt = DateFormat('dd MMM yyyy  HH:mm');
+    final dateFmt =
+        DateFormat(isIndonesian ? 'dd/MM/yyyy  HH:mm' : 'dd MMM yyyy  HH:mm');
 
     return Scaffold(
       drawer: const PosDrawer(),
-      appBar: AppBar(title: const Text('Audit Log')),
+      appBar: AppBar(title: Text(posStrings.auditLog)),
       body: logsAsync.when(
         data: (logs) => logs.isEmpty
-            ? const AppEmptyState(
+            ? AppEmptyState(
                 icon: Icons.history_rounded,
                 title: kEmptyAuditTitle,
                 subtitle: kEmptyAuditBody,
@@ -45,8 +47,7 @@ class AuditLogScreen extends ConsumerWidget {
 
                   return ListTile(
                     leading: CircleAvatar(
-                      backgroundColor:
-                          actionColor.withValues(alpha: 0.12),
+                      backgroundColor: actionColor.withValues(alpha: 0.12),
                       child: Icon(
                         _actionIcon(log.action),
                         size: 18,
@@ -91,7 +92,7 @@ class AuditLogScreen extends ConsumerWidget {
                 },
               ),
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('Error: $e')),
+        error: (e, _) => Center(child: Text(posStrings.error((e).toString()))),
       ),
     );
   }
@@ -115,14 +116,14 @@ class AuditLogScreen extends ConsumerWidget {
       };
 
   String _entityLabel(String entityType) => switch (entityType) {
-        'order' => 'Order',
-        'product' => 'Product',
-        'setting' => 'Setting',
-        'tax_rate' => 'Tax Rate',
-        'tax_override' => 'Tax Override',
-        'expense' => 'Expense',
-        'stock' => 'Stock',
-        'customer' => 'Customer',
+        'order' => posStrings.order,
+        'product' => posStrings.product,
+        'setting' => posStrings.setting,
+        'tax_rate' => posStrings.taxRate,
+        'tax_override' => posStrings.taxOverride,
+        'expense' => posStrings.expense,
+        'stock' => posStrings.localStock,
+        'customer' => posStrings.customer,
         _ => entityType,
       };
 
@@ -130,6 +131,13 @@ class AuditLogScreen extends ConsumerWidget {
     if (raw == null) return '';
     try {
       final map = jsonDecode(raw) as Map<String, dynamic>;
+      if (indonesiaOnly) {
+        return [
+          if (map.containsKey('sale_key')) 'Dari pesanan tersimpan',
+          if (map['reason'] case final String reason) 'Alasan: $reason',
+          if (map['pin_verified'] == true) 'PIN terverifikasi',
+        ].join('  ·  ');
+      }
       return map.entries.map((e) => '${e.key}: ${e.value}').join('  ·  ');
     } catch (_) {
       return raw;
@@ -150,7 +158,19 @@ class _ActionChip extends StatelessWidget {
           borderRadius: BorderRadius.circular(10),
         ),
         child: Text(
-          action.toUpperCase(),
+          (indonesiaOnly
+                  ? switch (action) {
+                      'place' => 'Terjual',
+                      'void' => 'Batal',
+                      'refund' => 'Uang kembali',
+                      'override' => 'Koreksi',
+                      'create' => 'Tambah',
+                      'update' => 'Ubah',
+                      'delete' => 'Hapus',
+                      _ => action,
+                    }
+                  : action)
+              .toUpperCase(),
           style: Theme.of(context)
               .textTheme
               .labelSmall

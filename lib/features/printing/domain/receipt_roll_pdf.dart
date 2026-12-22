@@ -1,4 +1,5 @@
-import 'package:intl/intl.dart';
+import 'package:pos_app/l10n/pos_locale.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
@@ -44,7 +45,7 @@ Future<pw.Document> buildReceiptRollPdf(
       fontFallback: fonts.boldFallback);
 
   final order = data.order;
-  final dateFmt = DateFormat('MM/dd/yyyy hh:mm a');
+  final dateFmt = receiptTime;
 
   pw.Widget rule({String ch = '-'}) => pw.Padding(
         padding: const pw.EdgeInsets.symmetric(vertical: 2),
@@ -66,6 +67,10 @@ Future<pw.Document> buildReceiptRollPdf(
       );
 
   final doc = pw.Document(theme: fonts.theme);
+  final mark = indonesiaOnly
+      ? pw.MemoryImage(
+          (await rootBundle.load(receiptMark)).buffer.asUint8List())
+      : null;
   doc.addPage(
     pw.Page(
       pageFormat: PdfPageFormat(
@@ -80,8 +85,7 @@ Future<pw.Document> buildReceiptRollPdf(
           pw.Center(child: pw.Text(data.businessName, style: title)),
           rule(),
           if (isCopy) ...[
-            pw.Center(
-                child: pw.Text('*** COPY OF ORIGINAL ***', style: bold)),
+            pw.Center(child: pw.Text(posStrings.copyOfOriginal, style: bold)),
             rule(),
           ],
 
@@ -94,21 +98,23 @@ Future<pw.Document> buildReceiptRollPdf(
                   final name => pw.Text(name, style: body),
                 },
               ),
-              pw.Text('Bill ${order.billNo}', style: body),
+              pw.Text(posStrings.bill((order.billNo).toString()), style: body),
             ],
           ),
           if (data.table != null)
-            pw.Text('Table: ${data.table!.name}', style: body),
+            pw.Text(posStrings.table((data.table!.name).toString()),
+                style: body),
           pw.Text(dateFmt.format(order.createdAt), style: body),
           rule(),
 
           // ── Items ──────────────────────────────────────────────────────
           pw.Row(
             children: [
-              pw.Expanded(flex: 6, child: pw.Text('Item', style: bold)),
+              pw.Expanded(
+                  flex: 6, child: pw.Text(posStrings.item, style: bold)),
               pw.Expanded(
                 flex: 2,
-                child: pw.Text('Qty',
+                child: pw.Text(posStrings.qty,
                     style: bold, textAlign: pw.TextAlign.right),
               ),
               pw.Expanded(
@@ -146,42 +152,52 @@ Future<pw.Document> buildReceiptRollPdf(
           // ── Totals ─────────────────────────────────────────────────────
           kv('Subtotal', fmt.format(order.subtotal)),
           if (order.showsDiscount)
-            kv('Discount', '- ${fmt.format(order.discountTotal)}'),
+            kv(posStrings.discount161, '- ${fmt.format(order.discountTotal)}'),
           ...data.taxes.map((t) => kv(
                 taxLineLabel(t),
                 fmt.format(t.taxAmount),
               )),
           if (order.loyaltyDiscount > 0)
-            kv('Loyalty (${order.pointsRedeemed} pts)',
+            kv(posStrings.localLoyaltyPts((order.pointsRedeemed).toString()),
                 '- ${fmt.format(order.loyaltyDiscount)}'),
           if (order.hasTip) kv('Tip', fmt.format(order.tipAmount)),
           rule(ch: '='),
-          kv(order.totalRowLabel('TOTAL', shout: true), fmt.format(order.paidTotal),
+          kv(order.totalRowLabel('TOTAL', shout: true),
+              fmt.format(order.paidTotal),
               strong: true),
           rule(),
 
           // ── Payment ────────────────────────────────────────────────────
-          kv('Payment', _titleCase(order.paymentMethod)),
+          kv(posStrings.payment,
+              paymentText(order.paymentMethod, capitalize: true)),
           if (order.tenderedAmount != null) ...[
-            kv('Tendered', fmt.format(order.tenderedAmount!)),
-            kv('Change', fmt.format(order.changeAmount ?? 0)),
+            kv(posStrings.tendered, fmt.format(order.tenderedAmount!)),
+            kv(posStrings.change, fmt.format(order.changeAmount ?? 0)),
           ],
 
           // ── Loyalty ────────────────────────────────────────────────────
           if (order.showsLoyalty) ...[
             rule(),
             if (order.pointsRedeemed > 0)
-              kv('Pts Redeemed',
+              kv(posStrings.localPtsRedeemed,
                   '${order.pointsRedeemed} (${fmt.format(order.loyaltyDiscount)})'),
             if (order.pointsEarned > 0)
-              kv('Pts Earned', '+${order.pointsEarned}'),
+              kv(posStrings.localPtsEarned, '+${order.pointsEarned}'),
             if (data.customer != null)
-              kv('Balance', '${data.customer!.loyaltyPoints} pts'),
+              kv(
+                  posStrings.localBalance,
+                  posStrings
+                      .localPts((data.customer!.loyaltyPoints).toString())),
           ],
 
           // ── Footer ─────────────────────────────────────────────────────
           pw.SizedBox(height: 8),
-          pw.Center(child: pw.Text('Thank you!', style: bold)),
+          pw.Center(child: pw.Text(posStrings.thankYou, style: bold)),
+          if (mark != null) ...[
+            pw.SizedBox(height: 5),
+            pw.Center(child: pw.Image(mark, width: 26, height: 26)),
+            pw.Center(child: pw.Text(kasirName, style: body)),
+          ],
           // Blank tail so the cutter doesn't bite into the last line.
           pw.SizedBox(height: 16),
         ],
@@ -210,6 +226,10 @@ Future<pw.Document> buildTestPageRollPdf({
       fontFallback: fonts.boldFallback);
 
   final doc = pw.Document(theme: fonts.theme);
+  final mark = indonesiaOnly
+      ? pw.MemoryImage(
+          (await rootBundle.load(receiptMark)).buffer.asUint8List())
+      : null;
   doc.addPage(
     pw.Page(
       pageFormat: PdfPageFormat(width, double.infinity, marginAll: 0),
@@ -220,14 +240,20 @@ Future<pw.Document> buildTestPageRollPdf({
           pw.SizedBox(height: 4),
           pw.Container(height: 0.5, color: PdfColors.black),
           pw.SizedBox(height: 4),
-          pw.Center(child: pw.Text('Printer Test', style: body)),
+          if (mark != null) ...[
+            pw.Center(child: pw.Image(mark, width: 26, height: 26)),
+            pw.Center(child: pw.Text(kasirName, style: body)),
+          ],
+          pw.Center(child: pw.Text(posStrings.printerTest, style: body)),
           pw.Center(
-              child: pw.Text(DateTime.now().toIso8601String(), style: body)),
-          pw.Center(child: pw.Text('Paper: ${paperMm}mm', style: body)),
+              child: pw.Text(printerTestTime(DateTime.now()), style: body)),
+          pw.Center(
+              child: pw.Text(posStrings.paperMm((paperMm).toString()),
+                  style: body)),
           pw.SizedBox(height: 6),
           pw.Center(
             child: pw.Text(
-              'If you can read this clearly, your printer is ready.',
+              posStrings.ifYouCanReadThisClearlyYour,
               style: body,
               textAlign: pw.TextAlign.center,
             ),
@@ -277,6 +303,3 @@ Future<pw.Document> buildTextSlipRollPdf({
 
 /// Dots to millimetres at the 203 dpi (8 dots/mm) every receipt head uses.
 double rollWidthMm(int widthDots) => widthDots / 8;
-
-String _titleCase(String s) =>
-    s.isEmpty ? s : '${s[0].toUpperCase()}${s.substring(1)}';

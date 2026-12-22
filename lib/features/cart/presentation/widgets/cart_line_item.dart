@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pos_app/core/utils/currency_formatter.dart';
@@ -29,17 +30,18 @@ class CartLineItem extends ConsumerWidget {
                     item.isSecondaryUnit
                         ? '${item.name} (${item.unitLabel})'
                         : item.name,
-                    style: tt.bodyMedium
-                        ?.copyWith(fontWeight: FontWeight.w500),
+                    style: tt.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis),
                 const SizedBox(height: 2),
                 Text(
                   item.isSecondaryUnit
-                      ? '${fmt.formatPlain(item.unitPrice)} per ${item.unitLabel}'
-                      : '${fmt.formatPlain(item.unitPrice)} each',
-                  style: tt.labelSmall
-                      ?.copyWith(color: cs.onSurfaceVariant),
+                      ? posStrings.per(
+                          (fmt.formatPlain(item.unitPrice)).toString(),
+                          (item.unitLabel).toString())
+                      : posStrings
+                          .each((fmt.formatPlain(item.unitPrice)).toString()),
+                  style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),
                 ),
               ],
             ),
@@ -59,8 +61,7 @@ class CartLineItem extends ConsumerWidget {
                 child: Text(
                   '${item.quantity}',
                   textAlign: TextAlign.center,
-                  style: tt.bodyMedium
-                      ?.copyWith(fontWeight: FontWeight.bold),
+                  style: tt.bodyMedium?.copyWith(fontWeight: FontWeight.bold),
                 ),
               ),
               _QtyButton(
@@ -73,7 +74,8 @@ class CartLineItem extends ConsumerWidget {
                   ScaffoldMessenger.of(context)
                     ..clearSnackBars()
                     ..showSnackBar(SnackBar(
-                      content: Text('No more ${item.name} in stock'),
+                      content: Text(posStrings
+                          .localNoMoreInStock((item.name).toString())),
                       duration: const Duration(seconds: 2),
                     ));
                 },
@@ -87,8 +89,7 @@ class CartLineItem extends ConsumerWidget {
             child: Text(
               fmt.formatPlain(item.lineSubtotal),
               textAlign: TextAlign.end,
-              style: tt.bodyMedium
-                  ?.copyWith(fontWeight: FontWeight.w600),
+              style: tt.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
             ),
           ),
           // Delete

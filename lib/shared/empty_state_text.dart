@@ -6,113 +6,115 @@
 /// outside it may import it.
 library;
 
+import 'package:pos_app/l10n/pos_locale.dart';
+
 /// Route extra for Customers, Tables and Tax when a cart row opens them: the
 /// screen then shows a back button (the cart is kept) instead of the menu.
 const kBackToCartExtra = 'back-to-cart';
 
 // ── Buttons ──────────────────────────────────────────────────────────────────
-const kAddProduct = 'Add product';
-const kAddCategory = 'Add category';
-const kAddCustomer = 'Add customer';
-const kAddExpense = 'Add expense';
-const kAddTaxRate = 'Add tax rate';
-const kAddTable = 'Add table';
-const kStartSale = 'Start a sale';
-const kBrowseProducts = 'Browse products';
-const kCloseDayButton = 'Close day';
-const kBackUpEverything = 'Back up everything';
-const kTurnOn = 'Turn on';
-const kClearSearch = 'Clear search';
-const kClearFilter = 'Clear filter';
-const kClearFilters = 'Clear filters';
+final kAddProduct = posStrings.addProduct;
+final kAddCategory = posStrings.addCategory;
+final kAddCustomer = posStrings.addCustomer1418;
+final kAddExpense = posStrings.addExpense1419;
+final kAddTaxRate = posStrings.addTaxRate;
+final kAddTable = posStrings.addTable1340;
+final kStartSale = posStrings.startASale;
+final kBrowseProducts = posStrings.browseProducts;
+final kCloseDayButton = posStrings.closeDay1276;
+final kBackUpEverything = posStrings.backUpEverything;
+final kTurnOn = posStrings.turnOn;
+final kClearSearch = posStrings.clearSearch;
+final kClearFilter = posStrings.clearFilter;
+final kClearFilters = posStrings.clearFilters;
 
 // ── Sales ────────────────────────────────────────────────────────────────────
-const kEmptySalesTitle = 'No products yet';
-const kEmptySalesBody = 'Add a product to make your first sale.';
+final kEmptySalesTitle = posStrings.noProductsYet;
+final kEmptySalesBody = posStrings.addAProductToMakeYourFirst;
 
 // ── Products ─────────────────────────────────────────────────────────────────
-const kEmptyProductsTitle = 'No products yet';
-const kEmptyProductsBody = 'Everything you sell is listed here.';
+final kEmptyProductsTitle = posStrings.noProductsYet;
+final kEmptyProductsBody = posStrings.everythingYouSellIsListedHere;
 
 // ── Inventory ────────────────────────────────────────────────────────────────
-const kEmptyInventoryTitle = 'No products yet';
-const kEmptyInventoryBody = 'See how much of each product you have left.';
-const kEmptyInventoryNoneTrackedTitle = 'No stock tracked yet';
+final kEmptyInventoryTitle = posStrings.noProductsYet;
+final kEmptyInventoryBody = posStrings.localSeeHowMuchOfEachProductYou;
+final kEmptyInventoryNoneTrackedTitle = posStrings.localNoStockTrackedYet;
 
 // ── Categories ───────────────────────────────────────────────────────────────
-const kEmptyCategoriesTitle = 'No categories yet';
-const kEmptyCategoriesBody = 'Group your products so they are faster to find.';
+final kEmptyCategoriesTitle = posStrings.noCategoriesYet;
+final kEmptyCategoriesBody = posStrings.groupYourProductsSoTheyAreFaster;
 
 // ── Customers ────────────────────────────────────────────────────────────────
-const kEmptyCustomersTitle = 'No customers yet';
-const kEmptyCustomersBody = "Keep your regular customers' details here.";
+final kEmptyCustomersTitle = posStrings.noCustomersYet;
+final kEmptyCustomersBody = posStrings.keepYourRegularCustomersDetailsHere;
 
 // ── Orders ───────────────────────────────────────────────────────────────────
-const kEmptyOrdersTitle = 'No orders yet';
-const kEmptyOrdersBody = 'Every sale you complete is saved here.';
+final kEmptyOrdersTitle = posStrings.noOrdersYet;
+final kEmptyOrdersBody = posStrings.everySaleYouCompleteIsSavedHere;
 
 // ── Expenses ─────────────────────────────────────────────────────────────────
-const kEmptyExpensesTitle = 'No expenses yet';
-const kEmptyExpensesBody = 'Record what you spend to run your business.';
+final kEmptyExpensesTitle = posStrings.noExpensesYet;
+final kEmptyExpensesBody = posStrings.recordWhatYouSpendToRunYour;
 
 // ── Tax ──────────────────────────────────────────────────────────────────────
-const kEmptyTaxTitle = 'No tax rates yet';
-const kEmptyTaxBody = 'Add the taxes you charge on sales.';
+final kEmptyTaxTitle = posStrings.noTaxRatesYet;
+final kEmptyTaxBody = posStrings.addTheTaxesYouChargeOnSales;
 
 // ── Tables ───────────────────────────────────────────────────────────────────
-const kEmptyTablesTitle = 'No tables yet';
-const kEmptyTablesBody = 'Keep track of which table each order is for.';
+final kEmptyTablesTitle = posStrings.noTablesYet;
+final kEmptyTablesBody = posStrings.keepTrackOfWhichTableEachOrder;
 
 // ── Cart ─────────────────────────────────────────────────────────────────────
-const kEmptyCartTitle = 'Your cart is empty';
-const kEmptyCartBody = 'Items you add to this sale appear here.';
+final kEmptyCartTitle = posStrings.yourCartIsEmpty;
+final kEmptyCartBody = posStrings.itemsYouAddToThisSaleAppear;
 
 // ── Reports ──────────────────────────────────────────────────────────────────
-String emptyReportsTitle(String period) => 'No sales for $period';
-const kEmptyReportsNeverSoldBody =
-    'Your sales totals for this period appear here.';
+String emptyReportsTitle(String period) =>
+    posStrings.noSalesFor((period).toString());
+final kEmptyReportsNeverSoldBody =
+    posStrings.yourSalesTotalsForThisPeriodAppear;
 
 // ── Past closes ──────────────────────────────────────────────────────────────
-const kEmptyClosesTitle = 'No closed days yet';
-const kEmptyClosesBody = 'Each day you close is saved here with its totals.';
+final kEmptyClosesTitle = posStrings.noClosedDaysYet;
+final kEmptyClosesBody = posStrings.eachDayYouCloseIsSavedHere;
 
 // ── Held tickets ─────────────────────────────────────────────────────────────
-const kEmptyHeldTitle = 'No held tickets';
-const kEmptyHeldBody = 'Save a sale to finish it later.';
-const kEmptyArchivedTitle = 'No archived tickets';
-const kEmptyArchivedBody = 'Tickets you archive are kept here.';
+final kEmptyHeldTitle = posStrings.noHeldTickets;
+final kEmptyHeldBody = posStrings.saveASaleToFinishItLater;
+final kEmptyArchivedTitle = posStrings.noArchivedTickets;
+final kEmptyArchivedBody = posStrings.ticketsYouArchiveAreKeptHere;
 
 // ── Audit log ────────────────────────────────────────────────────────────────
-const kEmptyAuditTitle = 'No activity yet';
-const kEmptyAuditBody = 'Important actions in your shop are recorded here.';
+final kEmptyAuditTitle = posStrings.noActivityYet;
+final kEmptyAuditBody = posStrings.importantActionsInYourShopAreRecorded;
 
 // ── Device backups ───────────────────────────────────────────────────────────
-const kEmptyDeviceBackupsTitle = 'No automatic backups yet';
-const kEmptyDeviceBackupsBody = 'Once your shop has data, a backup is made '
-    'when you open the app, at most once a day.';
-const kEmptyDeviceBackupsOffTitle = 'Automatic backups are off';
-const kEmptyDeviceBackupsOffBody =
-    'Turn them on to keep a copy of your shop on this device.';
-const kEmptyDeviceBackupsSampleTitle = 'Automatic backups are paused';
-const kEmptyDeviceBackupsSampleBody =
-    'They resume when you leave the sample shop.';
+final kEmptyDeviceBackupsTitle = posStrings.noAutomaticBackupsYet;
+final kEmptyDeviceBackupsBody = posStrings.onceYourShopHasDataABackup;
+final kEmptyDeviceBackupsOffTitle = posStrings.automaticBackupsAreOff;
+final kEmptyDeviceBackupsOffBody = posStrings.turnThemOnToKeepACopy;
+final kEmptyDeviceBackupsSampleTitle = posStrings.automaticBackupsArePaused;
+final kEmptyDeviceBackupsSampleBody =
+    posStrings.theyResumeWhenYouLeaveTheSample;
 
 // ── Bundle components ────────────────────────────────────────────────────────
-const kEmptyComponentsTitle = 'No components added yet';
-const kEmptyComponentsBody = 'Add the products that make up this bundle.';
-const kPickerNoProducts = 'No products yet';
-const kPickerNoMatch = 'No products match your search';
+final kEmptyComponentsTitle = posStrings.noComponentsAddedYet;
+final kEmptyComponentsBody = posStrings.addTheProductsThatMakeUpThis;
+final kPickerNoProducts = posStrings.noProductsYet;
+final kPickerNoMatch = posStrings.noProductsMatchYourSearch;
 
 // ── No search or filter results (no teaching sentence) ───────────────────────
 // Says "search" only when a search is all that is set.
-const kNoFavoritesHint = 'No favorites yet — tap the star on any product';
-const kNoResults = 'No results';
-const kNoProductsMatchSearch = 'No products match your search';
-const kNoProductsMatchFilter = 'No products match this filter';
-const kNoCustomersMatch = 'No customers match your search';
-const kNoExpensesInCategory = 'No expenses in this category';
-String noOrdersMatch(String query) => 'No orders match "$query"';
+final kNoFavoritesHint = posStrings.noFavoritesYetTapTheStarOn;
+final kNoResults = posStrings.noResults;
+final kNoProductsMatchSearch = posStrings.noProductsMatchYourSearch;
+final kNoProductsMatchFilter = posStrings.noProductsMatchThisFilter;
+final kNoCustomersMatch = posStrings.noCustomersMatchYourSearch;
+final kNoExpensesInCategory = posStrings.noExpensesInThisCategory;
+String noOrdersMatch(String query) =>
+    posStrings.noOrdersMatch((query).toString());
 
 // ── Dead-end rows and pickers on the cart ────────────────────────────────────
-const kNoTablesDefined = 'No tables defined';
-const kNoTaxRatesConfigured = 'No tax rates configured';
+final kNoTablesDefined = posStrings.noTablesDefined;
+final kNoTaxRatesConfigured = posStrings.noTaxRatesConfigured;

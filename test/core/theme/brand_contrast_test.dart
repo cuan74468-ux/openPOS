@@ -59,8 +59,7 @@ void main() {
         _expectAA('outline on surface', cs.outline, cs.surface, min: 3);
       });
 
-      test('section headers (muted grey, not orange) pass 4.5:1 on the page',
-          () {
+      test('section headers (muted grey, not red) pass 4.5:1 on the page', () {
         expect(cs.onSurfaceVariant, isNot(cs.primary));
         _expectAA('section header', cs.onSurfaceVariant, cs.surface);
         _expectAA('section header on card', cs.onSurfaceVariant,
@@ -86,16 +85,15 @@ void main() {
     });
   }
 
-  test('matte black on safety orange passes 4.5:1', () {
-    _expectAA('onBrandOrange', AppTheme.onBrandOrange, AppTheme.brandOrange);
+  test('white on BAKSO LEN red passes 4.5:1', () {
+    _expectAA('onBrandRed', AppTheme.onBrandRed, AppTheme.brandRed);
   });
 
   test('side nav (matte black) text and selected item pass', () {
     final nav = AppTheme.dark().colorScheme;
     _expectAA('nav label', nav.onSurface, AppTheme.matteBlack);
     _expectAA('nav group label', nav.onSurfaceVariant, AppTheme.matteBlack);
-    _expectAA(
-        'selected nav item', AppTheme.onBrandOrange, AppTheme.brandOrange);
+    _expectAA('selected nav item', AppTheme.onBrandRed, AppTheme.brandRed);
   });
 
   group('an error never reads as the accent', () {
@@ -112,8 +110,7 @@ void main() {
         final cs = theme.colorScheme;
         final ok = _contrast(cs.error, cs.primary) >= 1.5 ||
             hueGap(cs.error, cs.primary) >= 35;
-        expect(ok, isTrue,
-            reason: 'error ${cs.error} vs accent ${cs.primary}');
+        expect(ok, isTrue, reason: 'error ${cs.error} vs accent ${cs.primary}');
       });
     }
   });
@@ -148,7 +145,7 @@ void main() {
       test('$mode: low stock is not the accent and not the refund violet', () {
         final cs = theme.colorScheme;
         expect(StatusColors.warning(cs), isNot(cs.primary));
-        expect(StatusColors.warning(cs), isNot(AppTheme.brandOrange));
+        expect(StatusColors.warning(cs), isNot(AppTheme.brandRed));
         expect(StatusColors.warning(cs), isNot(cs.tertiary));
       });
     }

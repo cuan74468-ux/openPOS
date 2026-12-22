@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:pos_app/core/theme/app_theme.dart';
 import 'package:flutter/services.dart';
@@ -9,7 +10,8 @@ import 'package:pos_app/core/utils/async_feedback.dart';
 import 'package:pos_app/shared/widgets/app_dialog.dart';
 
 class InventoryCard extends ConsumerWidget {
-  const InventoryCard({super.key, 
+  const InventoryCard({
+    super.key,
     required this.product,
     required this.threshold,
   });
@@ -26,7 +28,9 @@ class InventoryCard extends ConsumerWidget {
   }
 
   String _qtyLabel() {
-    if (product.isOutOfStock || product.stockQuantity < 0) return 'Out';
+    if (product.isOutOfStock || product.stockQuantity < 0) {
+      return posStrings.localOut;
+    }
     if (product.stockQuantity == 0) return '∞';
     return '${product.stockQuantity}';
   }
@@ -121,7 +125,7 @@ class InventoryCard extends ConsumerWidget {
           ),
         );
       }),
-      failurePrefix: 'Stock update failed',
+      failurePrefix: posStrings.localStockUpdateFailed,
     );
   }
 
@@ -138,21 +142,21 @@ class InventoryCard extends ConsumerWidget {
           autofocus: true,
           keyboardType: TextInputType.number,
           inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-          decoration: const InputDecoration(
-            labelText: 'New stock quantity',
-            helperText: '0 = out of stock',
-            border: OutlineInputBorder(),
+          decoration: InputDecoration(
+            labelText: posStrings.localNewStockQuantity,
+            helperText: posStrings.localOutOfStock50,
+            border: const OutlineInputBorder(),
             suffixText: 'units',
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
+            child: Text(posStrings.localCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, int.tryParse(ctrl.text)),
-            child: const Text('Set'),
+            child: Text(posStrings.localSet),
           ),
         ],
       ),
@@ -186,8 +190,8 @@ class InventoryCard extends ConsumerWidget {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(14, 10, 6, 10),
-        child: Row(
-          children: [
+        child: _stockLayout(
+          name: Row(children: [
             // Product initial avatar
             Container(
               width: 40,
@@ -215,7 +219,7 @@ class InventoryCard extends ConsumerWidget {
                   Text(
                     product.name,
                     style: tt.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
-                    maxLines: 1,
+                    maxLines: indonesiaOnly ? 2 : 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                   Text(
@@ -225,7 +229,8 @@ class InventoryCard extends ConsumerWidget {
                 ],
               ),
             ),
-            const SizedBox(width: 8),
+          ]),
+          controls: Row(mainAxisSize: MainAxisSize.min, children: [
             // Inline stepper ── [−] [qty] [+]
             _StepperRow(
               qtyLabel: _qtyLabel(),
@@ -239,7 +244,7 @@ class InventoryCard extends ConsumerWidget {
             // Overflow menu
             PopupMenuButton<String>(
               icon: const Icon(Icons.more_vert_rounded, size: 20),
-              tooltip: 'More',
+              tooltip: posStrings.localMore,
               onSelected: (v) async {
                 if (v == 'mark_out') {
                   await _apply(context, ref,
@@ -272,40 +277,41 @@ class InventoryCard extends ConsumerWidget {
                     product.stockQuantity == 0 && !product.isOutOfStock;
                 return [
                   if (isUnlimited)
-                    const PopupMenuItem(
+                    PopupMenuItem(
                       value: 'start_tracking',
                       child: ListTile(
-                        leading: Icon(Icons.analytics_outlined),
-                        title: Text('Track stock'),
-                        subtitle: Text('Start counting inventory'),
+                        leading: const Icon(Icons.analytics_outlined),
+                        title: Text(posStrings.localTrackStock),
+                        subtitle: Text(posStrings.localStartCountingInventory),
                         contentPadding: EdgeInsets.zero,
                       ),
                     )
                   else ...[
                     if (!product.isOutOfStock)
-                      const PopupMenuItem(
+                      PopupMenuItem(
                         value: 'mark_out',
                         child: ListTile(
-                          leading: Icon(Icons.block_rounded),
-                          title: Text('Mark out of stock'),
+                          leading: const Icon(Icons.block_rounded),
+                          title: Text(posStrings.localMarkOutOfStock),
                           contentPadding: EdgeInsets.zero,
                         ),
                       )
                     else
-                      const PopupMenuItem(
+                      PopupMenuItem(
                         value: 'mark_in',
                         child: ListTile(
-                          leading: Icon(Icons.check_circle_outline_rounded),
-                          title: Text('Back in stock'),
+                          leading:
+                              const Icon(Icons.check_circle_outline_rounded),
+                          title: Text(posStrings.localBackInStock),
                           contentPadding: EdgeInsets.zero,
                         ),
                       ),
-                    const PopupMenuItem(
+                    PopupMenuItem(
                       value: 'stop_tracking',
                       child: ListTile(
-                        leading: Icon(Icons.all_inclusive_rounded),
-                        title: Text('Don\'t track stock'),
-                        subtitle: Text('Mark as unlimited'),
+                        leading: const Icon(Icons.all_inclusive_rounded),
+                        title: Text(posStrings.localDonTTrackStock),
+                        subtitle: Text(posStrings.localMarkAsUnlimited),
                         contentPadding: EdgeInsets.zero,
                       ),
                     ),
@@ -313,10 +319,25 @@ class InventoryCard extends ConsumerWidget {
                 ];
               },
             ),
-          ],
+          ]),
         ),
       ),
     );
+  }
+
+  Widget _stockLayout({required Widget name, required Widget controls}) {
+    if (indonesiaOnly) {
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        name,
+        const SizedBox(height: 6),
+        Align(alignment: Alignment.centerRight, child: controls),
+      ]);
+    }
+    return Row(children: [
+      Expanded(child: name),
+      const SizedBox(width: 8),
+      controls,
+    ]);
   }
 }
 

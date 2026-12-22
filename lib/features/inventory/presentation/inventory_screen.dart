@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -58,13 +59,13 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
             ? TextField(
                 controller: _searchCtrl,
                 autofocus: true,
-                decoration: const InputDecoration(
-                  hintText: 'Search products...',
+                decoration: InputDecoration(
+                  hintText: posStrings.localSearchProducts,
                   border: InputBorder.none,
                 ),
                 onChanged: (v) => setState(() => _search = v),
               )
-            : const Text('Inventory'),
+            : Text(posStrings.localInventory),
         actions: [
           IconButton(
             icon: Icon(
@@ -83,7 +84,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
               Icons.sort_by_alpha_rounded,
               color: cs.onSurfaceVariant,
             ),
-            tooltip: _sortAZ ? 'Sort Z→A' : 'Sort A→Z',
+            tooltip: _sortAZ ? posStrings.localSortZA : posStrings.localSortAZ,
             onPressed: () => setState(() => _sortAZ = !_sortAZ),
           ),
         ],
@@ -103,9 +104,8 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
             );
           }
 
-          final outCount = all
-              .where((p) => p.isOutOfStock || p.stockQuantity < 0)
-              .length;
+          final outCount =
+              all.where((p) => p.isOutOfStock || p.stockQuantity < 0).length;
           final lowCount = all
               .where((p) =>
                   !p.isOutOfStock &&
@@ -159,7 +159,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
                         separatorBuilder: (_, __) => const SizedBox(height: 8),
                         itemBuilder: (_, i) {
                           if (header && i == 0) {
-                            return const AppEmptyState(
+                            return AppEmptyState(
                               icon: Icons.inventory_2_outlined,
                               title: kEmptyInventoryNoneTrackedTitle,
                               subtitle: kEmptyInventoryBody,
@@ -176,7 +176,8 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
           );
         },
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('Error: $e')),
+        error: (e, _) =>
+            Center(child: Text(posStrings.localError((e).toString()))),
       ),
     );
   }
@@ -211,6 +212,6 @@ List<Product> filterInventoryProducts(
         p.name.toLowerCase().contains(q) || p.sku.toLowerCase().contains(q));
   }
   return list.toList()
-    ..sort((a, b) =>
-        sortAZ ? a.name.compareTo(b.name) : b.name.compareTo(a.name));
+    ..sort(
+        (a, b) => sortAZ ? a.name.compareTo(b.name) : b.name.compareTo(a.name));
 }

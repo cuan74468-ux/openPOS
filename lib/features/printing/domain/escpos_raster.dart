@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'dart:isolate';
 import 'dart:typed_data';
 
@@ -52,7 +53,7 @@ List<int> escPosRasterBytesSync(
   for (final page in pages) {
     final decoded = img.decodePng(page);
     if (decoded == null) {
-      throw StateError('Receipt image could not be decoded');
+      throw StateError(posStrings.imageUnreadable);
     }
     // Grayscale first: the raster encoder thresholds per pixel, and an
     // anti-aliased PDF render otherwise speckles thin glyph strokes.

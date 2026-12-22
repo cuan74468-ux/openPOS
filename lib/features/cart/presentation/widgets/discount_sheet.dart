@@ -1,14 +1,18 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'package:pos_app/core/utils/money.dart';
+import 'package:pos_app/core/utils/rupiah_input.dart';
+import 'package:pos_app/core/utils/currency_formatter.dart';
 import 'package:pos_app/core/utils/percent.dart';
 import 'package:pos_app/features/cart/domain/cart_calculator.dart';
 
 // ─── Discount sheet ───────────────────────────────────────────────────────────
 
 class DiscountSheet extends StatefulWidget {
-  const DiscountSheet({super.key, 
+  const DiscountSheet({
+    super.key,
     required this.currentDiscount,
     required this.isPercent,
     required this.subtotal,
@@ -25,6 +29,8 @@ class DiscountSheet extends StatefulWidget {
 
 class _DiscountSheetState extends State<DiscountSheet> {
   late bool _isPercent;
+  static final _local =
+      CurrencyFormatter(symbol: '', locale: 'id_ID', currencyCode: 'IDR');
   late final TextEditingController _ctrl;
 
   @override
@@ -66,12 +72,12 @@ class _DiscountSheetState extends State<DiscountSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Order Discount', style: tt.titleLarge),
+          Text(posStrings.orderDiscount, style: tt.titleLarge),
           const SizedBox(height: 16),
           SegmentedButton<bool>(
-            segments: const [
-              ButtonSegment(value: false, label: Text('Flat amount')),
-              ButtonSegment(value: true, label: Text('Percentage (%)')),
+            segments: [
+              ButtonSegment(value: false, label: Text(posStrings.flatAmount)),
+              ButtonSegment(value: true, label: Text(posStrings.percentage)),
             ],
             selected: {_isPercent},
             onSelectionChanged: (s) => setState(() {
@@ -87,10 +93,14 @@ class _DiscountSheetState extends State<DiscountSheet> {
             // Two decimals at most, percent or amount: what is typed is what
             // is stored and pre-filled next time.
             inputFormatters: [
-              FilteringTextInputFormatter.allow(kDiscountInputPattern),
+              if (indonesiaOnly && !_isPercent)
+                moneyEntry
+              else
+                FilteringTextInputFormatter.allow(kDiscountInputPattern),
             ],
             decoration: InputDecoration(
-              labelText: _isPercent ? 'Discount %' : 'Discount amount',
+              labelText:
+                  _isPercent ? posStrings.discount : posStrings.discountAmount,
               suffixText: _isPercent ? '%' : null,
               border: const OutlineInputBorder(),
             ),
@@ -106,13 +116,13 @@ class _DiscountSheetState extends State<DiscountSheet> {
               ),
               child: Row(
                 children: [
-                  Text('Discount applied:',
+                  Text(posStrings.discountApplied,
                       style: TextStyle(color: cs.onSurfaceVariant)),
                   const Spacer(),
                   Text(
-                    '− ${_preview.toStringAsFixed(2)}',
-                    style: TextStyle(
-                        fontWeight: FontWeight.bold, color: cs.error),
+                    '− ${indonesiaOnly ? _local.formatPlain(_preview) : _preview.toStringAsFixed(2)}',
+                    style:
+                        TextStyle(fontWeight: FontWeight.bold, color: cs.error),
                   ),
                 ],
               ),
@@ -128,7 +138,7 @@ class _DiscountSheetState extends State<DiscountSheet> {
                       widget.onApply(0, false);
                       Navigator.pop(context);
                     },
-                    child: const Text('Remove'),
+                    child: Text(posStrings.remove),
                   ),
                 ),
               if (widget.currentDiscount > 0) const SizedBox(width: 12),
@@ -141,7 +151,7 @@ class _DiscountSheetState extends State<DiscountSheet> {
                           widget.onApply(roundMoney(_parsed), _isPercent);
                           Navigator.pop(context);
                         },
-                  child: const Text('Apply'),
+                  child: Text(posStrings.apply),
                 ),
               ),
             ],

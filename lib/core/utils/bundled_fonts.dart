@@ -29,6 +29,12 @@ const jetBrainsMonoLicense = 'assets/fonts/JetBrainsMono-OFL.txt';
 void registerBundledFontLicenses() {
   LicenseRegistry.addLicense(() async* {
     yield LicenseEntryWithLineBreaks(
+      const ['Open POS'],
+      await rootBundle.loadString('LICENSE'),
+    );
+  });
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks(
       const ['OpenPOS Symbols (Noto subset)'],
       await rootBundle.loadString(openPosSymbolsLicense),
     );

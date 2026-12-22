@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -18,8 +19,8 @@ const int kHistoryPage = 30;
 
 /// A closed shift's real window start (one indexed lookup), fetched when
 /// its row is first shown, so only the rows on screen cost anything.
-final _shiftWindowStartProvider =
-    FutureProvider.autoDispose.family<DateTime, Shift>((ref, shift) =>
+final _shiftWindowStartProvider = FutureProvider.autoDispose
+    .family<DateTime, Shift>((ref, shift) =>
         ref.watch(databaseProvider).shiftsDao.windowStart(shift));
 
 /// Net sales as frozen at the close (shifts.net_sales), never recomputed.
@@ -88,7 +89,7 @@ class _CloseHistoryState extends ConsumerState<CloseHistoryScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Past closes')),
+      appBar: AppBar(title: Text(posStrings.pastCloses1297)),
       body: FutureBuilder<List<Shift>>(
         future: _future,
         builder: (context, snap) {
@@ -99,7 +100,8 @@ class _CloseHistoryState extends ConsumerState<CloseHistoryScreen> {
             return const Center(child: CircularProgressIndicator());
           }
           if (!loading && snap.hasError) {
-            return Center(child: Text('Could not load: ${snap.error}'));
+            return Center(
+                child: Text(posStrings.couldNotLoad((snap.error).toString())));
           }
           final rows = snap.data!;
           if (rows.isEmpty) {
@@ -129,7 +131,7 @@ class _CloseHistoryState extends ConsumerState<CloseHistoryScreen> {
                               _limit += kHistoryPage;
                               _future = _fetch();
                             }),
-                    child: const Text('Show older'),
+                    child: Text(posStrings.showOlder),
                   ),
                 );
               }
@@ -157,8 +159,8 @@ class _HistoryRow extends ConsumerWidget {
           from.maybeWhen(data: (f) => f, orElse: () => shift.openedAt),
           closedAt)),
       subtitle: Text(
-        'Net sales ${historyNetSales(shift, fmt)}'
-        '  ·  ${historyOverShort(shift, fmt)}',
+        posStrings.netSales1300((historyNetSales(shift, fmt)).toString(),
+            (historyOverShort(shift, fmt)).toString()),
       ),
       trailing: const Icon(Icons.chevron_right_rounded),
       onTap: () => context.push('$kCloseDayHistoryRoute/${shift.id}'),
@@ -177,19 +179,20 @@ class CloseDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final shift = ref.watch(_closedShiftProvider(shiftId ?? -1));
     return Scaffold(
-      appBar: AppBar(title: const Text('Day summary')),
+      appBar: AppBar(title: Text(posStrings.daySummary)),
       body: shift.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('Could not load: $e')),
+        error: (e, _) =>
+            Center(child: Text(posStrings.couldNotLoad((e).toString()))),
         data: (s) => s == null
-            ? const Center(child: Text('This close was not found.'))
+            ? Center(child: Text(posStrings.thisCloseWasNotFound))
             : ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
                   ShiftSummaryPanel(
-                    text: s.summaryText ?? 'No summary was saved.',
-                    subject:
-                        'End of day, ${summaryTime(s.closedAt ?? s.openedAt)}',
+                    text: s.summaryText ?? posStrings.noSummaryWasSaved,
+                    subject: posStrings.endOfDay1296(
+                        (summaryTime(s.closedAt ?? s.openedAt)).toString()),
                   ),
                 ],
               ),

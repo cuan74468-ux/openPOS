@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'dart:async' show Completer;
 
 import 'package:flutter/material.dart';
@@ -21,27 +22,19 @@ import 'package:pos_app/features/sample_shop/presentation/try_sample_shop_tile.d
 import 'package:pos_app/shared/widgets/app_dialog.dart';
 
 /// A sample-shop guide asked for in a real shop that has data.
-const kGuideNeedsSampleTitle = 'Practice in the sample shop';
-const kGuideNeedsSampleBody =
-    'This guide makes a practice sale, ticket or cash count, so it runs only '
-    'in the sample shop. Your shop already has data, and the sample shop '
-    'never opens over it. The steps are also written out in Help > Learn.';
-const kGuideOk = 'OK';
+final kGuideNeedsSampleTitle = posStrings.practiceInTheSampleShop;
+final kGuideNeedsSampleBody = posStrings.thisGuideMakesAPracticeSaleTicket;
+final kGuideOk = posStrings.posOk;
 
 /// The one-time offer after setup: [kGuideOfferBody] in the sample shop
 /// (Make your first sale), [kGuideOfferBodyRealShop] in a real shop (Add a
 /// product); see [firstRunGuideFor].
-const kGuideOfferTitle = 'Learn by doing?';
-const kGuideOfferBody =
-    'Follow the orange dot to make your first sale. It takes about a '
-    'minute, in the sample shop, so practice sales stay out of your real '
-    'sales.';
-const kGuideOfferBodyRealShop =
-    'Follow the orange dot to add your first product. It takes about a '
-    'minute.';
-const kGuideOfferWhere = 'Guides are always in Help > Learn.';
-const kGuideOfferNo = 'Not now';
-const kGuideOfferYes = 'Show me';
+final kGuideOfferTitle = posStrings.learnByDoing;
+final kGuideOfferBody = posStrings.followTheOrangeDotToMakeYour;
+final kGuideOfferBodyRealShop = posStrings.followTheOrangeDotToAddYour;
+final kGuideOfferWhere = posStrings.guidesAreAlwaysInHelpLearn;
+final kGuideOfferNo = posStrings.notNow;
+final kGuideOfferYes = posStrings.showMe;
 
 /// True while the first-run offer is decided on or open. The usage
 /// disclosure waits on it, so the two never stack.
@@ -87,16 +80,16 @@ Future<void> startGuide(
   if (!guide.sampleShopOnly) return;
   final hasData = await shopHasDataOrTickets(ref);
   if (!context.mounted) return;
-  if (hasData) {
+  if (indonesiaOnly || hasData) {
     await showDialog<void>(
       context: context,
       builder: (ctx) => AppDialog(
-        title: const Text(kGuideNeedsSampleTitle),
-        content: const Text(kGuideNeedsSampleBody),
+        title: Text(kGuideNeedsSampleTitle),
+        content: Text(kGuideNeedsSampleBody),
         actions: [
           FilledButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text(kGuideOk),
+            child: Text(kGuideOk),
           ),
         ],
       ),
@@ -153,26 +146,26 @@ Future<void> maybeOfferFirstGuide(BuildContext context, WidgetRef ref) async {
       context: context,
       builder: (ctx) => _ClearsOfferFlag(
           child: AppDialog(
-        title: const Text(kGuideOfferTitle),
+        title: Text(kGuideOfferTitle),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(body),
             const SizedBox(height: 12),
-            const Text(kGuideOfferWhere),
+            Text(kGuideOfferWhere),
           ],
         ),
         actions: [
           TextButton(
             key: const ValueKey('guide-offer-no'),
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text(kGuideOfferNo),
+            child: Text(kGuideOfferNo),
           ),
           FilledButton(
             key: const ValueKey('guide-offer-yes'),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text(kGuideOfferYes),
+            child: Text(kGuideOfferYes),
           ),
         ],
       )),

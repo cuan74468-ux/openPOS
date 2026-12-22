@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:pos_app/core/providers/feature_flags.dart';
 import 'package:pos_app/features/onboarding/domain/business_type.dart';
 import 'package:pos_app/features/onboarding/domain/country_default.dart';
@@ -6,17 +7,22 @@ import 'package:pos_app/features/onboarding/domain/country_default.dart';
 /// [OnboardingState.steps] (the Tax step only while Taxes is on); the
 /// step count, the header and the nav bar all come from that list.
 enum OnboardingStep {
-  businessType('Type'),
-  features('Features'),
-  name('Business'),
-  country('Country'),
-  tax('Tax'),
-  confirm('Confirm');
-
-  const OnboardingStep(this.label);
+  businessType,
+  features,
+  name,
+  country,
+  tax,
+  confirm;
 
   /// Short label under the progress bar.
-  final String label;
+  String get label => switch (this) {
+        OnboardingStep.businessType => posStrings.setupType,
+        OnboardingStep.features => posStrings.features,
+        OnboardingStep.name => posStrings.business,
+        OnboardingStep.country => posStrings.country,
+        OnboardingStep.tax => posStrings.tax,
+        OnboardingStep.confirm => posStrings.setupConfirm,
+      };
 }
 
 const kOnboardingSteps = OnboardingStep.values;

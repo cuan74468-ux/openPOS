@@ -1,6 +1,9 @@
 /// Cart detail (`/cart`). Header/pickers, line items, summary and the
 /// sheets they open live in `widgets/`; this file only lays them out.
 library;
+
+import 'package:pos_app/l10n/pos_locale.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -34,13 +37,14 @@ class CartDetailScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(cart.isEmpty
-            ? 'Cart'
-            : 'Cart (${cart.fold(0, (s, i) => s + i.quantity)})'),
+            ? posStrings.cart
+            : posStrings
+                .cart347((cart.fold(0, (s, i) => s + i.quantity)).toString())),
         actions: [
           if (cart.isNotEmpty)
             TextButton(
               onPressed: () => clearCartWithUndo(context, ref),
-              child: const Text('Clear'),
+              child: Text(posStrings.clear),
             ),
         ],
       ),
@@ -66,8 +70,8 @@ class CartDetailScreen extends ConsumerWidget {
                 TicketHeader(session: session),
                 Expanded(
                   child: ListView.separated(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 8),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                     itemCount: cart.length,
                     separatorBuilder: (_, __) => const Divider(height: 1),
                     itemBuilder: (_, i) => CartLineItem(
@@ -93,7 +97,8 @@ class CartDetailScreen extends ConsumerWidget {
                       onPressed: () => context.push('/payment'),
                       style: AppTheme.ctaButtonStyle(cs),
                       child: Text(
-                        'Checkout  •  ${fmt.format(summary.total)}',
+                        posStrings
+                            .checkout((fmt.format(summary.total)).toString()),
                       ),
                     ),
                   ),

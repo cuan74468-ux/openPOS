@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'dart:async';
 import 'dart:io';
 import 'dart:isolate';
@@ -392,7 +393,7 @@ class AppRootState extends State<AppRoot> {
             release: _releaseStores,
             journal: SnapshotService.journalFileFor(File(dbPath)),
           );
-          notice = 'Backup restored';
+          notice = posStrings.backupRestored;
           await mergeReviewStateAfterRestore(reviewBefore); // never throws
           await mergeUsageAfterRestore(usageBefore); // never throws
           await cloudBackupKeysAfterRestore(cloudBefore,
@@ -918,10 +919,10 @@ const kStartupLineDelay = Duration(milliseconds: 500);
 const kStartupLineMinVisible = Duration(milliseconds: 250);
 
 /// The launch surface's line while the database opens…
-const kOpeningAppText = 'Opening Open POS…';
+final kOpeningAppText = posStrings.openingOpenPos;
 
 /// …and while it is being migrated to this version's schema.
-const kUpdatingDataText = 'Updating your data…';
+final kUpdatingDataText = posStrings.updatingYourData;
 
 /// Launch-screen background: Android's launch window is
 /// `?android:colorBackground` of Theme.Light / Theme.Black (white, or black
@@ -976,20 +977,16 @@ class StartupSurface extends StatelessWidget {
 }
 
 /// Plain restore outcomes: the details go to the log, never on screen.
-const kRestoreRejectedNotice =
-    "That backup couldn't be restored. Your data was not changed.";
-const kRestoreRolledBackNotice =
-    "That backup couldn't be opened, so your previous data was put back.";
-const kRestoreReopenFailedMessage = "Open POS couldn't reopen its data "
-    'after the restore. Try again; if this keeps happening, contact support.';
-const kStillUnableMessage = "Open POS still couldn't open its data. Try "
-    'again; if this keeps happening, contact support.';
+final kRestoreRejectedNotice = posStrings.thatBackupCouldnTBeRestoredYour;
+final kRestoreRolledBackNotice = posStrings.thatBackupCouldnTBeOpenedSo;
+final kRestoreReopenFailedMessage = posStrings.openPosCouldnTReopenItsData;
+final kStillUnableMessage = posStrings.openPosStillCouldnTOpenIts;
 
 /// The splash shown while a backup is restored.
-const kRestoringSplashText = 'Restoring backup…';
+final kRestoringSplashText = posStrings.restoringBackup;
 
 /// Error-screen heading for a failed restore or startup recovery.
-const kRestoreFailedTitle = 'Restore failed';
+final kRestoreFailedTitle = posStrings.restoreFailed;
 
 /// What the error screen says when the database would not open.
 ({
@@ -1010,6 +1007,9 @@ class _RestoringSplash extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
+        locale: posLocale,
+        supportedLocales: kasirLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
         debugShowCheckedModeBanner: false,
         theme: AppTheme.plainLight,
         home: Scaffold(
@@ -1059,6 +1059,9 @@ class _ResetChoiceScreenState extends State<_ResetChoiceScreen> {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
+        locale: posLocale,
+        supportedLocales: kasirLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
         debugShowCheckedModeBanner: false,
         theme: AppTheme.plainLight,
         home: Scaffold(
@@ -1069,33 +1072,32 @@ class _ResetChoiceScreenState extends State<_ResetChoiceScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Text(
+                    Text(
                       kResetChoiceTitle,
                       textAlign: TextAlign.center,
-                      style:
-                          TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+                      style: const TextStyle(
+                          fontSize: 20, fontWeight: FontWeight.w600),
                     ),
                     const SizedBox(height: 12),
                     Text(resetChoiceMessage(Hive.box<dynamic>('settings')),
                         textAlign: TextAlign.center),
                     if (widget.keepFailed) ...[
                       const SizedBox(height: 12),
-                      const Text(kResetKeepFailed, textAlign: TextAlign.center),
+                      Text(kResetKeepFailed, textAlign: TextAlign.center),
                     ],
                     if (widget.finishFailed) ...[
                       const SizedBox(height: 12),
-                      const Text(kResetFinishFailed,
-                          textAlign: TextAlign.center),
+                      Text(kResetFinishFailed, textAlign: TextAlign.center),
                     ],
                     const SizedBox(height: 24),
                     FilledButton(
                       onPressed: _busy ? null : () => _run(widget.onKeep),
-                      child: const Text(kResetChoiceKeep),
+                      child: Text(kResetChoiceKeep),
                     ),
                     const SizedBox(height: 8),
                     TextButton(
                       onPressed: _busy ? null : () => _run(widget.onFinish),
-                      child: const Text(kResetChoiceFinish),
+                      child: Text(kResetChoiceFinish),
                     ),
                   ],
                 ),
@@ -1166,11 +1168,11 @@ class _RestoreFailedScreen extends StatelessWidget {
       await showDialog<void>(
         context: context,
         builder: (ctx) => AppDialog(
-          content: const Text(kNoAutoBackups),
+          content: Text(kNoAutoBackups),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('OK'),
+              child: Text(posStrings.posOk),
             ),
           ],
         ),
@@ -1180,7 +1182,7 @@ class _RestoreFailedScreen extends StatelessWidget {
     final picked = await showDialog<File>(
       context: context,
       builder: (ctx) => SimpleDialog(
-        title: const Text(kPickBackupTitle),
+        title: Text(kPickBackupTitle),
         children: [
           if (note != null)
             Padding(
@@ -1194,7 +1196,7 @@ class _RestoreFailedScreen extends StatelessWidget {
             ),
           SimpleDialogOption(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
+            child: Text(posStrings.cancel),
           ),
         ],
       ),
@@ -1206,16 +1208,16 @@ class _RestoreFailedScreen extends StatelessWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AppDialog(
-        title: const Text(kStartFreshTitle),
-        content: const Text(kStartFreshMessage),
+        title: Text(kStartFreshTitle),
+        content: Text(kStartFreshMessage),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: Text(posStrings.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text(kStartFreshButton),
+            child: Text(kStartFreshButton),
           ),
         ],
       ),
@@ -1231,6 +1233,9 @@ class _RestoreFailedScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
+        locale: posLocale,
+        supportedLocales: kasirLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
         debugShowCheckedModeBanner: false,
         theme: AppTheme.plainLight,
         home: Scaffold(
@@ -1260,7 +1265,7 @@ class _RestoreFailedScreen extends StatelessWidget {
                     if (onRetry != null) ...[
                       FilledButton(
                         onPressed: onRetry,
-                        child: const Text('Try again'),
+                        child: Text(posStrings.tryAgain),
                       ),
                       const SizedBox(height: 8),
                     ],
@@ -1273,7 +1278,7 @@ class _RestoreFailedScreen extends StatelessWidget {
                         child: Builder(
                           builder: (context) => OutlinedButton(
                             onPressed: () => _pickBackup(context),
-                            child: const Text(kRestoreLatestBackupButton),
+                            child: Text(kRestoreLatestBackupButton),
                           ),
                         ),
                       ),
@@ -1283,7 +1288,7 @@ class _RestoreFailedScreen extends StatelessWidget {
                       Builder(
                         builder: (context) => TextButton(
                           onPressed: () => _confirmStartFresh(context),
-                          child: const Text(kStartFreshButton),
+                          child: Text(kStartFreshButton),
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -1292,8 +1297,8 @@ class _RestoreFailedScreen extends StatelessWidget {
                       builder: (context) => TextButton.icon(
                         onPressed: () => openSupportWhatsAppOrExplain(context),
                         icon: const Icon(Icons.chat_rounded),
-                        label: const Text('Contact support on WhatsApp '
-                            '($kSupportWhatsAppDisplay)'),
+                        label: Text(posStrings.contactSupportOnWhatsapp(
+                            (kSupportWhatsAppDisplay).toString())),
                       ),
                     ),
                   ],

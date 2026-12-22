@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:drift/drift.dart' show CouldNotRollBackException;
 import 'package:drift/isolate.dart' show DriftRemoteException;
 import 'package:sqlite3/common.dart' show SqliteException;
@@ -24,11 +25,10 @@ bool isForeignKeyFailure(Object error) {
 }
 
 /// Payment: the sale points at a product, customer or table that is gone.
-const kSaleForeignKeyMessage = 'Some items or the customer on this sale no '
-    'longer exist. Remove them and try again.';
+final kSaleForeignKeyMessage = posStrings.saleReferenceGone;
 
 /// Payment: any other failure to save the sale (never the raw error).
-const kSaleFailedMessage = "The sale couldn't be saved. Please try again.";
+final kSaleFailedMessage = posStrings.saleFailed;
 
 /// What payment shows when saving the sale threw [error]. `placeOrder`'s
 /// own refusals (an [ArgumentError] such as a tip far past the cap) are
@@ -45,8 +45,7 @@ String saleFailureMessage(Object error) {
 /// stack. Release: only the exception type and, for a SQLite error, its
 /// short message ("FOREIGN KEY constraint failed"): the full text of a
 /// database error carries the SQL and its bound values (customer, amounts).
-String saleFailureLog(Object error, StackTrace stack,
-    {required bool release}) {
+String saleFailureLog(Object error, StackTrace stack, {required bool release}) {
   if (!release) return 'Sale failed: $error\n$stack';
   final short = error is SqliteException ? ': ${error.message}' : '';
   return 'Sale failed: ${error.runtimeType}$short';

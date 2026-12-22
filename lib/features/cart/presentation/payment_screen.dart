@@ -1,3 +1,5 @@
+import 'package:pos_app/core/utils/rupiah_input.dart';
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'dart:async';
 
 import 'package:flutter/foundation.dart' show kReleaseMode;
@@ -49,6 +51,27 @@ class PaymentScreen extends ConsumerStatefulWidget {
 
 class _PaymentScreenState extends ConsumerState<PaymentScreen> {
   String _paymentMethod = 'cash';
+  double? _verifiedAmount;
+
+  void _selectMethod(String method) {
+    if (_placing || method == _paymentMethod) return;
+    setState(() {
+      _paymentMethod = method;
+      _verifiedAmount = null;
+    });
+  }
+
+  bool _needsCheck(double due) =>
+      indonesiaOnly && _paymentMethod != 'cash' && _verifiedAmount != due;
+
+  void _receive(double amount, {bool exact = false}) {
+    if (_placing) return;
+    setState(() {
+      _tenderedEdited = !exact;
+      _tenderedCtrl.text = exactAmountText(amount);
+    });
+  }
+
   final _tenderedCtrl = TextEditingController();
   final _loyaltyCtrl = TextEditingController();
   bool _placing = false;
@@ -122,13 +145,14 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
     final tip = _tipFor(summary);
     final due = paidWithTip(summary.total, tip);
 
+    if (_needsCheck(due)) return;
     // Half a cent of slack: the field holds two decimals.
     if (_paymentMethod == 'cash' && _tendered < due - 0.005) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
             content: Text(tip > 0
-                ? 'Tendered amount is less than the total with tip'
-                : 'Tendered amount is less than the total')),
+                ? posStrings.tenderedAmountIsLessThanTheTotal
+                : posStrings.tenderedAmountIsLessThanTheTotal376)),
       );
       return;
     }
@@ -149,22 +173,24 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
       final keep = await showDialog<bool>(
         context: context,
         builder: (ctx) => AppDialog(
-          title: const Text('Large tip'),
-          content: Text('Tip is larger than the sale: ${fmt.format(tip)} on '
-              '${fmt.format(summary.total)}. Keep it?'),
+          title: Text(posStrings.largeTip),
+          content: Text(posStrings.tipIsLargerThanTheSaleOn(
+              (fmt.format(tip)).toString(),
+              (fmt.format(summary.total)).toString())),
           actions: [
             TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Change tip')),
+                child: Text(posStrings.changeTip)),
             FilledButton(
                 onPressed: () => Navigator.pop(ctx, true),
-                child: const Text('Keep tip')),
+                child: Text(posStrings.keepTip)),
           ],
         ),
       );
       if (keep != true || !mounted) return;
     }
 
+    if (_placing || _needsCheck(due)) return;
     setState(() => _placing = true);
     // Everything the cleanup needs is taken from `ref` now: once the order
     // is written the cart must be cleared and the held ticket retired even
@@ -299,11 +325,12 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Payment'),
+        title: Text(posStrings.payment),
       ),
       bottomNavigationBar: _PaymentActionBar(
         onConfirm: _placeOrder,
         placing: _placing,
+        needsCheck: _needsCheck(due),
         tip: tip,
       ),
       body: ListView(
@@ -317,7 +344,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
               runSpacing: 8,
               children: [
                 ChoiceChip(
-                  label: const Text('No tip'),
+                  label: Text(posStrings.noTip),
                   selected: _tipPercent == null && !_customTip,
                   onSelected: (_) {
                     setState(() {
@@ -342,7 +369,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
                           },
                   ),
                 ChoiceChip(
-                  label: const Text('Custom'),
+                  label: Text(posStrings.custom),
                   selected: _customTip,
                   onSelected: (_) {
                     setState(() {
@@ -356,7 +383,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
             ),
             if (noBase) ...[
               const SizedBox(height: 8),
-              Text('Nothing to tip on: use a custom amount.',
+              Text(posStrings.nothingToTipOnUseACustom,
                   key: const ValueKey('tip-no-base'), style: tt.bodySmall),
             ],
             if (_customTip) ...[
@@ -367,10 +394,10 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
                 keyboardType:
                     const TextInputType.numberWithOptions(decimal: true),
                 inputFormatters: [
-                  FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
+                  moneyEntry,
                 ],
                 decoration: InputDecoration(
-                  labelText: 'Tip amount',
+                  labelText: posStrings.tipAmount,
                   prefixText: '$symbol ',
                   border: const OutlineInputBorder(),
                 ),
@@ -384,50 +411,90 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
               const SizedBox(height: 12),
               _TipLine(label: 'Tip', value: fmt.format(tip)),
               _TipLine(
-                  label: 'Total with tip',
+                  label: posStrings.totalWithTip,
                   value: fmt.format(due),
                   strong: true),
             ],
             const SizedBox(height: 20),
           ],
-          Text('Payment method', style: tt.titleMedium),
+          Text(posStrings.paymentMethod, style: tt.titleMedium),
           const SizedBox(height: 12),
           Wrap(
             spacing: 10,
             runSpacing: 8,
             children: [
               _PaymentChip(
-                label: 'Cash',
+                label: posStrings.cash,
                 icon: Icons.payments_rounded,
                 selected: _paymentMethod == 'cash',
-                onTap: () => setState(() => _paymentMethod = 'cash'),
+                onTap: () => _selectMethod('cash'),
               ),
-              _PaymentChip(
-                label: 'Card',
-                icon: Icons.credit_card_rounded,
-                selected: _paymentMethod == 'card',
-                onTap: () => setState(() => _paymentMethod = 'card'),
-              ),
+              if (indonesiaOnly) ...[
+                _PaymentChip(
+                    label: 'QRIS',
+                    icon: Icons.qr_code_2,
+                    selected: _paymentMethod == 'qris',
+                    onTap: () => _selectMethod('qris')),
+                _PaymentChip(
+                    label: 'Transfer',
+                    icon: Icons.account_balance_outlined,
+                    selected: _paymentMethod == 'transfer',
+                    onTap: () => _selectMethod('transfer')),
+              ] else
+                _PaymentChip(
+                  label: posStrings.card,
+                  icon: Icons.credit_card_rounded,
+                  selected: _paymentMethod == 'card',
+                  onTap: () => setState(() => _paymentMethod = 'card'),
+                ),
             ],
           ),
+          if (indonesiaOnly && _paymentMethod != 'cash') ...[
+            const SizedBox(height: 16),
+            const Text(
+                'Cek mutasi di aplikasi penerima. Kasir hanya mencatat pembayaran, tanpa mengecek saldo otomatis.'),
+            CheckboxListTile(
+              key: const ValueKey('konfirmasi-dana'),
+              contentPadding: EdgeInsets.zero,
+              controlAffinity: ListTileControlAffinity.leading,
+              title: Text(
+                  'Dana ${paymentText(_paymentMethod)} sebesar ${fmt.format(due)} sudah masuk'),
+              value: !_needsCheck(due),
+              onChanged: _placing
+                  ? null
+                  : (value) => setState(
+                      () => _verifiedAmount = value == true ? due : null),
+            ),
+          ],
           if (_paymentMethod == 'cash') ...[
             const SizedBox(height: 20),
-            Text('Cash tendered', style: tt.titleSmall),
+            Text(posStrings.cashTendered, style: tt.titleSmall),
             const SizedBox(height: 8),
             TextField(
               controller: _tenderedCtrl,
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: true),
               inputFormatters: [
-                FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
+                moneyEntry,
               ],
               decoration: InputDecoration(
-                labelText: 'Amount received from customer',
+                labelText: posStrings.amountReceivedFromCustomer,
                 prefixText: '$symbol ',
                 border: const OutlineInputBorder(),
               ),
               onChanged: (_) => setState(() => _tenderedEdited = true),
             ),
+            if (indonesiaOnly && fmt.currencyCode == 'IDR')
+              Wrap(spacing: 8, children: [
+                ActionChip(
+                    label: const Text('Uang pas'),
+                    onPressed: () => _receive(due, exact: true)),
+                for (final amount in const [10000, 20000, 50000, 100000])
+                  if (amount > due)
+                    ActionChip(
+                        label: Text('Rp${amount ~/ 1000}.000'),
+                        onPressed: () => _receive(amount.toDouble())),
+              ]),
             if (_tendered >= due - 0.005 && due > 0) ...[
               const SizedBox(height: 12),
               Container(
@@ -436,11 +503,13 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
                   color: cs.secondaryContainer,
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
                   children: [
                     Text(
-                      'Change',
+                      posStrings.change,
                       style: tt.titleMedium
                           ?.copyWith(color: cs.onSecondaryContainer),
                     ),
@@ -482,11 +551,13 @@ class _PaymentActionBar extends ConsumerWidget {
   const _PaymentActionBar({
     required this.onConfirm,
     required this.placing,
+    required this.needsCheck,
     this.tip = 0,
   });
 
   final VoidCallback onConfirm;
   final bool placing;
+  final bool needsCheck;
   final double tip;
 
   @override
@@ -505,10 +576,11 @@ class _PaymentActionBar extends ConsumerWidget {
         child: GuideTarget(
           id: kTargetConfirmCharge,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(
-                minHeight: 56, minWidth: double.infinity),
+            constraints:
+                const BoxConstraints(minHeight: 56, minWidth: double.infinity),
             child: FilledButton(
-              onPressed: (placing || cart.isEmpty) ? null : onConfirm,
+              onPressed:
+                  (placing || needsCheck || cart.isEmpty) ? null : onConfirm,
               style: AppTheme.ctaButtonStyle(cs),
               child: placing
                   ? const SizedBox(
@@ -517,7 +589,9 @@ class _PaymentActionBar extends ConsumerWidget {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : Text(
-                      'Confirm & Charge  ${fmt.format(paidWithTip(summary.total, tip))}',
+                      posStrings.confirmCharge(
+                          (fmt.format(paidWithTip(summary.total, tip)))
+                              .toString()),
                       textAlign: TextAlign.center,
                     ),
             ),
@@ -577,13 +651,13 @@ class _PaymentChip extends StatelessWidget {
     return ChoiceChip(
       avatar: Icon(icon,
           size: 18,
-          color: selected ? AppTheme.onBrandOrange : cs.onSurfaceVariant),
+          color: selected ? AppTheme.onBrandRed : cs.onSurfaceVariant),
       label: Text(label),
       selected: selected,
       onSelected: (_) => onTap(),
       showCheckmark: false,
-      selectedColor: AppTheme.brandOrange,
-      labelStyle: TextStyle(color: selected ? AppTheme.onBrandOrange : null),
+      selectedColor: AppTheme.brandRed,
+      labelStyle: TextStyle(color: selected ? AppTheme.onBrandRed : null),
     );
   }
 }
@@ -647,7 +721,7 @@ class _LoyaltySection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Loyalty Points', style: tt.titleMedium),
+        Text(posStrings.localLoyaltyPoints, style: tt.titleMedium),
         const SizedBox(height: 10),
         Container(
           padding: const EdgeInsets.all(14),
@@ -664,13 +738,15 @@ class _LoyaltySection extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${customer.name} has $available pts available',
+                      posStrings.localHasPtsAvailable(
+                          (customer.name).toString(), (available).toString()),
                       style:
                           tt.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
                     ),
                     if (summary.pointsToEarn > 0)
                       Text(
-                        'Will earn +${summary.pointsToEarn} pts from this sale',
+                        posStrings.localWillEarnPtsFromThisSale(
+                            (summary.pointsToEarn).toString()),
                         style:
                             tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                       ),
@@ -687,11 +763,13 @@ class _LoyaltySection extends StatelessWidget {
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
             decoration: InputDecoration(
-              labelText: 'Points to redeem (max $maxPoints)',
+              labelText:
+                  posStrings.localPointsToRedeemMax((maxPoints).toString()),
               prefixIcon: const Icon(Icons.redeem_rounded),
               border: const OutlineInputBorder(),
               helperText: summary.loyaltyDiscount > 0
-                  ? 'Discount: ${fmt.format(summary.loyaltyDiscount)}'
+                  ? posStrings.localDiscount(
+                      (fmt.format(summary.loyaltyDiscount)).toString())
                   : null,
             ),
             onChanged: (v) {

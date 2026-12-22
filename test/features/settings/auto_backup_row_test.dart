@@ -244,9 +244,7 @@ void main() {
     testWidgets('a notch: content-sized, below the inset, barrier tappable',
         (tester) async {
       await openList(tester, topInset: 59, size: const Size(393, 852));
-      // The Backup screen's own tiles (underneath, not this change) overflow
-      // by a few pixels at 393 px wide; the sheet is what is checked here.
-      while (tester.takeException() != null) {}
+      expect(tester.takeException(), isNull);
       final sheet = find.byType(BottomSheet);
       expect(sheet, findsOneWidget);
       expect(tester.getTopLeft(sheet).dy, greaterThanOrEqualTo(59));

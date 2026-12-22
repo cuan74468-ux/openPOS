@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -17,7 +18,8 @@ import 'package:pos_app/features/guides/presentation/guide_target.dart';
 /// labelled Save (as before this rule), so 60 keeps that phone as it was;
 /// at 320 px with 2x text Save becomes an icon and the cart button gets
 /// 120 px.
-const _kMinCartWidth = 60.0;
+// Keep a readable checkout label in Indonesian alongside the item count.
+const _kMinCartWidth = indonesiaOnly ? 136.0 : 60.0;
 
 class CheckoutBar extends ConsumerWidget {
   const CheckoutBar({super.key});
@@ -52,7 +54,8 @@ class CheckoutBar extends ConsumerWidget {
         final iconButtons = (customersOn ? 66.0 : 0) + (tablesOn ? 66.0 : 0);
         final saveLabel = TextPainter(
           text: TextSpan(
-              text: 'Save', style: Theme.of(context).textTheme.labelLarge),
+              text: posStrings.save,
+              style: Theme.of(context).textTheme.labelLarge),
           textScaler: MediaQuery.textScalerOf(context),
           textDirection: TextDirection.ltr,
           maxLines: 1,
@@ -70,144 +73,156 @@ class CheckoutBar extends ConsumerWidget {
             ? box.maxWidth - squares * (square + gap)
             : box.maxWidth - iconButtons - saveWidth;
         // A narrow cart button: less padding, so its icon and count fit.
-        final cartStyle = cartWidth < 100
+        final cartStyle = indonesiaOnly || cartWidth < 100
             ? AppTheme.ctaButtonStyle(cs).copyWith(
                 padding: const WidgetStatePropertyAll(
                     EdgeInsets.symmetric(horizontal: 10)))
             : AppTheme.ctaButtonStyle(cs);
         return Row(
-        children: [
-          // ── Save as ticket ─────────────────────────────────────────
-          if (held) ...[
-            Semantics(
-              hint: 'Saves the ticket. Long press to name it first.',
-              child: GestureDetector(
-                // Right-click on desktop.
-                onSecondaryTap: () =>
-                    saveCartAsTicket(context, ref, askName: true),
-                child: SizedBox(
-                  key: const ValueKey('checkout-save'),
-                  height: 56,
-                  width: compactSave ? square : null,
-                  child: GuideTarget(
-                    id: kTargetHoldTicket,
-                    child: compactSave
-                        ? Tooltip(
-                            message: 'Save',
-                            child: OutlinedButton(
+          children: [
+            // ── Save as ticket ─────────────────────────────────────────
+            if (held) ...[
+              Semantics(
+                hint: posStrings.savesTheTicketLongPressToName,
+                child: GestureDetector(
+                  // Right-click on desktop.
+                  onSecondaryTap: () =>
+                      saveCartAsTicket(context, ref, askName: true),
+                  child: SizedBox(
+                    key: const ValueKey('checkout-save'),
+                    height: 56,
+                    width: compactSave ? square : null,
+                    child: GuideTarget(
+                      id: kTargetHoldTicket,
+                      child: compactSave
+                          ? Tooltip(
+                              message: posStrings.save,
+                              child: OutlinedButton(
+                                onPressed: () => saveCartAsTicket(context, ref),
+                                onLongPress: () => saveCartAsTicket(
+                                    context, ref,
+                                    askName: true),
+                                style: AppTheme.iconButtonStyle(cs,
+                                    isActive: false),
+                                child: Icon(Icons.pause_circle_outline_rounded,
+                                    semanticLabel: posStrings.save),
+                              ),
+                            )
+                          : OutlinedButton.icon(
                               onPressed: () => saveCartAsTicket(context, ref),
                               onLongPress: () =>
                                   saveCartAsTicket(context, ref, askName: true),
-                              style: AppTheme.iconButtonStyle(cs,
-                                  isActive: false),
-                              child: const Icon(
+                              icon: const Icon(
                                   Icons.pause_circle_outline_rounded,
-                                  semanticLabel: 'Save'),
+                                  size: 18),
+                              label: Text(posStrings.save),
                             ),
-                          )
-                        : OutlinedButton.icon(
-                            onPressed: () => saveCartAsTicket(context, ref),
-                            onLongPress: () =>
-                                saveCartAsTicket(context, ref, askName: true),
-                            icon: const Icon(
-                                Icons.pause_circle_outline_rounded,
-                                size: 18),
-                            label: const Text('Save'),
-                          ),
+                    ),
                   ),
                 ),
               ),
-            ),
-            SizedBox(width: gap),
-          ],
-          // ── Customer button ────────────────────────────────────────
-          if (customersOn) ...[
-            SizedBox(
-              key: const ValueKey('checkout-customer'),
-              height: 56,
-              width: square,
-              child: Tooltip(
-                message: assignedCustomerId != null
-                    ? 'Customer assigned'
-                    : 'Assign customer',
-                child: OutlinedButton(
-                  onPressed: () => context.push('/customers'),
-                  style: AppTheme.iconButtonStyle(
-                    cs,
-                    isActive: assignedCustomerId != null,
-                  ),
-                  child: Icon(
-                    assignedCustomerId != null
-                        ? Icons.person_rounded
-                        : Icons.person_outline_rounded,
-                    color: assignedCustomerId != null ? cs.primary : null,
-                  ),
-                ),
-              ),
-            ),
-            SizedBox(width: gap),
-          ],
-          // ── Table button ───────────────────────────────────────────
-          if (tablesOn) ...[
-            SizedBox(
-              key: const ValueKey('checkout-table'),
-              height: 56,
-              width: square,
-              child: Tooltip(
-                message:
-                    assignedTableId != null ? 'Table assigned' : 'Assign table',
-                child: OutlinedButton(
-                  onPressed: () => context.push('/tables'),
-                  style: AppTheme.iconButtonStyle(
-                    cs,
-                    isActive: assignedTableId != null,
-                  ),
-                  child: Icon(
-                    assignedTableId != null
-                        ? Icons.table_restaurant_rounded
-                        : Icons.table_restaurant_outlined,
-                    color: assignedTableId != null ? cs.primary : null,
-                  ),
-                ),
-              ),
-            ),
-            SizedBox(width: gap),
-          ],
-          // ── Checkout CTA ───────────────────────────────────────────
-          Expanded(
-            child: GuideTarget(
-              id: kTargetOpenCart,
-              child: SizedBox(
+              SizedBox(width: gap),
+            ],
+            // ── Customer button ────────────────────────────────────────
+            if (customersOn) ...[
+              SizedBox(
+                key: const ValueKey('checkout-customer'),
                 height: 56,
-                child: FilledButton(
-                  onPressed: () => context.push('/cart'),
-                  style: cartStyle,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Icon(Icons.shopping_cart_checkout_rounded,
-                          color: AppTheme.onBrandOrange),
-                      Flexible(
-                        child: Text(
-                          '$itemCount',
-                          maxLines: 1,
-                          softWrap: false,
-                          overflow: TextOverflow.ellipsis,
-                          style: tt.titleSmall?.copyWith(
-                            color:
-                                AppTheme.onBrandOrange.withValues(alpha: 0.8),
-                            fontWeight: FontWeight.w700,
+                width: square,
+                child: Tooltip(
+                  message: assignedCustomerId != null
+                      ? posStrings.customerAssigned
+                      : posStrings.assignCustomer,
+                  child: OutlinedButton(
+                    onPressed: () => context.push('/customers'),
+                    style: AppTheme.iconButtonStyle(
+                      cs,
+                      isActive: assignedCustomerId != null,
+                    ),
+                    child: Icon(
+                      assignedCustomerId != null
+                          ? Icons.person_rounded
+                          : Icons.person_outline_rounded,
+                      color: assignedCustomerId != null ? cs.primary : null,
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(width: gap),
+            ],
+            // ── Table button ───────────────────────────────────────────
+            if (tablesOn) ...[
+              SizedBox(
+                key: const ValueKey('checkout-table'),
+                height: 56,
+                width: square,
+                child: Tooltip(
+                  message: assignedTableId != null
+                      ? posStrings.tableAssigned
+                      : posStrings.assignTable,
+                  child: OutlinedButton(
+                    onPressed: () => context.push('/tables'),
+                    style: AppTheme.iconButtonStyle(
+                      cs,
+                      isActive: assignedTableId != null,
+                    ),
+                    child: Icon(
+                      assignedTableId != null
+                          ? Icons.table_restaurant_rounded
+                          : Icons.table_restaurant_outlined,
+                      color: assignedTableId != null ? cs.primary : null,
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(width: gap),
+            ],
+            // ── Checkout CTA ───────────────────────────────────────────
+            Expanded(
+              child: GuideTarget(
+                id: kTargetOpenCart,
+                child: SizedBox(
+                  height: 56,
+                  child: FilledButton(
+                    onPressed: () => context.push('/cart'),
+                    style: cartStyle,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Icon(Icons.shopping_cart_checkout_rounded,
+                            color: AppTheme.onBrandRed),
+                        if (indonesiaOnly)
+                          Flexible(
+                            child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text('Keranjang ($itemCount)',
+                                    maxLines: 1,
+                                    style: tt.titleSmall?.copyWith(
+                                        color: AppTheme.onBrandRed,
+                                        fontWeight: FontWeight.w700))),
+                          )
+                        else
+                          Flexible(
+                            child: Text(
+                              '$itemCount',
+                              maxLines: 1,
+                              softWrap: false,
+                              overflow: TextOverflow.ellipsis,
+                              style: tt.titleSmall?.copyWith(
+                                color:
+                                    AppTheme.onBrandRed.withValues(alpha: 0.8),
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-        ],
-      );
+          ],
+        );
       }),
     );
   }

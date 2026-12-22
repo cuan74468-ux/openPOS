@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:pos_app/features/sample_shop/data/sample_in.dart';
 import 'package:pos_app/features/sample_shop/data/sample_de.dart';
 import 'package:pos_app/features/sample_shop/data/sample_ke.dart';
@@ -78,10 +79,12 @@ class SampleShopData {
 }
 
 /// The countries a sample shop exists for, in the order setup lists them.
-const kSampleShopCountries = ['US', 'PH', 'IN', 'ZW', 'KE', 'DE', 'NP'];
+const kSampleShopCountries =
+    indonesiaOnly ? ['ID'] : ['US', 'PH', 'IN', 'ZW', 'KE', 'DE', 'NP'];
 
 /// The sample shop of [code], or null when there is none.
 SampleShopData? sampleShopFor(String code) => switch (code) {
+      'ID' => kWarungLatihan,
       'US' => kSampleShopUS,
       'PH' => kSampleShopPH,
       'IN' => kSampleShopIN,
@@ -91,3 +94,25 @@ SampleShopData? sampleShopFor(String code) => switch (code) {
       'NP' => kSampleShopNP,
       _ => null,
     };
+
+const kWarungLatihan = SampleShopData(
+  code: 'ID',
+  shopName: 'Warung Musi • Latihan',
+  taxRate: 0,
+  taxName: 'Pajak',
+  currency: 'IDR',
+  symbol: 'Rp',
+  products: [
+    SampleProduct('Bakso urat', 'Makanan', 15000),
+    SampleProduct('Mi ayam', 'Makanan', 12000),
+    SampleProduct('Pempek lenjer', 'Pempek', 3500, stock: 20),
+    SampleProduct('Pempek kapal selam', 'Pempek', 18000, stock: 4),
+    SampleProduct('Tekwan', 'Makanan', 13000),
+    SampleProduct('Model ikan', 'Makanan', 14000),
+    SampleProduct('Kemplang', 'Camilan', 2000, stock: 25),
+    SampleProduct('Es teh manis', 'Minuman', 5000),
+    SampleProduct('Kopi robusta', 'Minuman', 7000),
+    SampleProduct('Es jeruk', 'Minuman', 8000),
+  ],
+  customers: ['Bu Sari', 'Pak Budi', 'Yuni'],
+);

@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -17,61 +18,101 @@ class ShortcutsScreen extends ConsumerWidget {
 
     return Scaffold(
       drawer: const PosDrawer(),
-      appBar: AppBar(title: const Text('Shortcuts')),
+      appBar: AppBar(title: Text(posStrings.shortcuts)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          _SectionHeader('Navigation', tt, cs),
+          _SectionHeader(posStrings.navigation, tt, cs),
           _ShortcutRow(
-              keys: const ['⌘', 'H'], label: 'POS (home)', tt: tt, cs: cs),
+              keys: const ['⌘', 'H'],
+              label: posStrings.posHome,
+              tt: tt,
+              cs: cs),
           _ShortcutRow(
-              keys: const ['⌘', 'P'], label: 'Products', tt: tt, cs: cs),
-          _ShortcutRow(keys: const ['⌘', 'O'], label: 'Orders', tt: tt, cs: cs),
+              keys: const ['⌘', 'P'],
+              label: posStrings.products,
+              tt: tt,
+              cs: cs),
+          _ShortcutRow(
+              keys: const ['⌘', 'O'], label: posStrings.orders, tt: tt, cs: cs),
           if (flags.customers)
             _ShortcutRow(
-                keys: const ['⌘', 'U'], label: 'Customers', tt: tt, cs: cs),
+                keys: const ['⌘', 'U'],
+                label: posStrings.customers,
+                tt: tt,
+                cs: cs),
           if (flags.tables)
             _ShortcutRow(
-                keys: const ['⌘', 'T'], label: 'Tables', tt: tt, cs: cs),
+                keys: const ['⌘', 'T'],
+                label: posStrings.tables,
+                tt: tt,
+                cs: cs),
           if (flags.expenses)
             _ShortcutRow(
-                keys: const ['⌘', 'E'], label: 'Expenses', tt: tt, cs: cs),
+                keys: const ['⌘', 'E'],
+                label: posStrings.expenses,
+                tt: tt,
+                cs: cs),
           if (flags.stockTracking)
             _ShortcutRow(
-                keys: const ['⌘', 'I'], label: 'Inventory', tt: tt, cs: cs),
+                keys: const ['⌘', 'I'],
+                label: posStrings.localInventory,
+                tt: tt,
+                cs: cs),
           _ShortcutRow(
-              keys: const ['⌘', ','], label: 'Settings', tt: tt, cs: cs),
-          const SizedBox(height: 20),
-          _SectionHeader('POS screen', tt, cs),
-          _ShortcutRow(
-              keys: const ['⌘', 'F'], label: 'Focus search', tt: tt, cs: cs),
-          _ShortcutRow(
-              keys: const ['Esc'], label: 'Clear search', tt: tt, cs: cs),
-          _ShortcutRow(
-              keys: const ['⌘', 'Enter'], label: 'Open cart', tt: tt, cs: cs),
-          _ShortcutRow(
-              keys: const ['⌘', 'K'], label: 'Clear cart', tt: tt, cs: cs),
-          _ShortcutRow(
-              keys: const ['⌘', 'G'],
-              label: 'Toggle grid / list',
+              keys: const ['⌘', ','],
+              label: posStrings.settings,
               tt: tt,
               cs: cs),
           const SizedBox(height: 20),
-          _SectionHeader('Products', tt, cs),
+          _SectionHeader(posStrings.posScreen, tt, cs),
           _ShortcutRow(
-              keys: const ['⌘', 'N'], label: 'New product', tt: tt, cs: cs),
+              keys: const ['⌘', 'F'],
+              label: posStrings.focusSearch,
+              tt: tt,
+              cs: cs),
+          _ShortcutRow(
+              keys: const ['Esc'],
+              label: posStrings.clearSearch,
+              tt: tt,
+              cs: cs),
+          _ShortcutRow(
+              keys: const ['⌘', 'Enter'],
+              label: posStrings.openCart,
+              tt: tt,
+              cs: cs),
+          _ShortcutRow(
+              keys: const ['⌘', 'K'],
+              label: posStrings.clearCart373,
+              tt: tt,
+              cs: cs),
+          _ShortcutRow(
+              keys: const ['⌘', 'G'],
+              label: posStrings.toggleGridList,
+              tt: tt,
+              cs: cs),
           const SizedBox(height: 20),
-          _SectionHeader('General', tt, cs),
+          _SectionHeader(posStrings.products, tt, cs),
           _ShortcutRow(
-              keys: const ['⌘', 'W'], label: 'Close / Back', tt: tt, cs: cs),
+              keys: const ['⌘', 'N'],
+              label: posStrings.newProduct,
+              tt: tt,
+              cs: cs),
+          const SizedBox(height: 20),
+          _SectionHeader(posStrings.general, tt, cs),
+          _ShortcutRow(
+              keys: const ['⌘', 'W'],
+              label: posStrings.closeBack,
+              tt: tt,
+              cs: cs),
           _ShortcutRow(
               keys: const ['⌘', 'S'],
-              label: 'Keyboard Shortcuts',
+              label: posStrings.keyboardShortcuts,
               tt: tt,
               cs: cs),
           _ShortcutRow(
               keys: const ['⌘', '⇧', '/'],
-              label: 'Keyboard Shortcuts',
+              label: posStrings.keyboardShortcuts,
               tt: tt,
               cs: cs),
           const SizedBox(height: 20),
@@ -88,9 +129,7 @@ class ShortcutsScreen extends ConsumerWidget {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'Keyboard shortcuts work on Mac, and on iPad with a keyboard. '
-                    'A shortcut to a feature that is switched off in Features '
-                    'opens POS instead.',
+                    posStrings.keyboardShortcutsWorkOnMacAndOn,
                     style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                   ),
                 ),

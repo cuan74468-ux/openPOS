@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:pos_app/core/database/app_database.dart';
 import 'package:pos_app/shared/widgets/customer_avatar.dart';
@@ -52,7 +53,7 @@ class _CustomerPickerSheetState extends State<CustomerPickerSheet> {
             controller: _searchCtrl,
             autofocus: true,
             decoration: InputDecoration(
-              hintText: 'Search customers...',
+              hintText: posStrings.searchCustomers,
               prefixIcon: const Icon(Icons.search_rounded, size: 20),
               filled: true,
               fillColor: cs.surfaceContainerHighest,

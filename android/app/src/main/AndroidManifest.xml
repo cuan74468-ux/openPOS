@@ -33,7 +33,7 @@
          statement for Android 11 and older. The app's own zip backup is a
          separate, user-driven feature and is not affected. -->
     <application
-        android:label="Open POS"
+        android:label="BAKSO LEN POS"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:allowBackup="false"
@@ -41,7 +41,7 @@
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:extractNativeLibs="false">
         <activity
-            android:name=".MainActivity"
+            android:name="com.brandbuilder.openpos.MainActivity"
             android:exported="true"
             android:launchMode="singleTop"
             android:taskAffinity=""

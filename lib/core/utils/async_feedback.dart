@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 
 /// Runs [operation] and surfaces failures as a SnackBar instead of letting
@@ -16,7 +17,7 @@ Future<T?> withErrorSnackbar<T>(
   BuildContext context,
   Future<T> Function() operation, {
   String? successMessage,
-  String failurePrefix = 'Failed',
+  String? failurePrefix,
 }) async {
   final messenger = ScaffoldMessenger.of(context);
   final cs = Theme.of(context).colorScheme;
@@ -31,7 +32,7 @@ Future<T?> withErrorSnackbar<T>(
   } catch (e) {
     messenger.showSnackBar(
       SnackBar(
-        content: Text('$failurePrefix: $e'),
+        content: Text('${failurePrefix ?? posStrings.failed}: $e'),
         backgroundColor: cs.errorContainer,
       ),
     );

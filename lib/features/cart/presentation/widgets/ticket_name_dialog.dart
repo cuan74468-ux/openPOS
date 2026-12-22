@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -72,7 +73,7 @@ class _TicketNameDialogState extends State<_TicketNameDialog> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (widget.tableName != null) ...[
-            Text('Table: ${widget.tableName}',
+            Text(posStrings.table((widget.tableName).toString()),
                 style: Theme.of(context).textTheme.bodyMedium),
             const SizedBox(height: 8),
           ],
@@ -85,9 +86,10 @@ class _TicketNameDialogState extends State<_TicketNameDialog> {
             textCapitalization: TextCapitalization.sentences,
             inputFormatters: [LengthLimitingTextInputFormatter(kTicketNameMax)],
             onFieldSubmitted: _done,
-            decoration: const InputDecoration(
-              labelText: 'Ticket name (optional)',
-              helperText: 'Up to $kTicketNameMax characters',
+            decoration: InputDecoration(
+              labelText: posStrings.ticketNameOptional,
+              helperText:
+                  posStrings.upToCharacters((kTicketNameMax).toString()),
             ),
           ),
         ],
@@ -95,7 +97,7 @@ class _TicketNameDialogState extends State<_TicketNameDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(posStrings.cancel),
         ),
         FilledButton(
           key: const ValueKey('ticket-name-confirm'),
@@ -118,8 +120,8 @@ Future<HeldOrder?> holdCartWithName(BuildContext context, WidgetRef ref) async {
       : ref.read(cartTableProvider)?.name;
   final name = await showTicketNameDialog(
     context,
-    title: 'Hold ticket',
-    confirmLabel: 'Hold',
+    title: posStrings.holdTicket,
+    confirmLabel: posStrings.hold,
     suggestion: held.suggestedLabel(),
     tableName: tableName,
   );
@@ -149,11 +151,11 @@ Future<void> saveCartAsTicket(BuildContext context, WidgetRef ref,
   if (messenger == null || !messenger.mounted) return;
   messenger.hideCurrentSnackBar();
   messenger.showSnackBar(SnackBar(
-    content: Text('Saved as ${ticket.label}'),
+    content: Text(posStrings.savedAs(ticket.displayLabel)),
     duration: const Duration(seconds: 5),
     persist: false,
     action: SnackBarAction(
-      label: 'Name',
+      label: posStrings.name,
       onPressed: () async {
         // The checkout bar is gone once the cart is empty: use the
         // navigator's overlay, which outlives it.
@@ -161,8 +163,8 @@ Future<void> saveCartAsTicket(BuildContext context, WidgetRef ref,
         if (host == null || !host.mounted) return;
         final name = await showTicketNameDialog(
           host,
-          title: 'Name ticket',
-          confirmLabel: 'Save',
+          title: posStrings.nameTicket,
+          confirmLabel: posStrings.save,
           suggestion: HeldOrdersNotifier.autoLabelOf(ticket),
           initial: ticket.label,
         );
@@ -173,7 +175,7 @@ Future<void> saveCartAsTicket(BuildContext context, WidgetRef ref,
   ));
 }
 
-const kRenameBusyMessage = "Can't rename while it's being paid";
+final kRenameBusyMessage = posStrings.canTRenameWhileItSBeing;
 
 /// Renames ticket [id]; when that is refused the cashier is told why.
 void renameTicket(ScaffoldMessengerState? messenger, HeldOrdersNotifier held,

@@ -1,0 +1,3154 @@
+{
+  "@@locale": "en",
+  "openPosOffline": "Open POS : Offline",
+  "backupRestored": "Backup restored",
+  "openingOpenPos": "Opening Open POS…",
+  "updatingYourData": "Updating your data…",
+  "thatBackupCouldnTBeRestoredYour": "That backup couldn't be restored. Your data was not changed.",
+  "thatBackupCouldnTBeOpenedSo": "That backup couldn't be opened, so your previous data was put back.",
+  "openPosCouldnTReopenItsData": "Open POS couldn't reopen its data after the restore. Try again; if this keeps happening, contact support.",
+  "openPosStillCouldnTOpenIts": "Open POS still couldn't open its data. Try again; if this keeps happening, contact support.",
+  "restoringBackup": "Restoring backup…",
+  "restoreFailed": "Restore failed",
+  "posOk": "OK",
+  "cancel": "Cancel",
+  "tryAgain": "Try again",
+  "contactSupportOnWhatsapp": "Contact support on WhatsApp ({v0})",
+  "@contactSupportOnWhatsapp": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "updateOpenPos": "Update Open POS",
+  "thisDataWasSavedByANewer": "This data was saved by a newer version of Open POS. Update the app to open it.",
+  "somethingWentWrong": "Something went wrong",
+  "openPosCouldnTOpenItsData": "Open POS couldn't open its data.",
+  "customers": "Customers",
+  "keepACustomerListAndAddA": "Keep a customer list and add a customer to a sale.",
+  "heldTickets": "Held tickets",
+  "saveACartAsATicketAnd": "Save a cart as a ticket and finish it later.",
+  "tables": "Tables",
+  "giveATicketATableForTable": "Give a ticket a table, for table service.",
+  "discounts": "Discounts",
+  "takeAnAmountOrAPercentageOff": "Take an amount or a percentage off a sale.",
+  "taxes": "Taxes",
+  "addTaxToSalesAndKeepA": "Add tax to sales and keep a list of tax rates.",
+  "tips": "Tips",
+  "addATipAtPaymentAndTrack": "Add a tip at payment and track tips in reports.",
+  "endOfDayClose": "End-of-day close",
+  "countTheCashDrawerCloseTheDay": "Count the cash drawer, close the day and see or share a summary.",
+  "bundles": "Bundles",
+  "sellAProductMadeOfOtherProducts": "Sell a product made of other products.",
+  "costAndProfit": "Cost and profit",
+  "recordPurchasePricesAndSeeCostOf": "Record purchase prices and see cost of goods and net profit.",
+  "expenses": "Expenses",
+  "recordShopExpensesAndTakeThemOff": "Record shop expenses and take them off profit.",
+  "dashboardExtras": "Dashboard extras",
+  "salesChartPaymentMixAndTopProducts": "Sales chart, payment mix and top products in Reports.",
+  "csvImportAndExport": "CSV import and export",
+  "moveProductsCustomersExpensesAndOrdersIn": "Move products, customers, expenses and orders in and out as CSV files.",
+  "autoPrintReceipts": "Auto-print receipts",
+  "printTheReceiptAsSoonAsA": "Print the receipt as soon as a sale is paid. Print by hand always works.",
+  "reviewReminder": "Review reminder",
+  "nowAndThenAfterASaleAsk": "Now and then, after a sale, ask for a store review or for feedback.",
+  "usageCounting": "Usage counting",
+  "countWhichFeaturesYouUseTheCounts": "Count which features you use. The counts stay on this device and in your backups.",
+  "showWhatSNewAfterUpdates": "Show what's new after updates",
+  "afterABigUpdateShowWhatChanged": "After a big update, show what changed, once. What's new in Support always works.",
+  "dayNightButton": "Day/night button",
+  "aSunMoonButtonAtTheTop": "A sun/moon button at the top of the sales screen to switch light and dark.",
+  "guides": "Guides",
+  "learnATaskByFollowingTheOrange": "Learn a task by following the orange dot through the real screens. In Help > Learn.",
+  "failed": "Failed",
+  "yourDataStaysOnThisDeviceNo": "Your data stays on this device. No account, no internet needed.",
+  "taxesPerProductASampleShopAnd": "Taxes per product, a sample shop and a tidier menu",
+  "taxesSetARateOnEachProduct": "Taxes: set a rate on each product, and switch taxes on or off for each sale.",
+  "learnByDoingFollowTheOrangeDot": "Learn by doing: follow the orange dot to add a product in your shop, or to make a sale, hold a ticket and close the day in the sample shop.",
+  "theSideMenuFoldsIntoGroupsEmpty": "The side menu folds into groups, empty screens show what to do next, held tickets can have your own names, and the app has a new icon.",
+  "fixesTheDiscountPreviewHeldTicketTotals": "Fixes: the discount preview, held-ticket totals and CSV import rounding now match the cart. Dialogs fit small screens and large text.",
+  "supportWhatsappIsNowTheMainWay": "Support: WhatsApp is now the main way to reach us, from Help > Support.",
+  "onIphoneAndIpadOpenPosData": "On iPhone and iPad, Open POS data is no longer part of iCloud or computer backups. Make a backup file in the app.",
+  "tipsEndOfDayCloseAndFeature": "Tips, end-of-day close and feature switches",
+  "tipsAddATipAtPaymentTips": "Tips: add a tip at payment. Tips show on receipts and in reports. Off until you turn it on in Features.",
+  "endOfDayCloseCountTheCash": "End-of-day close: count the cash drawer and see the day's summary. Off until you turn it on in Features.",
+  "featuresTurnOffThePartsOfThe": "Features: turn off the parts of the app your shop doesn't use.",
+  "opensFasterTheFirstScreenAppearsSooner": "Opens faster: the first screen appears sooner.",
+  "saferResetTheAppMakesABackup": "Safer reset: the app makes a backup before a factory reset, and can finish a reset that was interrupted.",
+  "gotIt": "Got it",
+  "updatedTo": "Updated to {v0}",
+  "@updatedTo": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "whatSNew": "What's new. {v0}",
+  "@whatSNew": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "auditLog": "Audit Log",
+  "error": "Error: {v0}",
+  "@error": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "order": "Order",
+  "product": "Product",
+  "setting": "Setting",
+  "taxRate": "Tax Rate",
+  "taxOverride": "Tax Override",
+  "expense": "Expense",
+  "customer": "Customer",
+  "eachRowIsMatchedToAProduct": "Each row is matched to a product by SKU, or by exact name when the row has no SKU. A matching product is updated in place with the file's name, price, category, stock and flags, and a deleted product is restored. Rows with no match are added as new products.\n\nImporting the same file again creates no duplicates; it sets the file's values again.",
+  "eachRowIsMatchedToACustomer": "Each row is matched to a customer by phone number, or by exact name and email when the row has no phone. A matching customer is updated in place, including their loyalty points, with the file's values. Rows with no match are added as new customers.\n\nImporting the same file again creates no duplicates; it sets the file's values again.",
+  "everyRowIsAddedAsANew": "Every row is added as a new expense. Expense files carry no identifier, so nothing is matched or updated: importing a file that was imported before records every expense in it a second time.",
+  "ordersAlreadyInThisDatabaseSameOrder": "Orders already in this database (same Order ID, date and total) are skipped, so importing the same file again adds nothing. The rest are added as new orders numbered IMP-<Order ID>, separate from your own invoice numbers. Stock and loyalty points are not changed.\n\nImport Products and Customers first: an order line whose product is not found by SKU or name is left out and listed in the order notes.",
+  "added": "{v0} added",
+  "@added": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "updated": "{v0} updated",
+  "@updated": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "alreadyHereSkipped": "{v0} already here (skipped)",
+  "@alreadyHereSkipped": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "skipped": "{v0} skipped",
+  "@skipped": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "line": "1 line",
+  "lines": "{v0} lines",
+  "@lines": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "taxRatesNotFoundSkipped": ". Tax rates not found (skipped): {v0}",
+  "@taxRatesNotFoundSkipped": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "invalidTaxMixRatesNotApplied": ". Invalid tax mix, rates not applied: {v0}",
+  "@invalidTaxMixRatesNotApplied": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "notImported": ". Not imported: {v0}{v1}",
+  "@notImported": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      }
+    }
+  },
+  "andMore": " … and {v0} more",
+  "@andMore": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "leftOutProductNotFoundSeeOrder": ". {v0} left out: product not found (see order notes)",
+  "@leftOutProductNotFoundSeeOrder": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "hasNoSkuAndProductsHaveThat": "\"{v0}\" has no SKU and {v1} products have that name. Add the SKU so the right one is updated",
+  "@hasNoSkuAndProductsHaveThat": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      }
+    }
+  },
+  "amountIsBlank": "Amount is blank",
+  "dateIsBlank": "Date is blank",
+  "orderIdIsBlank": "Order ID is blank",
+  "createdAtIsBlank": "Created At is blank",
+  "totalIsBlank": "Total is blank",
+  "posDataBackup": "POS Data Backup",
+  "restoreLatestAutomaticBackup": "Restore latest automatic backup",
+  "restoreWhichBackup": "Restore which backup?",
+  "thereAreNoAutomaticBackupsOnThis": "There are no automatic backups on this device.",
+  "newest": " (newest)",
+  "thatBackupCouldnTBeRestoredTry": "That backup couldn't be restored. Try another one.",
+  "startFresh": "Start fresh",
+  "startFresh210": "Start fresh?",
+  "thisCreatesANewEmptyDatabaseThe": "This creates a new, empty database. The sales data on this device is gone unless you restore a backup. The damaged file is kept on this device for support.",
+  "startingFresh": "Starting fresh…",
+  "aRestoreIsStillBeingFinishedTap": "A restore is still being finished. Tap Try again first.",
+  "openPosCouldnTSaveAChange": "Open POS couldn't save a change. Free up some space on this device, then try again.",
+  "openPosCanTStartFreshRight": "Open POS can't start fresh right now. Tap Try again first.",
+  "startedWithAnEmptyDatabaseEarlierSales": "Started with an empty database. Earlier sales are gone unless you restore a backup.",
+  "backupsFromBeforeStartFreshAreKept": "Backups from before Start fresh are kept. Restore one, or dismiss to let new backups replace them.",
+  "aRestoreWasInterruptedAndTheApp": "A restore was interrupted and the app couldn't finish undoing it, so it hasn't opened your data yet. Your previous data is still saved on this device. Tap \"Try again\". If this keeps happening, contact support.",
+  "aRestoreWasInterruptedYourPreviousData": "A restore was interrupted. Your previous data was put back.",
+  "aRestoreWasInterruptedAndItsProgress": "A restore was interrupted and its progress record couldn't be read. Your previous data was put back, but some receipt photos from the backup may remain. Please check your recent records.",
+  "aRestoreWasInterruptedAndItsProgress224": "A restore was interrupted and its progress record couldn't be read. Your previous data may have been put back. Please check your recent records.",
+  "aRestoreWasInterruptedAndSomeData": "A restore was interrupted and some data was missing. The saved copy was put back. Please check your recent records.",
+  "theBackupWasRestored": "The backup was restored.",
+  "posFullBackup": "POS full backup",
+  "databaseFileNotFound": "Database file not found: {v0}",
+  "@databaseFileNotFound": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "cannotBackUpReceiptPhotosAndTheir": "Cannot back up receipt photos \"{v0}\" and \"{v1}\": their names differ only by letter case.",
+  "@cannotBackUpReceiptPhotosAndTheir": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      }
+    }
+  },
+  "dataIsTooLargeToBackUp": "Data is too large to back up ({v0}; the limit is {v1}).",
+  "@dataIsTooLargeToBackUp": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      }
+    }
+  },
+  "snapshotHasNoDatabaseFile": "Snapshot has no database file",
+  "backupWasMadeByANewerApp": "Backup was made by a newer app version (schema {v0} > {v1}). Update the app, then restore.",
+  "@backupWasMadeByANewerApp": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      }
+    }
+  },
+  "backupContainsAnUnsafeFileName": "Backup contains an unsafe file name: {v0}",
+  "@backupContainsAnUnsafeFileName": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "backupContainsClashingPhotoNames": "Backup contains clashing photo names: {v0}",
+  "@backupContainsClashingPhotoNames": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "backupIsTooLargeToRestoreThe": "Backup is too large to restore ({v0}; the limit is {v1})",
+  "@backupIsTooLargeToRestoreThe": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      }
+    }
+  },
+  "backupDatabaseIsNotASqliteFile": "Backup database is not a SQLite file",
+  "backupDatabaseCannotBeOpened": "Backup database cannot be opened: {v0}",
+  "@backupDatabaseCannotBeOpened": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "backupDatabaseIsCorrupt": "Backup database is corrupt: {v0}",
+  "@backupDatabaseIsCorrupt": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "backupDatabaseFailedIntegrityCheck": "Backup database failed integrity check: {v0}",
+  "@backupDatabaseFailedIntegrityCheck": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "backupDatabaseHasNoSchemaVersionNot": "Backup database has no schema version — not a POS database",
+  "backupDatabaseWasMadeByANewer": "Backup database was made by a newer app version (schema {v0} > {v1}). Update the app, then restore.",
+  "@backupDatabaseWasMadeByANewer": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      }
+    }
+  },
+  "notAValidZipFile": "Not a valid zip file: {v0}",
+  "@notAValidZipFile": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "notAPosBackupManifestJsonMissing": "Not a POS backup (manifest.json missing)",
+  "corruptManifest": "Corrupt manifest: {v0}",
+  "@corruptManifest": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "unsupportedBackupFormatThisAppReadsFormat": "Unsupported backup format {v0} (this app reads format {v1}). Update the app, then restore.",
+  "@unsupportedBackupFormatThisAppReadsFormat": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      }
+    }
+  },
+  "notAPosBackupManifestIsToo": "Not a POS backup (manifest is too large)",
+  "corruptManifestUnreadableEntry": "Corrupt manifest: unreadable entry",
+  "unsupportedProtectedZip": "Encrypted backups are not supported",
+  "corruptManifestUnsupportedCompression": "Corrupt manifest: unsupported compression",
+  "unreadableBackupEntry": "Unreadable backup entry {v0}",
+  "@unreadableBackupEntry": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "unsupportedCompressionInBackupEntry": "Unsupported compression in backup entry {v0}",
+  "@unsupportedCompressionInBackupEntry": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "backupEntryIsCorruptChecksumMismatch": "Backup entry {v0} is corrupt (checksum mismatch)",
+  "@backupEntryIsCorruptChecksumMismatch": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "backupEntryIsCorrupt": "Backup entry {v0} is corrupt: {v1}",
+  "@backupEntryIsCorrupt": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      }
+    }
+  },
+  "backupEntryIsLargerThanItsDeclared": "Backup entry is larger than its declared size",
+  "backupExpandsPastTheRestoreLimit": "Backup expands past the {v0} restore limit",
+  "@backupExpandsPastTheRestoreLimit": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "manifestIsNotFromThisApp": "Manifest is not from this app",
+  "theBackupCouldNotBeOpenedYour": "The backup could not be opened ({v0}). Your previous data was restored.",
+  "@theBackupCouldNotBeOpenedYour": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreFailedAndTheAppCouldNot": "Restore failed ({v0}) and the app could not reopen its data ({v1}). Restart the app; if this persists, contact support.",
+  "@restoreFailedAndTheAppCouldNot": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      }
+    }
+  },
+  "anInterruptedRestoreHasNotBeenUndone": "an interrupted restore has not been undone yet",
+  "notAUsableBackup": "Not a usable backup: {v0}",
+  "@notAUsableBackup": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "withReceiptPhoto": ", with {v0} receipt photo{v1}",
+  "@withReceiptPhoto": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      }
+    }
+  },
+  "backupFrom": "Backup from {v0} ({v1}){v2}.",
+  "@backupFrom": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      },
+      "v2": {
+        "type": "String"
+      }
+    }
+  },
+  "size": "{v0}\n\nSize: {v1}{v2}.",
+  "@size": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      },
+      "v2": {
+        "type": "String"
+      }
+    }
+  },
+  "notTheDateInTheList": "Not the date in the list",
+  "restoreThisBackup": "Restore this backup?",
+  "thisReplacesAllCurrentDataProductsOrders": "{v0}\n\n{v1}This REPLACES all current data — products, orders, customers, settings — with the backup. The app will restart.\n\nTip: create a fresh backup first if you might need today's data.",
+  "@thisReplacesAllCurrentDataProductsOrders": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      }
+    }
+  },
+  "thisBackupDoesnTIncludeReceiptPhotos": "This backup doesn't include receipt photos; the ones on this device are kept.\n\n",
+  "restoreRestart": "Restore & restart",
+  "backupFailed": "Backup failed: {v0}",
+  "@backupFailed": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "chooseAPosBackupZip": "Choose a POS backup (.zip)",
+  "exportedSuccessfully": "{v0} exported successfully",
+  "@exportedSuccessfully": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "exportFailed": "Export failed: {v0}",
+  "@exportFailed": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "posImport": "Import {v0}?",
+  "@posImport": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "proceed": "Proceed",
+  "importFailedNothingWasChanged": "Import failed, nothing was changed: {v0}",
+  "@importFailedNothingWasChanged": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "backupRestore": "Backup & Restore",
+  "backUpEverything": "Back up everything",
+  "fullBackup": "Full backup",
+  "salesCatalogCustomersSettingsInOneZip": "Sales, catalog, customers & settings in one .zip",
+  "restoreFromFile": "Restore from file",
+  "replaceAllDataWithABackupZip": "Replace all data with a backup .zip, then restart",
+  "dismiss": "Dismiss",
+  "products": "Products",
+  "exportProducts": "Export Products",
+  "downloadYourCatalogAsCsv": "Download your catalog as CSV",
+  "importProducts": "Import Products",
+  "uploadCsvToRestoreOrUpdateCatalog": "Upload CSV to restore or update catalog",
+  "exportCustomers": "Export Customers",
+  "downloadCustomerListAsCsv": "Download customer list as CSV",
+  "importCustomers": "Import Customers",
+  "uploadCsvToRestoreCustomers": "Upload CSV to restore customers",
+  "financials": "Financials",
+  "exportExpenses": "Export Expenses",
+  "downloadBusinessExpensesAsCsv": "Download business expenses as CSV",
+  "importExpenses": "Import Expenses",
+  "uploadCsvToRestoreExpenses": "Upload CSV to restore expenses",
+  "salesHistory": "Sales & History",
+  "exportOrderHistory": "Export Order History",
+  "fullDatabaseOfOrdersAndItems": "Full database of orders and items",
+  "orderHistory": "Order History",
+  "importOrderHistory": "Import Order History",
+  "reconstructOrdersFromCsv": "Reconstruct orders from CSV",
+  "orders": "Orders",
+  "exportSalesReport": "Export Sales Report",
+  "conciseSummaryForAccounting": "Concise summary for accounting",
+  "salesReport": "Sales Report",
+  "dataManagementGuide": "Data Management Guide",
+  "fullBackupZipIsTheCompleteRestorable": "• Full backup (.zip) is the complete, restorable copy — keep one off-device.\n• CSV exports below are for spreadsheets; CSV import cannot rebuild tax lines, stock history or audit log.\n• CSV IMPORT ORDER: Products → Customers → Expenses → Orders.",
+  "automaticBackupsDonTIncludeReceiptPhotos": "Automatic backups don't include receipt photos. Create a backup manually to save them.",
+  "deviceBackups": "Device backups",
+  "dailyOnLaunchLastKeeps": "Daily on launch · last {v0} · keeps {v1}",
+  "@dailyOnLaunchLastKeeps": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      }
+    }
+  },
+  "autoBackupOffTapToBrowse": "Auto-backup off · tap to browse",
+  "lastAutoBackupFailed": "Last auto-backup failed: {v0}",
+  "@lastAutoBackupFailed": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "onDevice": "{v0} on device",
+  "@onDevice": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "cart": "Cart",
+  "cart347": "Cart ({v0})",
+  "@cart347": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "clear": "Clear",
+  "checkout": "Checkout  •  {v0}",
+  "@checkout": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "cartCleared": "Cart cleared",
+  "undo": "Undo",
+  "ticketRestoredTheCartIsnTEmpty": "Ticket restored; the cart isn't empty, so its items are in the ticket",
+  "thatTicketWasAlreadyPaidSoNothing": "That ticket was already paid, so nothing was restored",
+  "cartIsnTEmptyCanTUndo": "Cart isn't empty — can't undo",
+  "clearCart": "Clear cart?",
+  "thisCartIsOpenFrom": "This cart is open from \"{v0}\".",
+  "@thisCartIsOpenFrom": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "delete": "Delete {v0}",
+  "@delete": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "closeKeepTicket": "Close, keep ticket",
+  "cartClearedDeleted": "Cart cleared, {v0} deleted",
+  "@cartClearedDeleted": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "clearCart361": "Clear Cart",
+  "searchProducts": "Search products...",
+  "sort": "Sort",
+  "mostSold": "Most sold",
+  "nameAZ": "Name A → Z",
+  "nameZA": "Name Z → A",
+  "priceLowHigh": "Price low → high",
+  "priceHighLow": "Price high → low",
+  "listView": "List view",
+  "gridView": "Grid view",
+  "switchToLightMode": "Switch to light mode",
+  "switchToDarkMode": "Switch to dark mode",
+  "clearCart373": "Clear cart",
+  "all": "All",
+  "tenderedAmountIsLessThanTheTotal": "Tendered amount is less than the total with tip",
+  "tenderedAmountIsLessThanTheTotal376": "Tendered amount is less than the total",
+  "largeTip": "Large tip",
+  "tipIsLargerThanTheSaleOn": "Tip is larger than the sale: {v0} on {v1}. Keep it?",
+  "@tipIsLargerThanTheSaleOn": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      }
+    }
+  },
+  "changeTip": "Change tip",
+  "keepTip": "Keep tip",
+  "payment": "Payment",
+  "noTip": "No tip",
+  "custom": "Custom",
+  "nothingToTipOnUseACustom": "Nothing to tip on: use a custom amount.",
+  "tipAmount": "Tip amount",
+  "totalWithTip": "Total with tip",
+  "paymentMethod": "Payment method",
+  "cash": "Cash",
+  "card": "Card",
+  "cashTendered": "Cash tendered",
+  "amountReceivedFromCustomer": "Amount received from customer",
+  "change": "Change",
+  "confirmCharge": "Confirm & Charge  {v0}",
+  "@confirmCharge": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "per": "{v0} per {v1}",
+  "@per": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      }
+    }
+  },
+  "each": "{v0} each",
+  "@each": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "save": "Save",
+  "savesTheTicketLongPressToName": "Saves the ticket. Long press to name it first.",
+  "customerAssigned": "Customer assigned",
+  "assignCustomer": "Assign customer",
+  "tableAssigned": "Table assigned",
+  "assignTable": "Assign table",
+  "searchCustomers": "Search customers...",
+  "orderDiscount": "Order Discount",
+  "flatAmount": "Flat amount",
+  "percentage": "Percentage (%)",
+  "discount": "Discount %",
+  "discountAmount": "Discount amount",
+  "discountApplied": "Discount applied:",
+  "remove": "Remove",
+  "apply": "Apply",
+  "held": "{v0} held {v1}",
+  "@held": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      }
+    }
+  },
+  "tapToResume": "Tap to resume →",
+  "heldTickets428": "Held Tickets",
+  "active": "Active ({v0})",
+  "@active": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "archived": "Archived ({v0})",
+  "@archived": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "archiveAllTickets": "Archive all tickets",
+  "renameTicket": "Rename ticket",
+  "archive": "Archive",
+  "deleteAllArchived": "Delete all archived",
+  "deleteAllArchived435": "Delete all archived?",
+  "thisWillPermanentlyDeleteArchived": "This will permanently delete {v0} archived {v1}.",
+  "@thisWillPermanentlyDeleteArchived": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteAll": "Delete all",
+  "restore": "Restore",
+  "delete439": "Delete",
+  "deleteThisTicket": "Delete this ticket?",
+  "willBePermanentlyDeletedThisCannotBe": "{v0} ({v1}) will be permanently deleted. This cannot be undone.",
+  "@willBePermanentlyDeletedThisCannotBe": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      }
+    }
+  },
+  "saveCurrentCart": "Save current cart?",
+  "youHaveItemsInYourCartSave": "You have items in your cart. Save them as a ticket or discard before resuming.",
+  "discard": "Discard",
+  "saveResume": "Save & Resume",
+  "deleteTicket": "Delete ticket",
+  "noItemsLeft": "No items left",
+  "items": "{v0} items · {v1} · {v2}",
+  "@items": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      },
+      "v2": {
+        "type": "String"
+      }
+    }
+  },
+  "discount449": "Discount{v0}",
+  "@discount449": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "addDiscount": "+ Add Discount",
+  "incl": ", incl.",
+  "onTop": ", on top",
+  "addTax": "+ Add Tax",
+  "changeTaxes": "Change Taxes",
+  "taxesForThisSale": "Taxes for this sale",
+  "productsWithTheirOwnTaxRatesKeep": "Products with their own tax rates keep them.",
+  "couldnTLoadTaxRates": "Couldn't load tax rates",
+  "done": "Done",
+  "selectTableOptional": "Select table (optional)",
+  "seats": "{v0} · {v1} seats",
+  "@seats": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      }
+    }
+  },
+  "selectTable": "Select table",
+  "seatsAlreadyOnAnotherTicket": "{v0} seats · already on another ticket",
+  "@seatsAlreadyOnAnotherTicket": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "seats463": "{v0} seats",
+  "@seats463": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "selectCustomerOptional": "Select customer (optional)",
+  "table": "Table: {v0}",
+  "@table": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "ticketNameOptional": "Ticket name (optional)",
+  "upToCharacters": "Up to {v0} characters",
+  "@upToCharacters": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "holdTicket": "Hold ticket",
+  "hold": "Hold",
+  "savedAs": "Saved as {v0}",
+  "@savedAs": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "name": "Name",
+  "nameTicket": "Name ticket",
+  "canTRenameWhileItSBeing": "Can't rename while it's being paid",
+  "nameAZ473": "Name A–Z",
+  "nameZA474": "Name Z–A",
+  "newestFirst": "Newest first",
+  "oldestFirst": "Oldest first",
+  "sortBy": "Sort by",
+  "searchCustomers479": "Search customers…",
+  "closeSearch": "Close search",
+  "search": "Search",
+  "off": "{v0}% off",
+  "@off": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "off483": "{v0} off",
+  "@off483": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "taxExempt": "Tax exempt",
+  "edit": "Edit",
+  "saveFailed": "Save failed",
+  "deleteCustomer": "Delete customer?",
+  "thisWillPermanentlyRemoveTheCustomerProfile": "This will permanently remove the customer profile.",
+  "editCustomer": "Edit Customer",
+  "newCustomer": "New Customer",
+  "name492": "Name *",
+  "nameIsRequired": "Name is required",
+  "phone": "Phone",
+  "enterAValidEmail": "Enter a valid email",
+  "address": "Address",
+  "defaultDiscount": "Default Discount",
+  "discountPercentage": "Discount percentage",
+  "enterAValidNumber": "Enter a valid number",
+  "max": "Max 100%",
+  "saveChanges": "Save Changes",
+  "addCustomer": "Add Customer",
+  "uncategorised": "Uncategorised",
+  "takeAPhoto": "Take a photo",
+  "chooseFromGallery": "Choose from gallery",
+  "cameraPermissionDenied": "Camera permission denied",
+  "settings": "Settings",
+  "newCategory": "New Category",
+  "categoryName": "Category name",
+  "add": "Add",
+  "pleaseSelectACategory": "Please select a category",
+  "deleteExpense": "Delete expense?",
+  "thisWillPermanentlyRemoveThisExpenseRecord": "This will permanently remove this expense record.",
+  "editExpense": "Edit Expense",
+  "newExpense": "New Expense",
+  "amount": "Amount *",
+  "amount146": "Amount",
+  "category": "Category *",
+  "addNewCategory": "Add new category",
+  "date": "Date",
+  "notesOptional": "Notes (optional)",
+  "addReceiptPhoto": "Add Receipt Photo",
+  "addExpense": "Add Expense",
+  "switchOffWhatYourShopDoesnT": "Switch off what your shop doesn't use. Nothing is deleted: switch a feature back on and its data is still there.",
+  "turnOffTaxes": "Turn off Taxes?",
+  "newSalesWonTAddTaxAnd": "New sales won't add tax, and neither will held tickets when you finish them. Your tax rates and default rate are kept, so they come back when you turn Taxes on again.",
+  "aDayIsOpenItStaysOpen": "A day is open. It stays open and you can close it after turning this back on.",
+  "savedTicket": "1 saved ticket",
+  "savedTickets": "{v0} saved tickets",
+  "@savedTickets": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "willBeHiddenUntilYouTurnThis": "{v0} will be hidden until you turn this back on. Nothing is deleted.",
+  "@willBeHiddenUntilYouTurnThis": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "aTableTablesWillBeHiddenUntil": "{v0} a table. Tables will be hidden until you turn this back on. Nothing is deleted.",
+  "@aTableTablesWillBeHiddenUntil": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "openTicketHas": "1 open ticket has",
+  "openTicketsHave": "{v0} open tickets have",
+  "@openTicketsHave": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "theCustomerOnTheCurrentSaleWill": "The customer on the current sale will be hidden until you turn this back on. It is still saved with the sale.",
+  "needs": "Needs {v0}",
+  "@needs": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "turnOff": "Turn off {v0}?",
+  "@turnOff": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "turnOff538": "Turn off",
+  "features": "Features",
+  "guideStoppedItsNextStepIsnT": "Guide stopped: its next step isn't on this screen. Start it again in Help > Learn.",
+  "guideStoppedItRunsOnlyInThe": "Guide stopped: it runs only in the sample shop.",
+  "guideStoppedWasSwitchedOff": "Guide stopped: {v0} was switched off.",
+  "@guideStoppedWasSwitchedOff": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "needsTurnItOnInFeatures": "Needs {v0}: turn it on in Features.",
+  "@needsTurnItOnInFeatures": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "noProductsMatchTapClearToShow": "No products match. Tap Clear to show them all.",
+  "makeYourFirstSale": "Make your first sale",
+  "sellOneItemInTheSampleShop": "Sell one item in the sample shop, from tap to receipt.",
+  "tapAProductToAddItTo": "Tap a product to add it to the sale.",
+  "tapTheCartButtonToSeeThe": "Tap the cart button to see the sale.",
+  "tapCheckoutToTakePayment": "Tap Checkout to take payment.",
+  "cashIsChosenForYouTapConfirm": "Cash is chosen for you. Tap Confirm & Charge.",
+  "doneYouMadeASaleAndThis": "Done. You made a sale and this is its receipt.",
+  "addAProduct": "Add a product",
+  "addAProductOfYourOwnReady": "Add a product of your own, ready to sell.",
+  "tapAddProduct": "Tap Add product.",
+  "typeANameAndAPriceThen": "Type a name and a price, then tap Add product.",
+  "doneYourProductIsSavedAndReady": "Done. Your product is saved and ready to sell.",
+  "holdAndReopenATicket": "Hold and reopen a ticket",
+  "parkASaleAsATicketThen": "Park a sale as a ticket, then bring it back, in the sample shop.",
+  "tapAProductToStartASale": "Tap a product to start a sale.",
+  "tapSaveToHoldThisSaleAs": "Tap Save to hold this sale as a ticket.",
+  "tapTheHeldTicketsBarThenYour": "Tap the held tickets bar, then your ticket, to bring it back.",
+  "doneYourTicketIsBackInThe": "Done. Your ticket is back in the cart.",
+  "closeTheDay": "Close the day",
+  "openTheTillCountTheCashAnd": "Open the till, count the cash and close the day, in the sample shop.",
+  "enterTheOpeningCashThenTapOpen": "Enter the opening cash, then tap Open.",
+  "enterTheCashYouCountedTapClose": "Enter the cash you counted, tap Close day, then confirm.",
+  "doneTheDayIsClosedAndIts": "Done. The day is closed and its summary is saved.",
+  "skip": "Skip",
+  "skipGuide": "Skip guide",
+  "close": "Close",
+  "guideStepOf": "Guide, step {v0} of {v1}: {v2}",
+  "@guideStepOf": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      },
+      "v2": {
+        "type": "String"
+      }
+    }
+  },
+  "practiceInTheSampleShop": "Practice in the sample shop",
+  "thisGuideMakesAPracticeSaleTicket": "This guide makes a practice sale, ticket or cash count, so it runs only in the sample shop. Your shop already has data, and the sample shop never opens over it. The steps are also written out in Help > Learn.",
+  "learnByDoing": "Learn by doing?",
+  "followTheOrangeDotToMakeYour": "Follow the orange dot to make your first sale. It takes about a minute, in the sample shop, so practice sales stay out of your real sales.",
+  "followTheOrangeDotToAddYour": "Follow the orange dot to add your first product. It takes about a minute.",
+  "guidesAreAlwaysInHelpLearn": "Guides are always in Help > Learn.",
+  "notNow": "Not now",
+  "showMe": "Show me",
+  "tryItYourself": "Try it yourself",
+  "followTheOrangeDotThroughAReal": "Follow the orange dot through a real task.",
+  "read": "{v0} read",
+  "@read": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "learn": "Learn",
+  "gettingStarted": "Getting Started",
+  "settingUpYourStore": "Setting up your store",
+  "setYourStoreNameCurrencyAndTax": "Set your store name, currency, and tax.",
+  "min": "2 min",
+  "openStoreSettings": "Open Store Settings",
+  "tapTheMenuInTheTopLeft": "Tap the ☰ menu in the top-left corner to open the sidebar.",
+  "selectSettingsFromTheNavigationDrawer": "Select \"Settings\" from the navigation drawer.",
+  "tapTheStoreProfileCardToOpen": "Tap the \"Store Profile\" card to open your store details.",
+  "configureYourStore": "Configure Your Store",
+  "enterYourBusinessNameThisAppearsOn": "Enter your business name — this appears on receipts.",
+  "optionallyAddATaglineTaxRegistrationNumber": "Optionally add a tagline, tax registration number, phone and address, then tap \"Save Profile\".",
+  "backInSettingsTapCurrencyInThe": "Back in Settings, tap \"Currency\" in the Currency section and pick your currency. All prices and totals show in your currency.",
+  "youCanChangeTheseDetailsAnyTime": "You can change these details any time from Settings.",
+  "setYourTaxRates": "Set Your Tax Rates",
+  "taxesMustBeOnTurnOnTaxes": "Taxes must be on (turn on Taxes in Features).",
+  "theCountryYouChoseDuringSetupGives": "The country you chose during setup gives you a starting tax name and rate. Change it to match your local tax.",
+  "openTaxFromTheSidebarToSee": "Open \"Tax\" from the sidebar to see your tax rates. Tap \"+\" to add one tax at a time, or a rate's ⋮ menu to edit it.",
+  "chooseTheInclusionTypeFromTheDropdown": "Choose the \"Inclusion type\" from the dropdown: Exclusive (added on top) or Inclusive (embedded in price).",
+  "taxesAreAddedSideBySideEach": "Taxes are added side by side, each on the price. Switch on \"Charge on top of other taxes\" for a tax charged on the price plus the other taxes, like VAT on a service charge.",
+  "eachRateHasASwitchOnThe": "Each rate has a switch on the list: every rate switched on is added to new sales. Change them for one sale on the Cart screen with \"+ Add Tax\" or \"Change Taxes\".",
+  "aProductCanHaveItsOwnRates": "A product can have its own rates (\"Tax rates for this product\" on its page). Its lines then use only those, whatever the sale has on.",
+  "onlyProductsWithApplyTaxSwitchedOn": "Only products with \"Apply tax\" switched on are taxed at checkout.",
+  "turningFeaturesOnOrOff": "Turning features on or off",
+  "switchOffThePartsOfTheApp": "Switch off the parts of the app your shop doesn't use.",
+  "min611": "1 min",
+  "theFeaturesScreen": "The Features Screen",
+  "openTheSidebarAndTapFeaturesUnder": "Open the sidebar and tap \"Features\" (under SHOP).",
+  "eachFeatureHasItsOwnSwitchA": "Each feature has its own switch. A switched-off feature hides its buttons, fields and sidebar items.",
+  "switchingAFeatureOffNeverDeletesData": "Switching a feature off never deletes data. Switch it back on and your data is still there.",
+  "someFeaturesNeedAnotherOneWhileThe": "Some features need another one. While the parent is off, the feature shows \"Needs <parent>\" (for example, Tables needs Held tickets).",
+  "turningTaxesOffAsksYouToConfirm": "Turning Taxes off asks you to confirm first.",
+  "aFactoryResetReturnsEverySwitchTo": "A factory reset returns every switch to its default, including Usage counting being back on, with its one-time notice.",
+  "addingYourFirstProduct": "Adding your first product",
+  "createProductsWithAPriceCategoryTax": "Create products with a price, category, tax, stock and units.",
+  "min621": "3 min",
+  "createAProduct": "Create a Product",
+  "goToProductsFromTheSidebarMenu": "Go to Products from the sidebar menu.",
+  "tapTheAddProductButton": "Tap the \"Add product\" button.",
+  "enterTheProductNameAndSellingPrice": "Enter the product name and selling price.",
+  "optionallyAddASkuBarcodeOneIs": "Optionally add a SKU / Barcode. One is generated for you if you leave it blank.",
+  "chooseACategoryToOrganiseYourCatalog": "Choose a category to organise your catalog (e.g. Beverages, Food, Retail). Create categories from Categories in the sidebar.",
+  "tapAddProductAtTheBottomTo": "Tap \"Add product\" at the bottom to save.",
+  "taxCostStock": "Tax, Cost & Stock",
+  "switchOnApplyTaxToIncludeThe": "Switch on \"Apply tax\" to include the product in tax calculations (turn on Taxes in Features). Pick \"Tax rates for this product\" to give it its own rates, for example 7 % on food and 19 % on drinks; leave them all off to use the default taxes.",
+  "enterAPurchasePriceToSeeCost": "Enter a \"Purchase price\" to see cost of goods and profit in Reports (turn on Cost and profit in Features).",
+  "switchOnHideInPosToKeep": "Switch on \"Hide in POS\" to keep a product off the POS screen while still using it as a bundle component.",
+  "sales": "Sales",
+  "makingASale": "Making a sale",
+  "walkThroughACompleteSaleAddTo": "Walk through a complete sale: add to cart, apply a discount, collect payment.",
+  "addItemsToCart": "Add Items to Cart",
+  "fromThePosScreenBrowseTheProduct": "From the POS screen, browse the product catalog or use the search bar.",
+  "tapAProductToAddItTo642": "Tap a product to add it to the cart. Tap again to increase quantity.",
+  "applyADiscount": "Apply a Discount",
+  "openTheCartScreenAndTapAdd": "Open the Cart screen and tap \"+ Add Discount\" (turn on Discounts in Features).",
+  "chooseFlatAmountOrPercentageEnterThe": "Choose \"Flat amount\" or \"Percentage (%)\", enter the value, and tap \"Apply\".",
+  "theDiscountAppliesToTheWholeOrder": "The discount applies to the whole order.",
+  "checkoutPayment": "Checkout & Payment",
+  "tapTheCartButtonCartIconAnd": "Tap the cart button (cart icon and item count) in the bottom bar to open the Cart screen.",
+  "reviewTheOrderSummaryItemsSubtotalDiscount": "Review the order summary: items, subtotal, discount, tax, and total.",
+  "tapCheckoutTotalAtTheBottom": "Tap \"Checkout • <total>\" at the bottom.",
+  "selectAPaymentMethodCashOrCard": "Select a payment method: Cash or Card.",
+  "forCashPaymentsEnterTheAmountReceived": "For cash payments, enter the amount received — the change is calculated automatically.",
+  "toAddATipPickAPercentage": "To add a tip, pick a percentage or enter an amount; it is kept apart from the sale in reports (turn on Tips in Features, then set the percentages in Tips in the sidebar).",
+  "tapConfirmChargeTotalToCompleteThe": "Tap \"Confirm & Charge <total>\" to complete the sale.",
+  "afterTheSale": "After the Sale",
+  "aDigitalReceiptIsShownOnScreen": "A digital receipt is shown on screen after each sale.",
+  "ifAPrinterIsSavedInSettings": "If a printer is saved in Settings → Hardware, the receipt prints automatically (turn on Auto-print receipts in Features).",
+  "theSaleIsRecordedInYourOrder": "The sale is recorded in your order history and reflected in reports immediately.",
+  "allSalesAreStoredLocallyOnYour": "All sales are stored locally on your device. No internet connection is needed at any point.",
+  "parkASaleAndComeBackTo": "Park a sale and come back to it later without losing items.",
+  "saveATicket": "Save a Ticket",
+  "heldTicketsMustBeOnTurnOn": "Held tickets must be on (turn on Held tickets in Features).",
+  "addItemsToTheCartAsUsual": "Add items to the cart as usual.",
+  "tapSavePauseIconInTheBottom": "Tap \"Save\" (pause icon) in the bottom bar.",
+  "theCartIsSavedAsATicket": "The cart is saved as a ticket, named after the customer or \"Ticket N\", and a fresh, empty cart is ready for the next customer.",
+  "youCanHoldMultipleTicketsAtThe": "You can hold multiple tickets at the same time — useful for restaurants or busy counters.",
+  "resumeATicket": "Resume a Ticket",
+  "tapTheBannerAboveTheBottomBar": "Tap the banner above the bottom bar (\"N held tickets\", \"Tap to resume →\").",
+  "aListOfActiveTicketsAppearsWith": "A list of active tickets appears with their names, item counts and totals.",
+  "toGiveATicketYourOwnName": "To give a ticket your own name, tap the pencil icon on it (\"Rename ticket\").",
+  "tapATicketToLoadItBack": "Tap a ticket to load it back into the cart. If the cart already has items, you can save them as a ticket first or discard them.",
+  "archiveDeleteTickets": "Archive & Delete Tickets",
+  "tapTheArchiveIconOnAnActive": "Tap the archive icon on an active ticket, or \"Archive all tickets\", to move tickets to the Archived tab.",
+  "inTheArchivedTabRestoreATicket": "In the Archived tab, restore a ticket, or delete it (or \"Delete all archived\") after confirming.",
+  "heldTicketsStayEvenIfYouClose": "Held tickets stay even if you close and reopen the app. They are stored safely on your device.",
+  "closingTheDay": "Closing the day",
+  "countTheCashDrawerAndSaveA": "Count the cash drawer and save a summary of the day.",
+  "openTheTill": "Open the Till",
+  "endOfDayCloseMustBeOn": "End-of-day close must be on (turn on End-of-day close in Features).",
+  "openCloseDayFromTheSidebar": "Open \"Close day\" from the sidebar.",
+  "enterTheOpeningCashAndTapOpen": "Enter the opening cash and tap \"Open\". It is filled in from the last close: the cash counted then, or, if that day was not counted, the cash expected then.",
+  "sellingNeverWaitsForThisOnceA": "Selling never waits for this. Once a day has been closed, sales made while no day is open are counted in the next day you open. On your first day, sales made before you open it are not included.",
+  "closeTheDay684": "Close the Day",
+  "theScreenShowsNetSalesOrdersAnd": "The screen shows net sales, orders and the cash drawer: opening cash, cash sales, cash tips, cash refunds, cash voids, cash tips returned and paid out, giving the expected cash. Tips handed back with a refund or void are listed on their own line, so the drawer adds up. Pull down to refresh the figures.",
+  "enterAnyCashPaidOutOfThe": "Enter any cash paid out of the drawer, then the cash you counted. The screen shows whether the drawer is over, short or balanced.",
+  "addANoteIfYouLikeTap": "Add a note if you like, tap \"Close day\" and confirm. A closed day cannot be reopened.",
+  "theSummaryIsSavedAsItWas": "The summary is saved as it was at the close. Print it, share it, email it or copy it.",
+  "importedOrdersAreHistoryNotTillActivity": "Imported orders are history, not till activity, and are never in the drawer.",
+  "pastCloses": "Past Closes",
+  "tapHistoryOnTheCloseDayScreen": "Tap \"History\" on the Close day screen to see past days, newest first, with net sales and over or short.",
+  "ifTheTillWasClosedForA": "If the till was closed for a long time and sales were made, you can save them as their own day with \"Keep them separate\". That day is marked \"Not counted\".",
+  "closesAreStoredOnYourDeviceLike": "Closes are stored on your device, like your sales.",
+  "compositeBundleProducts": "Composite / bundle products",
+  "buildProductBundlesThatDeductStockFrom": "Build product bundles that deduct stock from multiple components.",
+  "whatAreBundles": "What Are Bundles?",
+  "aBundleIsASingleProductMade": "A bundle is a single product made up of multiple component items (turn on Bundles in Features; it needs Stock tracking).",
+  "exampleABreakfastComboMightIncludeCoffee": "Example: A \"Breakfast Combo\" might include 1× Coffee, 1× Sandwich, and 1× Juice.",
+  "whenTheBundleIsSoldStockIs": "When the bundle is sold, stock is deducted from each component automatically.",
+  "createABundleProduct": "Create a Bundle Product",
+  "goToProductsTapAddProduct": "Go to Products → tap \"Add product\".",
+  "switchOnCompositeBundle": "Switch on \"Composite / Bundle\".",
+  "tapAddComponentPickAProductAnd": "Tap \"Add component\", pick a product, and enter its quantity per bundle.",
+  "setTheBundleSellingPriceThisCan": "Set the bundle selling price — this can be different from the sum of component prices.",
+  "saveTheProductItNowAppearsIn": "Save the product. It now appears in your catalog like any regular item.",
+  "bundlePricingLetsYouOfferDiscountsOn": "Bundle pricing lets you offer discounts on combos while still tracking each component's stock accurately.",
+  "reports": "Reports",
+  "understandingYourReports": "Understanding your reports",
+  "revenueTaxProfitAndTopSellingProducts": "Revenue, tax, profit, and top-selling products at a glance.",
+  "chooseAPeriod": "Choose a Period",
+  "openReportsFromTheSidebarMenu": "Open Reports from the sidebar menu.",
+  "chooseTodayWeekMonthOrYearOr": "Choose Today, Week, Month or Year, or tap the calendar icon for a custom date range.",
+  "summaryCards": "Summary Cards",
+  "revenueTaxCollectedShownWithYourShop": "Revenue, Tax Collected (shown with your shop's tax name) and the number of Orders.",
+  "costOfGoodsAndNetProfitTurn": "Cost of Goods and Net Profit (turn on Cost and profit in Features). Net profit is sales without tax, minus cost of goods and expenses.",
+  "expensesTurnOnExpensesInFeaturesRecord": "Expenses (turn on Expenses in Features). Record expenses on the Expenses screen.",
+  "theSummaryAlsoShowsTheAverageOrder": "The Summary also shows the average order value.",
+  "setAPurchasePriceOnYourProducts": "Set a purchase price on your products so cost of goods and profit stay accurate.",
+  "chartPaymentMixTopProducts": "Chart, Payment Mix & Top Products",
+  "turnOnDashboardExtrasInFeaturesTo": "Turn on Dashboard extras in Features to see these.",
+  "theSalesChartShowsSalesOverThe": "The sales chart shows sales over the selected period.",
+  "thePaymentMixShowsTheOrdersAnd": "The payment mix shows the orders and amount paid by cash and by card.",
+  "topProductsAreRankedByUnitsSold": "Top products are ranked by units sold.",
+  "exportYourData": "Export Your Data",
+  "goToSettingsBackupRestore": "Go to Settings → Backup & Restore.",
+  "exportProductsCustomersExpensesOrOrderHistory": "Export products, customers, expenses or order history as CSV files (turn on CSV import and export in Features).",
+  "orBackUpEverythingIntoOneZip": "Or back up everything into one .zip file.",
+  "allReportsAreWorkedOutOnYour": "All reports are worked out on your device from your own data — no internet required.",
+  "shortcuts": "Shortcuts",
+  "navigation": "Navigation",
+  "posHome": "POS (home)",
+  "posScreen": "POS screen",
+  "focusSearch": "Focus search",
+  "clearSearch": "Clear search",
+  "openCart": "Open cart",
+  "toggleGridList": "Toggle grid / list",
+  "newProduct": "New product",
+  "general": "General",
+  "closeBack": "Close / Back",
+  "keyboardShortcuts": "Keyboard Shortcuts",
+  "keyboardShortcutsWorkOnMacAndOn": "Keyboard shortcuts work on Mac, and on iPad with a keyboard. A shortcut to a feature that is switched off in Features opens POS instead.",
+  "support": "Support",
+  "contact": "Contact",
+  "chatOnWhatsapp": "Chat on WhatsApp",
+  "orEmail": "Or email {v0}",
+  "@orEmail": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "resources": "Resources",
+  "rateOpenPos": "Rate Open POS",
+  "leaveAReviewOnTheStore": "Leave a review on the store",
+  "moreFromTheTeam": "More from the team",
+  "onlinePosWithAdditionalFeatures": "Online POS with 40+ additional features",
+  "appInfo": "App Info",
+  "version": "Version",
+  "whatSNew791": "What's new",
+  "changesInVersion": "Changes in version {v0}",
+  "@changesInVersion": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "whatSNewIn": "What's new in {v0}",
+  "@whatSNewIn": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "openSourceLicences": "Open-source licences",
+  "fontsAndLibrariesOpenPosIsBuilt": "Fonts and libraries Open POS is built with",
+  "whatsappDidnTOpenMessageUsOn": "WhatsApp didn't open. Message us on WhatsApp at {v0}.",
+  "@whatsappDidnTOpenMessageUsOn": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "noMailAppOpenedEmailUsAt": "No mail app opened. Email us at {v0}.",
+  "@noMailAppOpenedEmailUsAt": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "couldnTOpenTheBrowserVisitRebuzzpos": "Couldn't open the browser. Visit rebuzzpos.com.",
+  "foodTruckOrStand": "Food truck or stand",
+  "cafOrCounterService": "Café or counter service",
+  "restaurantWithTables": "Restaurant with tables",
+  "retailShop": "Retail shop",
+  "marketStallOrCraftSeller": "Market stall or craft seller",
+  "servicesSalonRepair": "Services (salon, repair)",
+  "somethingElse": "Something else",
+  "setupFailed": "Setup failed: {v0}",
+  "@setupFailed": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "whatSYourBusinessCalled": "What's your business called?",
+  "thisWillAppearOnReceiptsAndReports": "This will appear on receipts and reports.",
+  "businessName": "Business name",
+  "eGCornerShop": "e.g. Corner Shop",
+  "whatKindOfBusiness": "What kind of business?",
+  "pickTheClosestOneWeLlSuggest": "Pick the closest one. We'll suggest which features to turn on.",
+  "offTurnOnInFeatures": "off — turn on in Features",
+  "youReAllSet": "You're all set!",
+  "hereSASummaryOfYourStore": "Here's a summary of your store setup.",
+  "business": "Business",
+  "myStore": "My Store",
+  "country": "Country",
+  "currency": "Currency",
+  "timezone": "Timezone",
+  "tax": "Tax",
+  "noRateYet": "no rate yet",
+  "youCanChangeTheseLaterInSettings": "You can change these later in Settings.",
+  "weCouldnTMatchYourRegionPick": "We couldn't match your region — pick your country",
+  "whereAreYouLocated": "Where are you located?",
+  "setsYourCurrencyTimezoneAndDefaultTax": "Sets your currency, timezone, and default tax.",
+  "searchCountry": "Search country...",
+  "hereSWhatWeSuggest": "Here's what we suggest",
+  "turnOnWhatYouNeedSwitchingA": "Turn on what you need. Switching a feature off never deletes data.",
+  "startMinimal": "Start minimal",
+  "youCanChangeTheseAnyTimeIn": "You can change these any time in Features.",
+  "whyHelpsOtherShopkeepersFindOpenPos": "Why: helps other shopkeepers find Open POS.",
+  "whyLetsYouSendUsUsageDetails": "Why: lets you send us usage details, if you choose.",
+  "setUpYourTaxRate": "Set up your tax rate",
+  "weVePreFilledValuesFromYour": "We've pre-filled values from your selected country. You can customise them here.",
+  "taxName": "Tax name",
+  "taxRate844": "Tax rate (%)",
+  "taxIsCalculatedAsExclusiveAddedOn": "Tax is calculated as exclusive — added on top of the item price.",
+  "setUpYourStore": "Set up your store",
+  "posOf": "{v0} of {v1}",
+  "@posOf": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      }
+    }
+  },
+  "back": "Back",
+  "finishSetup": "Finish Setup",
+  "posContinue": "Continue",
+  "orderNotFound": "Order #{v0} not found",
+  "@orderNotFound": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "order861": "Order {v0}",
+  "@order861": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "noPrinterSetUpYet": "No printer set up yet",
+  "setUp": "Set up",
+  "downloadPdf": "Download PDF",
+  "print": "Print",
+  "posVoid": "Void",
+  "voidTransaction": "Void transaction?",
+  "reasonOptional": "Reason (optional)",
+  "voidFailed": "Void failed",
+  "orderVoided": "Order voided. {v0}{v1}",
+  "@orderVoided": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      }
+    }
+  },
+  "searchByBillNoCustomerOrAmount": "Search by bill no., customer or amount…",
+  "today": "Today",
+  "yesterday": "Yesterday",
+  "showOlderOrders": "Show older orders",
+  "todaySSales": "Today's sales",
+  "todaySRevenue": "Today's revenue",
+  "off905": "−{v0} off",
+  "@off905": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "split": "Split",
+  "voided": "Voided",
+  "held896": "Held",
+  "orderNotFoundForPrinting": "Order not found for printing",
+  "printer": "Printer: {v0}",
+  "@printer": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "pairThisPrinterAgainOnThisDevice": "Pair this printer again on this device.",
+  "bluetoothIsSwitchedOff": "Bluetooth is switched off",
+  "bluetoothPermissionIsNotGranted": "Bluetooth permission is not granted",
+  "thisDeviceHasNoBluetooth": "This device has no Bluetooth",
+  "printerNotFoundCheckItIsSwitched": "Printer not found — check it is switched on, paired and in range",
+  "printerIsBusyAnotherDeviceOrApp": "Printer is busy — another device or app is connected to it",
+  "lostConnectionToThePrinterMoveCloser": "Lost connection to the printer — move closer and try again",
+  "printerCannotPrintCheckThePaperRoll": "Printer cannot print — check the paper roll and that the cover is shut",
+  "printerReportsAnErrorCheckPaperCover": "Printer reports an error — check paper, cover and any jam",
+  "thisPrinterModelIsNotSupportedBy": "This printer model is not supported by the Star driver",
+  "couldNotOpenThePrinterConnectionSwitch": "Could not open the printer connection — switch the printer off and on, then retry",
+  "copyOfOriginal": "*** COPY OF ORIGINAL ***",
+  "bill": "Bill {v0}",
+  "@bill": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "item": "Item",
+  "qty": "Qty",
+  "discount161": "Discount",
+  "tendered": "Tendered",
+  "thankYou": "Thank you!",
+  "printerTest": "Printer Test",
+  "paperMm": "Paper: {v0}mm",
+  "@paperMm": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "ifYouCanReadThisClearlyYour": "If you can read this clearly, your printer is ready.",
+  "items943": "ITEMS",
+  "bluetoothPermissionIsRequired": "Bluetooth permission is required",
+  "locationAccess": "Location access",
+  "androidAndOlderRequireLocationAccessTo": "Android 11 and older require location access to find Bluetooth printers. Open POS uses it only to find printers. It does not read or store your location.",
+  "bluetoothPrintersCanTBeFoundWithout": "Bluetooth printers can't be found without location access. Paired printers still work.",
+  "openSettings": "Open settings",
+  "failedToStartBluetoothScan": "Failed to start Bluetooth scan: {v0}",
+  "@failedToStartBluetoothScan": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "savedAsTheActivePrinter": "Saved \"{v0}\" as the active printer",
+  "@savedAsTheActivePrinter": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "testPrintFailed": "Test print failed",
+  "printer952": "Printer",
+  "activePrinter": "Active Printer",
+  "nonePairedYet": "None paired yet",
+  "unknown": "Unknown",
+  "printTestPage": "Print Test Page",
+  "forget": "Forget",
+  "printerType": "Printer Type",
+  "classic": "Classic",
+  "paperWidth": "Paper Width",
+  "matchYourPrinterRollReceiptsAreReformatted": "Match your printer roll. Receipts are reformatted automatically.",
+  "nearbyBluetoothPrinters": "Nearby Bluetooth Printers",
+  "pairedPrinters": "Paired Printers",
+  "pairedStarPrinters": "Paired Star Printers",
+  "stop": "Stop",
+  "list": "List",
+  "scan": "Scan",
+  "scanningForPrinters": "Scanning for printers…",
+  "tapListToShowPrintersPairedIn": "Tap List to show printers paired in your device Bluetooth settings.",
+  "tapScanToFindAPrinter": "Tap Scan to find a printer.",
+  "bluetoothClassic": "Bluetooth Classic",
+  "mostNewerEscPosPrintersSwitchThe": "Most newer ESC/POS printers. Switch the printer on and scan — no pairing needed.",
+  "olderAndCheaperEscPosPrintersPair": "Older and cheaper ESC/POS printers. Pair the printer in your device Bluetooth settings first, then list it here. Not available on every device.",
+  "starTspIiiAndFriendsPairIn": "Star TSP100III and friends. Pair in Bluetooth settings first. These print receipts as images — they cannot be sent text.",
+  "categories": "Categories",
+  "editCategory": "Edit Category",
+  "deleteCategory": "Delete category?",
+  "willBeRemovedProductsInThisCategory": "\"{v0}\" will be removed. Products in this category will become uncategorised.",
+  "@willBeRemovedProductsInThisCategory": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "product982": "1 product",
+  "products983": "{v0} products",
+  "@products983": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "addAtLeastOneComponent": "Add at least one component",
+  "saveFailed987": "Save failed: {v0}",
+  "@saveFailed987": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "taxRatesForThisProduct": "Tax rates for this product",
+  "nonePickedTheDefaultTaxesOfEach": "None picked: the default taxes of each sale apply.",
+  "thisProductUsesOnlyTheseRatesWhatever": "This product uses only these rates, whatever the sale has on.",
+  "switchedOffAndNoLongerChargedOn": "{v0} {v1} switched off and no longer charged on this product{v2}.",
+  "@switchedOffAndNoLongerChargedOn": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      },
+      "v2": {
+        "type": "String"
+      }
+    }
+  },
+  "itUsesTheDefaultTaxes": "; it uses the default taxes",
+  "deleteProduct": "Delete product?",
+  "thisProductWillBeHiddenFromThe": "This product will be hidden from the catalog. Past order history is preserved.{v0}",
+  "@thisProductWillBeHiddenFromThe": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "qtyOf": "Qty of \"{v0}\"",
+  "@qtyOf": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "quantityPerBundle": "Quantity per bundle",
+  "editProduct": "Edit Product",
+  "newProduct998": "New Product",
+  "basicInfo": "Basic Info",
+  "productName": "Product name *",
+  "skuBarcode": "SKU / Barcode",
+  "autoGeneratedIfBlank": "Auto-generated if blank",
+  "category128": "Category",
+  "noCategory": "No category",
+  "pricing": "Pricing",
+  "sellingPrice": "Selling price *",
+  "price": "Price",
+  "purchasePrice": "Purchase price",
+  "costPerUnitOptional": "Cost per unit (optional)",
+  "applyTax": "Apply tax",
+  "includeThisProductInTaxCalculations": "Include this product in tax calculations",
+  "visibility": "Visibility",
+  "hideInPos": "Hide in POS",
+  "productWonTAppearOnThePos": "Product won't appear on the POS screen (still usable as a bundle component)",
+  "bundle": "Bundle",
+  "compositeBundle": "Composite / Bundle",
+  "madeUpOfOtherProductsStockTracked": "Made up of other products — stock tracked via components",
+  "addComponent": "Add component",
+  "deleteProduct1027": "Delete Product",
+  "addProduct": "Add product",
+  "searchProducts1029": "Search products…",
+  "manageCategories": "Manage Categories",
+  "manageTaxRates": "Manage Tax Rates",
+  "sortAZ": "Sort: A → Z",
+  "sortZA": "Sort: Z → A",
+  "showAllProducts": "Show All Products",
+  "totalPaid": "Total paid",
+  "bill1043": "Bill {v0} · {v1}",
+  "@bill1043": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      }
+    }
+  },
+  "discount1046": "Discount: -{v0}",
+  "@discount1046": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "tax1047": "Tax: {v0}",
+  "@tax1047": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "paid": "Paid: {v0}",
+  "@paid": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "businessName1052": "Business Name: {v0}",
+  "@businessName1052": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "paidBillNo": "Paid Bill No.: {v0}",
+  "@paidBillNo": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "itemsOrdered": "Items Ordered",
+  "rate": "Rate ({v0})",
+  "@rate": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "amt": "Amt ({v0})",
+  "@amt": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "grandTotal": "Grand Total",
+  "paymentMode": "Payment Mode: {v0}",
+  "@paymentMode": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "cashTendered1061": "Cash Tendered",
+  "thankYouForYourPurchase": "Thank you for your purchase!",
+  "receipt": "Receipt",
+  "receiptCopied": "Receipt copied",
+  "phoneNumber": "Phone number",
+  "phoneNumberWithCountryCode": "Phone number, with country code",
+  "emailAddress": "Email address",
+  "receipt1072": "{v0} — Receipt {v1}",
+  "@receipt1072": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      }
+    }
+  },
+  "noAppFoundReceiptCopiedToClipboard": "No app found — receipt copied to clipboard",
+  "sendTo": "Send to",
+  "send": "Send",
+  "sendReceipt": "Send receipt",
+  "sendBySms": "Send by SMS",
+  "sendByEmail": "Send by Email",
+  "copyText": "Copy text",
+  "newSale": "New Sale",
+  "week": "Week",
+  "month": "Month",
+  "year": "Year",
+  "hourlySales": "Hourly Sales",
+  "dailySales": "Daily Sales",
+  "weeklySales": "Weekly Sales",
+  "monthlySales": "Monthly Sales",
+  "customRange": "Custom Range",
+  "customDateRange": "Custom date range",
+  "summary": "Summary",
+  "avgOrderValue": "Avg. Order Value",
+  "order1103": "{v0} order{v1}",
+  "@order1103": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentTotalsDonTIncludeTips": "Payment totals don't include tips.",
+  "topProducts": "Top Products",
+  "unitsSoldAndSalesExclAfterDiscounts": "Units sold and sales excl. {v0}, after discounts and refunds",
+  "@unitsSoldAndSalesExclAfterDiscounts": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "sold": "{v0} sold",
+  "@sold": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "revenueIncl": "Revenue (incl. {v0})",
+  "@revenueIncl": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "collected": "{v0} Collected",
+  "@collected": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "costOfGoods": "Cost of Goods",
+  "netProfit": "Net Profit",
+  "collectedByRate": "{v0} Collected by rate",
+  "@collectedByRate": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "taxUnnamed": "Tax (unnamed)",
+  "incl1114": " incl.",
+  "netProfitSalesExclCostOfGoods": "Net profit = sales excl. {v0} ({v1} {v2}) − cost of goods{v3}.",
+  "@netProfitSalesExclCostOfGoods": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      },
+      "v2": {
+        "type": "String"
+      },
+      "v3": {
+        "type": "String"
+      }
+    }
+  },
+  "expenses1116": " − expenses",
+  "ofSoldItemHaNoPurchasePrice": "{v0} of {v1} sold item{v2} ha{v3} no purchase price recorded and count as zero cost, so profit is overstated. Set purchase prices on your products.",
+  "@ofSoldItemHaNoPurchasePrice": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      },
+      "v2": {
+        "type": "String"
+      },
+      "v3": {
+        "type": "String"
+      }
+    }
+  },
+  "sampleShopPracticeFreely": "Sample shop: practice freely.",
+  "startMyRealShop": "Start my real shop",
+  "startYourRealShop": "Start your real shop?",
+  "thisErasesTheSampleProductsCustomersAnd": "This erases the sample products, customers and practice sales, anything you added while trying it, and its settings. No backup is made. Your real shop starts empty.",
+  "welcomeToOpenPos": "Welcome to Open POS",
+  "howDoYouWantToStart": "How do you want to start?",
+  "setUpMyShop": "Set up my shop",
+  "enterYourShopSNameCountryAnd": "Enter your shop's name, country and tax.",
+  "tryASampleShop": "Try a sample shop",
+  "practiceWithSampleProductsCustomersAndSales": "Practice with sample products, customers and sales. Start your real shop any time.",
+  "pickACountryForTheSampleShop": "Pick a country for the sample shop",
+  "itSetsTheCurrencyTheTaxAnd": "It sets the currency, the tax and the sample products.",
+  "openSampleShop": "Open sample shop",
+  "loadingTheSampleShop": "Loading the sample shop…",
+  "couldnTLoadTheSampleShopNothing": "Couldn't load the sample shop. Nothing was changed.",
+  "thisShopAlreadyHasDataSoThe": "This shop already has data, so the sample shop is not offered.",
+  "noTax": "No tax",
+  "practiceWithSampleProductsCustomersAndSales1136": "Practice with sample products, customers and sales.",
+  "yourShopHasData": "Your shop has data",
+  "theSampleShopOnlyOpensOnAn": "The sample shop only opens on an empty shop, so it never mixes with or replaces your data. To try it, erase this shop with Factory Reset (a backup is saved first), then choose \"{v0}\" in setup.",
+  "@theSampleShopOnlyOpensOnAn": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "factoryReset": "Factory Reset…",
+  "openTheSampleShop": "Open the sample shop?",
+  "yourShopNameCurrencyAndTaxSettings": "Your shop name, currency and tax settings are replaced by the sample's. Later, \"Start my real shop\" erases the sample and all settings on this device, then opens setup.",
+  "eraseEverything": "Erase everything?",
+  "thisPermanentlyDeletesEverythingInOpenPos": "This permanently deletes everything in Open POS on this device: sales, refunds and day closes, products and categories, customers, expenses and expense categories, tax rates, stock history, held tickets, tables, receipt photos, usage counts, the activity log and your settings.",
+  "automaticBackupsAlreadySavedOnThisDevice": "Automatic backups already saved on this device are kept; they don't include receipt photos. You can restore one from Settings › Backup & Restore.",
+  "aBackupWillBeSavedFirstIt": "A backup will be saved first; it doesn't include receipt photos.",
+  "thereAreNoAutomaticBackupsOnThis1146": "There are no automatic backups on this device, so this cannot be undone.",
+  "eraseEverything1147": "Erase everything",
+  "latestAutomaticBackup": "Latest automatic backup: ",
+  "savingABackupFirst": "Saving a backup first…",
+  "couldnTSaveABackupFirstErase": "Couldn't save a backup first. Erase anyway?",
+  "resetting": "Resetting…",
+  "resetDidnTWorkYourDataWas": "Reset didn't work. Your data was not changed.",
+  "resetDidnTFinish": "Reset didn't finish",
+  "openPosCouldnTFinishErasingThis": "Open POS couldn't finish erasing this device. Try again to finish it.",
+  "theFactoryResetWasFinished": "The factory reset was finished.",
+  "whatAboutTheBackupsOnThisDevice": "What about the backups on this device?",
+  "keepMyBackupsOnThisDevice": "Keep my backups on this device",
+  "automaticBackupsStayOnThisDeviceSo": "Automatic backups stay on this device, so you can restore later.",
+  "deleteMyBackupsToo": "Delete my backups too",
+  "allBackupsOnThisDeviceAreDeleted": "All backups on this device are deleted too. This can't be undone. Copies you saved elsewhere are not affected.",
+  "deleteYourBackupsToo": "Delete your backups too?",
+  "deleteBackupsAndErase": "Delete backups and erase",
+  "finishTheFactoryReset": "Finish the factory reset?",
+  "aFactoryResetOnThisDeviceDidn": "A factory reset on this device didn't finish, and your data is still here. Erase everything now, or keep your data?",
+  "finishErasing": "Finish erasing",
+  "finishingItAlsoDeletesTheBackupsOn": "Finishing it also deletes the backups on this device.",
+  "someBackupsCouldnTBeDeleted": "Some backups couldn't be deleted.",
+  "keepMyData": "Keep my data",
+  "couldnTSaveYourChoiceFreeUp": "Couldn't save your choice. Free up some space on this device, then tap Keep my data again.",
+  "couldnTFinishErasingFreeUpSome": "Couldn't finish erasing. Free up some space on this device, then try again.",
+  "yourDataWasKeptNothingWasErased": "Your data was kept. Nothing was erased.",
+  "storeProfile": "Store Profile",
+  "invoices": "Invoices",
+  "appearance": "Appearance",
+  "hardware": "Hardware",
+  "dataManagement": "Data Management",
+  "dangerZone": "Danger Zone",
+  "businessName1183": "Business Name",
+  "tagline": "Tagline",
+  "eGFreshCoffeeAllDay": "e.g. Fresh coffee all day",
+  "panTaxRegistrationNo": "PAN / Tax Registration No.",
+  "posEG": "e.g. 123456789",
+  "shopPhoneNumberWithCountryCode": "Shop phone number, with country code",
+  "streetTownOrCity": "Street, town or city",
+  "saveProfile": "Save Profile",
+  "dark": "Dark",
+  "light": "Light",
+  "systemDefault": "System default",
+  "theme": "Theme",
+  "off1195": "Off",
+  "dailyNoBackupYet": "Daily · no backup yet",
+  "dailyLastBackupKeeps": "Daily · last backup {v0} · keeps {v1}",
+  "@dailyLastBackupKeeps": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      }
+    }
+  },
+  "backUpEverythingRestoreOrExportAnd": "Back up everything, restore, or export and import CSV files",
+  "automaticBackupsOpensTheListOfDevice": "Automatic backups. Opens the list of device backups",
+  "automaticBackups": "Automatic backups",
+  "automaticBackupsSwitch": "Automatic backups switch",
+  "selectCurrency": "Select Currency",
+  "factoryReset1203": "Factory Reset",
+  "eraseAllDataAndRestartOnboarding": "Erase all data and restart onboarding",
+  "invoicePrefix": "Invoice Prefix",
+  "noneBillsNumbered": "None — bills numbered #1, #2, …",
+  "billsNumbered": "{v0} — bills numbered {v1}-1, {v2}-2, …",
+  "@billsNumbered": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      },
+      "v2": {
+        "type": "String"
+      }
+    }
+  },
+  "invoicePrefix1209": "Invoice prefix",
+  "prefix": "Prefix",
+  "posEG1211": "e.g. 2082/83",
+  "billsAreNumberedWithoutGapsInsideA": "Bills are numbered without gaps inside a prefix. Setting a new prefix (e.g. at fiscal-year start) restarts numbering at 1; existing bills keep their numbers.",
+  "noPrinterPairedMm": "No printer paired · {v0}mm",
+  "@noPrinterPairedMm": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "thermalPrinter": "Thermal Printer",
+  "businessNameNotSet": "Business name not set",
+  "phoneAddressNotSet": "Phone & address not set",
+  "tillWasClosedRecordedAutomaticallyCashWas": "Till was closed. Recorded automatically; cash was not counted.",
+  "sale": "1 sale",
+  "sales1220": "{v0} sales",
+  "@sales1220": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "refundOrVoid": "1 refund or void",
+  "refundsOrVoids": "{v0} refunds or voids",
+  "@refundsOrVoids": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "itIs": "It is",
+  "theyAre": "They are",
+  "madeWhileTheTillWasClosedIncluded": "{v0} {v1} made while the till was closed. {v2} included in this day.",
+  "@madeWhileTheTillWasClosedIncluded": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      },
+      "v2": {
+        "type": "String"
+      }
+    }
+  },
+  "and": " and ",
+  "expectedCashFromTheLastDayNot": "Expected cash from the last day (not counted)",
+  "cashCountedAtTheLastClose": "Cash counted at the last close",
+  "thisDeviceSClockIsEarlierThan": "This device's clock is earlier than the last close. Sales recorded with the earlier time aren't in this day.",
+  "noDayIsOpenYouCanKeep": "No day is open. You can keep selling; sales made while the till is closed are counted in the next day you open.",
+  "thisIsYourFirstDaySalesMade": "This is your first day. Sales made before you open it aren't included.",
+  "hour": "1 hour",
+  "hours": "{v0} hours",
+  "@hours": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "day": "1 day",
+  "days": "{v0} days",
+  "@days": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "thisDayHasBeenOpenFor": "This day has been open for {v0}.",
+  "@thisDayHasBeenOpenFor": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "thereIsNoEarlierClose": "There is no earlier close",
+  "netIsBelowZeroBecauseASale": "Net is below zero because a sale from an earlier day was voided or refunded.",
+  "notCounted": "Not counted",
+  "over": "Over",
+  "short": "Short",
+  "balanced": "Balanced",
+  "posTo": "{v0} to {v1}",
+  "@posTo": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      }
+    }
+  },
+  "endOfDay": "END OF DAY",
+  "from": "From: {v0}",
+  "@from": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "posTo1248": "To:   {v0}",
+  "@posTo1248": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "refunds": "- Refunds",
+  "voids": "- Voids",
+  "netSales": "= Net sales",
+  "net": " (net)",
+  "net1253": "{v0} (net)",
+  "@net1253": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "tipsNet": "Tips (net)",
+  "byPaymentMethod": "BY PAYMENT METHOD",
+  "none": "None",
+  "cashDrawer": "CASH DRAWER",
+  "openingCash": "Opening cash",
+  "cashSales": "+ Cash sales",
+  "cashTips": "+ Cash tips",
+  "cashRefunds": "- Cash refunds",
+  "cashVoids": "- Cash voids",
+  "cashTipsReturned": "- Cash tips returned",
+  "paidOut": "- Paid out",
+  "expectedCash": "= Expected cash",
+  "countedCash": "Counted cash",
+  "notes": "NOTES",
+  "theTillChangedPullDownToRefresh": "The till changed. Pull down to refresh and try again.",
+  "somethingWentWrongPleaseTryAgain": "Something went wrong. Please try again.",
+  "couldNotLoadTheTill": "Could not load the till. {v0}",
+  "@couldNotLoadTheTill": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "couldNotOpenTheTill": "Could not open the till. {v0}",
+  "@couldNotOpenTheTill": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "savedAsItsOwnDaySeeHistory": "Saved as its own day. See History.",
+  "couldNotSaveIt": "Could not save it. {v0}",
+  "@couldNotSaveIt": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "closeDay": "Close day?",
+  "expectedCashCountedCashTheDayWill": "Expected cash {v0}\nCounted cash {v1}\n{v2}\n\nThe day will be closed and cannot be reopened.",
+  "@expectedCashCountedCashTheDayWill": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      },
+      "v2": {
+        "type": "String"
+      }
+    }
+  },
+  "closeDay1276": "Close day",
+  "couldNotCloseTheDay": "Could not close the day. {v0}",
+  "@couldNotCloseTheDay": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "history": "History",
+  "openTheTill1279": "Open the till",
+  "itHasBeenALongTimeYou": "It has been a long time. You can save them as their own closed day instead.",
+  "keepThemSeparate": "Keep them separate",
+  "open": "Open",
+  "openSince": "Open since {v0}",
+  "@openSince": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "pullDownToRefreshTheFigures": "Pull down to refresh the figures.",
+  "netSales1285": "Net sales",
+  "cashDrawer1286": "Cash drawer",
+  "cashSales1287": "Cash sales",
+  "cashTips1288": "Cash tips",
+  "cashRefunds1289": "Cash refunds",
+  "cashVoids1290": "Cash voids",
+  "cashTipsReturned1291": "Cash tips returned",
+  "paidOut1292": "Paid out",
+  "expectedCash1293": "Expected cash",
+  "enterTheCountedCashToSeeOver": "Enter the counted cash to see over or short.",
+  "dayClosed": "Day closed",
+  "endOfDay1296": "End of day, {v0}",
+  "@endOfDay1296": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "pastCloses1297": "Past closes",
+  "couldNotLoad": "Could not load: {v0}",
+  "@couldNotLoad": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "showOlder": "Show older",
+  "netSales1300": "Net sales {v0}  ·  {v1}",
+  "@netSales1300": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      }
+    }
+  },
+  "daySummary": "Day summary",
+  "thisCloseWasNotFound": "This close was not found.",
+  "noSummaryWasSaved": "No summary was saved.",
+  "noPrinterIsSetUpGoTo": "No printer is set up. Go to Settings, then Thermal Printer under Hardware, to add one.",
+  "sentTo": "Sent to {v0}",
+  "@sentTo": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "printFailed": "Print failed",
+  "shareFailed": "Share failed",
+  "noEmailAppFoundTheSummaryWas": "No email app found. The summary was copied.",
+  "summaryCopied": "Summary copied",
+  "share": "Share",
+  "copy": "Copy",
+  "newTurnFeaturesOnOrOffIn": "New: turn features on or off in Features",
+  "turnFeaturesOnOrOffAnyTime": "Turn features on or off any time in Features",
+  "pointOfSale": "Point of Sale",
+  "currentSection": "{v0}, current section",
+  "@currentSection": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "collapse": "Collapse",
+  "expand": "Expand",
+  "catalogue": "Catalogue",
+  "money": "Money",
+  "shop": "Shop",
+  "help": "Help",
+  "isAlreadyOnThisTicket": "{v0} is already on this ticket",
+  "@isAlreadyOnThisTicket": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "assigned": "{v0} assigned",
+  "@assigned": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "reassignedWasOnTicketFor": "{v0} reassigned (was on ticket for {v1})",
+  "@reassignedWasOnTicketFor": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      }
+    }
+  },
+  "delete1328": "Delete {v0}?",
+  "@delete1328": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "thisRemovesTheTableFromTheFloor": "This removes the table from the floor list. Past orders that referenced it keep their record.",
+  "deleteFailed": "Delete failed",
+  "occupied": "Occupied",
+  "free": "Free",
+  "tableActions": "Table actions",
+  "editTable": "Edit Table",
+  "addTable": "Add Table",
+  "nameNumber": "Name / number",
+  "tWindowPatio": "T1, Window 4, Patio 2…",
+  "seats1338": "Seats",
+  "saveChanges1339": "Save changes",
+  "addTable1340": "Add table",
+  "isInThePriceAndOnTop": "{v0} is in the price and on top of other taxes, so it can't go with {v1}, which is added to the price.",
+  "@isInThePriceAndOnTop": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      }
+    }
+  },
+  "inclusive": "Inclusive",
+  "exclusive": "Exclusive",
+  "onTop1344": " · on top",
+  "taxRates": "Tax Rates",
+  "ratesSwitchedOnAreAddedToEvery": "Rates switched on are added to every new sale. You can change them on a sale, and give a product its own rates on its page.",
+  "deactivate": "Deactivate",
+  "onAProductSOwnRates": "{v0} (on a product's own rates)",
+  "@onAProductSOwnRates": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "willStopUsingIt": "{v0} will stop using it.",
+  "@willStopUsingIt": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "itWillNoLongerBeAddedTo": "It will no longer be added to new sales.",
+  "deactivated": "{v0} deactivated",
+  "@deactivated": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "deactivatedAndRemovedFromAProductWith": "{v0} deactivated and removed from {v1}. A product with no rates of its own left uses the default taxes.",
+  "@deactivatedAndRemovedFromAProductWith": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      }
+    }
+  },
+  "newTaxRate": "New Tax Rate",
+  "editTaxRate": "Edit Tax Rate",
+  "taxNameEGVatGst": "Tax name (e.g. VAT, GST)",
+  "posRequired": "Required",
+  "rate1356": "Rate (%)",
+  "invalidNumber": "Invalid number",
+  "inclusionType": "Inclusion type",
+  "exclusiveAddedOnTop": "Exclusive (added on top)",
+  "inclusiveEmbeddedInPrice": "Inclusive (embedded in price)",
+  "roundingMode": "Rounding mode",
+  "halfUp": "Half up",
+  "halfEvenBankerS": "Half even (banker's)",
+  "truncate": "Truncate",
+  "chargeOnTopOfOtherTaxes": "Charge on top of other taxes",
+  "taxOnThePricePlusTheOther": "Tax on the price plus the other taxes, like VAT on a service charge",
+  "addRate": "Add Rate",
+  "tipOnTotalAfterTax": "Tip on total after tax",
+  "percentagesApplyToTheTotalWithTax": "Percentages apply to the total with tax",
+  "percentagesApplyToThePriceBeforeTax": "Percentages apply to the price before tax",
+  "tipPercentages": "Tip percentages",
+  "upToFromAboveTo": "Up to {v0}, from above 0 to 100",
+  "@upToFromAboveTo": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "mostAddedRemoveOneToAddAnother": "Most added ({v0}). Remove one to add another",
+  "@mostAddedRemoveOneToAddAnother": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "addPercentage": "Add percentage",
+  "editPercentage": "Edit percentage",
+  "percentage1376": "Percentage",
+  "previewAtPayment": "Preview at payment",
+  "enterAtLeastOnePercentage": "Enter at least one percentage",
+  "isNotANumber": "\"{v0}\" is not a number",
+  "@isNotANumber": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "eachPercentageMustBeAboveAndAt": "Each percentage must be above 0 and at most 100",
+  "atMostPercentages": "At most {v0} percentages",
+  "@atMostPercentages": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "enterANumber": "Enter a number",
+  "mustBeAboveAndAtMost": "Must be above 0 and at most 100",
+  "isAlreadyInTheList": "{v0} is already in the list",
+  "@isAlreadyInTheList": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "resetUsageCounts": "Reset usage counts?",
+  "thisDeletesEveryCountOnThisDevice": "This deletes every count on this device. It cannot be undone.",
+  "reset": "Reset",
+  "yourMessage": "Your message",
+  "whatSMissingOrWhatWouldYou": "What's missing, or what would you change?",
+  "usageDetailsToInclude": "Usage details to include",
+  "usageCounts": "{v0} usage counts",
+  "@usageCounts": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "appVersionPlatformOsLocaleCurrency": "App version, platform, OS, locale, currency",
+  "shopSizeRangesProductsOrdersInLast": "Shop size ranges (products, orders in last 7 days, customers)",
+  "businessType": "Business type",
+  "orSendByEmail": "Or send by email",
+  "usageSummary": "Usage summary",
+  "countsStayOnThisDeviceAndIn": "Counts stay on this device and in your backups unless you choose to send them.",
+  "stopCounting": "Stop counting",
+  "resetCounts": "Reset counts",
+  "openPosCountsWhichFeaturesYouUse": "Open POS counts which features you use. The counts stay on this device and in your backups unless you choose to send them. See them or turn counting off in Usage summary.",
+  "feedbackUsageSummary": "Feedback & usage summary",
+  "chooseTheFeatureYouDLikeUs": "Choose the feature you'd like us to improve and tell us what's missing. Send only the usage details related to it.",
+  "openPosWorksOfflineFirstTextBased": "Open POS works offline first. Text-based design and features that work without the internet are always our top priority.",
+  "openPosWorksOfflineFirst": "Open POS works offline first.",
+  "screenCountsAreTimesTheScreenWas": "Screen counts are times the screen was shown.",
+  "countingIsOffYourEarlierCountsAre": "Counting is off. Your earlier counts are kept. The same switch is Usage counting in Features.",
+  "whichPartOfOpenPosShouldWe": "Which part of Open POS should we improve?",
+  "whatSTheOneThingYouD": "What's the one thing you'd change about Open POS?",
+  "tellUs": "Tell us",
+  "sendFeedbackUsage": "Send feedback & usage",
+  "tellUsWhatToImproveAndSee": "Tell us what to improve, and see what is counted",
+  "openPosUsageSummary": "Open POS usage summary",
+  "whatsappDidnTOpenTheSummaryWas": "WhatsApp didn't open. The summary was copied. Send it on WhatsApp to +977 9802850777.",
+  "noMailAppOpenedTheSummaryWas": "No mail app opened. The summary was copied. Email it to {v0}.",
+  "@noMailAppOpenedTheSummaryWas": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "theSummaryIsTooLongForA": "The summary is too long for a WhatsApp link, so it was shared as a file. Send it on WhatsApp to +977 9802850777 or email it to {v0}.",
+  "@theSummaryIsTooLongForA": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "previewTheTextThatWillBeSent": "Preview: the text that will be sent (email subject: \"{v0}\")",
+  "@previewTheTextThatWillBeSent": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "addCategory": "Add category",
+  "addCustomer1418": "Add customer",
+  "addExpense1419": "Add expense",
+  "addTaxRate": "Add tax rate",
+  "startASale": "Start a sale",
+  "browseProducts": "Browse products",
+  "turnOn": "Turn on",
+  "clearFilter": "Clear filter",
+  "clearFilters": "Clear filters",
+  "noProductsYet": "No products yet",
+  "addAProductToMakeYourFirst": "Add a product to make your first sale.",
+  "everythingYouSellIsListedHere": "Everything you sell is listed here.",
+  "noCategoriesYet": "No categories yet",
+  "groupYourProductsSoTheyAreFaster": "Group your products so they are faster to find.",
+  "noCustomersYet": "No customers yet",
+  "keepYourRegularCustomersDetailsHere": "Keep your regular customers' details here.",
+  "noOrdersYet": "No orders yet",
+  "everySaleYouCompleteIsSavedHere": "Every sale you complete is saved here.",
+  "noExpensesYet": "No expenses yet",
+  "recordWhatYouSpendToRunYour": "Record what you spend to run your business.",
+  "noTaxRatesYet": "No tax rates yet",
+  "addTheTaxesYouChargeOnSales": "Add the taxes you charge on sales.",
+  "noTablesYet": "No tables yet",
+  "keepTrackOfWhichTableEachOrder": "Keep track of which table each order is for.",
+  "yourCartIsEmpty": "Your cart is empty",
+  "itemsYouAddToThisSaleAppear": "Items you add to this sale appear here.",
+  "noSalesFor": "No sales for {v0}",
+  "@noSalesFor": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "yourSalesTotalsForThisPeriodAppear": "Your sales totals for this period appear here.",
+  "noClosedDaysYet": "No closed days yet",
+  "eachDayYouCloseIsSavedHere": "Each day you close is saved here with its totals.",
+  "noHeldTickets": "No held tickets",
+  "saveASaleToFinishItLater": "Save a sale to finish it later.",
+  "noArchivedTickets": "No archived tickets",
+  "ticketsYouArchiveAreKeptHere": "Tickets you archive are kept here.",
+  "noActivityYet": "No activity yet",
+  "importantActionsInYourShopAreRecorded": "Important actions in your shop are recorded here.",
+  "noAutomaticBackupsYet": "No automatic backups yet",
+  "onceYourShopHasDataABackup": "Once your shop has data, a backup is made when you open the app, at most once a day.",
+  "automaticBackupsAreOff": "Automatic backups are off",
+  "turnThemOnToKeepACopy": "Turn them on to keep a copy of your shop on this device.",
+  "automaticBackupsArePaused": "Automatic backups are paused",
+  "theyResumeWhenYouLeaveTheSample": "They resume when you leave the sample shop.",
+  "noComponentsAddedYet": "No components added yet",
+  "addTheProductsThatMakeUpThis": "Add the products that make up this bundle.",
+  "noProductsMatchYourSearch": "No products match your search",
+  "noFavoritesYetTapTheStarOn": "No favorites yet — tap the star on any product",
+  "noResults": "No results",
+  "noProductsMatchThisFilter": "No products match this filter",
+  "noCustomersMatchYourSearch": "No customers match your search",
+  "noExpensesInThisCategory": "No expenses in this category",
+  "noOrdersMatch": "No orders match \"{v0}\"",
+  "@noOrdersMatch": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "noTablesDefined": "No tables defined",
+  "noTaxRatesConfigured": "No tax rates configured",
+  "paymentUnrecorded": "Not recorded",
+  "saleReferenceGone": "Some items or the customer on this sale no longer exist. Remove them and try again.",
+  "saleFailed": "The sale couldn't be saved. Please try again.",
+  "starUnsupported": "Star printers are not supported on this device.",
+  "maxTipExceeded": "That tip is too large for this sale. The most you can add is {maximum}.",
+  "@maxTipExceeded": {
+    "placeholders": {
+      "maximum": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyRequired": "{field} is required",
+  "@moneyRequired": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyInvalid": "Enter a valid {field}",
+  "@moneyInvalid": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyNegative": "{field} cannot be negative",
+  "@moneyNegative": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyPositive": "{field} must be greater than zero",
+  "@moneyPositive": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyLimit": "{field} cannot exceed {limit}",
+  "@moneyLimit": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyInputHint": "Enter the amount as a number, for example 1234.50",
+  "orderComplete": "Completed",
+  "setupType": "Type",
+  "setupConfirm": "Confirm",
+  "suggestedValue": "Suggested: {value}",
+  "@suggestedValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "useSuggestedValue": "Use suggested value {value}",
+  "@useSuggestedValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "useSuggestion": "Use",
+  "releaseBuild": "Build",
+  "importOnly": "{prefix} is reserved for imported orders.",
+  "@importOnly": {
+    "placeholders": {
+      "prefix": {
+        "type": "String"
+      }
+    }
+  },
+  "prefixHelp": "IMP is reserved for imported orders — choose another prefix for new sales",
+  "taxConflict": "Not charged: {first} can't go with {second}",
+  "@taxConflict": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "otherTaxes": "the other taxes",
+  "classicUnavailable": "Classic Bluetooth printers are not supported on this device.",
+  "connectionFailed": "{name}: could not connect — check it is switched on and in range",
+  "@connectionFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "printerDisconnected": "{name}: not connected — check it is switched on and in range",
+  "@printerDisconnected": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "printerNotEscPos": "{name}: does not accept print data over Bluetooth — is it an ESC/POS printer?",
+  "@printerNotEscPos": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "emptyPrint": "Receipt produced no printable page",
+  "imageUnreadable": "Receipt image could not be decoded",
+  "csvMissingOne": "Missing required column: {names}",
+  "@csvMissingOne": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "csvMissingMany": "Missing required columns: {names}",
+  "@csvMissingMany": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "csvNumber": "a number",
+  "csvWhole": "a whole number",
+  "csvDate": "a date such as 2026-03-01 or 2026-03-01T09:30:00",
+  "csvBelow": "{column} {value} is below 0",
+  "@csvBelow": {
+    "placeholders": {
+      "column": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "csvOver": "{column} {value} is over {limit}",
+  "@csvOver": {
+    "placeholders": {
+      "column": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "csvRow": "Row {row}: {message}",
+  "@csvRow": {
+    "placeholders": {
+      "row": {
+        "type": "String"
+      },
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "csvBad": "{column} \"{value}\" is not {expected}",
+  "@csvBad": {
+    "placeholders": {
+      "column": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      },
+      "expected": {
+        "type": "String"
+      }
+    }
+  },
+  "noBackupTime": "never",
+  "ticketTaxRemoved": "The tax on this ticket no longer exists and was removed.",
+  "ticketTaxOff": "A tax on this ticket is switched off and was removed.",
+  "ticketPaid": "This ticket was already paid, so it was removed.",
+  "ticketGone": "This ticket is no longer available.",
+  "ticketBusy": "This ticket is being paid. Try again in a moment.",
+  "ticketEmpty": "None of the items on this ticket exist any more.",
+  "ticketOneRemoved": "1 item no longer exists and was removed",
+  "ticketManyRemoved": "{count} items no longer exist and were removed",
+  "@ticketManyRemoved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "productOnOneTicket": "This product is on 1 held ticket. It will be removed from it when it is resumed.",
+  "productOnManyTickets": "This product is on {count} held tickets. It will be removed from them when they are resumed.",
+  "@productOnManyTickets": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ticketNumberLabel": "Ticket {number}",
+  "@ticketNumberLabel": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "localStock": "Stock",
+  "localLoyaltyPoints": "Loyalty Points",
+  "localHasPtsAvailable": "{v0} has {v1} pts available",
+  "@localHasPtsAvailable": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      }
+    }
+  },
+  "localWillEarnPtsFromThisSale": "Will earn +{v0} pts from this sale",
+  "@localWillEarnPtsFromThisSale": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "localPointsToRedeemMax": "Points to redeem (max {v0})",
+  "@localPointsToRedeemMax": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "localDiscount": "Discount: {v0}",
+  "@localDiscount": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "localIsOutOfStock": "{v0} is out of stock",
+  "@localIsOutOfStock": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "localOnlyInStockFor": "Only {v0} in stock for {v1}",
+  "@localOnlyInStockFor": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      }
+    }
+  },
+  "localNoMoreInStock": "No more {v0} in stock",
+  "@localNoMoreInStock": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "localOutOfStock": "Out of stock",
+  "localMostLoyaltyPoints": "Most loyalty points",
+  "localPts": "{v0} pts",
+  "@localPts": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "localStockWasnTTrackedFromRecountYour": "Stock wasn't tracked from {v0}. Recount your stock.",
+  "@localStockWasnTTrackedFromRecountYour": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "localInTheInventorySectionSwitchOnTrack": "In the \"Inventory\" section, switch on \"Track stock\" and enter the stock quantity (turn on Stock tracking in Features).",
+  "localTheStockCountAutomaticallyDecreasesWithEach": "The stock count automatically decreases with each sale.",
+  "localUnits": "Units",
+  "localEveryProductHasAMainUnitE": "Every product has a main unit (e.g. pcs). Stock and price are per main unit.",
+  "localToAlsoSellInBulkAddA": "To also sell in bulk, add a secondary unit (e.g. box, dozen) and its conversion (turn on Units in Features).",
+  "localForAProductWithASecondUnit": "For a product with a second unit, long-press it and pick the unit (turn on Units in Features).",
+  "localInventory": "Inventory",
+  "localStockTracking": "Stock tracking",
+  "localSetStockLevelsAdjustThemAndSpot": "Set stock levels, adjust them, and spot low stock.",
+  "localEnableStockTracking": "Enable Stock Tracking",
+  "localStockTrackingMustBeOnTurnOn": "Stock tracking must be on (turn on Stock tracking in Features).",
+  "localOpenAnyProductAndScrollToThe": "Open any product and scroll to the \"Inventory\" section.",
+  "localSwitchOnTrackStockAndEnterThe": "Switch on \"Track stock\" and enter the stock quantity (e.g. 50 units).",
+  "localSaveTheProductStockTrackingIsNow": "Save the product — stock tracking is now active for this item.",
+  "localHowStockDecreases": "How Stock Decreases",
+  "localEveryTimeThisProductIsSoldThe": "Every time this product is sold, the stock count is reduced automatically.",
+  "localIfASaleIsVoidedOrRefunded": "If a sale is voided, or refunded with \"Restock items\" switched on, the stock it took is added back.",
+  "localAProductWithTrackStockSwitchedOff": "A product with \"Track stock\" switched off isn't restocked by a void or refund; its stock can be corrected in Inventory.",
+  "localAdjustStockManually": "Adjust Stock Manually",
+  "localGoToInventoryFromTheSidebar": "Go to Inventory from the sidebar.",
+  "localUseTheButtonsOnAProductCard": "Use the − / + buttons on a product card to change its stock by one.",
+  "localOrTapTheQuantityTypeANew": "Or tap the quantity, type a new stock quantity, and tap \"Set\".",
+  "localTheMenuOnACardCanMark": "The ⋮ menu on a card can mark a product out of stock, back in stock, or stop tracking it.",
+  "localLowStockAlerts": "Low-Stock Alerts",
+  "localSetOneShopWideLowStockThreshold": "Set one shop-wide \"Low Stock Threshold\" in Settings → Inventory (e.g. 5 units).",
+  "localWhenAProductSStockIsAt": "When a product's stock is at or below the threshold, a low-stock badge appears on it.",
+  "localUseTheLowAndOutFiltersOn": "Use the \"Low\" and \"Out\" filters on the Inventory screen to see those products.",
+  "localHowBundleStockWorks": "How Bundle Stock Works",
+  "localTheBundleItselfDoesnTTrackIts": "The bundle itself doesn't track its own stock.",
+  "localWhenTheBundleIsSoldEachComponent": "When the bundle is sold, each component's stock is deducted at checkout.",
+  "localSearchProducts": "Search products...",
+  "localSortZA": "Sort Z→A",
+  "localSortAZ": "Sort A→Z",
+  "localError": "Error: {v0}",
+  "@localError": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "localOut": "Out",
+  "localStockUpdateFailed": "Stock update failed",
+  "localNewStockQuantity": "New stock quantity",
+  "localOutOfStock50": "0 = out of stock",
+  "localCancel": "Cancel",
+  "localSet": "Set",
+  "localMore": "More",
+  "localTrackStock": "Track stock",
+  "localStartCountingInventory": "Start counting inventory",
+  "localMarkOutOfStock": "Mark out of stock",
+  "localBackInStock": "Back in stock",
+  "localDonTTrackStock": "Don't track stock",
+  "localMarkAsUnlimited": "Mark as unlimited",
+  "localAll": "All ({v0})",
+  "@localAll": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "localLow": "Low ({v0})",
+  "@localLow": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "localOut62": "Out ({v0})",
+  "@localOut62": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "localLoyalty": "Loyalty",
+  "localEarnRate": "Earn Rate",
+  "localPtPerCurrencyUnitSpent": "{v0} pt per 1 currency unit spent",
+  "@localPtPerCurrencyUnitSpent": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "localPointValue": "Point Value",
+  "localPtCurrencyUnit": "1 pt = {v0} currency unit",
+  "@localPtCurrencyUnit": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "localLoyaltyRates": "Loyalty Rates",
+  "localSetHowManyPointsCustomersEarnAnd": "Set how many points customers earn and what each point is worth.",
+  "localEarnRatePtsPerCurrencyUnit": "Earn rate (pts per 1 currency unit)",
+  "localEGMeansPtEarnedPerUnit": "e.g. 1 means 1 pt earned per 1 unit spent",
+  "localPointValueCurrencyPerPt": "Point value (currency per 1 pt)",
+  "localEGMeansPtCurrencyUnitDiscount": "e.g. 1 means 1 pt = 1 currency unit discount",
+  "localSave": "Save",
+  "localHandBackIncludingTheTipOf": "Hand back {v0} including the tip of {v1}.",
+  "@localHandBackIncludingTheTipOf": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      }
+    }
+  },
+  "localRefund": "Refund",
+  "localNoReasonGiven": "(no reason given)",
+  "localEnterTheAmountToRefund": "Enter the amount to refund",
+  "localAmountMustBeGreaterThanZero": "Amount must be greater than zero",
+  "localAtMostCanBeRefunded": "At most {v0} can be refunded",
+  "@localAtMostCanBeRefunded": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "localRefundTip": "Refund tip?",
+  "localRefundOrder": "Refund order?",
+  "localRefundTipOnly": "Refund tip only ({v0})",
+  "@localRefundTipOnly": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "localRefundAmount": "Refund amount",
+  "localAlreadyRefunded": "{v0} already refunded",
+  "@localAlreadyRefunded": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "localRefundLessThanTheTotalForA": "Refund less than the total for a partial refund",
+  "localAlsoRefundTip": "Also refund tip",
+  "localAmountRefundsTheTipOnly": "{v0} · amount 0 refunds the tip only",
+  "@localAmountRefundsTheTipOnly": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "localTheTipOfIsRefundedToo": "The tip of {v0} is refunded too",
+  "@localTheTipOfIsRefundedToo": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "localRestockItems": "Restock items",
+  "localPutsEveryItemOfThisOrderBack": "Puts every item of this order back in stock",
+  "localRefundTip92": "Refund tip",
+  "localRefundFailed": "Refund failed",
+  "localNoStockWasPutBack": "No stock was put back.",
+  "localTipOfRefunded": "Tip of {v0} refunded.",
+  "@localTipOfRefunded": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "localRefundOfTipRecorded": "Refund of {v0} (+ tip {v1}) recorded.{v2}",
+  "@localRefundOfTipRecorded": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      },
+      "v2": {
+        "type": "String"
+      }
+    }
+  },
+  "localRefundOfRecorded": "Refund of {v0} recorded.{v1}",
+  "@localRefundOfRecorded": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      }
+    }
+  },
+  "localRefunded": "Refunded",
+  "localPartlyRefunded": "Partly refunded",
+  "localLoyaltyPts": "Loyalty ({v0} pts)",
+  "@localLoyaltyPts": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "localPtsRedeemed": "Pts Redeemed",
+  "localPtsEarned": "Pts Earned",
+  "localBalance": "Balance",
+  "localRequired": "Required",
+  "localEnterANumber": "Enter a number",
+  "localWholeNumberOnly": "Whole number only",
+  "localMustBeOrMore": "Must be {v0} or more",
+  "@localMustBeOrMore": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "localTooLarge": "Too large",
+  "localStockAndPricesArePerAddA": "Stock and prices are per {v0}. Add a secondary unit to sell in bulk (e.g. box, dozen).",
+  "@localStockAndPricesArePerAddA": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "localAWholeNumberOrMore": "1 {v0} = {v1} {v2} (a whole number, {v3} or more)",
+  "@localAWholeNumberOrMore": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      },
+      "v2": {
+        "type": "String"
+      },
+      "v3": {
+        "type": "String"
+      }
+    }
+  },
+  "localMainUnit": "Main unit",
+  "localSecondaryUnit": "Secondary unit",
+  "localBoxDozen": "box, dozen…",
+  "localConversion": "Conversion",
+  "localStockWillBeDeductedOnEachSale": "Stock will be deducted on each sale",
+  "localUnlimitedStockIsNotTracked": "Unlimited — stock is not tracked",
+  "localStockQuantity": "Stock quantity",
+  "localOpeningStock": "Opening stock",
+  "localQty": "Qty: {v0}",
+  "@localQty": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "localOutOfStockOnly": "Out of Stock Only",
+  "localShowingOutOfStockOnly": "Showing out-of-stock only",
+  "localUnlimited": "Unlimited",
+  "localLeft": "{v0} left",
+  "@localLeft": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "localInStock": "{v0} in stock",
+  "@localInStock": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "localLoyaltyPts125": "Loyalty ({v0} pts): -{v1}",
+  "@localLoyaltyPts125": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      }
+    }
+  },
+  "localLoyaltyRedeemedPts": "Loyalty Redeemed ({v0} pts)",
+  "@localLoyaltyRedeemedPts": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "localRedeemedThisSale": "Redeemed (this sale)",
+  "localPts128": "{v0} pts ({v1})",
+  "@localPts128": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      }
+    }
+  },
+  "localEarnedThisSale": "Earned (this sale)",
+  "localPts130": "+{v0} pts",
+  "@localPts130": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "localLowStockThreshold": "Low Stock Threshold",
+  "localAlertWhenStockIsAtOrBelow": "Alert when stock is at or below {v0} units",
+  "@localAlertWhenStockIsAtOrBelow": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "localThresholdUnits": "Threshold (units)",
+  "localProductsAtOrBelowThisQuantityShow": "Products at or below this quantity show a low-stock badge",
+  "localTipIsTooLargeAtMost": "Tip is too large (at most {v0})",
+  "@localTipIsTooLargeAtMost": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "localSeeHowMuchOfEachProductYou": "See how much of each product you have left.",
+  "localNoStockTrackedYet": "No stock tracked yet"
+}

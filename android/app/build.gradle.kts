@@ -30,7 +30,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.brandbuilder.openpos"
+        applicationId = "id.linggauai.kasirumkm"
         // 26, not flutter.minSdkVersion (24): Star's StarXpand SDK requires
         // Android 8.0+.
         minSdk = 26
@@ -60,7 +60,11 @@ android {
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName("release")
+            // In CI the owner signs the offline APK on their own computer.
+            // Normal developer releases still use the original key.properties.
+            if (providers.gradleProperty("localSigningLater").orNull != "true") {
+                signingConfig = signingConfigs.getByName("release")
+            }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(

@@ -1,6 +1,9 @@
+import 'package:pos_app/core/utils/payment_icon.dart';
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:pos_app/core/theme/app_theme.dart';
 import 'package:intl/intl.dart';
+import 'package:pos_app/core/utils/currency_formatter.dart';
 
 import 'package:pos_app/core/theme/tokens.dart';
 import 'package:pos_app/core/utils/percent.dart';
@@ -43,7 +46,7 @@ class DashboardBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final empty = data.revenue == 0 && data.orderCount == 0;
-    final kpiRows = _buildKpiRows();
+    final kpiRows = _buildKpiRows(context);
 
     if (empty) {
       return ListView(
@@ -90,49 +93,50 @@ class DashboardBody extends StatelessWidget {
 
         // ── Summary ───────────────────────────────────────────────────────
         if (data.orderCount > 0) ...[
-          _SectionHeader('Summary', cs),
+          _SectionHeader(posStrings.summary, cs),
           Card(
             child: Column(
               children: [
                 ListTile(
                   leading: Icon(Icons.receipt_rounded, color: cs.primary),
-                  title: const Text('Avg. Order Value'),
+                  title: Text(posStrings.avgOrderValue),
                   trailing: Text(
                     '$symbol ${_fmt(data.avgOrder)}',
                     style: TextStyle(
                         fontWeight: FontWeight.bold,
                         color: cs.primary,
                         fontSize: 15,
-                        fontFamily: AppFonts.mono, fontFamilyFallback: AppFonts.monoFallback),
+                        fontFamily: AppFonts.mono,
+                        fontFamilyFallback: AppFonts.monoFallback),
                   ),
                 ),
                 if (sections.extras && data.payBreakdown.isNotEmpty) ...[
                   const Divider(height: 1, indent: 16),
                   ...data.payBreakdown.map((p) => ListTile(
                         leading: Icon(
-                          p.method == 'cash'
-                              ? Icons.payments_rounded
-                              : Icons.credit_card_rounded,
+                          paymentIcon(p.method),
                           color: cs.secondary,
                         ),
                         title: Text(
-                          '${p.method[0].toUpperCase()}${p.method.substring(1)}',
+                          paymentText(p.method, capitalize: true),
                         ),
-                        subtitle:
-                            Text('${p.count} order${p.count == 1 ? '' : 's'}'),
+                        subtitle: Text(posStrings.order1103(
+                            (p.count).toString(),
+                            (p.count == 1 ? '' : 's').toString())),
                         trailing: Text(
                           '$symbol ${_fmt(p.total)}',
                           style: TextStyle(
                               fontWeight: FontWeight.w600,
                               color: cs.secondary,
-                              fontFamily: AppFonts.mono, fontFamilyFallback: AppFonts.monoFallback),
+                              fontFamily: AppFonts.mono,
+                              fontFamilyFallback: AppFonts.monoFallback),
                         ),
                       )),
                   if (sections.tips && data.netTips > 0)
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
                       child: Text(
-                        "Payment totals don't include tips.",
+                        posStrings.paymentTotalsDonTIncludeTips,
                         key: const ValueKey('pay-mix-tips-note'),
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
@@ -146,12 +150,12 @@ class DashboardBody extends StatelessWidget {
 
         // ── Top products ──────────────────────────────────────────────────
         if (sections.extras && data.topProducts.isNotEmpty) ...[
-          _SectionHeader('Top Products', cs),
+          _SectionHeader(posStrings.topProducts, cs),
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: Text(
-              'Units sold and sales excl. ${data.taxLabel}, '
-              'after discounts and refunds',
+              posStrings.unitsSoldAndSalesExclAfterDiscounts(
+                  (data.taxLabel).toString()),
               style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant),
             ),
           ),
@@ -169,50 +173,70 @@ class DashboardBody extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
-                            children: [
-                              Container(
-                                width: 22,
-                                height: 22,
-                                alignment: Alignment.center,
-                                decoration: BoxDecoration(
-                                  color: i == 0
-                                      ? cs.primaryContainer
-                                      : cs.surfaceContainerHighest,
-                                  shape: BoxShape.circle,
-                                ),
-                                child: Text(
-                                  '${i + 1}',
-                                  style: TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.bold,
-                                      color: i == 0
-                                          ? cs.onPrimaryContainer
-                                          : cs.onSurfaceVariant),
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                  child: Text(p.name,
+                          if (indonesiaOnly)
+                            Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('${i + 1}. ${p.name}',
                                       style: const TextStyle(
-                                          fontWeight: FontWeight.w500))),
-                              Text(
-                                '${p.qty} sold',
-                                style: TextStyle(
-                                    fontSize: 12,
-                                    color: cs.onSurfaceVariant,
-                                    fontFamily: AppFonts.mono, fontFamilyFallback: AppFonts.monoFallback),
-                              ),
-                              const SizedBox(width: 8),
-                              Text(
-                                '$symbol ${_fmt(p.sales)}',
-                                style: TextStyle(
-                                    fontWeight: FontWeight.w600,
-                                    color: cs.primary,
-                                    fontFamily: AppFonts.mono, fontFamilyFallback: AppFonts.monoFallback),
-                              ),
-                            ],
-                          ),
+                                          fontWeight: FontWeight.w600)),
+                                  Wrap(spacing: 12, runSpacing: 4, children: [
+                                    Text(posStrings.sold(p.qty.toString())),
+                                    Text('$symbol ${_fmt(p.sales)}',
+                                        style: TextStyle(
+                                            color: cs.primary,
+                                            fontWeight: FontWeight.w600)),
+                                  ]),
+                                ])
+                          else
+                            Row(
+                              children: [
+                                Container(
+                                  width: 22,
+                                  height: 22,
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(
+                                    color: i == 0
+                                        ? cs.primaryContainer
+                                        : cs.surfaceContainerHighest,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Text(
+                                    '${i + 1}',
+                                    style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.bold,
+                                        color: i == 0
+                                            ? cs.onPrimaryContainer
+                                            : cs.onSurfaceVariant),
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                    child: Text(p.name,
+                                        style: const TextStyle(
+                                            fontWeight: FontWeight.w500))),
+                                Text(
+                                  posStrings.sold((p.qty).toString()),
+                                  style: TextStyle(
+                                      fontSize: 12,
+                                      color: cs.onSurfaceVariant,
+                                      fontFamily: AppFonts.mono,
+                                      fontFamilyFallback:
+                                          AppFonts.monoFallback),
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  '$symbol ${_fmt(p.sales)}',
+                                  style: TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                      color: cs.primary,
+                                      fontFamily: AppFonts.mono,
+                                      fontFamilyFallback:
+                                          AppFonts.monoFallback),
+                                ),
+                              ],
+                            ),
                           const SizedBox(height: 6),
                           ClipRRect(
                             borderRadius: BorderRadius.circular(4),
@@ -240,26 +264,35 @@ class DashboardBody extends StatelessWidget {
   /// Revenue is what came in (VAT included). Profit is worked out from the
   /// part of it that is the shop's own: sales excluding VAT, less what the
   /// goods cost, less expenses.
-  List<Widget> _buildKpiRows() {
+  List<Widget> _buildKpiRows(BuildContext context) {
+    final stacked = indonesiaOnly &&
+        (MediaQuery.sizeOf(context).width < 450 ||
+            MediaQuery.textScalerOf(context).scale(16) > 18);
     final cost = sections.costProfit;
+    // Keep historical tax totals visible even after the feature is switched off.
+    final showTax = !indonesiaOnly ||
+        sections.taxes ||
+        data.vatCollected != 0 ||
+        data.taxByRate.isNotEmpty;
     final cards = <Widget>[
       KpiCard(
-        label: 'Revenue (incl. ${data.taxLabel})',
+        label: showTax ? posStrings.revenueIncl(data.taxLabel) : 'Omzet',
         value: '$symbol ${_fmt(data.revenue)}',
         icon: Icons.trending_up_rounded,
         color: cs.primary,
         cs: cs,
       ),
-      KpiCard(
-        label: '${data.taxLabel} Collected',
-        value: '$symbol ${_fmt(data.vatCollected)}',
-        icon: Icons.receipt_long_rounded,
-        color: cs.tertiary,
-        cs: cs,
-      ),
+      if (showTax)
+        KpiCard(
+          label: posStrings.collected((data.taxLabel).toString()),
+          value: '$symbol ${_fmt(data.vatCollected)}',
+          icon: Icons.receipt_long_rounded,
+          color: cs.tertiary,
+          cs: cs,
+        ),
       if (cost)
         KpiCard(
-          label: 'Cost of Goods',
+          label: posStrings.costOfGoods,
           value: '$symbol ${_fmt(data.costOfGoods)}',
           icon: Icons.inventory_2_rounded,
           color: cs.error,
@@ -267,7 +300,7 @@ class DashboardBody extends StatelessWidget {
         ),
       if (sections.expenses)
         KpiCard(
-          label: 'Expenses',
+          label: posStrings.expenses,
           value: '$symbol ${_fmt(data.expenses)}',
           icon: Icons.trending_down_rounded,
           color: cs.error,
@@ -275,14 +308,16 @@ class DashboardBody extends StatelessWidget {
         ),
       if (cost)
         KpiCard(
-          label: 'Net Profit',
+          label: indonesiaOnly && data.costIsIncomplete
+              ? 'Perkiraan laba'
+              : posStrings.netProfit,
           value: '$symbol ${_fmt(data.profit)}',
           icon: Icons.account_balance_rounded,
           color: data.profit >= 0 ? StatusColors.success(cs) : cs.error,
           cs: cs,
         ),
       KpiCard(
-        label: 'Orders',
+        label: posStrings.orders,
         value: '${data.orderCount}',
         icon: Icons.shopping_bag_rounded,
         color: cs.secondary,
@@ -290,7 +325,7 @@ class DashboardBody extends StatelessWidget {
       ),
       if (sections.tips)
         KpiCard(
-          label: 'Tips',
+          label: posStrings.tips,
           value: '$symbol ${_fmt(data.netTips)}',
           icon: Icons.volunteer_activism_rounded,
           color: cs.secondary,
@@ -298,10 +333,13 @@ class DashboardBody extends StatelessWidget {
         ),
     ];
     return [
-      for (var i = 0; i < cards.length; i += 2) ...[
-        if (i > 0) const SizedBox(height: 10),
-        _kpiRow(cards[i], i + 1 < cards.length ? cards[i + 1] : null),
-      ],
+      if (stacked)
+        ...cards
+      else
+        for (var i = 0; i < cards.length; i += 2) ...[
+          if (i > 0) const SizedBox(height: 10),
+          _kpiRow(cards[i], i + 1 < cards.length ? cards[i + 1] : null),
+        ],
       // Several rates in the period: what each one came to, under the
       // tiles (the rows add up to the Collected figure exactly).
       if (data.taxByRate.length >= 2)
@@ -311,7 +349,7 @@ class DashboardBody extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('${data.taxLabel} Collected by rate',
+              Text(posStrings.collectedByRate((data.taxLabel).toString()),
                   style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
@@ -325,9 +363,9 @@ class DashboardBody extends StatelessWidget {
                       Expanded(
                         child: Text(
                           r.isUnnamed
-                              ? 'Tax (unnamed)'
+                              ? posStrings.taxUnnamed
                               : '${r.name} ${formatRatePercent(r.percent)}'
-                                  '${r.isInclusive ? ' incl.' : ''}',
+                                  '${r.isInclusive ? posStrings.incl1114 : ''}',
                           style: const TextStyle(fontSize: 13),
                         ),
                       ),
@@ -346,9 +384,11 @@ class DashboardBody extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
           child: Text(
-            'Net profit = sales excl. ${data.taxLabel} '
-            '($symbol ${_fmt(data.salesExVat)}) '
-            '− cost of goods${sections.expenses ? ' − expenses' : ''}.',
+            posStrings.netProfitSalesExclCostOfGoods(
+                (data.taxLabel).toString(),
+                (symbol).toString(),
+                (_fmt(data.salesExVat)).toString(),
+                (sections.expenses ? posStrings.expenses1116 : '').toString()),
             style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant),
           ),
         ),
@@ -362,11 +402,11 @@ class DashboardBody extends StatelessWidget {
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  '${data.uncostedLines} of ${data.soldLines} sold '
-                  'item${data.soldLines == 1 ? '' : 's'} '
-                  'ha${data.uncostedLines == 1 ? 's' : 've'} no purchase '
-                  'price recorded and count as zero cost, so profit is '
-                  'overstated. Set purchase prices on your products.',
+                  posStrings.ofSoldItemHaNoPurchasePrice(
+                      (data.uncostedLines).toString(),
+                      (data.soldLines).toString(),
+                      (data.soldLines == 1 ? '' : 's').toString(),
+                      (data.uncostedLines == 1 ? 's' : 've').toString()),
                   style: TextStyle(fontSize: 11, color: cs.error),
                 ),
               ),
@@ -384,7 +424,9 @@ class DashboardBody extends StatelessWidget {
         ],
       );
 
-  String _fmt(double v) => _moneyFmt.format(v);
+  String _fmt(double v) => isIndonesian && symbol.trim() == 'Rp'
+      ? _rupiah.formatPlain(v)
+      : _moneyFmt.format(v);
 }
 
 // ── Section header ────────────────────────────────────────────────────────────
@@ -408,4 +450,6 @@ class _SectionHeader extends StatelessWidget {
       );
 }
 
-final _moneyFmt = NumberFormat('#,##0.00');
+final _rupiah =
+    CurrencyFormatter(symbol: 'Rp ', locale: 'id_ID', currencyCode: 'IDR');
+final _moneyFmt = NumberFormat('#,##0.00', isIndonesian ? 'id_ID' : null);
