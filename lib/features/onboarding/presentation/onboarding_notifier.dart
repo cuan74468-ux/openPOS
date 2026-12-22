@@ -135,7 +135,10 @@ class OnboardingNotifier extends Notifier<OnboardingState> {
       }
     }
     await settings.setLocale(
-        countryCode: country.code, timezone: country.timezone);
+        countryCode: country.code,
+        timezone: indonesiaOnly
+            ? waktuIndonesia(DateTime.now().timeZoneOffset).zone
+            : country.timezone);
 
     // A tax rate only with Taxes on and a rate > 0 given on the Tax step:
     // a blank (0) rate creates no "Tax 0%" (stored as decimal: 13% → 0.13).

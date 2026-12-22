@@ -3,6 +3,7 @@ import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:pos_app/core/theme/app_theme.dart';
 import 'package:intl/intl.dart';
+import 'package:pos_app/core/utils/currency_formatter.dart';
 
 import 'package:pos_app/core/theme/tokens.dart';
 import 'package:pos_app/core/utils/percent.dart';
@@ -307,7 +308,9 @@ class DashboardBody extends StatelessWidget {
         ),
       if (cost)
         KpiCard(
-          label: posStrings.netProfit,
+          label: indonesiaOnly && data.costIsIncomplete
+              ? 'Perkiraan laba'
+              : posStrings.netProfit,
           value: '$symbol ${_fmt(data.profit)}',
           icon: Icons.account_balance_rounded,
           color: data.profit >= 0 ? StatusColors.success(cs) : cs.error,
@@ -421,7 +424,9 @@ class DashboardBody extends StatelessWidget {
         ],
       );
 
-  String _fmt(double v) => _moneyFmt.format(v);
+  String _fmt(double v) => isIndonesian && symbol.trim() == 'Rp'
+      ? _rupiah.formatPlain(v)
+      : _moneyFmt.format(v);
 }
 
 // ── Section header ────────────────────────────────────────────────────────────
@@ -445,4 +450,6 @@ class _SectionHeader extends StatelessWidget {
       );
 }
 
+final _rupiah =
+    CurrencyFormatter(symbol: 'Rp ', locale: 'id_ID', currencyCode: 'IDR');
 final _moneyFmt = NumberFormat('#,##0.00', isIndonesian ? 'id_ID' : null);

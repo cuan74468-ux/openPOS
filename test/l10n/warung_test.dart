@@ -1,3 +1,4 @@
+import 'package:pos_app/features/onboarding/domain/country_default.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -120,8 +121,7 @@ void main() {
           if (route == '/orders') expect(find.text('QRIS'), findsWidgets);
           if (route == '/reports') {
             expect(find.text('Omzet'), findsOneWidget);
-            expect(
-                find.textContaining(RegExp(r'Rp\s+[0-9.]+,00')), findsWidgets);
+            expect(find.textContaining(RegExp(r'Rp\s+[0-9.]+$')), findsWidgets);
           }
           if (route == '/audit') {
             expect(find.text('TERJUAL'), findsWidgets);
@@ -159,7 +159,8 @@ void main() {
       final settings = c.read(settingsProvider);
       expect(settings.currencyCode, 'IDR');
       expect(settings.countryCode, 'ID');
-      expect(settings.timezone, 'Asia/Jakarta');
+      expect(settings.timezone,
+          waktuIndonesia(DateTime.now().timeZoneOffset).zone);
       expect(settings.printerPaperWidth, 58);
       expect(c.read(featureFlagsProvider).taxes, isFalse);
       expect(c.read(featureFlagsProvider).usageCounting, isFalse);

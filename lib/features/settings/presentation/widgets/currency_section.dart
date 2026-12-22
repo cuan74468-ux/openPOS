@@ -1,5 +1,6 @@
 import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
+import 'package:pos_app/features/onboarding/domain/country_default.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:pos_app/core/providers/hive_provider.dart';
@@ -18,7 +19,6 @@ class CurrencySection extends ConsumerWidget {
     final cs = Theme.of(context).colorScheme;
 
     if (indonesiaOnly) {
-      final zone = ref.watch(settingsProvider.select((s) => s.timezone));
       return Card(
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
         child: ListTile(
@@ -27,7 +27,7 @@ class CurrencySection extends ConsumerWidget {
               ? 'Rupiah (Rp)'
               : 'Mata uang tersimpan: $code ($symbol)'),
           subtitle: Text(code == 'IDR'
-              ? '${zone == "Asia/Jakarta" ? "WIB • " : ""}Jam transaksi mengikuti waktu HP.'
+              ? '$jamPerangkat • Waktu transaksi mengikuti jam HP.'
               : 'Nilai toko lama dipertahankan. Cadangkan data sebelum memulai toko baru.'),
         ),
       );
