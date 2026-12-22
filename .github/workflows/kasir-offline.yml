@@ -113,7 +113,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: bash tool/check_landing.sh
+      - name: Periksa draf luring pada 360, 768 dan 1366 piksel
+        run: |
+          npm install --prefix "$RUNNER_TEMP/qa" --ignore-scripts --no-audit --no-fund --no-save playwright-core@1.56.1
+          NODE_PATH="$RUNNER_TEMP/qa/node_modules" node tool/check_landing.cjs
       - uses: actions/upload-artifact@v4
         with:
           name: Bukti-landing
