@@ -14,8 +14,8 @@ if (!$tools) { throw 'Pasang Android SDK Build-Tools dari Android Studio.' }
 $signer = Join-Path $tools.FullName 'apksigner.bat'
 $aapt = Join-Path $tools.FullName 'aapt.exe'
 $align = Join-Path $tools.FullName 'zipalign.exe'
-$apk = Join-Path $PSScriptRoot 'Kasir-UMKM-unsigned.apk'
-$out = Join-Path $PSScriptRoot 'Kasir-UMKM.apk'
+$apk = Join-Path $PSScriptRoot 'BAKSO-LEN-POS-unsigned.apk'
+$out = Join-Path $PSScriptRoot 'BAKSO-LEN-POS.apk'
 if (Test-Path -LiteralPath $out) { throw 'Pindahkan APK lama terlebih dahulu agar tidak tertimpa.' }
 $expected = ((Get-Content -LiteralPath (Join-Path $PSScriptRoot 'SHA256SUMS') -First 1) -split '\s+')[0]
 if ((Get-FileHash -Algorithm SHA256 -LiteralPath $apk).Hash -ne $expected) { throw 'Checksum APK tidak cocok.' }

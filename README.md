@@ -1,6 +1,6 @@
-# Kasir UMKM • Bahasa Indonesia
+# BAKSO LEN POS • Bahasa Indonesia
 
-**Kasir UMKM berbasis Open POS (lisensi MIT).** Fork ini menambahkan antarmuka Indonesia dan alur pembuatan APK Android offline. Kode sumber asli berasal dari [onepiece92/openPOS](https://github.com/onepiece92/openPOS). Nama di layar utama HP adalah **Kasir UMKM**. Nama, logo, dan kredit Open POS tetap merujuk pada proyek asal.
+**BAKSO LEN POS berbasis Open POS (lisensi MIT).** Fork ini menambahkan antarmuka Indonesia dan alur pembuatan APK Android offline. Kode sumber asli berasal dari [onepiece92/openPOS](https://github.com/onepiece92/openPOS). Nama di layar utama HP adalah **BAKSO LEN POS**. Nama, logo, dan kredit Open POS tetap merujuk pada proyek asal.
 
 Copyright (c) 2026 Open POS contributors
 
@@ -10,7 +10,7 @@ Copyright (c) 2026 Open POS contributors
 
 1. Baca [panduan penandatanganan dan pengujian](docs/kasir-umkm-id.md). Lihat hasil [GitHub Actions pada cabang l10n-id](https://github.com/cuan74468-ux/openPOS/actions?query=branch%3Al10n-id).
 2. Unduh artefak dari proses yang berhasil. APK di dalamnya **belum ditandatangani**. Kunci dibuat dan disimpan sendiri di komputer pemilik. Simpan kata sandi secara terpisah.
-3. Gunakan perangkat uji Android 8 atau lebih baru. Identitas paket tetap `com.brandbuilder.openpos`. Bila Open POS sudah terpasang, gunakan perangkat lain. Menghapus aplikasi dapat menghilangkan data toko.
+3. Gunakan perangkat uji Android 8 atau lebih baru. Application ID Android tetap `id.linggauai.kasirumkm`; namespace kode tetap `com.brandbuilder.openpos`. Bila Open POS sudah terpasang, gunakan perangkat lain. Menghapus aplikasi dapat menghilangkan data toko.
 
 Lokalisasi mencakup alur kasir, penyiapan toko, produk, pembayaran, struk, dan laporan. Beberapa teks masih berbahasa Inggris. Transaksi dan printer fisik perlu diuji sebelum dipakai untuk usaha.
 

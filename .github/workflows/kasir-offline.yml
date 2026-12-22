@@ -1,4 +1,4 @@
-name: Kasir UMKM offline
+name: BAKSO LEN POS offline
 on:
   push:
     branches: [l10n-id]
@@ -55,7 +55,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir dist
-          apk=dist/Kasir-UMKM-unsigned.apk
+          apk=dist/BAKSO-LEN-POS-unsigned.apk
           cp build/app/outputs/apk/offline/release/*-unsigned.apk "$apk"
           tools=$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -1)
           test -x "$tools"
@@ -69,11 +69,11 @@ jobs:
           unzip -p "$apk" assets/flutter_assets/LICENSE | cmp - LICENSE
           cp LICENSE tool/TandaTangani.ps1 dist/
           cd dist
-          sha256sum Kasir-UMKM-unsigned.apk > SHA256SUMS
+          sha256sum BAKSO-LEN-POS-unsigned.apk > SHA256SUMS
           cat SHA256SUMS | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
-          name: Kasir-UMKM-untuk-ditandatangani
+          name: BAKSO-LEN-POS-untuk-ditandatangani
           path: dist/
           if-no-files-found: error
           retention-days: 7
