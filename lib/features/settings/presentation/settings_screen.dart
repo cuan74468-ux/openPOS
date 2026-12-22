@@ -1,4 +1,5 @@
 import 'package:pos_app/l10n/pos_locale.dart';
+import 'package:pos_app/core/app_version.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -51,6 +52,14 @@ class SettingsScreen extends ConsumerWidget {
           if (!indonesiaOnly) const TrySampleShopTile(),
           SettingsSectionHeader(posStrings.dangerZone),
           const DangerSection(),
+          if (indonesiaOnly) ...[
+            const SizedBox(height: 24),
+            Image.asset('assets/images/app_icon_144.png',
+                height: 40, excludeFromSemantics: true),
+            const SizedBox(height: 6),
+            const Text('$kasirName · $kAppVersionFull\nLinggau AI Studio',
+                textAlign: TextAlign.center),
+          ],
           const SizedBox(height: 32),
         ],
       ),

@@ -651,13 +651,13 @@ class _PaymentChip extends StatelessWidget {
     return ChoiceChip(
       avatar: Icon(icon,
           size: 18,
-          color: selected ? AppTheme.onBrandOrange : cs.onSurfaceVariant),
+          color: selected ? AppTheme.onBrandRed : cs.onSurfaceVariant),
       label: Text(label),
       selected: selected,
       onSelected: (_) => onTap(),
       showCheckmark: false,
-      selectedColor: AppTheme.brandOrange,
-      labelStyle: TextStyle(color: selected ? AppTheme.onBrandOrange : null),
+      selectedColor: AppTheme.brandRed,
+      labelStyle: TextStyle(color: selected ? AppTheme.onBrandRed : null),
     );
   }
 }

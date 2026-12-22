@@ -534,7 +534,7 @@ class _Docked extends StatelessWidget {
       );
 }
 
-/// The pulsing dot: brand orange (the accent, never the error red), with a
+/// The pulsing dot: brand red (the accent, never the error red), with a
 /// ring. [pulse] null (reduced motion): a still ring, no animation.
 class GuideDot extends StatelessWidget {
   const GuideDot({super.key, required this.semanticsLabel, this.pulse});
@@ -581,12 +581,11 @@ class _DotPainter extends CustomPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 3
-          ..color = AppTheme.brandOrange.withValues(alpha: ringA));
-    // An edge in the surface colour keeps the dot visible on an orange
+          ..color = AppTheme.brandRed.withValues(alpha: ringA));
+    // An edge in the surface colour keeps the dot visible on a red
     // button too.
     canvas.drawCircle(c, kGuideDotRadius + 2, Paint()..color = edge);
-    canvas.drawCircle(
-        c, kGuideDotRadius, Paint()..color = AppTheme.brandOrange);
+    canvas.drawCircle(c, kGuideDotRadius, Paint()..color = AppTheme.brandRed);
   }
 
   @override
@@ -647,7 +646,7 @@ class _GuideBubble extends StatelessWidget {
                           },
                           key: const ValueKey('guide-scroll-hint'),
                           size: 20,
-                          color: AppTheme.brandOrange,
+                          color: AppTheme.brandRed,
                         ),
                         const SizedBox(width: 8),
                         Expanded(child: line),
@@ -712,7 +711,7 @@ class _OutcomeCard extends StatelessWidget {
                       const ExcludeSemantics(
                         child: Icon(Icons.check_circle_rounded,
                             key: ValueKey('guide-done-tick'),
-                            color: AppTheme.brandOrange),
+                            color: AppTheme.brandRed),
                       ),
                       const SizedBox(width: 10),
                     ],

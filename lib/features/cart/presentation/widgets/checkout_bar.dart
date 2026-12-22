@@ -189,7 +189,7 @@ class CheckoutBar extends ConsumerWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         const Icon(Icons.shopping_cart_checkout_rounded,
-                            color: AppTheme.onBrandOrange),
+                            color: AppTheme.onBrandRed),
                         Flexible(
                           child: Text(
                             '$itemCount',
@@ -197,8 +197,7 @@ class CheckoutBar extends ConsumerWidget {
                             softWrap: false,
                             overflow: TextOverflow.ellipsis,
                             style: tt.titleSmall?.copyWith(
-                              color:
-                                  AppTheme.onBrandOrange.withValues(alpha: 0.8),
+                              color: AppTheme.onBrandRed.withValues(alpha: 0.8),
                               fontWeight: FontWeight.w700,
                             ),
                           ),
