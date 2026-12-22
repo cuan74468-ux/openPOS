@@ -3,142 +3,64 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Linggau AI Studio membantu UMKM menyiapkan kasir Android berbasis Open POS (lisensi MIT), menyediakan unduhan APK Bahasa Indonesia, memilih printer termal, dan melatih kasir.">
-<meta name="theme-color" content="#103d36">
-<title>Jasa penyiapan kasir UMKM • Linggau AI Studio</title>
+<meta name="theme-color" content="#151515">
+<meta name="robots" content="noindex,nofollow">
+<title>BAKSO LEN POS · Kasir Android dari Linggau AI Studio</title>
+<meta name="description" content="Kasir luring untuk warung dan UMKM Indonesia. Draf uji internal Linggau AI Studio, Lubuklinggau.">
+<link rel="icon" type="image/png" href="favicon.png">
 <style>
-:root{--ink:#103d36;--paper:#faf7ee;--line:#b6c8b8;--green:#12654c;--mint:#d9f2b0;--rust:#934119}
 *{box-sizing:border-box}
-body{margin:0;background:var(--paper);font:1rem/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
-main,header,footer{width:min(1120px,90%);margin:auto}
-a{color:inherit;text-underline-offset:.23em}
-a:focus-visible{outline:3px solid #ca6028;outline-offset:5px}
-header,footer,.brand,.action,.row,.links,.action-row{display:flex;align-items:center}
-header,footer,.row{justify-content:space-between}
-header{padding:1.15rem 0;border-bottom:1px solid var(--line);gap:.8rem}
-.brand{font-weight:800;letter-spacing:-.04em;gap:.65rem;line-height:1.12;font-size:1.16rem}
-.mark{display:grid;place-items:center;width:2.5rem;height:2.5rem;border-radius:50%;background:var(--ink);color:var(--mint);flex-shrink:0}
-header a{font-size:.93rem;font-weight:650;padding:.7rem 0;white-space:nowrap}
-.hero{display:grid;grid-template-columns:1.15fr .95fr;align-items:center;gap:6%;padding:clamp(2rem,6vw,5.5rem) 0}
-.eyebrow,.rule,.counter{font:700 .78rem/1.5 ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase}
-.eyebrow{color:var(--rust);margin:0 0 1.1rem}
-h1,h2,h3,p{margin:0}
-h1{font-size:clamp(2.5rem,5.6vw,4.9rem);font-weight:790;letter-spacing:-.065em;line-height:1.02}
-h1 span{font-family:Georgia,serif;font-weight:400;font-style:italic;letter-spacing:-.05em;color:var(--green)}
-.lead{font-size:clamp(1rem,1.45vw,1.17rem);margin:1.5rem 0;max-width:46ch}
-.action{background:var(--ink);color:white;padding:1rem 1.25rem;border-radius:.85rem;text-decoration:none;width:fit-content;gap:1.1rem;font-weight:710;line-height:1.35}
-.action:hover{background:#18614d}
-.action svg{flex-shrink:0}
-.action-row{display:flex;gap:.8rem;flex-wrap:wrap;align-items:center}
-.action.ghost{background:transparent;border:1.5px solid var(--ink);color:var(--ink)}
-.action.ghost:hover{background:#fff}
-.note{margin-top:1rem;font-size:.9rem}
-.scene{isolation:isolate;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:450px;border-radius:2rem;background:#113f37;background-image:radial-gradient(#72b69455 .9px,transparent 1px);background-size:16px 16px;padding:3.2rem 1.3rem 2.1rem}
-.scene::before{z-index:-1;position:absolute;content:"";width:120%;height:14%;transform:rotate(-24deg);background:var(--mint);top:49%;left:-9%}
-.ticket{position:relative;background:#fffdf7;color:#102a25;width:min(275px,92%);font:500 .9rem/1.5 "Courier New",monospace;padding:1.65rem 1.35rem 1.8rem;transform:rotate(5deg);box-shadow:0 12px 21px #00191766;clip-path:polygon(0 0,100% 0,100% 97%,95% 100%,90% 97%,85% 100%,80% 97%,75% 100%,70% 97%,65% 100%,60% 97%,55% 100%,50% 97%,45% 100%,40% 97%,35% 100%,30% 97%,25% 100%,20% 97%,15% 100%,10% 97%,5% 100%,0 97%)}
-.ticket .shop{font-size:1.35rem;letter-spacing:-.05em;font-weight:800;text-align:center}
-.ticket small{display:block;text-align:center;margin-bottom:.5rem}
-.ticket .row{gap:.5rem;padding:.2rem 0;flex-wrap:wrap}
-.rule{border-top:1.5px dashed #52635f;height:1px;margin:.7rem 0}
-.sum{font-weight:800;font-size:1.05rem}
-.caption{z-index:1;margin:2.2rem 0 0;color:var(--mint);text-align:center;font-size:.83rem;letter-spacing:.035em}
-.services,.unduh{border-top:1px solid var(--line);padding:3rem 0 4rem;display:grid;grid-template-columns:1fr 1.65fr;gap:7%}
-h2{font-size:clamp(2rem,3.6vw,3.1rem);line-height:1.08;letter-spacing:-.055em}
-ol{list-style:none;padding:0;margin:0;counter-reset:service}
-li{counter-increment:service;display:grid;grid-template-columns:2.5rem 1fr;gap:1rem;border-top:1px solid var(--line);padding:1.25rem 0}
-li:first-child{border-top:0;padding-top:0}
-li::before{content:counter(service,decimal-leading-zero);font:bold .88rem/2 ui-monospace,monospace;color:var(--green)}
-h3{font-size:1.17rem;letter-spacing:-.025em;margin-bottom:.2rem;line-height:1.4}
-li p,.note,footer{color:#465d53}
-dl{margin:0;padding:0}
-dd{margin:.2rem 0 1.15rem}
-dt{font-weight:700;font-size:.95rem}
-code{font:.92em/1.5 ui-monospace,monospace;background:#ffffff99;border:1px solid var(--line);border-radius:.35rem;padding:.05rem .3rem}
-.unduh .action-row{margin-top:1.6rem}
-.contact{padding:clamp(1.45rem,4vw,3rem);background:var(--mint);border-radius:1.6rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1.5rem}
-.contact h2{font-size:clamp(1.7rem,3vw,2.5rem)}
-.contact p{max-width:50ch;margin-top:.7rem}
-footer{padding:2.2rem 0;gap:1.6rem;font-size:.85rem;flex-wrap:wrap;align-items:flex-start}
-.links{gap:1.25rem;flex-wrap:wrap}
-@media(max-width:780px){.hero,.services,.unduh{grid-template-columns:1fr;gap:2rem}.lead{max-width:54ch}.scene{min-height:0}.services,.unduh{padding:2rem 0}.brand{font-size:1.02rem}.action{width:100%;justify-content:space-between}.contact .action{font-size:.96rem}header a{font-size:.83rem}.ticket{font-size:.84rem}.mark{width:2rem;height:2rem}.action-row{flex-direction:column;align-items:stretch}}
-@media(max-width:400px){.brand{max-width:12rem}.scene{padding-inline:.8rem}.ticket{padding-inline:1rem}.services li,.unduh li{gap:.4rem;grid-template-columns:2rem 1fr}.contact{padding:1.35rem}.action{gap:.5rem}.contact .action{padding-inline:1rem}}
-@media(max-width:340px){.contact .action{font-size:.875rem;padding-inline:.8rem}.hero .action{font-size:.92rem;padding-inline:.8rem}h1{font-size:2.25rem}}
+:root{font:16px/1.5 system-ui,sans-serif;color:#151515;background:#f8f7f4;--red:#e50914}
+body,h1,h2,p{margin:0}a{color:inherit;text-underline-offset:4px}a:focus-visible{outline:3px solid #1975cc;outline-offset:5px}
+.wrap{max-width:1180px;width:90%;margin:auto}
+header,footer,.wordmark,.ticket p,.actions{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header{padding:23px 0;border-bottom:1px solid #d5d2ca}
+.wordmark{gap:11px;font-size:clamp(16px,2vw,22px);letter-spacing:-.055em;font-weight:900;line-height:1.1}
+.wordmark b{color:#bc0511}
+.wordmark img{display:block;width:46px;height:46px}
+.status,.tag{font-size:12px;text-transform:uppercase;font-weight:750;letter-spacing:.12em}
+.status{color:#635f57}.tag{color:#ac0916}
+.hero{display:grid;grid-template-columns:1.15fr 1fr;gap:6%;align-items:center;padding:clamp(34px,6vw,92px) 0}
+h1{font-size:clamp(42px,5.7vw,78px);letter-spacing:-.064em;line-height:1.01;margin:18px 0 24px;font-weight:850}
+.lead{font-size:clamp(17px,1.5vw,20px);max-width:48ch;color:#494844}
+.actions{justify-content:flex-start;gap:24px;margin:32px 0 16px}
+.cta{display:inline-flex;align-items:center;justify-content:center;gap:14px;padding:15px 21px;background:var(--red);color:white;border-radius:12px;font-weight:750;text-decoration:none;min-height:52px}
+.cta:hover{background:#ac0916}.small{font-size:14px;color:#605d56}
+.demo{background:#151515;border-radius:28px;padding:44px 16px;display:grid;place-items:center;position:relative;overflow:hidden}
+.demo:before,.demo:after{content:"";position:absolute;width:120%;aspect-ratio:1;border-radius:50%;border:26px solid #303030;top:-62%;left:20%}
+.demo:after{border-color:#e50914;left:-75%;top:46%;width:140%;border-width:44px}
+.ticket{position:relative;z-index:1;transform:rotate(3deg);background:#fff;width:min(90%,313px);padding:29px 24px;color:#151515;font:15px/1.6 ui-monospace,monospace;box-shadow:0 16px 30px #0006}
+.ticket:after{content:"";position:absolute;bottom:-8px;left:0;width:100%;height:9px;background:linear-gradient(135deg,white 50%,transparent 51%) 0/16px 16px,linear-gradient(-135deg,white 50%,transparent 51%) 0/16px 16px}
+.ticket h2,.center{text-align:center}.ticket h2{letter-spacing:-.05em;font-size:20px}.ticket p{gap:4px;padding-block:4px}.ticket hr{border:0;border-top:1px dashed #555;margin:15px 0}.total{font-weight:bold;font-size:18px}
+.ticket img{display:block;margin:17px auto 4px;width:48px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:4%;padding:32px 0 50px;border-block:1px solid #d5d2ca}
+article h2{font-size:21px;letter-spacing:-.035em;margin:6px 0}article p,footer{color:#54514b}
+footer{font-size:14px;padding:26px 0 40px}
+@media(max-width:800px){.hero,.steps{grid-template-columns:1fr;gap:32px}.actions{gap:14px}.demo{padding:34px 12px}.ticket{padding:24px 18px;font-size:14px}.steps{padding:28px 0}.status{font-size:10px}.wordmark img{width:38px;height:38px}}
+@media(max-width:490px){.actions a{width:100%;text-align:center;padding-block:14px}.demo{border-radius:18px}.wordmark{gap:8px}header{gap:9px;padding:16px 0}.ticket{transform:rotate(1deg)}}
 </style>
 </head>
 <body>
-<header>
-<div class="brand"><span class="mark" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 3v16h14M11 3v10h8M17 3v4"/></svg></span>Linggau AI Studio</div>
-<div class="links"><a href="#unduh">Unduh APK</a><a href="https://cuan74468-ux.github.io/">Portofolio ↗</a></div>
-</header>
-<main>
-<section class="hero" aria-labelledby="title">
-<div>
-<p class="eyebrow">Jasa kasir Android · Lubuklinggau</p>
-<h1 id="title">Dari pilih menu<br>sampai <span>cetak struk.</span></h1>
-<p class="lead">Kami bantu siapkan kasir di HP Android, hubungkan printer, dan latih staf dengan menu usaha Anda. Transaksi bisa dicatat meski internet putus.</p>
-<div class="action-row">
-<a class="action" href="https://wa.me/6283160697880?text=Halo%20Linggau%20AI%20Studio%2C%20saya%20ingin%20konsultasi%20penyiapan%20kasir%20UMKM.">Konsultasi lewat WhatsApp <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></a>
-<a class="action ghost" href="https://github.com/cuan74468-ux/openPOS/releases/latest/download/Kasir-UMKM.apk">Unduh APK (Android)</a>
-</div>
-<p class="note">Kasir UMKM berbasis <a href="https://github.com/onepiece92/openPOS">Open POS</a> (lisensi MIT). Langkah pemasangan ada di <a href="#unduh">bagian unduhan</a>.</p>
-</div>
-<div class="scene">
-<div class="ticket" aria-label="Contoh perhitungan dalam satu struk">
-<div class="shop">KEDAI KITA</div>
-<small>CONTOH STRUK</small><div class="rule"></div>
-<div class="row"><span>2 × Bakso</span><span>Rp30.000</span></div>
-<div class="row"><span>2 × Es teh</span><span>Rp8.000</span></div>
-<div class="rule"></div>
-<div class="row sum"><span>TOTAL</span><span>Rp38.000</span></div>
-<div class="row"><span>Tunai</span><span>Rp50.000</span></div>
-<div class="row"><span>Kembalian</span><span>Rp12.000</span></div>
-<div class="rule"></div><small>Terima kasih!</small>
-</div>
-<p class="caption">Ilustrasi transaksi · Kertas termal 58 mm</p>
-</div>
+<header class="wrap"><div class="wordmark"><img src="logo.webp" alt=""><span>BAKSO LEN <b>POS</b></span></div><span class="status">Uji internal</span></header>
+<main class="wrap">
+<section class="hero">
+<div><p class="tag">Linggau AI Studio · Lubuklinggau</p>
+<h1>Kasir warung yang tetap jalan tanpa internet.</h1>
+<p class="lead">Pilih menu, hitung kembalian, dan cek hasil jualan hari ini langsung di HP atau tablet Android. Data toko tersimpan di perangkat Anda.</p>
+<div class="actions"><a class="cta" href="https://wa.me/6283160697880?text=Saya%20ingin%20konsultasi%20tentang%20BAKSO%20LEN%20POS">Konsultasi via WhatsApp <span aria-hidden="true">↗</span></a><a href="https://cuan74468-ux.github.io/">Portofolio studio</a></div>
+<p class="small">Aplikasi masih diuji. Belum tersedia untuk unduhan umum.</p></div>
+<div class="demo"><div class="ticket">
+<h2>WARUNG MUSI</h2><div class="center">Contoh struk latihan</div>
+<hr><p><span>2 × Bakso urat</span><span>Rp30.000</span></p><p><span>2 × Es teh</span><span>Rp8.000</span></p><hr>
+<p class="total"><span>TOTAL</span><span>Rp38.000</span></p><p><span>Tunai</span><span>Rp50.000</span></p><p><span>Kembalian</span><span>Rp12.000</span></p>
+<hr><div class="center">Terima kasih!<img src="struk.png" alt="">BAKSO LEN POS</div>
+</div></div>
 </section>
-<section class="unduh" id="unduh" aria-labelledby="judul-unduh">
-<div>
-<p class="eyebrow">Unduhan APK</p>
-<h2 id="judul-unduh">Unduh langsung, tanpa akun.</h2>
-<p class="lead">Berkas APK Bahasa Indonesia bisa diunduh langsung dari halaman rilis. Tidak perlu daftar, tidak ada langganan, dan aplikasi tetap berjalan saat internet mati.</p>
-<dl>
-<dt>Syarat perangkat</dt><dd>Android 8 ke atas, layar HP atau tablet.</dd>
-<dt>Printer</dt><dd>Thermal 58 mm atau 80 mm, Bluetooth atau USB. Kami bantu cek kecocokannya lewat WhatsApp.</dd>
-<dt>Ukuran berkas</dt><dd>Sekitar 41 MB.</dd>
-</dl>
-</div>
-<div>
-<ol>
-<li><div><h3>Unduh berkas APK</h3><p>Tekan tombol unduh lalu simpan <code>Kasir-UMKM.apk</code> di HP Android. Untuk memastikan berkas tidak rusak, bandingkan SHA-256 di halaman rilis.</p></div></li>
-<li><div><h3>Izinkan pemasangan</h3><p>Android akan menampilkan peringatan sumber tidak dikenal karena berkas ini tidak berasal dari Play Store. Buka Setelan, lalu aktifkan izin pemasangan untuk browser atau aplikasi pengelola berkas yang Anda pakai.</p></div></li>
-<li><div><h3>Buka dan atur toko</h3><p>Buka Kasir UMKM, pilih <strong>Atur toko saya</strong>, tetapkan mata uang Indonesia, lalu coba satu transaksi. Aplikasi tidak meminta izin internet sama sekali.</p></div></li>
-</ol>
-<div class="action-row">
-<a class="action" href="https://github.com/cuan74468-ux/openPOS/releases/latest/download/Kasir-UMKM.apk">Unduh APK (Android)</a>
-<a class="action ghost" href="https://github.com/cuan74468-ux/openPOS/releases/latest">Halaman rilis &amp; SHA-256</a>
-</div>
-<p class="note">Panduan pemasangan, penandatanganan, dan pengujian di HP ada di <a href="https://github.com/cuan74468-ux/openPOS/blob/l10n-id/docs/kasir-umkm-id.md">dokumen panduan Kasir UMKM</a>.</p>
-<p class="note">Aplikasi ini karya tim <a href="https://github.com/onepiece92/openPOS">Open POS</a> di bawah lisensi MIT (Copyright (c) 2026 Open POS contributors). Versi Bahasa Indonesia disiapkan oleh Linggau AI Studio. Nama, kredit, dan lisensi asli tidak diubah.</p>
-</div>
-</section>
-<section class="services" aria-labelledby="service">
-<div><p class="eyebrow">Layanan kami</p><h2 id="service">Sesuaikan dengan kebutuhan toko.</h2></div>
-<ol>
-<li><div><h3>Penyiapan aplikasi dan printer</h3><p>Atur profil usaha, produk, harga, mata uang, dan lebar kertas sesuai kebutuhan kasir.</p></div></li>
-<li><div><h3>Penjualan printer portabel</h3><p>Kami bantu memilih printer termal 58 atau 80 mm sesuai HP, kebutuhan struk, dan anggaran. Tanyakan stok serta harga terbaru.</p></div></li>
-<li><div><h3>Integrasi printer yang sudah dimiliki</h3><p>Kirim merek dan tipe printer agar kami bisa memeriksa kecocokannya. Jika cocok, kami bantu menghubungkan Bluetooth dan mencoba cetak struk.</p></div></li>
-<li><div><h3>Pelatihan kasir dan pemilik</h3><p>Latihan mencatat pesanan, menerima pembayaran, menghitung kembalian, menutup kas, dan menyimpan cadangan data.</p></div></li>
-</ol>
-</section>
-<section class="contact" aria-labelledby="contact">
-<div><h2 id="contact">Sudah punya printer?</h2><p>Sebutkan tipe HP dan printer saat menghubungi kami. Kami cek kecocokannya sebelum menyusun penawaran.</p></div>
-<a class="action" href="https://wa.me/6283160697880?text=Halo%20Linggau%20AI%20Studio%2C%20saya%20ingin%20cek%20kecocokan%20HP%20dan%20printer%20saya.">WhatsApp 0831 6069 7880</a>
+<section class="steps" aria-label="Dari buka sampai tutup warung">
+<article><span class="tag">01 / Buka kas</span><h2>Catat modal awal</h2><p>Masukkan uang untuk kembalian sebelum menerima pesanan pertama.</p></article>
+<article><span class="tag">02 / Layani pembeli</span><h2>Tunai, QRIS, atau transfer</h2><p>Untuk QRIS dan transfer, periksa dana masuk di aplikasi penerima sebelum mencatat pembayaran.</p></article>
+<article><span class="tag">03 / Tutup kas</span><h2>Cocokkan uang di laci</h2><p>Bandingkan uang tunai dengan catatan kas, lalu simpan cadangan di tempat aman.</p></article>
 </section>
 </main>
-<footer>
-<div>Linggau AI Studio menyediakan jasa penyiapan dan pelatihan.<br>Aplikasi berbasis Open POS (lisensi MIT).<br>Copyright (c) 2026 Open POS contributors.</div>
-<div class="links"><a href="#unduh">Unduhan APK</a><a href="https://github.com/cuan74468-ux/openPOS/releases/latest">Rilis</a><a href="https://github.com/onepiece92/openPOS">Proyek asli</a><a href="https://github.com/onepiece92/openPOS/blob/main/LICENSE">Lisensi MIT</a></div>
-</footer>
-</body>
-</html>
+<footer class="wrap"><span>BAKSO LEN POS · Linggau AI Studio</span><span>Berbasis <a href="https://github.com/onepiece92/openPOS">Open POS</a> · <a href="https://github.com/cuan74468-ux/openPOS/blob/l10n-id/LICENSE">Lisensi MIT</a></span></footer>
+</body></html>

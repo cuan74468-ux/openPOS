@@ -103,3 +103,20 @@ jobs:
           cache: true
       - run: flutter pub get --enforce-lockfile
       - run: flutter test --no-pub
+  landing:
+    if: >-
+      github.repository == 'cuan74468-ux/openPOS' &&
+      github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: bash tool/check_landing.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Bukti-landing
+          path: bukti-landing/*.png
+          if-no-files-found: error
+          retention-days: 7
