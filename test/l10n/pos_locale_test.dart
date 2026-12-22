@@ -284,6 +284,11 @@ void main() {
       final change = tr('Rp 20,000.00', 'Rp 20.000,00');
       expect(fmt.format(order.total), total);
       expect(buildReceiptText(receipt, fmt), contains(total));
+      if (indonesiaOnly) {
+        expect(kasirName, 'BAKSO LEN POS');
+        expect(buildReceiptText(receipt, fmt), startsWith('Kedai Uji'));
+        expect(buildReceiptText(receipt, fmt), endsWith(kasirName));
+      }
       expect(buildReceiptText(receipt, fmt),
           contains(tr('Paid: cash', 'Dibayar: Tunai')));
       for (final width in [58, 80]) {
@@ -292,6 +297,10 @@ void main() {
         final text = String.fromCharCodes(bytes!);
         expect(text, contains(tr('Change', 'Kembalian')));
         if (id) expect(text, contains(receiptTime.format(order.createdAt)));
+        if (indonesiaOnly) {
+          expect(text, contains('Kedai Uji'));
+          expect(text, contains(kasirName));
+        }
         expect(text, contains(total));
         expect(text, contains(change));
         expect(text, contains(tr('Cash', 'Tunai')));

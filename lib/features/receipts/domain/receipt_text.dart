@@ -35,6 +35,7 @@ String buildReceiptText(ReceiptBodyData data, CurrencyFormatter fmt) {
     if (o.hasTip) 'Tip: ${fmt.format(o.tipAmount)}',
     '${o.hasTip ? posStrings.totalPaid : 'Total'}: ${fmt.format(o.paidTotal)}',
     posStrings.paid((paymentText(o.paymentMethod)).toString()),
+    if (indonesiaOnly) kasirName,
   ];
   return lines.join('\n');
 }

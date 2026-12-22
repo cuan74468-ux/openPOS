@@ -4,6 +4,8 @@ import 'package:pos_app/core/database/app_database.dart'
 import 'package:pos_app/features/tips/tip_math.dart';
 import 'package:pos_app/core/utils/percent.dart';
 
+const receiptMark = 'assets/images/struk.png';
+
 /// The label of a tax row, shared by every receipt format (on screen, A4
 /// PDF, roll PDF, ESC/POS text, share text) so they cannot drift apart.
 ///

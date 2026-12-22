@@ -1,4 +1,5 @@
 import 'package:pos_app/l10n/pos_locale.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
@@ -66,6 +67,10 @@ Future<pw.Document> buildReceiptRollPdf(
       );
 
   final doc = pw.Document(theme: fonts.theme);
+  final mark = indonesiaOnly
+      ? pw.MemoryImage(
+          (await rootBundle.load(receiptMark)).buffer.asUint8List())
+      : null;
   doc.addPage(
     pw.Page(
       pageFormat: PdfPageFormat(
@@ -188,6 +193,11 @@ Future<pw.Document> buildReceiptRollPdf(
           // ── Footer ─────────────────────────────────────────────────────
           pw.SizedBox(height: 8),
           pw.Center(child: pw.Text(posStrings.thankYou, style: bold)),
+          if (mark != null) ...[
+            pw.SizedBox(height: 5),
+            pw.Center(child: pw.Image(mark, width: 26, height: 26)),
+            pw.Center(child: pw.Text(kasirName, style: body)),
+          ],
           // Blank tail so the cutter doesn't bite into the last line.
           pw.SizedBox(height: 16),
         ],
@@ -216,6 +226,10 @@ Future<pw.Document> buildTestPageRollPdf({
       fontFallback: fonts.boldFallback);
 
   final doc = pw.Document(theme: fonts.theme);
+  final mark = indonesiaOnly
+      ? pw.MemoryImage(
+          (await rootBundle.load(receiptMark)).buffer.asUint8List())
+      : null;
   doc.addPage(
     pw.Page(
       pageFormat: PdfPageFormat(width, double.infinity, marginAll: 0),
@@ -226,6 +240,10 @@ Future<pw.Document> buildTestPageRollPdf({
           pw.SizedBox(height: 4),
           pw.Container(height: 0.5, color: PdfColors.black),
           pw.SizedBox(height: 4),
+          if (mark != null) ...[
+            pw.Center(child: pw.Image(mark, width: 26, height: 26)),
+            pw.Center(child: pw.Text(kasirName, style: body)),
+          ],
           pw.Center(child: pw.Text(posStrings.printerTest, style: body)),
           pw.Center(
               child: pw.Text(printerTestTime(DateTime.now()), style: body)),
