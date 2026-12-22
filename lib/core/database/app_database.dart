@@ -27,6 +27,8 @@ import 'package:pos_app/core/database/tables/order_taxes_table.dart';
 import 'package:pos_app/core/database/tables/orders_table.dart';
 import 'package:pos_app/core/database/tables/product_components_table.dart';
 import 'package:pos_app/core/database/tables/product_taxes_table.dart';
+import 'package:pos_app/core/database/tables/product_variant_groups_table.dart';
+import 'package:pos_app/core/database/tables/product_variant_options_table.dart';
 import 'package:pos_app/core/database/tables/products_table.dart';
 import 'package:pos_app/core/database/tables/returns_table.dart';
 import 'package:pos_app/core/database/tables/shifts_table.dart';
@@ -49,6 +51,9 @@ part 'app_database.g.dart';
     Products,
     ProductComponents,
     ProductTaxes,
+    // Variants (schema 17)
+    ProductVariantGroups,
+    ProductVariantOptions,
     // Customers
     Customers,
     // Front of House
@@ -85,7 +90,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   /// Bump together with a new `onUpgrade` step below.
-  static const int currentSchemaVersion = 16;
+  static const int currentSchemaVersion = 17;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -255,6 +260,17 @@ class AppDatabase extends _$AppDatabase {
               // Which orders those rows fully describe (NULL for all
               // existing orders).
               await m.addColumn(orders, orders.stockLinked);
+            }
+            if (from < 17) {
+              // Product variants: one product, a choice per group (size,
+              // spice level), price delta per option. Stock stays per
+              // product — a variant never splits stock.
+              await m.createTable(productVariantGroups);
+              await m.createTable(productVariantOptions);
+              // TableIndex is not created by createTable — add the two
+              // indexes the schema declares.
+              await m.createIndex(idxVariantGroupsProduct);
+              await m.createIndex(idxVariantOptionsGroup);
             }
             await customStatement('PRAGMA user_version = $to');
           }).whenComplete(() => databaseUpgradeRunning.value = false);

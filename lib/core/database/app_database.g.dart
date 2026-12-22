@@ -2680,6 +2680,577 @@ class ProductTaxesCompanion extends UpdateCompanion<ProductTaxe> {
   }
 }
 
+class $ProductVariantGroupsTable extends ProductVariantGroups
+    with TableInfo<$ProductVariantGroupsTable, ProductVariantGroup> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ProductVariantGroupsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+      'id', aliasedName, false,
+      hasAutoIncrement: true,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'));
+  static const VerificationMeta _productIdMeta =
+      const VerificationMeta('productId');
+  @override
+  late final GeneratedColumn<int> productId = GeneratedColumn<int>(
+      'product_id', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: true,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('REFERENCES products (id)'));
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+      'name', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _isActiveMeta =
+      const VerificationMeta('isActive');
+  @override
+  late final GeneratedColumn<bool> isActive = GeneratedColumn<bool>(
+      'is_active', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('CHECK ("is_active" IN (0, 1))'),
+      defaultValue: const Constant(true));
+  @override
+  List<GeneratedColumn> get $columns => [id, productId, name, isActive];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'product_variant_groups';
+  @override
+  VerificationContext validateIntegrity(
+      Insertable<ProductVariantGroup> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('product_id')) {
+      context.handle(_productIdMeta,
+          productId.isAcceptableOrUnknown(data['product_id']!, _productIdMeta));
+    } else if (isInserting) {
+      context.missing(_productIdMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+          _nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('is_active')) {
+      context.handle(_isActiveMeta,
+          isActive.isAcceptableOrUnknown(data['is_active']!, _isActiveMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ProductVariantGroup map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ProductVariantGroup(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      productId: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}product_id'])!,
+      name: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}name'])!,
+      isActive: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}is_active'])!,
+    );
+  }
+
+  @override
+  $ProductVariantGroupsTable createAlias(String alias) {
+    return $ProductVariantGroupsTable(attachedDatabase, alias);
+  }
+}
+
+class ProductVariantGroup extends DataClass
+    implements Insertable<ProductVariantGroup> {
+  final int id;
+  final int productId;
+  final String name;
+  final bool isActive;
+  const ProductVariantGroup(
+      {required this.id,
+      required this.productId,
+      required this.name,
+      required this.isActive});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['product_id'] = Variable<int>(productId);
+    map['name'] = Variable<String>(name);
+    map['is_active'] = Variable<bool>(isActive);
+    return map;
+  }
+
+  ProductVariantGroupsCompanion toCompanion(bool nullToAbsent) {
+    return ProductVariantGroupsCompanion(
+      id: Value(id),
+      productId: Value(productId),
+      name: Value(name),
+      isActive: Value(isActive),
+    );
+  }
+
+  factory ProductVariantGroup.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ProductVariantGroup(
+      id: serializer.fromJson<int>(json['id']),
+      productId: serializer.fromJson<int>(json['productId']),
+      name: serializer.fromJson<String>(json['name']),
+      isActive: serializer.fromJson<bool>(json['isActive']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'productId': serializer.toJson<int>(productId),
+      'name': serializer.toJson<String>(name),
+      'isActive': serializer.toJson<bool>(isActive),
+    };
+  }
+
+  ProductVariantGroup copyWith(
+          {int? id, int? productId, String? name, bool? isActive}) =>
+      ProductVariantGroup(
+        id: id ?? this.id,
+        productId: productId ?? this.productId,
+        name: name ?? this.name,
+        isActive: isActive ?? this.isActive,
+      );
+  ProductVariantGroup copyWithCompanion(ProductVariantGroupsCompanion data) {
+    return ProductVariantGroup(
+      id: data.id.present ? data.id.value : this.id,
+      productId: data.productId.present ? data.productId.value : this.productId,
+      name: data.name.present ? data.name.value : this.name,
+      isActive: data.isActive.present ? data.isActive.value : this.isActive,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProductVariantGroup(')
+          ..write('id: $id, ')
+          ..write('productId: $productId, ')
+          ..write('name: $name, ')
+          ..write('isActive: $isActive')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, productId, name, isActive);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ProductVariantGroup &&
+          other.id == this.id &&
+          other.productId == this.productId &&
+          other.name == this.name &&
+          other.isActive == this.isActive);
+}
+
+class ProductVariantGroupsCompanion
+    extends UpdateCompanion<ProductVariantGroup> {
+  final Value<int> id;
+  final Value<int> productId;
+  final Value<String> name;
+  final Value<bool> isActive;
+  const ProductVariantGroupsCompanion({
+    this.id = const Value.absent(),
+    this.productId = const Value.absent(),
+    this.name = const Value.absent(),
+    this.isActive = const Value.absent(),
+  });
+  ProductVariantGroupsCompanion.insert({
+    this.id = const Value.absent(),
+    required int productId,
+    required String name,
+    this.isActive = const Value.absent(),
+  })  : productId = Value(productId),
+        name = Value(name);
+  static Insertable<ProductVariantGroup> custom({
+    Expression<int>? id,
+    Expression<int>? productId,
+    Expression<String>? name,
+    Expression<bool>? isActive,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (productId != null) 'product_id': productId,
+      if (name != null) 'name': name,
+      if (isActive != null) 'is_active': isActive,
+    });
+  }
+
+  ProductVariantGroupsCompanion copyWith(
+      {Value<int>? id,
+      Value<int>? productId,
+      Value<String>? name,
+      Value<bool>? isActive}) {
+    return ProductVariantGroupsCompanion(
+      id: id ?? this.id,
+      productId: productId ?? this.productId,
+      name: name ?? this.name,
+      isActive: isActive ?? this.isActive,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (productId.present) {
+      map['product_id'] = Variable<int>(productId.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (isActive.present) {
+      map['is_active'] = Variable<bool>(isActive.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProductVariantGroupsCompanion(')
+          ..write('id: $id, ')
+          ..write('productId: $productId, ')
+          ..write('name: $name, ')
+          ..write('isActive: $isActive')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ProductVariantOptionsTable extends ProductVariantOptions
+    with TableInfo<$ProductVariantOptionsTable, ProductVariantOption> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ProductVariantOptionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+      'id', aliasedName, false,
+      hasAutoIncrement: true,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'));
+  static const VerificationMeta _groupIdMeta =
+      const VerificationMeta('groupId');
+  @override
+  late final GeneratedColumn<int> groupId = GeneratedColumn<int>(
+      'group_id', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: true,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'REFERENCES product_variant_groups (id)'));
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+      'name', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _priceDeltaMeta =
+      const VerificationMeta('priceDelta');
+  @override
+  late final GeneratedColumn<double> priceDelta = GeneratedColumn<double>(
+      'price_delta', aliasedName, false,
+      type: DriftSqlType.double,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0.0));
+  static const VerificationMeta _isActiveMeta =
+      const VerificationMeta('isActive');
+  @override
+  late final GeneratedColumn<bool> isActive = GeneratedColumn<bool>(
+      'is_active', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('CHECK ("is_active" IN (0, 1))'),
+      defaultValue: const Constant(true));
+  @override
+  List<GeneratedColumn> get $columns =>
+      [id, groupId, name, priceDelta, isActive];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'product_variant_options';
+  @override
+  VerificationContext validateIntegrity(
+      Insertable<ProductVariantOption> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('group_id')) {
+      context.handle(_groupIdMeta,
+          groupId.isAcceptableOrUnknown(data['group_id']!, _groupIdMeta));
+    } else if (isInserting) {
+      context.missing(_groupIdMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+          _nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('price_delta')) {
+      context.handle(
+          _priceDeltaMeta,
+          priceDelta.isAcceptableOrUnknown(
+              data['price_delta']!, _priceDeltaMeta));
+    }
+    if (data.containsKey('is_active')) {
+      context.handle(_isActiveMeta,
+          isActive.isAcceptableOrUnknown(data['is_active']!, _isActiveMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ProductVariantOption map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ProductVariantOption(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      groupId: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}group_id'])!,
+      name: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}name'])!,
+      priceDelta: attachedDatabase.typeMapping
+          .read(DriftSqlType.double, data['${effectivePrefix}price_delta'])!,
+      isActive: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}is_active'])!,
+    );
+  }
+
+  @override
+  $ProductVariantOptionsTable createAlias(String alias) {
+    return $ProductVariantOptionsTable(attachedDatabase, alias);
+  }
+}
+
+class ProductVariantOption extends DataClass
+    implements Insertable<ProductVariantOption> {
+  final int id;
+  final int groupId;
+  final String name;
+  final double priceDelta;
+  final bool isActive;
+  const ProductVariantOption(
+      {required this.id,
+      required this.groupId,
+      required this.name,
+      required this.priceDelta,
+      required this.isActive});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['group_id'] = Variable<int>(groupId);
+    map['name'] = Variable<String>(name);
+    map['price_delta'] = Variable<double>(priceDelta);
+    map['is_active'] = Variable<bool>(isActive);
+    return map;
+  }
+
+  ProductVariantOptionsCompanion toCompanion(bool nullToAbsent) {
+    return ProductVariantOptionsCompanion(
+      id: Value(id),
+      groupId: Value(groupId),
+      name: Value(name),
+      priceDelta: Value(priceDelta),
+      isActive: Value(isActive),
+    );
+  }
+
+  factory ProductVariantOption.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ProductVariantOption(
+      id: serializer.fromJson<int>(json['id']),
+      groupId: serializer.fromJson<int>(json['groupId']),
+      name: serializer.fromJson<String>(json['name']),
+      priceDelta: serializer.fromJson<double>(json['priceDelta']),
+      isActive: serializer.fromJson<bool>(json['isActive']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'groupId': serializer.toJson<int>(groupId),
+      'name': serializer.toJson<String>(name),
+      'priceDelta': serializer.toJson<double>(priceDelta),
+      'isActive': serializer.toJson<bool>(isActive),
+    };
+  }
+
+  ProductVariantOption copyWith(
+          {int? id,
+          int? groupId,
+          String? name,
+          double? priceDelta,
+          bool? isActive}) =>
+      ProductVariantOption(
+        id: id ?? this.id,
+        groupId: groupId ?? this.groupId,
+        name: name ?? this.name,
+        priceDelta: priceDelta ?? this.priceDelta,
+        isActive: isActive ?? this.isActive,
+      );
+  ProductVariantOption copyWithCompanion(ProductVariantOptionsCompanion data) {
+    return ProductVariantOption(
+      id: data.id.present ? data.id.value : this.id,
+      groupId: data.groupId.present ? data.groupId.value : this.groupId,
+      name: data.name.present ? data.name.value : this.name,
+      priceDelta:
+          data.priceDelta.present ? data.priceDelta.value : this.priceDelta,
+      isActive: data.isActive.present ? data.isActive.value : this.isActive,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProductVariantOption(')
+          ..write('id: $id, ')
+          ..write('groupId: $groupId, ')
+          ..write('name: $name, ')
+          ..write('priceDelta: $priceDelta, ')
+          ..write('isActive: $isActive')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, groupId, name, priceDelta, isActive);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ProductVariantOption &&
+          other.id == this.id &&
+          other.groupId == this.groupId &&
+          other.name == this.name &&
+          other.priceDelta == this.priceDelta &&
+          other.isActive == this.isActive);
+}
+
+class ProductVariantOptionsCompanion
+    extends UpdateCompanion<ProductVariantOption> {
+  final Value<int> id;
+  final Value<int> groupId;
+  final Value<String> name;
+  final Value<double> priceDelta;
+  final Value<bool> isActive;
+  const ProductVariantOptionsCompanion({
+    this.id = const Value.absent(),
+    this.groupId = const Value.absent(),
+    this.name = const Value.absent(),
+    this.priceDelta = const Value.absent(),
+    this.isActive = const Value.absent(),
+  });
+  ProductVariantOptionsCompanion.insert({
+    this.id = const Value.absent(),
+    required int groupId,
+    required String name,
+    this.priceDelta = const Value.absent(),
+    this.isActive = const Value.absent(),
+  })  : groupId = Value(groupId),
+        name = Value(name);
+  static Insertable<ProductVariantOption> custom({
+    Expression<int>? id,
+    Expression<int>? groupId,
+    Expression<String>? name,
+    Expression<double>? priceDelta,
+    Expression<bool>? isActive,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (groupId != null) 'group_id': groupId,
+      if (name != null) 'name': name,
+      if (priceDelta != null) 'price_delta': priceDelta,
+      if (isActive != null) 'is_active': isActive,
+    });
+  }
+
+  ProductVariantOptionsCompanion copyWith(
+      {Value<int>? id,
+      Value<int>? groupId,
+      Value<String>? name,
+      Value<double>? priceDelta,
+      Value<bool>? isActive}) {
+    return ProductVariantOptionsCompanion(
+      id: id ?? this.id,
+      groupId: groupId ?? this.groupId,
+      name: name ?? this.name,
+      priceDelta: priceDelta ?? this.priceDelta,
+      isActive: isActive ?? this.isActive,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (groupId.present) {
+      map['group_id'] = Variable<int>(groupId.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (priceDelta.present) {
+      map['price_delta'] = Variable<double>(priceDelta.value);
+    }
+    if (isActive.present) {
+      map['is_active'] = Variable<bool>(isActive.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProductVariantOptionsCompanion(')
+          ..write('id: $id, ')
+          ..write('groupId: $groupId, ')
+          ..write('name: $name, ')
+          ..write('priceDelta: $priceDelta, ')
+          ..write('isActive: $isActive')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $CustomersTable extends Customers
     with TableInfo<$CustomersTable, Customer> {
   @override
@@ -8900,6 +9471,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ProductComponentsTable productComponents =
       $ProductComponentsTable(this);
   late final $ProductTaxesTable productTaxes = $ProductTaxesTable(this);
+  late final $ProductVariantGroupsTable productVariantGroups =
+      $ProductVariantGroupsTable(this);
+  late final $ProductVariantOptionsTable productVariantOptions =
+      $ProductVariantOptionsTable(this);
   late final $CustomersTable customers = $CustomersTable(this);
   late final $TablesTable tables = $TablesTable(this);
   late final $OrdersTable orders = $OrdersTable(this);
@@ -8915,6 +9490,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $StockAdjustmentsTable(this);
   late final $AuditLogTable auditLog = $AuditLogTable(this);
   late final $ShiftsTable shifts = $ShiftsTable(this);
+  late final Index idxVariantGroupsProduct = Index('idx_variant_groups_product',
+      'CREATE INDEX idx_variant_groups_product ON product_variant_groups (product_id)');
+  late final Index idxVariantOptionsGroup = Index('idx_variant_options_group',
+      'CREATE INDEX idx_variant_options_group ON product_variant_options (group_id)');
   late final Index idxOrdersInvoiceNo = Index('idx_orders_invoice_no',
       'CREATE UNIQUE INDEX idx_orders_invoice_no ON orders (invoice_prefix, invoice_no)');
   late final Index idxOrdersCreatedAt = Index('idx_orders_created_at',
@@ -8966,6 +9545,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         products,
         productComponents,
         productTaxes,
+        productVariantGroups,
+        productVariantOptions,
         customers,
         tables,
         orders,
@@ -8978,6 +9559,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         stockAdjustments,
         auditLog,
         shifts,
+        idxVariantGroupsProduct,
+        idxVariantOptionsGroup,
         idxOrdersInvoiceNo,
         idxOrdersCreatedAt,
         idxOrdersCustomerId,
@@ -10580,6 +11163,25 @@ final class $$ProductsTableReferences
         manager.$state.copyWith(prefetchedData: cache));
   }
 
+  static MultiTypedResultKey<$ProductVariantGroupsTable,
+      List<ProductVariantGroup>> _productVariantGroupsRefsTable(
+          _$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(db.productVariantGroups,
+          aliasName: $_aliasNameGenerator(
+              db.products.id, db.productVariantGroups.productId));
+
+  $$ProductVariantGroupsTableProcessedTableManager
+      get productVariantGroupsRefs {
+    final manager =
+        $$ProductVariantGroupsTableTableManager($_db, $_db.productVariantGroups)
+            .filter((f) => f.productId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache =
+        $_typedResult.readTableOrNull(_productVariantGroupsRefsTable($_db));
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: cache));
+  }
+
   static MultiTypedResultKey<$OrderItemsTable, List<OrderItem>>
       _orderItemsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
           db.orderItems,
@@ -10749,6 +11351,28 @@ class $$ProductsTableFilterComposer
             $$ProductTaxesTableFilterComposer(
               $db: $db,
               $table: $db.productTaxes,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
+
+  Expression<bool> productVariantGroupsRefs(
+      Expression<bool> Function($$ProductVariantGroupsTableFilterComposer f)
+          f) {
+    final $$ProductVariantGroupsTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.productVariantGroups,
+        getReferencedColumn: (t) => t.productId,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ProductVariantGroupsTableFilterComposer(
+              $db: $db,
+              $table: $db.productVariantGroups,
               $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
               joinBuilder: joinBuilder,
               $removeJoinBuilderFromRootComposer:
@@ -11032,6 +11656,29 @@ class $$ProductsTableAnnotationComposer
     return f(composer);
   }
 
+  Expression<T> productVariantGroupsRefs<T extends Object>(
+      Expression<T> Function($$ProductVariantGroupsTableAnnotationComposer a)
+          f) {
+    final $$ProductVariantGroupsTableAnnotationComposer composer =
+        $composerBuilder(
+            composer: this,
+            getCurrentColumn: (t) => t.id,
+            referencedTable: $db.productVariantGroups,
+            getReferencedColumn: (t) => t.productId,
+            builder: (joinBuilder,
+                    {$addJoinBuilderToRootComposer,
+                    $removeJoinBuilderFromRootComposer}) =>
+                $$ProductVariantGroupsTableAnnotationComposer(
+                  $db: $db,
+                  $table: $db.productVariantGroups,
+                  $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                  joinBuilder: joinBuilder,
+                  $removeJoinBuilderFromRootComposer:
+                      $removeJoinBuilderFromRootComposer,
+                ));
+    return f(composer);
+  }
+
   Expression<T> orderItemsRefs<T extends Object>(
       Expression<T> Function($$OrderItemsTableAnnotationComposer a) f) {
     final $$OrderItemsTableAnnotationComposer composer = $composerBuilder(
@@ -11091,6 +11738,7 @@ class $$ProductsTableTableManager extends RootTableManager<
         bool compositeComponents,
         bool usedInComponents,
         bool productTaxesRefs,
+        bool productVariantGroupsRefs,
         bool orderItemsRefs,
         bool stockAdjustmentsRefs})> {
   $$ProductsTableTableManager(_$AppDatabase db, $ProductsTable table)
@@ -11192,6 +11840,7 @@ class $$ProductsTableTableManager extends RootTableManager<
               compositeComponents = false,
               usedInComponents = false,
               productTaxesRefs = false,
+              productVariantGroupsRefs = false,
               orderItemsRefs = false,
               stockAdjustmentsRefs = false}) {
             return PrefetchHooks(
@@ -11200,6 +11849,7 @@ class $$ProductsTableTableManager extends RootTableManager<
                 if (compositeComponents) db.productComponents,
                 if (usedInComponents) db.productComponents,
                 if (productTaxesRefs) db.productTaxes,
+                if (productVariantGroupsRefs) db.productVariantGroups,
                 if (orderItemsRefs) db.orderItems,
                 if (stockAdjustmentsRefs) db.stockAdjustments
               ],
@@ -11270,6 +11920,19 @@ class $$ProductsTableTableManager extends RootTableManager<
                             (item, referencedItems) => referencedItems
                                 .where((e) => e.productId == item.id),
                         typedResults: items),
+                  if (productVariantGroupsRefs)
+                    await $_getPrefetchedData<Product, $ProductsTable,
+                            ProductVariantGroup>(
+                        currentTable: table,
+                        referencedTable: $$ProductsTableReferences
+                            ._productVariantGroupsRefsTable(db),
+                        managerFromTypedResult: (p0) =>
+                            $$ProductsTableReferences(db, table, p0)
+                                .productVariantGroupsRefs,
+                        referencedItemsForCurrentItem:
+                            (item, referencedItems) => referencedItems
+                                .where((e) => e.productId == item.id),
+                        typedResults: items),
                   if (orderItemsRefs)
                     await $_getPrefetchedData<Product, $ProductsTable,
                             OrderItem>(
@@ -11319,6 +11982,7 @@ typedef $$ProductsTableProcessedTableManager = ProcessedTableManager<
         bool compositeComponents,
         bool usedInComponents,
         bool productTaxesRefs,
+        bool productVariantGroupsRefs,
         bool orderItemsRefs,
         bool stockAdjustmentsRefs})>;
 typedef $$ProductComponentsTableCreateCompanionBuilder
@@ -11964,6 +12628,628 @@ typedef $$ProductTaxesTableProcessedTableManager = ProcessedTableManager<
     (ProductTaxe, $$ProductTaxesTableReferences),
     ProductTaxe,
     PrefetchHooks Function({bool productId, bool taxRateId})>;
+typedef $$ProductVariantGroupsTableCreateCompanionBuilder
+    = ProductVariantGroupsCompanion Function({
+  Value<int> id,
+  required int productId,
+  required String name,
+  Value<bool> isActive,
+});
+typedef $$ProductVariantGroupsTableUpdateCompanionBuilder
+    = ProductVariantGroupsCompanion Function({
+  Value<int> id,
+  Value<int> productId,
+  Value<String> name,
+  Value<bool> isActive,
+});
+
+final class $$ProductVariantGroupsTableReferences extends BaseReferences<
+    _$AppDatabase, $ProductVariantGroupsTable, ProductVariantGroup> {
+  $$ProductVariantGroupsTableReferences(
+      super.$_db, super.$_table, super.$_typedResult);
+
+  static $ProductsTable _productIdTable(_$AppDatabase db) =>
+      db.products.createAlias($_aliasNameGenerator(
+          db.productVariantGroups.productId, db.products.id));
+
+  $$ProductsTableProcessedTableManager get productId {
+    final $_column = $_itemColumn<int>('product_id')!;
+
+    final manager = $$ProductsTableTableManager($_db, $_db.products)
+        .filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_productIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: [item]));
+  }
+
+  static MultiTypedResultKey<$ProductVariantOptionsTable,
+      List<ProductVariantOption>> _productVariantOptionsRefsTable(
+          _$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(db.productVariantOptions,
+          aliasName: $_aliasNameGenerator(
+              db.productVariantGroups.id, db.productVariantOptions.groupId));
+
+  $$ProductVariantOptionsTableProcessedTableManager
+      get productVariantOptionsRefs {
+    final manager = $$ProductVariantOptionsTableTableManager(
+            $_db, $_db.productVariantOptions)
+        .filter((f) => f.groupId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache =
+        $_typedResult.readTableOrNull(_productVariantOptionsRefsTable($_db));
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: cache));
+  }
+}
+
+class $$ProductVariantGroupsTableFilterComposer
+    extends Composer<_$AppDatabase, $ProductVariantGroupsTable> {
+  $$ProductVariantGroupsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get name => $composableBuilder(
+      column: $table.name, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get isActive => $composableBuilder(
+      column: $table.isActive, builder: (column) => ColumnFilters(column));
+
+  $$ProductsTableFilterComposer get productId {
+    final $$ProductsTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.productId,
+        referencedTable: $db.products,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ProductsTableFilterComposer(
+              $db: $db,
+              $table: $db.products,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+
+  Expression<bool> productVariantOptionsRefs(
+      Expression<bool> Function($$ProductVariantOptionsTableFilterComposer f)
+          f) {
+    final $$ProductVariantOptionsTableFilterComposer composer =
+        $composerBuilder(
+            composer: this,
+            getCurrentColumn: (t) => t.id,
+            referencedTable: $db.productVariantOptions,
+            getReferencedColumn: (t) => t.groupId,
+            builder: (joinBuilder,
+                    {$addJoinBuilderToRootComposer,
+                    $removeJoinBuilderFromRootComposer}) =>
+                $$ProductVariantOptionsTableFilterComposer(
+                  $db: $db,
+                  $table: $db.productVariantOptions,
+                  $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                  joinBuilder: joinBuilder,
+                  $removeJoinBuilderFromRootComposer:
+                      $removeJoinBuilderFromRootComposer,
+                ));
+    return f(composer);
+  }
+}
+
+class $$ProductVariantGroupsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ProductVariantGroupsTable> {
+  $$ProductVariantGroupsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get name => $composableBuilder(
+      column: $table.name, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get isActive => $composableBuilder(
+      column: $table.isActive, builder: (column) => ColumnOrderings(column));
+
+  $$ProductsTableOrderingComposer get productId {
+    final $$ProductsTableOrderingComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.productId,
+        referencedTable: $db.products,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ProductsTableOrderingComposer(
+              $db: $db,
+              $table: $db.products,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$ProductVariantGroupsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ProductVariantGroupsTable> {
+  $$ProductVariantGroupsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<bool> get isActive =>
+      $composableBuilder(column: $table.isActive, builder: (column) => column);
+
+  $$ProductsTableAnnotationComposer get productId {
+    final $$ProductsTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.productId,
+        referencedTable: $db.products,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ProductsTableAnnotationComposer(
+              $db: $db,
+              $table: $db.products,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+
+  Expression<T> productVariantOptionsRefs<T extends Object>(
+      Expression<T> Function($$ProductVariantOptionsTableAnnotationComposer a)
+          f) {
+    final $$ProductVariantOptionsTableAnnotationComposer composer =
+        $composerBuilder(
+            composer: this,
+            getCurrentColumn: (t) => t.id,
+            referencedTable: $db.productVariantOptions,
+            getReferencedColumn: (t) => t.groupId,
+            builder: (joinBuilder,
+                    {$addJoinBuilderToRootComposer,
+                    $removeJoinBuilderFromRootComposer}) =>
+                $$ProductVariantOptionsTableAnnotationComposer(
+                  $db: $db,
+                  $table: $db.productVariantOptions,
+                  $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                  joinBuilder: joinBuilder,
+                  $removeJoinBuilderFromRootComposer:
+                      $removeJoinBuilderFromRootComposer,
+                ));
+    return f(composer);
+  }
+}
+
+class $$ProductVariantGroupsTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $ProductVariantGroupsTable,
+    ProductVariantGroup,
+    $$ProductVariantGroupsTableFilterComposer,
+    $$ProductVariantGroupsTableOrderingComposer,
+    $$ProductVariantGroupsTableAnnotationComposer,
+    $$ProductVariantGroupsTableCreateCompanionBuilder,
+    $$ProductVariantGroupsTableUpdateCompanionBuilder,
+    (ProductVariantGroup, $$ProductVariantGroupsTableReferences),
+    ProductVariantGroup,
+    PrefetchHooks Function({bool productId, bool productVariantOptionsRefs})> {
+  $$ProductVariantGroupsTableTableManager(
+      _$AppDatabase db, $ProductVariantGroupsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ProductVariantGroupsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ProductVariantGroupsTableOrderingComposer(
+                  $db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ProductVariantGroupsTableAnnotationComposer(
+                  $db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            Value<int> productId = const Value.absent(),
+            Value<String> name = const Value.absent(),
+            Value<bool> isActive = const Value.absent(),
+          }) =>
+              ProductVariantGroupsCompanion(
+            id: id,
+            productId: productId,
+            name: name,
+            isActive: isActive,
+          ),
+          createCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            required int productId,
+            required String name,
+            Value<bool> isActive = const Value.absent(),
+          }) =>
+              ProductVariantGroupsCompanion.insert(
+            id: id,
+            productId: productId,
+            name: name,
+            isActive: isActive,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable(table),
+                    $$ProductVariantGroupsTableReferences(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: (
+              {productId = false, productVariantOptionsRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [
+                if (productVariantOptionsRefs) db.productVariantOptions
+              ],
+              addJoins: <
+                  T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic>>(state) {
+                if (productId) {
+                  state = state.withJoin(
+                    currentTable: table,
+                    currentColumn: table.productId,
+                    referencedTable: $$ProductVariantGroupsTableReferences
+                        ._productIdTable(db),
+                    referencedColumn: $$ProductVariantGroupsTableReferences
+                        ._productIdTable(db)
+                        .id,
+                  ) as T;
+                }
+
+                return state;
+              },
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (productVariantOptionsRefs)
+                    await $_getPrefetchedData<ProductVariantGroup,
+                            $ProductVariantGroupsTable, ProductVariantOption>(
+                        currentTable: table,
+                        referencedTable: $$ProductVariantGroupsTableReferences
+                            ._productVariantOptionsRefsTable(db),
+                        managerFromTypedResult: (p0) =>
+                            $$ProductVariantGroupsTableReferences(db, table, p0)
+                                .productVariantOptionsRefs,
+                        referencedItemsForCurrentItem: (item,
+                                referencedItems) =>
+                            referencedItems.where((e) => e.groupId == item.id),
+                        typedResults: items)
+                ];
+              },
+            );
+          },
+        ));
+}
+
+typedef $$ProductVariantGroupsTableProcessedTableManager
+    = ProcessedTableManager<
+        _$AppDatabase,
+        $ProductVariantGroupsTable,
+        ProductVariantGroup,
+        $$ProductVariantGroupsTableFilterComposer,
+        $$ProductVariantGroupsTableOrderingComposer,
+        $$ProductVariantGroupsTableAnnotationComposer,
+        $$ProductVariantGroupsTableCreateCompanionBuilder,
+        $$ProductVariantGroupsTableUpdateCompanionBuilder,
+        (ProductVariantGroup, $$ProductVariantGroupsTableReferences),
+        ProductVariantGroup,
+        PrefetchHooks Function(
+            {bool productId, bool productVariantOptionsRefs})>;
+typedef $$ProductVariantOptionsTableCreateCompanionBuilder
+    = ProductVariantOptionsCompanion Function({
+  Value<int> id,
+  required int groupId,
+  required String name,
+  Value<double> priceDelta,
+  Value<bool> isActive,
+});
+typedef $$ProductVariantOptionsTableUpdateCompanionBuilder
+    = ProductVariantOptionsCompanion Function({
+  Value<int> id,
+  Value<int> groupId,
+  Value<String> name,
+  Value<double> priceDelta,
+  Value<bool> isActive,
+});
+
+final class $$ProductVariantOptionsTableReferences extends BaseReferences<
+    _$AppDatabase, $ProductVariantOptionsTable, ProductVariantOption> {
+  $$ProductVariantOptionsTableReferences(
+      super.$_db, super.$_table, super.$_typedResult);
+
+  static $ProductVariantGroupsTable _groupIdTable(_$AppDatabase db) =>
+      db.productVariantGroups.createAlias($_aliasNameGenerator(
+          db.productVariantOptions.groupId, db.productVariantGroups.id));
+
+  $$ProductVariantGroupsTableProcessedTableManager get groupId {
+    final $_column = $_itemColumn<int>('group_id')!;
+
+    final manager =
+        $$ProductVariantGroupsTableTableManager($_db, $_db.productVariantGroups)
+            .filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_groupIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$ProductVariantOptionsTableFilterComposer
+    extends Composer<_$AppDatabase, $ProductVariantOptionsTable> {
+  $$ProductVariantOptionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get name => $composableBuilder(
+      column: $table.name, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get priceDelta => $composableBuilder(
+      column: $table.priceDelta, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get isActive => $composableBuilder(
+      column: $table.isActive, builder: (column) => ColumnFilters(column));
+
+  $$ProductVariantGroupsTableFilterComposer get groupId {
+    final $$ProductVariantGroupsTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.groupId,
+        referencedTable: $db.productVariantGroups,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ProductVariantGroupsTableFilterComposer(
+              $db: $db,
+              $table: $db.productVariantGroups,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$ProductVariantOptionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ProductVariantOptionsTable> {
+  $$ProductVariantOptionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get name => $composableBuilder(
+      column: $table.name, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get priceDelta => $composableBuilder(
+      column: $table.priceDelta, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get isActive => $composableBuilder(
+      column: $table.isActive, builder: (column) => ColumnOrderings(column));
+
+  $$ProductVariantGroupsTableOrderingComposer get groupId {
+    final $$ProductVariantGroupsTableOrderingComposer composer =
+        $composerBuilder(
+            composer: this,
+            getCurrentColumn: (t) => t.groupId,
+            referencedTable: $db.productVariantGroups,
+            getReferencedColumn: (t) => t.id,
+            builder: (joinBuilder,
+                    {$addJoinBuilderToRootComposer,
+                    $removeJoinBuilderFromRootComposer}) =>
+                $$ProductVariantGroupsTableOrderingComposer(
+                  $db: $db,
+                  $table: $db.productVariantGroups,
+                  $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                  joinBuilder: joinBuilder,
+                  $removeJoinBuilderFromRootComposer:
+                      $removeJoinBuilderFromRootComposer,
+                ));
+    return composer;
+  }
+}
+
+class $$ProductVariantOptionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ProductVariantOptionsTable> {
+  $$ProductVariantOptionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<double> get priceDelta => $composableBuilder(
+      column: $table.priceDelta, builder: (column) => column);
+
+  GeneratedColumn<bool> get isActive =>
+      $composableBuilder(column: $table.isActive, builder: (column) => column);
+
+  $$ProductVariantGroupsTableAnnotationComposer get groupId {
+    final $$ProductVariantGroupsTableAnnotationComposer composer =
+        $composerBuilder(
+            composer: this,
+            getCurrentColumn: (t) => t.groupId,
+            referencedTable: $db.productVariantGroups,
+            getReferencedColumn: (t) => t.id,
+            builder: (joinBuilder,
+                    {$addJoinBuilderToRootComposer,
+                    $removeJoinBuilderFromRootComposer}) =>
+                $$ProductVariantGroupsTableAnnotationComposer(
+                  $db: $db,
+                  $table: $db.productVariantGroups,
+                  $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                  joinBuilder: joinBuilder,
+                  $removeJoinBuilderFromRootComposer:
+                      $removeJoinBuilderFromRootComposer,
+                ));
+    return composer;
+  }
+}
+
+class $$ProductVariantOptionsTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $ProductVariantOptionsTable,
+    ProductVariantOption,
+    $$ProductVariantOptionsTableFilterComposer,
+    $$ProductVariantOptionsTableOrderingComposer,
+    $$ProductVariantOptionsTableAnnotationComposer,
+    $$ProductVariantOptionsTableCreateCompanionBuilder,
+    $$ProductVariantOptionsTableUpdateCompanionBuilder,
+    (ProductVariantOption, $$ProductVariantOptionsTableReferences),
+    ProductVariantOption,
+    PrefetchHooks Function({bool groupId})> {
+  $$ProductVariantOptionsTableTableManager(
+      _$AppDatabase db, $ProductVariantOptionsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ProductVariantOptionsTableFilterComposer(
+                  $db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ProductVariantOptionsTableOrderingComposer(
+                  $db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ProductVariantOptionsTableAnnotationComposer(
+                  $db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            Value<int> groupId = const Value.absent(),
+            Value<String> name = const Value.absent(),
+            Value<double> priceDelta = const Value.absent(),
+            Value<bool> isActive = const Value.absent(),
+          }) =>
+              ProductVariantOptionsCompanion(
+            id: id,
+            groupId: groupId,
+            name: name,
+            priceDelta: priceDelta,
+            isActive: isActive,
+          ),
+          createCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            required int groupId,
+            required String name,
+            Value<double> priceDelta = const Value.absent(),
+            Value<bool> isActive = const Value.absent(),
+          }) =>
+              ProductVariantOptionsCompanion.insert(
+            id: id,
+            groupId: groupId,
+            name: name,
+            priceDelta: priceDelta,
+            isActive: isActive,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable(table),
+                    $$ProductVariantOptionsTableReferences(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: ({groupId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins: <
+                  T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic>>(state) {
+                if (groupId) {
+                  state = state.withJoin(
+                    currentTable: table,
+                    currentColumn: table.groupId,
+                    referencedTable: $$ProductVariantOptionsTableReferences
+                        ._groupIdTable(db),
+                    referencedColumn: $$ProductVariantOptionsTableReferences
+                        ._groupIdTable(db)
+                        .id,
+                  ) as T;
+                }
+
+                return state;
+              },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ));
+}
+
+typedef $$ProductVariantOptionsTableProcessedTableManager
+    = ProcessedTableManager<
+        _$AppDatabase,
+        $ProductVariantOptionsTable,
+        ProductVariantOption,
+        $$ProductVariantOptionsTableFilterComposer,
+        $$ProductVariantOptionsTableOrderingComposer,
+        $$ProductVariantOptionsTableAnnotationComposer,
+        $$ProductVariantOptionsTableCreateCompanionBuilder,
+        $$ProductVariantOptionsTableUpdateCompanionBuilder,
+        (ProductVariantOption, $$ProductVariantOptionsTableReferences),
+        ProductVariantOption,
+        PrefetchHooks Function({bool groupId})>;
 typedef $$CustomersTableCreateCompanionBuilder = CustomersCompanion Function({
   Value<int> id,
   required String name,
@@ -16517,6 +17803,10 @@ class $AppDatabaseManager {
       $$ProductComponentsTableTableManager(_db, _db.productComponents);
   $$ProductTaxesTableTableManager get productTaxes =>
       $$ProductTaxesTableTableManager(_db, _db.productTaxes);
+  $$ProductVariantGroupsTableTableManager get productVariantGroups =>
+      $$ProductVariantGroupsTableTableManager(_db, _db.productVariantGroups);
+  $$ProductVariantOptionsTableTableManager get productVariantOptions =>
+      $$ProductVariantOptionsTableTableManager(_db, _db.productVariantOptions);
   $$CustomersTableTableManager get customers =>
       $$CustomersTableTableManager(_db, _db.customers);
   $$TablesTableTableManager get tables =>
