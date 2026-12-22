@@ -8,7 +8,7 @@ class CurrencyFormatter {
     required this.locale,
     this.decimalDigits = 2,
     this.currencyCode,
-  }) : _fmt = NumberFormat.currency(
+  })  : _fmt = NumberFormat.currency(
           locale: locale,
           symbol: symbol,
           decimalDigits: decimalDigits,
@@ -27,10 +27,17 @@ class CurrencyFormatter {
   /// Built once: [formatPlain] runs per list tile and per receipt line.
   final NumberFormat _plainFmt;
 
-  String format(double amount) => _fmt.format(amount);
+  // Indonesian cashiers never need the trailing ,00. Keep non-zero cents
+  // visible on older sales, tax and discount lines to avoid changing totals.
+  String _display(String value) =>
+      currencyCode == 'IDR' && locale == 'id_ID' && value.endsWith(',00')
+          ? value.substring(0, value.length - 3)
+          : value;
+
+  String format(double amount) => _display(_fmt.format(amount));
 
   /// Format without the currency symbol (e.g. for input fields).
-  String formatPlain(double amount) => _plainFmt.format(amount);
+  String formatPlain(double amount) => _display(_plainFmt.format(amount));
 
   /// Parse a formatted string back to double. Returns null on failure.
   double? tryParse(String input) {

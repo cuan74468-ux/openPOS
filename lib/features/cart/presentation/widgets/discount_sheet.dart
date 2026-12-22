@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'package:pos_app/core/utils/money.dart';
+import 'package:pos_app/core/utils/rupiah_input.dart';
+import 'package:pos_app/core/utils/currency_formatter.dart';
 import 'package:pos_app/core/utils/percent.dart';
 import 'package:pos_app/features/cart/domain/cart_calculator.dart';
 
@@ -27,6 +29,8 @@ class DiscountSheet extends StatefulWidget {
 
 class _DiscountSheetState extends State<DiscountSheet> {
   late bool _isPercent;
+  static final _local =
+      CurrencyFormatter(symbol: '', locale: 'id_ID', currencyCode: 'IDR');
   late final TextEditingController _ctrl;
 
   @override
@@ -89,7 +93,10 @@ class _DiscountSheetState extends State<DiscountSheet> {
             // Two decimals at most, percent or amount: what is typed is what
             // is stored and pre-filled next time.
             inputFormatters: [
-              FilteringTextInputFormatter.allow(kDiscountInputPattern),
+              if (indonesiaOnly && !_isPercent)
+                moneyEntry
+              else
+                FilteringTextInputFormatter.allow(kDiscountInputPattern),
             ],
             decoration: InputDecoration(
               labelText:
@@ -113,7 +120,7 @@ class _DiscountSheetState extends State<DiscountSheet> {
                       style: TextStyle(color: cs.onSurfaceVariant)),
                   const Spacer(),
                   Text(
-                    '− ${_preview.toStringAsFixed(2)}',
+                    '− ${indonesiaOnly ? _local.formatPlain(_preview) : _preview.toStringAsFixed(2)}',
                     style:
                         TextStyle(fontWeight: FontWeight.bold, color: cs.error),
                   ),

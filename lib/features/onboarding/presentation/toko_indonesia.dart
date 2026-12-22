@@ -142,7 +142,7 @@ class _TokoIndonesiaState extends ConsumerState<TokoIndonesia> {
                   ),
                 ),
                 const SizedBox(height: 18),
-                Text('Indonesia  •  Rupiah  •  WIB',
+                Text('Indonesia  •  Rupiah  •  $jamPerangkat',
                     style: theme.textTheme.titleSmall),
                 const SizedBox(height: 6),
                 Text(

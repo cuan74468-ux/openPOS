@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:pos_app/core/theme/tokens.dart';
 
-/// 26×26 circular-ish step button used for quantity increment/decrement on
+/// Step button used for quantity increment/decrement on
 /// product tiles. Variants follow the call sites: destructive (delete on qty=1),
 /// disabled (at-cap increment), or neutral (regular increment/decrement).
 class StepButton extends StatelessWidget {
@@ -11,8 +11,10 @@ class StepButton extends StatelessWidget {
     required this.icon,
     required this.onTap,
     this.isDestructive = false,
+    this.size = 26,
   });
 
+  final double size;
   final IconData icon;
   final VoidCallback? onTap;
   final bool isDestructive;
@@ -24,8 +26,8 @@ class StepButton extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        width: 26,
-        height: 26,
+        width: size,
+        height: size,
         decoration: BoxDecoration(
           color: disabled
               ? cs.onSurface.withValues(alpha: 0.04)
@@ -36,7 +38,7 @@ class StepButton extends StatelessWidget {
         ),
         child: Icon(
           icon,
-          size: 14,
+          size: size >= 48 ? 21 : 14,
           color: disabled
               ? cs.onSurface.withValues(alpha: 0.25)
               : isDestructive

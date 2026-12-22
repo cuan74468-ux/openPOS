@@ -546,14 +546,26 @@ class _PosProductGrid extends ConsumerWidget {
     // Watched once here, not per tile.
     final units = ref.watch(featureOnProvider(Feature.units));
     final stock = ref.watch(featureOnProvider(Feature.stockTracking));
+    // Two columns on a 360 dp phone, one when the text needs more room.
+    final scale = MediaQuery.textScalerOf(context).scale(15) / 15;
+    final width = MediaQuery.sizeOf(context).width;
+    final columns =
+        ((width - 10) / (scale > 1.35 ? 255 : 155)).floor().clamp(1, 6);
     return GridView.builder(
       padding: const EdgeInsets.fromLTRB(10, 6, 10, 10),
-      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-        maxCrossAxisExtent: 160,
-        crossAxisSpacing: 10,
-        mainAxisSpacing: 10,
-        childAspectRatio: 0.9,
-      ),
+      gridDelegate: indonesiaOnly
+          ? SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: columns,
+              mainAxisExtent: 88 + 60 * scale,
+              mainAxisSpacing: 10,
+              crossAxisSpacing: 10,
+            )
+          : const SliverGridDelegateWithMaxCrossAxisExtent(
+              maxCrossAxisExtent: 160,
+              crossAxisSpacing: 10,
+              mainAxisSpacing: 10,
+              childAspectRatio: 0.9,
+            ),
       itemCount: products.length,
       itemBuilder: (_, i) => _firstForGuide(
           i, GridProductTile(product: products[i], units: units, stock: stock)),

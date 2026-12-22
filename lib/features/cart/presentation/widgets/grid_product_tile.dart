@@ -117,7 +117,8 @@ class GridProductTile extends ConsumerWidget {
                 Expanded(
                   child: Text(
                     product.name,
-                    style: tt.bodySmall?.copyWith(
+                    style: (indonesiaOnly ? tt.titleSmall : tt.bodySmall)
+                        ?.copyWith(
                       fontWeight: FontWeight.w700,
                       color: outOfStock
                           ? cs.onSurface.withValues(alpha: 0.3)
@@ -130,13 +131,28 @@ class GridProductTile extends ConsumerWidget {
                 ),
                 const SizedBox(height: 4),
                 // ── Price ───────────────────────────────────────────────
-                Text(
-                  outOfStock
-                      ? posStrings.localOutOfStock
-                      : fmt.format(product.price),
-                  style: tt.bodySmall?.copyWith(
-                    fontWeight: FontWeight.w500,
-                    color: outOfStock ? cs.error : cs.onSurfaceVariant,
+                Padding(
+                  padding:
+                      EdgeInsets.only(right: indonesiaOnly && !inCart ? 38 : 0),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      outOfStock
+                          ? posStrings.localOutOfStock
+                          : fmt.format(product.price),
+                      maxLines: 1,
+                      style: (indonesiaOnly ? tt.titleSmall : tt.bodySmall)
+                          ?.copyWith(
+                        fontWeight:
+                            indonesiaOnly ? FontWeight.w700 : FontWeight.w500,
+                        color: outOfStock
+                            ? cs.error
+                            : indonesiaOnly
+                                ? cs.onSurface
+                                : cs.onSurfaceVariant,
+                      ),
+                    ),
                   ),
                 ),
                 // ── Stepper row (in-cart only) ───────────────────────────
@@ -144,15 +160,20 @@ class GridProductTile extends ConsumerWidget {
                   const SizedBox(height: 6),
                   Row(
                     children: [
-                      Text(
-                        'x$qtyInCart',
-                        style: tt.labelSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: cs.onSurface,
-                        ),
-                      ),
-                      const Spacer(),
+                      Expanded(
+                          child: Align(
+                              alignment: Alignment.centerLeft,
+                              child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    'x$qtyInCart',
+                                    style: tt.labelSmall?.copyWith(
+                                      fontWeight: FontWeight.w700,
+                                      color: cs.onSurface,
+                                    ),
+                                  )))),
                       StepButton(
+                        size: indonesiaOnly ? 48 : 26,
                         icon: qtyInCart == 1
                             ? Icons.delete_outline_rounded
                             : Icons.remove_rounded,
@@ -161,6 +182,7 @@ class GridProductTile extends ConsumerWidget {
                       ),
                       const SizedBox(width: 4),
                       StepButton(
+                        size: indonesiaOnly ? 48 : 26,
                         icon: Icons.add_rounded,
                         onTap: atCap ? null : onIncrement,
                       ),
@@ -173,27 +195,29 @@ class GridProductTile extends ConsumerWidget {
           // ── Favorite star (bottom-right, hidden when in cart) ─────────
           if (!inCart)
             Positioned(
-              bottom: 4,
-              right: 4,
+              bottom: indonesiaOnly ? 0 : 4,
+              right: indonesiaOnly ? 0 : 4,
               child: GestureDetector(
                 onTap: onToggleFavorite,
                 behavior: HitTestBehavior.opaque,
                 child: Container(
-                  width: 24,
-                  height: 24,
+                  width: indonesiaOnly ? 48 : 24,
+                  height: indonesiaOnly ? 48 : 24,
                   alignment: Alignment.center,
                   child: Icon(
                     isFavorite ? Icons.star_rounded : Icons.star_border_rounded,
-                    size: 14,
+                    size: indonesiaOnly ? 20 : 14,
                     color: isFavorite
                         ? cs.tertiary
-                        : cs.onSurface.withValues(alpha: 0.3),
+                        : indonesiaOnly
+                            ? cs.onSurfaceVariant
+                            : cs.onSurface.withValues(alpha: 0.3),
                   ),
                 ),
               ),
             ),
           // ── Badge ─────────────────────────────────────────────────────
-          if (inCart)
+          if (inCart && !indonesiaOnly)
             Positioned(
               top: -8,
               right: -8,

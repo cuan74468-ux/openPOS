@@ -361,7 +361,10 @@ Future<void> finishSampleShopSetup({
     await settings.setLoyaltyRates(earnRate: 0.001, pointValue: 10);
   }
   await settings.setLocale(
-      countryCode: country.code, timezone: country.timezone);
+      countryCode: country.code,
+      timezone: indonesiaOnly
+          ? waktuIndonesia(DateTime.now().timeZoneOffset).zone
+          : country.timezone);
   if (taxId != null) await settings.setDefaultTaxId(taxId);
   await settings.setFeatures({
     if (shop.code == 'ID') ...{
