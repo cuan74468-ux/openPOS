@@ -12,7 +12,7 @@ const indonesiaOnly = bool.fromEnvironment('dart.vm.product') ||
     String.fromEnvironment('OPENPOS_LANGUAGE') == 'id';
 const _language =
     indonesiaOnly ? 'id' : String.fromEnvironment('OPENPOS_LANGUAGE');
-const kasirName = indonesiaOnly ? 'Kasir UMKM' : 'Open POS';
+const kasirName = indonesiaOnly ? 'BAKSO LEN POS' : 'Open POS';
 const kasirLocales =
     indonesiaOnly ? [Locale('id')] : AppLocalizations.supportedLocales;
 final Locale posLocale = resolvePosLocale(

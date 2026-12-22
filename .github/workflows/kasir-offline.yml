@@ -65,7 +65,7 @@ jobs:
           grep -q 'android.permission.BLUETOOTH' dist/permissions.txt
           if grep -Eq 'android.permission.(INTERNET|ACCESS_NETWORK_STATE)' dist/permissions.txt; then exit 1; fi
           "$tools" dump badging "$apk" > "$RUNNER_TEMP/apk-info"
-          grep -F "application-label:'Kasir UMKM'" "$RUNNER_TEMP/apk-info"
+          grep -F "application-label:'BAKSO LEN POS'" "$RUNNER_TEMP/apk-info"
           unzip -p "$apk" assets/flutter_assets/LICENSE | cmp - LICENSE
           cp LICENSE tool/TandaTangani.ps1 dist/
           cd dist

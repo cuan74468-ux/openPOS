@@ -91,7 +91,7 @@ class _TokoIndonesiaState extends ConsumerState<TokoIndonesia> {
               const SizedBox(width: 10),
               Expanded(
                   child:
-                      Text('Kasir UMKM', style: theme.textTheme.titleMedium)),
+                      Text('BAKSO LEN POS', style: theme.textTheme.titleMedium)),
             ]),
             const SizedBox(height: 26),
             Text('Siapkan usaha Anda',
