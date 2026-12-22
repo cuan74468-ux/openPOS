@@ -1,0 +1,35 @@
+name: Landing BAKSO LEN POS
+
+# Halaman unduhan diterbitkan setelah berkas APK rilis sudah ada, supaya tombol
+# unduh tidak pernah menunjuk berkas yang belum tersedia. Pengaturan satu kali:
+# Settings → Pages → Build and deployment → Source: GitHub Actions.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: landing-pages
+  cancel-in-progress: true
+
+jobs:
+  terbitkan:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: landing
+      - id: deployment
+        uses: actions/deploy-pages@v4
