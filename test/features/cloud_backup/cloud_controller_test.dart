@@ -57,7 +57,7 @@ class Harness {
       maxBackupBytes: maxBackupBytes,
       keychainOwned: () => owned,
       markKeychainOwned: () async => owned = true,
-      schemaVersion: 16,
+      schemaVersion: 17,
       apple: apple,
     );
   }
@@ -99,7 +99,7 @@ class Harness {
   /// set apart, so a test can make them disagree.
   void serve({
     required String id,
-    int zipSchema = 16,
+    int zipSchema = 17,
     DateTime? madeAt,
     String? zipDevice = 'Back office',
     DateTime? listedAt,
@@ -194,10 +194,10 @@ void main() {
       final b = h.controller.backups.single;
       final begin = h.server.beginBodies.single;
       expect(begin['backup_id'], b.id);
-      expect(begin['schema_version'], 16);
+      expect(begin['schema_version'], 17);
       expect(begin['size_bytes'], h.zip.length);
       expect(begin['sha256'], sha256OfBytes(h.zip));
-      expect(b.schemaVersion, 16, reason: 'listed');
+      expect(b.schemaVersion, 17, reason: 'listed');
       expect(b.sha256, sha256OfBytes(h.zip), reason: 'listed');
       expect(h.server.objects.keys.single, '$kFakeUserId/${b.id}.opcb');
 
@@ -223,7 +223,7 @@ void main() {
         'a new device: signing in with Apple alone lists and restores the '
         'backups', () async {
       h = Harness();
-      h.serve(id: idA, listedSchema: 16);
+      h.serve(id: idA, listedSchema: 17);
       await h.controller.start();
       expect(h.controller.stage, CloudStage.signedOut);
       await h.controller.signInWithApple();
@@ -269,7 +269,7 @@ void main() {
       expect(h.work.listSync(), isEmpty);
       // The app's id was sent, with the schema.
       expect(h.server.beginBodies.single['backup_id'], isNot(swapped));
-      expect(h.server.beginBodies.single['schema_version'], 16);
+      expect(h.server.beginBodies.single['schema_version'], 17);
     });
 
     test(
@@ -465,8 +465,8 @@ void main() {
         "the zip's own manifest says a newer schema: kCloudNewerBackup, the "
         'file deleted', () async {
       await ready();
-      // The listing says 16 (or nothing); the file itself says 99.
-      h.serve(id: idA, zipSchema: 99, listedSchema: 16);
+      // The listing says 17 (or nothing); the file itself says 99.
+      h.serve(id: idA, zipSchema: 99, listedSchema: 17);
       await h.controller.refresh();
       final before = h.server.count;
       expect(await h.controller.download(h.controller.backups.single), isNull);
@@ -611,7 +611,7 @@ void main() {
             'size_bytes': 10,
             'kind': 'manual',
             'backup_id': a.id,
-            'schema_version': 16,
+            'schema_version': 17,
             'sha256': sha256OfBytes([1]),
             'device_id': '11111111-aaaa-4bbb-8ccc-000000000001',
           }),

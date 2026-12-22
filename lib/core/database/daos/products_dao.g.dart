@@ -10,4 +10,8 @@ mixin _$ProductsDaoMixin on DatabaseAccessor<AppDatabase> {
   $ProductComponentsTable get productComponents =>
       attachedDatabase.productComponents;
   $ProductTaxesTable get productTaxes => attachedDatabase.productTaxes;
+  $ProductVariantGroupsTable get productVariantGroups =>
+      attachedDatabase.productVariantGroups;
+  $ProductVariantOptionsTable get productVariantOptions =>
+      attachedDatabase.productVariantOptions;
 }
