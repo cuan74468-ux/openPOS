@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:pos_app/core/database/app_database.dart';
 import 'package:pos_app/features/cloud_backup/config.dart';
 import 'package:pos_app/features/cloud_backup/data/apple_sign_in.dart';
 import 'package:pos_app/features/cloud_backup/data/secure_store.dart';
@@ -57,7 +58,7 @@ class Harness {
       maxBackupBytes: maxBackupBytes,
       keychainOwned: () => owned,
       markKeychainOwned: () async => owned = true,
-      schemaVersion: 17,
+      schemaVersion: AppDatabase.currentSchemaVersion,
       apple: apple,
     );
   }
@@ -99,7 +100,7 @@ class Harness {
   /// set apart, so a test can make them disagree.
   void serve({
     required String id,
-    int zipSchema = 17,
+    int zipSchema = AppDatabase.currentSchemaVersion,
     DateTime? madeAt,
     String? zipDevice = 'Back office',
     DateTime? listedAt,
@@ -197,7 +198,8 @@ void main() {
       expect(begin['schema_version'], 17);
       expect(begin['size_bytes'], h.zip.length);
       expect(begin['sha256'], sha256OfBytes(h.zip));
-      expect(b.schemaVersion, 17, reason: 'listed');
+      expect(b.schemaVersion, AppDatabase.currentSchemaVersion,
+          reason: 'listed');
       expect(b.sha256, sha256OfBytes(h.zip), reason: 'listed');
       expect(h.server.objects.keys.single, '$kFakeUserId/${b.id}.opcb');
 
@@ -223,7 +225,7 @@ void main() {
         'a new device: signing in with Apple alone lists and restores the '
         'backups', () async {
       h = Harness();
-      h.serve(id: idA, listedSchema: 17);
+      h.serve(id: idA, listedSchema: AppDatabase.currentSchemaVersion);
       await h.controller.start();
       expect(h.controller.stage, CloudStage.signedOut);
       await h.controller.signInWithApple();
@@ -465,8 +467,9 @@ void main() {
         "the zip's own manifest says a newer schema: kCloudNewerBackup, the "
         'file deleted', () async {
       await ready();
-      // The listing says 17 (or nothing); the file itself says 99.
-      h.serve(id: idA, zipSchema: 99, listedSchema: 17);
+      // The listing says the current schema (or nothing); the file says 99.
+      h.serve(id: idA,
+          zipSchema: 99, listedSchema: AppDatabase.currentSchemaVersion);
       await h.controller.refresh();
       final before = h.server.count;
       expect(await h.controller.download(h.controller.backups.single), isNull);
@@ -477,7 +480,8 @@ void main() {
 
     test('a listing with a newer schema is refused with no download', () async {
       await ready();
-      h.serve(id: idA, listedSchema: 17);
+      // One newer than this app: the listing alone must stop the download.
+      h.serve(id: idA, listedSchema: AppDatabase.currentSchemaVersion + 1);
       await h.controller.refresh();
       final before = h.server.count;
       expect(await h.controller.download(h.controller.backups.single), isNull);
