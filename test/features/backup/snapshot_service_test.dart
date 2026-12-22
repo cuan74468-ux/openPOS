@@ -269,7 +269,7 @@ void main() {
   group('schema v16 (tips, shifts)', () {
     test('a v16 snapshot passes validation in this build, '
         'and an app on v15 refuses it', () async {
-      expect(schema, 16);
+      expect(schema, greaterThanOrEqualTo(16));
       await seedLive();
       final f = dbFileIn(live);
       SnapshotService.verifyDatabaseFile(f, currentSchemaVersion: schema);
@@ -311,7 +311,7 @@ void main() {
         expect((ret.amount, ret.tipAmount), (10.0, 0.0));
         expect(await db.shiftsDao.currentShift(), isNull);
         final v = await db.customSelect('PRAGMA user_version').getSingle();
-        expect(v.data.values.single, 16);
+        expect(v.data.values.single, AppDatabase.currentSchemaVersion);
       } finally {
         await db.close();
       }

@@ -20,7 +20,7 @@ void main() {
 
   setUpAll(() => verifier = SchemaVerifier(GeneratedHelper()));
 
-  const shipped = [4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
+  const shipped = [4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
 
   for (final from in shipped) {
     test('upgrade v$from → v${AppDatabase.currentSchemaVersion} yields the expected schema',
@@ -239,6 +239,9 @@ void main() {
     'idx_orders_voided_at': 'orders',
     'idx_stock_adjustments_order_id': 'stock_adjustments',
     'idx_returns_created_at': 'returns',
+    // v17: product variants
+    'idx_variant_groups_product': 'product_variant_groups',
+    'idx_variant_options_group': 'product_variant_options',
   };
 
   Future<Map<String, String>> indexes(AppDatabase db) async => {
