@@ -5,6 +5,8 @@ import 'package:pos_app/core/database/tables/categories_table.dart';
 import 'package:pos_app/core/database/tables/product_components_table.dart';
 import 'package:pos_app/core/database/tables/product_taxes_table.dart';
 import 'package:pos_app/core/database/tables/product_variant_groups_table.dart';
+import 'package:pos_app/core/database/tables/product_modifier_groups_table.dart';
+import 'package:pos_app/core/database/tables/product_modifier_options_table.dart';
 import 'package:pos_app/core/database/tables/product_variant_options_table.dart';
 import 'package:pos_app/core/database/tables/products_table.dart';
 
@@ -18,6 +20,8 @@ part 'products_dao.g.dart';
     Categories,
     ProductVariantGroups,
     ProductVariantOptions,
+    ProductModifierGroups,
+    ProductModifierOptions,
   ],
 )
 class ProductsDao extends DatabaseAccessor<AppDatabase>
@@ -202,6 +206,74 @@ class ProductsDao extends DatabaseAccessor<AppDatabase>
       for (final o in g.options) {
         await into(productVariantOptions).insert(
             ProductVariantOptionsCompanion.insert(
+                groupId: groupId,
+                name: o.name,
+                priceDelta: Value(o.priceDelta)));
+      }
+    }
+  }
+
+  // ── Product modifiers / toppings (schema 18) ───────────────────────────
+
+  /// Active modifier groups of one product, with their active options.
+  Future<List<ProductModifierGroup>> getModifierGroups(int productId) =>
+      (select(productModifierGroups)
+            ..where((g) =>
+                g.productId.equals(productId) & g.isActive.equals(true))
+            ..orderBy([(g) => OrderingTerm(expression: g.id)]))
+          .get();
+
+  Future<List<ProductModifierOption>> getModifierOptions(int groupId) =>
+      (select(productModifierOptions)
+            ..where((o) => o.groupId.equals(groupId) & o.isActive.equals(true))
+            ..orderBy([(o) => OrderingTerm(expression: o.id)]))
+          .get();
+
+  /// Every active group of [productId] paired with its active options.
+  /// Unlike a variant, a group with no active option is not offered at all,
+  /// but the others still are: nothing here is required.
+  Future<
+      List<
+          ({
+            ProductModifierGroup group,
+            List<ProductModifierOption> options
+          })>> getModifiersForProduct(int productId) async {
+    final groups = await getModifierGroups(productId);
+    final result = <({
+      ProductModifierGroup group,
+      List<ProductModifierOption> options
+    })>[];
+    for (final g in groups) {
+      final options = await getModifierOptions(g.id);
+      if (options.isNotEmpty) result.add((group: g, options: options));
+    }
+    return result;
+  }
+
+  /// Replaces a product's modifier groups and options with [groups].
+  Future<void> replaceModifiers(
+      int productId,
+      List<({
+        String name,
+        List<({String name, double priceDelta})> options,
+      })> groups) async {
+    final old = await (select(productModifierGroups)
+          ..where((g) => g.productId.equals(productId)))
+        .get();
+    for (final g in old) {
+      await (delete(productModifierOptions)..where((o) => o.groupId.equals(g.id)))
+          .go();
+    }
+    await (delete(productModifierGroups)
+          ..where((g) => g.productId.equals(productId)))
+        .go();
+    for (final g in groups) {
+      final groupId = await into(productModifierGroups).insert(
+          ProductModifierGroupsCompanion.insert(
+              productId: productId, name: g.name));
+      for (final o in g.options) {
+        await into(productModifierOptions).insert(
+            ProductModifierOptionsCompanion.insert(
                 groupId: groupId,
                 name: o.name,
                 priceDelta: Value(o.priceDelta)));

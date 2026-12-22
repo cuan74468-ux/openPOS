@@ -26,6 +26,8 @@ import 'package:pos_app/core/database/tables/order_tax_override_table.dart';
 import 'package:pos_app/core/database/tables/order_taxes_table.dart';
 import 'package:pos_app/core/database/tables/orders_table.dart';
 import 'package:pos_app/core/database/tables/product_components_table.dart';
+import 'package:pos_app/core/database/tables/product_modifier_groups_table.dart';
+import 'package:pos_app/core/database/tables/product_modifier_options_table.dart';
 import 'package:pos_app/core/database/tables/product_taxes_table.dart';
 import 'package:pos_app/core/database/tables/product_variant_groups_table.dart';
 import 'package:pos_app/core/database/tables/product_variant_options_table.dart';
@@ -54,6 +56,9 @@ part 'app_database.g.dart';
     // Variants (schema 17)
     ProductVariantGroups,
     ProductVariantOptions,
+    // Modifiers / toppings (schema 18)
+    ProductModifierGroups,
+    ProductModifierOptions,
     // Customers
     Customers,
     // Front of House
@@ -90,7 +95,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   /// Bump together with a new `onUpgrade` step below.
-  static const int currentSchemaVersion = 17;
+  static const int currentSchemaVersion = 18;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -272,6 +277,17 @@ class AppDatabase extends _$AppDatabase {
               await m.createIndex(idxVariantGroupsProduct);
               await m.createIndex(idxVariantOptionsGroup);
             }
+            if (from < 18) {
+              // Modifiers / toppings: a product may add several paid extras.
+              // Unlike a variant, nothing here is required, and stock stays
+              // per product (an extra never splits stock).
+              await m.createTable(productModifierGroups);
+              await m.createTable(productModifierOptions);
+              // TableIndex is not created by createTable — add the two
+              // indexes the schema declares.
+              await m.createIndex(idxModifierGroupsProduct);
+              await m.createIndex(idxModifierOptionsGroup);
+            }
             await customStatement('PRAGMA user_version = $to');
           }).whenComplete(() => databaseUpgradeRunning.value = false);
         },
@@ -371,11 +387,11 @@ class AppDatabase extends _$AppDatabase {
           tables,
           expenses,
           productTaxes,
-          productVariantOptions,
-          productVariantGroups,
           productComponents,
           productVariantOptions,
           productVariantGroups,
+          productModifierOptions,
+          productModifierGroups,
           products,
           customers,
           categories,
