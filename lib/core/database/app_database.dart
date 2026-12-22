@@ -371,6 +371,8 @@ class AppDatabase extends _$AppDatabase {
           tables,
           expenses,
           productTaxes,
+          productVariantOptions,
+          productVariantGroups,
           productComponents,
           productVariantOptions,
           productVariantGroups,

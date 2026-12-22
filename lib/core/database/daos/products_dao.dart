@@ -4,12 +4,21 @@ import 'package:pos_app/core/database/app_database.dart';
 import 'package:pos_app/core/database/tables/categories_table.dart';
 import 'package:pos_app/core/database/tables/product_components_table.dart';
 import 'package:pos_app/core/database/tables/product_taxes_table.dart';
+import 'package:pos_app/core/database/tables/product_variant_groups_table.dart';
+import 'package:pos_app/core/database/tables/product_variant_options_table.dart';
 import 'package:pos_app/core/database/tables/products_table.dart';
 
 part 'products_dao.g.dart';
 
 @DriftAccessor(
-  tables: [Products, ProductComponents, ProductTaxes, Categories],
+  tables: [
+    Products,
+    ProductComponents,
+    ProductTaxes,
+    Categories,
+    ProductVariantGroups,
+    ProductVariantOptions,
+  ],
 )
 class ProductsDao extends DatabaseAccessor<AppDatabase>
     with _$ProductsDaoMixin {
@@ -137,6 +146,66 @@ class ProductsDao extends DatabaseAccessor<AppDatabase>
         .go();
     if (entries.isNotEmpty) {
       await batch((b) => b.insertAll(productComponents, entries));
+    }
+  }
+
+  // ── Product variants (schema 17) ───────────────────────────────────────
+
+  /// Active variant groups of one product, with their active options.
+  Future<List<ProductVariantGroup>> getVariantGroups(int productId) =>
+      (select(productVariantGroups)
+            ..where((g) => g.productId.equals(productId) & g.isActive.equals(true))
+            ..orderBy([(g) => OrderingTerm(expression: g.id)]))
+          .get();
+
+  Future<List<ProductVariantOption>> getVariantOptions(int groupId) =>
+      (select(productVariantOptions)
+            ..where((o) => o.groupId.equals(groupId) & o.isActive.equals(true))
+            ..orderBy([(o) => OrderingTerm(expression: o.id)]))
+          .get();
+
+  /// Every active group of [productId] paired with its active options.
+  /// A group with no active option is left out: nothing to pick there.
+  Future<List<({ProductVariantGroup group, List<ProductVariantOption> options})>>
+      getVariantsForProduct(int productId) async {
+    final groups = await getVariantGroups(productId);
+    final result = <({ProductVariantGroup group, List<ProductVariantOption> options})>[];
+    for (final g in groups) {
+      final options = await getVariantOptions(g.id);
+      if (options.isNotEmpty) result.add((group: g, options: options));
+    }
+    return result;
+  }
+
+  /// Replaces a product's variant groups and options with [groups].
+  Future<void> replaceVariants(
+      int productId,
+      List<({
+        String name,
+        List<({String name, double priceDelta})> options,
+      })> groups) async {
+    final old = await (select(productVariantGroups)
+          ..where((g) => g.productId.equals(productId)))
+        .get();
+    for (final g in old) {
+      await (delete(productVariantOptions)
+            ..where((o) => o.groupId.equals(g.id)))
+          .go();
+    }
+    await (delete(productVariantGroups)
+          ..where((g) => g.productId.equals(productId)))
+        .go();
+    for (final g in groups) {
+      final groupId = await into(productVariantGroups).insert(
+          ProductVariantGroupsCompanion.insert(
+              productId: productId, name: g.name));
+      for (final o in g.options) {
+        await into(productVariantOptions).insert(
+            ProductVariantOptionsCompanion.insert(
+                groupId: groupId,
+                name: o.name,
+                priceDelta: Value(o.priceDelta)));
+      }
     }
   }
 
