@@ -14,4 +14,8 @@ mixin _$ProductsDaoMixin on DatabaseAccessor<AppDatabase> {
       attachedDatabase.productVariantGroups;
   $ProductVariantOptionsTable get productVariantOptions =>
       attachedDatabase.productVariantOptions;
+  $ProductModifierGroupsTable get productModifierGroups =>
+      attachedDatabase.productModifierGroups;
+  $ProductModifierOptionsTable get productModifierOptions =>
+      attachedDatabase.productModifierOptions;
 }

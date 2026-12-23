@@ -195,7 +195,7 @@ void main() {
       final b = h.controller.backups.single;
       final begin = h.server.beginBodies.single;
       expect(begin['backup_id'], b.id);
-      expect(begin['schema_version'], 17);
+      expect(begin['schema_version'], AppDatabase.currentSchemaVersion);
       expect(begin['size_bytes'], h.zip.length);
       expect(begin['sha256'], sha256OfBytes(h.zip));
       expect(b.schemaVersion, AppDatabase.currentSchemaVersion,
@@ -271,7 +271,8 @@ void main() {
       expect(h.work.listSync(), isEmpty);
       // The app's id was sent, with the schema.
       expect(h.server.beginBodies.single['backup_id'], isNot(swapped));
-      expect(h.server.beginBodies.single['schema_version'], 17);
+      expect(h.server.beginBodies.single['schema_version'],
+          AppDatabase.currentSchemaVersion);
     });
 
     test(
@@ -615,7 +616,7 @@ void main() {
             'size_bytes': 10,
             'kind': 'manual',
             'backup_id': a.id,
-            'schema_version': 17,
+            'schema_version': AppDatabase.currentSchemaVersion,
             'sha256': sha256OfBytes([1]),
             'device_id': '11111111-aaaa-4bbb-8ccc-000000000001',
           }),

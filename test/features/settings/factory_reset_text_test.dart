@@ -40,6 +40,8 @@ const kErasedToWords = {
   'product_components': 'products',
   'product_variant_groups': 'products',
   'product_variant_options': 'products',
+  'product_modifier_groups': 'products',
+  'product_modifier_options': 'products',
   'product_taxes': 'products',
   'categories': 'categories',
   'customers': 'customers',
