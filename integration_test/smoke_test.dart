@@ -48,7 +48,6 @@ void main() {
     await setUpRealShop(t);
     await shot('onboarding-confirm');
     await tap(t, find.text('Finish Setup'));
-    await waitFor(t, find.text('Open POS'));
     await waitFor(t, find.text('Add product')); // empty catalogue state
     step('onboarding');
     await shot('pos-empty');
@@ -211,7 +210,6 @@ void main() {
     step('factory reset 1');
     await setUpRealShop(t, guidesOff: true);
     await tap(t, find.text('Finish Setup'));
-    await waitFor(t, find.text('Open POS'));
     await waitFor(t, find.text('Add product'));
     // The offer would be up within a frame or two of the sales screen.
     await settle(t, 4000);

@@ -108,7 +108,13 @@ void main() {
         if (find.text('Nanti saja').evaluate().isNotEmpty) {
           await tap(find.text('Nanti saja'));
         }
-        expect(find.text(kasirName), findsOneWidget);
+        // The till header shows the shop's own name, not the brand.
+        final appBarTitle = find.descendant(
+            of: find.byType(AppBar), matching: find.text('Warung Musi • Latihan'));
+        expect(appBarTitle, findsOneWidget);
+        expect(
+            find.descendant(of: find.byType(AppBar), matching: find.text(kasirName)),
+            findsNothing);
         await tap(find.text('Mi ayam').first);
         final add = find.widgetWithIcon(StepButton, Icons.add_rounded).first;
         expect(tester.getSize(add).shortestSide, greaterThanOrEqualTo(48));
