@@ -130,6 +130,7 @@ Future<int> placeOrder(
           // tomorrow, the profit on this sale must not.
           unitCost: Value(unitCosts[item.productId]),
           modifierSnapshot: Value(encodeCartModifiers(item.modifiers)),
+          itemNote: Value(item.itemNote),
         ),
     ]);
 

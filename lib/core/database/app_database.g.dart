@@ -6029,6 +6029,14 @@ class $OrderItemsTable extends OrderItems
   late final GeneratedColumn<double> unitCost = GeneratedColumn<double>(
       'unit_cost', aliasedName, true,
       type: DriftSqlType.double, requiredDuringInsert: false);
+  static const VerificationMeta _itemNoteMeta =
+      const VerificationMeta('itemNote');
+  @override
+  late final GeneratedColumn<String> itemNote = GeneratedColumn<String>(
+      'item_note', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(''));
   static const VerificationMeta _modifierSnapshotMeta =
       const VerificationMeta('modifierSnapshot');
   @override
@@ -6051,6 +6059,7 @@ class $OrderItemsTable extends OrderItems
         taxAmount,
         lineTotal,
         unitCost,
+        itemNote,
         modifierSnapshot
       ];
   @override
@@ -6126,6 +6135,10 @@ class $OrderItemsTable extends OrderItems
       context.handle(_unitCostMeta,
           unitCost.isAcceptableOrUnknown(data['unit_cost']!, _unitCostMeta));
     }
+    if (data.containsKey('item_note')) {
+      context.handle(_itemNoteMeta,
+          itemNote.isAcceptableOrUnknown(data['item_note']!, _itemNoteMeta));
+    }
     if (data.containsKey('modifier_snapshot')) {
       context.handle(
           _modifierSnapshotMeta,
@@ -6165,6 +6178,8 @@ class $OrderItemsTable extends OrderItems
           .read(DriftSqlType.double, data['${effectivePrefix}line_total'])!,
       unitCost: attachedDatabase.typeMapping
           .read(DriftSqlType.double, data['${effectivePrefix}unit_cost']),
+      itemNote: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}item_note'])!,
       modifierSnapshot: attachedDatabase.typeMapping.read(
           DriftSqlType.string, data['${effectivePrefix}modifier_snapshot'])!,
     );
@@ -6203,6 +6218,11 @@ class OrderItem extends DataClass implements Insertable<OrderItem> {
   /// recorded, which reports count as zero and flag.
   final double? unitCost;
 
+  /// Catatan singkat per item, mis. "tanpa mie" atau "kuah terpisah".
+  /// Snapshot;
+  /// kosong untuk baris tanpa catatan.
+  final String itemNote;
+
   /// JSON snapshot of the chosen modifiers: `[{"group":"Topping","option":"Telur","priceDelta":3000}]`.
   /// Kept with the line so receipts and history stay accurate even after
   /// modifier options are renamed or removed. Empty for lines with no extras.
@@ -6220,6 +6240,7 @@ class OrderItem extends DataClass implements Insertable<OrderItem> {
       required this.taxAmount,
       required this.lineTotal,
       this.unitCost,
+      required this.itemNote,
       required this.modifierSnapshot});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -6238,6 +6259,7 @@ class OrderItem extends DataClass implements Insertable<OrderItem> {
     if (!nullToAbsent || unitCost != null) {
       map['unit_cost'] = Variable<double>(unitCost);
     }
+    map['item_note'] = Variable<String>(itemNote);
     map['modifier_snapshot'] = Variable<String>(modifierSnapshot);
     return map;
   }
@@ -6258,6 +6280,7 @@ class OrderItem extends DataClass implements Insertable<OrderItem> {
       unitCost: unitCost == null && nullToAbsent
           ? const Value.absent()
           : Value(unitCost),
+      itemNote: Value(itemNote),
       modifierSnapshot: Value(modifierSnapshot),
     );
   }
@@ -6278,6 +6301,7 @@ class OrderItem extends DataClass implements Insertable<OrderItem> {
       taxAmount: serializer.fromJson<double>(json['taxAmount']),
       lineTotal: serializer.fromJson<double>(json['lineTotal']),
       unitCost: serializer.fromJson<double?>(json['unitCost']),
+      itemNote: serializer.fromJson<String>(json['itemNote']),
       modifierSnapshot: serializer.fromJson<String>(json['modifierSnapshot']),
     );
   }
@@ -6297,6 +6321,7 @@ class OrderItem extends DataClass implements Insertable<OrderItem> {
       'taxAmount': serializer.toJson<double>(taxAmount),
       'lineTotal': serializer.toJson<double>(lineTotal),
       'unitCost': serializer.toJson<double?>(unitCost),
+      'itemNote': serializer.toJson<String>(itemNote),
       'modifierSnapshot': serializer.toJson<String>(modifierSnapshot),
     };
   }
@@ -6314,6 +6339,7 @@ class OrderItem extends DataClass implements Insertable<OrderItem> {
           double? taxAmount,
           double? lineTotal,
           Value<double?> unitCost = const Value.absent(),
+          String? itemNote,
           String? modifierSnapshot}) =>
       OrderItem(
         id: id ?? this.id,
@@ -6328,6 +6354,7 @@ class OrderItem extends DataClass implements Insertable<OrderItem> {
         taxAmount: taxAmount ?? this.taxAmount,
         lineTotal: lineTotal ?? this.lineTotal,
         unitCost: unitCost.present ? unitCost.value : this.unitCost,
+        itemNote: itemNote ?? this.itemNote,
         modifierSnapshot: modifierSnapshot ?? this.modifierSnapshot,
       );
   OrderItem copyWithCompanion(OrderItemsCompanion data) {
@@ -6346,6 +6373,7 @@ class OrderItem extends DataClass implements Insertable<OrderItem> {
       taxAmount: data.taxAmount.present ? data.taxAmount.value : this.taxAmount,
       lineTotal: data.lineTotal.present ? data.lineTotal.value : this.lineTotal,
       unitCost: data.unitCost.present ? data.unitCost.value : this.unitCost,
+      itemNote: data.itemNote.present ? data.itemNote.value : this.itemNote,
       modifierSnapshot: data.modifierSnapshot.present
           ? data.modifierSnapshot.value
           : this.modifierSnapshot,
@@ -6367,6 +6395,7 @@ class OrderItem extends DataClass implements Insertable<OrderItem> {
           ..write('taxAmount: $taxAmount, ')
           ..write('lineTotal: $lineTotal, ')
           ..write('unitCost: $unitCost, ')
+          ..write('itemNote: $itemNote, ')
           ..write('modifierSnapshot: $modifierSnapshot')
           ..write(')'))
         .toString();
@@ -6386,6 +6415,7 @@ class OrderItem extends DataClass implements Insertable<OrderItem> {
       taxAmount,
       lineTotal,
       unitCost,
+      itemNote,
       modifierSnapshot);
   @override
   bool operator ==(Object other) =>
@@ -6403,6 +6433,7 @@ class OrderItem extends DataClass implements Insertable<OrderItem> {
           other.taxAmount == this.taxAmount &&
           other.lineTotal == this.lineTotal &&
           other.unitCost == this.unitCost &&
+          other.itemNote == this.itemNote &&
           other.modifierSnapshot == this.modifierSnapshot);
 }
 
@@ -6419,6 +6450,7 @@ class OrderItemsCompanion extends UpdateCompanion<OrderItem> {
   final Value<double> taxAmount;
   final Value<double> lineTotal;
   final Value<double?> unitCost;
+  final Value<String> itemNote;
   final Value<String> modifierSnapshot;
   const OrderItemsCompanion({
     this.id = const Value.absent(),
@@ -6433,6 +6465,7 @@ class OrderItemsCompanion extends UpdateCompanion<OrderItem> {
     this.taxAmount = const Value.absent(),
     this.lineTotal = const Value.absent(),
     this.unitCost = const Value.absent(),
+    this.itemNote = const Value.absent(),
     this.modifierSnapshot = const Value.absent(),
   });
   OrderItemsCompanion.insert({
@@ -6448,6 +6481,7 @@ class OrderItemsCompanion extends UpdateCompanion<OrderItem> {
     this.taxAmount = const Value.absent(),
     required double lineTotal,
     this.unitCost = const Value.absent(),
+    this.itemNote = const Value.absent(),
     this.modifierSnapshot = const Value.absent(),
   })  : orderId = Value(orderId),
         productId = Value(productId),
@@ -6468,6 +6502,7 @@ class OrderItemsCompanion extends UpdateCompanion<OrderItem> {
     Expression<double>? taxAmount,
     Expression<double>? lineTotal,
     Expression<double>? unitCost,
+    Expression<String>? itemNote,
     Expression<String>? modifierSnapshot,
   }) {
     return RawValuesInsertable({
@@ -6483,6 +6518,7 @@ class OrderItemsCompanion extends UpdateCompanion<OrderItem> {
       if (taxAmount != null) 'tax_amount': taxAmount,
       if (lineTotal != null) 'line_total': lineTotal,
       if (unitCost != null) 'unit_cost': unitCost,
+      if (itemNote != null) 'item_note': itemNote,
       if (modifierSnapshot != null) 'modifier_snapshot': modifierSnapshot,
     });
   }
@@ -6500,6 +6536,7 @@ class OrderItemsCompanion extends UpdateCompanion<OrderItem> {
       Value<double>? taxAmount,
       Value<double>? lineTotal,
       Value<double?>? unitCost,
+      Value<String>? itemNote,
       Value<String>? modifierSnapshot}) {
     return OrderItemsCompanion(
       id: id ?? this.id,
@@ -6514,6 +6551,7 @@ class OrderItemsCompanion extends UpdateCompanion<OrderItem> {
       taxAmount: taxAmount ?? this.taxAmount,
       lineTotal: lineTotal ?? this.lineTotal,
       unitCost: unitCost ?? this.unitCost,
+      itemNote: itemNote ?? this.itemNote,
       modifierSnapshot: modifierSnapshot ?? this.modifierSnapshot,
     );
   }
@@ -6557,6 +6595,9 @@ class OrderItemsCompanion extends UpdateCompanion<OrderItem> {
     if (unitCost.present) {
       map['unit_cost'] = Variable<double>(unitCost.value);
     }
+    if (itemNote.present) {
+      map['item_note'] = Variable<String>(itemNote.value);
+    }
     if (modifierSnapshot.present) {
       map['modifier_snapshot'] = Variable<String>(modifierSnapshot.value);
     }
@@ -6578,6 +6619,7 @@ class OrderItemsCompanion extends UpdateCompanion<OrderItem> {
           ..write('taxAmount: $taxAmount, ')
           ..write('lineTotal: $lineTotal, ')
           ..write('unitCost: $unitCost, ')
+          ..write('itemNote: $itemNote, ')
           ..write('modifierSnapshot: $modifierSnapshot')
           ..write(')'))
         .toString();
@@ -16244,6 +16286,7 @@ typedef $$OrderItemsTableCreateCompanionBuilder = OrderItemsCompanion Function({
   Value<double> taxAmount,
   required double lineTotal,
   Value<double?> unitCost,
+  Value<String> itemNote,
   Value<String> modifierSnapshot,
 });
 typedef $$OrderItemsTableUpdateCompanionBuilder = OrderItemsCompanion Function({
@@ -16259,6 +16302,7 @@ typedef $$OrderItemsTableUpdateCompanionBuilder = OrderItemsCompanion Function({
   Value<double> taxAmount,
   Value<double> lineTotal,
   Value<double?> unitCost,
+  Value<String> itemNote,
   Value<String> modifierSnapshot,
 });
 
@@ -16334,6 +16378,9 @@ class $$OrderItemsTableFilterComposer
 
   ColumnFilters<double> get unitCost => $composableBuilder(
       column: $table.unitCost, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get itemNote => $composableBuilder(
+      column: $table.itemNote, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<String> get modifierSnapshot => $composableBuilder(
       column: $table.modifierSnapshot,
@@ -16419,6 +16466,9 @@ class $$OrderItemsTableOrderingComposer
   ColumnOrderings<double> get unitCost => $composableBuilder(
       column: $table.unitCost, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<String> get itemNote => $composableBuilder(
+      column: $table.itemNote, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<String> get modifierSnapshot => $composableBuilder(
       column: $table.modifierSnapshot,
       builder: (column) => ColumnOrderings(column));
@@ -16503,6 +16553,9 @@ class $$OrderItemsTableAnnotationComposer
   GeneratedColumn<double> get unitCost =>
       $composableBuilder(column: $table.unitCost, builder: (column) => column);
 
+  GeneratedColumn<String> get itemNote =>
+      $composableBuilder(column: $table.itemNote, builder: (column) => column);
+
   GeneratedColumn<String> get modifierSnapshot => $composableBuilder(
       column: $table.modifierSnapshot, builder: (column) => column);
 
@@ -16582,6 +16635,7 @@ class $$OrderItemsTableTableManager extends RootTableManager<
             Value<double> taxAmount = const Value.absent(),
             Value<double> lineTotal = const Value.absent(),
             Value<double?> unitCost = const Value.absent(),
+            Value<String> itemNote = const Value.absent(),
             Value<String> modifierSnapshot = const Value.absent(),
           }) =>
               OrderItemsCompanion(
@@ -16597,6 +16651,7 @@ class $$OrderItemsTableTableManager extends RootTableManager<
             taxAmount: taxAmount,
             lineTotal: lineTotal,
             unitCost: unitCost,
+            itemNote: itemNote,
             modifierSnapshot: modifierSnapshot,
           ),
           createCompanionCallback: ({
@@ -16612,6 +16667,7 @@ class $$OrderItemsTableTableManager extends RootTableManager<
             Value<double> taxAmount = const Value.absent(),
             required double lineTotal,
             Value<double?> unitCost = const Value.absent(),
+            Value<String> itemNote = const Value.absent(),
             Value<String> modifierSnapshot = const Value.absent(),
           }) =>
               OrderItemsCompanion.insert(
@@ -16627,6 +16683,7 @@ class $$OrderItemsTableTableManager extends RootTableManager<
             taxAmount: taxAmount,
             lineTotal: lineTotal,
             unitCost: unitCost,
+            itemNote: itemNote,
             modifierSnapshot: modifierSnapshot,
           ),
           withReferenceMapper: (p0) => p0

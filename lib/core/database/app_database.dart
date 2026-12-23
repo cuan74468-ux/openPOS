@@ -95,7 +95,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   /// Bump together with a new `onUpgrade` step below.
-  static const int currentSchemaVersion = 19;
+  static const int currentSchemaVersion = 20;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -208,6 +208,7 @@ class AppDatabase extends _$AppDatabase {
                 orderItems.unitsPerQty: const Constant(1.0),
                 orderItems.unitCost: const Constant<double>(null),
                 orderItems.modifierSnapshot: const Constant(''),
+                orderItems.itemNote: const Constant(''),
               }));
               await customStatement('DROP TABLE IF EXISTS product_variants');
               await customStatement('DROP TABLE IF EXISTS product_modifiers');
@@ -226,6 +227,9 @@ class AppDatabase extends _$AppDatabase {
             }
             if (from >= 12 && from < 19) {
               await m.addColumn(orderItems, orderItems.modifierSnapshot);
+            }
+            if (from >= 12 && from < 20) {
+              await m.addColumn(orderItems, orderItems.itemNote);
             }
             if (from < 14) {
               // Cost of goods snapshot per line + whether each tax line was

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pos_app/core/utils/currency_formatter.dart';
 import 'package:pos_app/features/cart/domain/cart_item.dart';
 import 'package:pos_app/features/cart/presentation/providers/cart_notifier.dart';
+import 'package:pos_app/shared/widgets/app_dialog.dart';
 
 // ─── Cart line item ────────────────────────────────────────────────────────────
 
@@ -11,6 +12,39 @@ class CartLineItem extends ConsumerWidget {
   const CartLineItem({super.key, required this.item, required this.fmt});
   final CartItem item;
   final CurrencyFormatter fmt;
+
+  Future<void> _editNote(BuildContext context) async {
+    final controller = TextEditingController(text: item.itemNote);
+    final note = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AppDialog(
+        title: const Text('Catatan item'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          maxLength: 80,
+          decoration: const InputDecoration(hintText: 'mis. tanpa mie'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, controller.text),
+            child: const Text('Simpan'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (note != null && context.mounted) {
+      ProviderScope.containerOf(context, listen: false)
+          .read(cartProvider.notifier)
+          .setItemNote(item.productId, note,
+              unitLabel: item.unitLabel, modifiers: item.modifiers);
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -54,7 +88,9 @@ class CartLineItem extends ConsumerWidget {
                 icon: Icons.remove_rounded,
                 onPressed: () => notifier.setQuantity(
                     item.productId, item.quantity - 1,
-                    unitLabel: item.unitLabel, modifiers: item.modifiers),
+                    unitLabel: item.unitLabel,
+                    modifiers: item.modifiers,
+                    itemNote: item.itemNote),
               ),
               SizedBox(
                 width: 36,
@@ -69,7 +105,9 @@ class CartLineItem extends ConsumerWidget {
                 onPressed: () {
                   final added = notifier.setQuantity(
                       item.productId, item.quantity + 1,
-                      unitLabel: item.unitLabel, modifiers: item.modifiers);
+                      unitLabel: item.unitLabel,
+                      modifiers: item.modifiers,
+                      itemNote: item.itemNote);
                   if (added) return;
                   ScaffoldMessenger.of(context)
                     ..clearSnackBars()
@@ -92,11 +130,20 @@ class CartLineItem extends ConsumerWidget {
               style: tt.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
             ),
           ),
+          IconButton(
+            icon: const Icon(Icons.edit_note_rounded),
+            onPressed: () => _editNote(context),
+            iconSize: 20,
+            padding: const EdgeInsets.only(left: 4),
+            constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+          ),
           // Delete
           IconButton(
             icon: Icon(Icons.delete_outline_rounded, color: cs.error),
             onPressed: () => notifier.remove(item.productId,
-                unitLabel: item.unitLabel, modifiers: item.modifiers),
+                unitLabel: item.unitLabel,
+                modifiers: item.modifiers,
+                itemNote: item.itemNote),
             iconSize: 20,
             padding: const EdgeInsets.only(left: 4),
             constraints: const BoxConstraints(minWidth: 32, minHeight: 32),

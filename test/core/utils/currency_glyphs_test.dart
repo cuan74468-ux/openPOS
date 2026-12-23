@@ -63,6 +63,7 @@ ReceiptBodyData _data() {
         taxAmount: 13.0,
         lineTotal: 100.0,
         modifierSnapshot: '',
+        itemNote: '',
       ),
     ],
     taxes: const [

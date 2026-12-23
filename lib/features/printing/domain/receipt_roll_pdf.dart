@@ -132,7 +132,15 @@ Future<pw.Document> buildReceiptRollPdf(
                 crossAxisAlignment: pw.CrossAxisAlignment.start,
                 children: [
                   pw.Expanded(
-                      flex: 6, child: pw.Text(item.productName, style: body)),
+                      flex: 6,
+                      child: pw.Column(
+                        crossAxisAlignment: pw.CrossAxisAlignment.start,
+                        children: [
+                          pw.Text(item.productName, style: body),
+                          if (item.itemNote.isNotEmpty)
+                            pw.Text(item.itemNote, style: body),
+                        ],
+                      )),
                   pw.Expanded(
                     flex: 2,
                     child: pw.Text('x${item.quantity}',

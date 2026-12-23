@@ -109,6 +109,7 @@ class HeldOrder {
                   'lineDiscount': i.lineDiscount,
                   if (i.unitLabel.isNotEmpty) 'unitLabel': i.unitLabel,
                   if (i.unitsPerQty != 1.0) 'unitsPerQty': i.unitsPerQty,
+                  if (i.itemNote.isNotEmpty) 'itemNote': i.itemNote,
                   if (i.modifiers.isNotEmpty)
                     'modifiers': i.modifiers.map((m) => m.toJson()).toList(),
                   if (i.modifierSnapshot.isNotEmpty)
@@ -168,6 +169,7 @@ class HeldOrder {
                             CartModifier.fromJson(e as Map<String, dynamic>))
                         .toList() ??
                     const []),
+            itemNote: m['itemNote'] as String? ?? '',
           );
         }).toList(),
       );

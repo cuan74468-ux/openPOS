@@ -311,7 +311,7 @@ void main() {
             'orders': ['tip_amount', 'voided_at', 'stock_linked'],
             'returns': ['tip_amount'],
             'stock_adjustments': ['order_id'],
-            'order_items': ['modifier_snapshot'],
+            'order_items': ['modifier_snapshot', 'item_note'],
           }[t] ??
           const <String>[];
       expect(
