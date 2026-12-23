@@ -1,0 +1,36 @@
+# Register BLP kanonik
+
+Diperbarui 23 Desember 2026 setelah PR #10 di-merge. Nomor mengikuti register masterplan v1.0, bukan label PR sebelumnya.
+
+| BLP | Pekerjaan | Status di main | Bukti |
+| --- | --- | --- | --- |
+| BLP-01 | Identitas BAKSO LEN POS | Selesai di kode | PR #1; applicationId tetap `id.linggauai.kasirumkm` |
+| BLP-02 | Tampilan dan struk offline | Sebagian | PR #1; uji printer 58 mm dan pemulihan belum ada bukti perangkat |
+| BLP-03 | Rupiah dan lokal | Selesai di kode | PR #2 |
+| BLP-04 | Jam perangkat dan area sentuh kasir | Selesai di kode | PR #1, #2 |
+| BLP-05 | Pilihan bahasa Indonesia | Selesai di kode | PR #2; CI `l10n-id` |
+| BLP-06 | Baseline dan legal | Sebagian | Atribusi MIT; belum ada bukti gerbang legal |
+| BLP-07 | Transaksi dan stok | Sebagian | Implementasi awal; belum ada bukti pilot |
+| BLP-08 | Printer dan struk | Sebagian | Struk ada; printer belum diuji lintas perangkat |
+| BLP-09 | Stabilisasi kasir | Sebagian | CI hijau; defect lapangan belum diverifikasi |
+| BLP-10 | Data dan pemulihan | Belum mulai | Ekspor ZIP ada di kode; belum ada bukti restore perangkat |
+| BLP-11 | Varian produk | Selesai di kode | PR #8 |
+| BLP-11 | Modifier dan toping | Selesai di kode, belum dirilis | PR #10; skema 18 di main |
+| BLP-12 | Catatan per item | Belum mulai | Tidak ada PR |
+| BLP-13 | Mode layanan | Belum mulai | Tidak ada PR |
+| BLP-14 | Split payment | Belum mulai | Tidak ada PR |
+| BLP-15 | Laporan operasional | Sebagian | Laporan awal ada di kode |
+| BLP-16 | Keamanan staf dan persetujuan | Belum mulai | Tidak ada PR |
+| BLP-17 | Ekspor akuntansi | Belum mulai | Tidak ada PR |
+| BLP-18 | Produksi dan resep | Belum mulai | Tidak ada PR |
+| BLP-19 | Build, signing, rilis | Tertahan | Belum ada release/tag; kunci tidak pernah dibuka |
+| BLP-20 | Pilot lapangan | Belum mulai | Tidak ada bukti uji |
+| BLP-21 | Handover dan layanan | Belum mulai | Harga dan paket belum ditetapkan |
+| BLP-22 | Dokumentasi canonical | Sebagian | Dokumen ini; bukti uji dan register Drive belum terisi |
+
+## Keputusan yang didelegasikan
+
+- **PR #10:** di-merge ke `main` setelah CI hijau; nomor kerja mengikuti register ini.
+- **Application Id:** tetap `id.linggauai.kasirumkm` agar pembaruan pengguna tidak terputus; rencana rename ke `id.linggauai.baksolenpos` memerlukan uji migrasi tersendiri.
+- **Publikasi:** ditahan. Landing, Pages, release, tag, dan tautan unduhan belum dipublikasikan sampai APK terbukti tersedia; tautan unduhan 404 tidak boleh dijanjikan.
+- **Drive:** folder `02 Register pekerjaan` dan `04 Bukti pengujian` masih kosong; register ini menjadi draf sumber sebelum diunggah atau diisi manual.
