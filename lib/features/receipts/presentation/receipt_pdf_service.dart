@@ -145,7 +145,14 @@ Future<pw.Document> buildReceiptPdf(
                   children: [
                     pw.Expanded(
                         flex: 5,
-                        child: pw.Text(item.productName, style: baseStyle)),
+                        child: pw.Column(
+                          crossAxisAlignment: pw.CrossAxisAlignment.start,
+                          children: [
+                            pw.Text(item.productName, style: baseStyle),
+                            if (item.itemNote.isNotEmpty)
+                              pw.Text(item.itemNote, style: baseStyle),
+                          ],
+                        )),
                     _dataCell('x ${item.quantity}', font),
                     _dataCell(fmt.formatPlain(item.unitPrice), font),
                     _dataCell(fmt.formatPlain(item.lineTotal), font),

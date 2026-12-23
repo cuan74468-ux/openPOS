@@ -48,6 +48,7 @@ ReceiptBodyData _data({double tip = 0}) => ReceiptBodyData(
           taxAmount: 13.0,
           lineTotal: 100.0,
         modifierSnapshot: '',
+        itemNote: '',
         ),
       ],
       taxes: const [

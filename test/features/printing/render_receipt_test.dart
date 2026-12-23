@@ -41,6 +41,7 @@ ReceiptBodyData _sampleData() {
     taxAmount: 13.0,
     lineTotal: 100.0,
         modifierSnapshot: '',
+        itemNote: '',
   );
   const tax = OrderTaxe(
     id: 1,

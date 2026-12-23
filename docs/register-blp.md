@@ -14,8 +14,8 @@ Diperbarui 23 Desember 2026 setelah PR #10 di-merge. Penomoran mengikuti registe
 | BLP-08 | Printer dan struk | Sebagian | Struk ada; printer belum diuji lintas perangkat |
 | BLP-09 | Stabilisasi kasir | Sebagian | CI hijau; defect lapangan belum diverifikasi |
 | BLP-10 | Data dan pemulihan | Belum mulai | Ekspor ZIP ada di kode; belum ada bukti restore perangkat |
-| BLP-11 | Varian dan modifier/toping | Selesai di kode, belum dirilis | PR #8, PR #10; pemilih kasir + snapshot skema 19 di PR ini |
-| BLP-12 | Catatan per item | Belum mulai | Tidak ada PR |
+| BLP-11 | Varian dan modifier/toping | Selesai di kode, belum dirilis | PR #8, PR #10, PR #12; snapshot skema 19 |
+| BLP-12 | Catatan per item | Selesai di kode, belum dirilis | PR ini: skema 20, catatan keranjang + nota |
 | BLP-13 | Mode layanan | Belum mulai | Tidak ada PR |
 | BLP-14 | Split payment | Belum mulai | Tidak ada PR |
 | BLP-15 | Laporan operasional | Sebagian | Laporan awal ada di kode |

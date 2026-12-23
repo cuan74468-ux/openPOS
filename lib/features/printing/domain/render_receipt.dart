@@ -104,6 +104,9 @@ Future<List<int>> renderReceiptBytes(
         styles: const PosStyles(align: PosAlign.right),
       ),
     ]));
+    if (item.itemNote.isNotEmpty) {
+      bytes.addAll(g.text(item.itemNote, styles: const PosStyles(align: PosAlign.left)));
+    }
   }
 
   bytes.addAll(g.hr());

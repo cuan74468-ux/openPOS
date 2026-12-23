@@ -18,6 +18,7 @@ class CartItem {
     this.unitsPerQty = 1.0,
     this.modifiers = const [],
     this.modifierSnapshot = '',
+    this.itemNote = '',
   });
 
   final int productId;
@@ -43,12 +44,18 @@ class CartItem {
   /// JSON snapshot written with the order line; empty when no modifiers.
   final String modifierSnapshot;
 
+  /// Catatan dapur/kasir untuk baris ini; kosong bila tidak ada.
+  final String itemNote;
+
   bool get isSecondaryUnit => unitLabel.isNotEmpty;
 
   /// Name shown on cart, receipt and history. Product name plus picked options.
-  String get displayName => modifiers.isEmpty
-      ? name
-      : [name, ...modifiers.map((m) => m.name)].join(', ');
+  String get displayName {
+    final base = modifiers.isEmpty
+        ? name
+        : [name, ...modifiers.map((m) => m.name)].join(', ');
+    return itemNote.isEmpty ? base : '$base · $itemNote';
+  }
 
   /// Stock impact of this line, in the product's main unit.
   /// Rounded because stock is tracked as whole main units.
@@ -58,13 +65,14 @@ class CartItem {
   /// and the same ordered modifier choices. Two bowls with different toppings
   /// stay separate so qty, discounts and snapshots never silently merge.
   bool sameLine(int productId, String unitLabel,
-          {List<CartModifier> modifiers = const []}) =>
+          {List<CartModifier> modifiers = const [], String note = ''}) =>
       this.productId == productId &&
       this.unitLabel == unitLabel &&
-      _sameModifiers(this.modifiers, modifiers);
+      _sameModifiers(this.modifiers, modifiers) &&
+      itemNote == note;
 
-  bool isSameCartLine(CartItem other) =>
-      sameLine(other.productId, other.unitLabel, modifiers: other.modifiers);
+  bool isSameCartLine(CartItem other) => sameLine(other.productId,
+      other.unitLabel, modifiers: other.modifiers, note: other.itemNote);
 
   /// The line before its discount: unit price × quantity.
   double get grossAmount => roundMoney(unitPrice * quantity);
@@ -81,7 +89,8 @@ class CartItem {
   CartItem withQuantity(int quantity) =>
       copyWith(quantity: quantity).withDiscount(lineDiscount);
 
-  CartItem copyWith({int? quantity, double? lineDiscount}) => CartItem(
+  CartItem copyWith({int? quantity, double? lineDiscount, String? itemNote}) =>
+      CartItem(
         productId: productId,
         name: name,
         unitPrice: unitPrice,
@@ -92,6 +101,7 @@ class CartItem {
         unitsPerQty: unitsPerQty,
         modifiers: modifiers,
         modifierSnapshot: modifierSnapshot,
+        itemNote: itemNote ?? this.itemNote,
       );
 }
 

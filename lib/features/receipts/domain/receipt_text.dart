@@ -15,8 +15,10 @@ String buildReceiptText(ReceiptBodyData data, CurrencyFormatter fmt) {
         (o.billNo).toString(), (dateFmt.format(o.createdAt)).toString()),
     if (receiptCustomerName(o, data.customer) case final name?) name,
     '',
-    for (final i in data.items)
+    for (final i in data.items) ...[
       '${i.productName} x${i.quantity} @ ${fmt.formatPlain(i.unitPrice)} = ${fmt.formatPlain(i.lineTotal)}',
+      if (i.itemNote.isNotEmpty) '  (${i.itemNote})',
+    ],
     '',
     'Subtotal: ${fmt.format(o.subtotal)}',
     if (o.showsDiscount)

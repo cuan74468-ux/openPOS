@@ -34,6 +34,11 @@ class OrderItems extends Table {
   /// recorded, which reports count as zero and flag.
   RealColumn get unitCost => real().nullable()();
 
+  /// Catatan singkat per item, mis. "tanpa mie" atau "kuah terpisah".
+  /// Snapshot;
+  /// kosong untuk baris tanpa catatan.
+  TextColumn get itemNote => text().withDefault(const Constant(''))();
+
   /// JSON snapshot of the chosen modifiers: `[{"group":"Topping","option":"Telur","priceDelta":3000}]`.
   /// Kept with the line so receipts and history stay accurate even after
   /// modifier options are renamed or removed. Empty for lines with no extras.

@@ -142,8 +142,18 @@ class ReceiptBody extends StatelessWidget {
                         children: [
                           Expanded(
                             flex: 5,
-                            child: Text(item.productName,
-                                style: bodyStyle.copyWith(color: cs.onSurface)),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(item.productName,
+                                    style: bodyStyle.copyWith(color: cs.onSurface)),
+                                if (item.itemNote.isNotEmpty)
+                                  Text(item.itemNote,
+                                      style: labelStyle,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis),
+                              ],
+                            ),
                           ),
                           _DataCell('x ${item.quantity}'),
                           _DataCell(fmt.formatPlain(item.unitPrice)),

@@ -168,7 +168,8 @@ class CartNotifier extends Notifier<List<CartItem>> {
 
   /// Adds one main-unit of [p] (merging into the main-unit line if present).
   /// Returns false when stock doesn't allow it.
-  bool addProduct(Product p, {List<CartModifier> modifiers = const []}) =>
+  bool addProduct(Product p,
+          {List<CartModifier> modifiers = const [], String itemNote = ''}) =>
       addItem(CartItem(
         productId: p.id,
         name: p.name,
@@ -178,6 +179,7 @@ class CartNotifier extends Notifier<List<CartItem>> {
         isTaxable: p.isTaxable,
         modifiers: modifiers,
         modifierSnapshot: encodeCartModifiers(modifiers),
+        itemNote: itemNote,
       ));
 
   /// Adds one *secondary* unit of [p] (e.g. one dozen) as its own line.
@@ -205,13 +207,17 @@ class CartNotifier extends Notifier<List<CartItem>> {
   /// when raising it would take the product past its stock. Lowering a
   /// quantity is always allowed.
   bool setQuantity(int productId, int qty,
-      {String unitLabel = '', List<CartModifier> modifiers = const []}) {
+      {String unitLabel = '',
+      List<CartModifier> modifiers = const [],
+      String itemNote = ''}) {
     if (qty <= 0) {
-      remove(productId, unitLabel: unitLabel, modifiers: modifiers);
+      remove(productId,
+          unitLabel: unitLabel, modifiers: modifiers, itemNote: itemNote);
       return true;
     }
     for (final item in state) {
-      if (item.sameLine(productId, unitLabel, modifiers: modifiers) &&
+      if (item.sameLine(productId, unitLabel,
+              modifiers: modifiers, note: itemNote) &&
           qty > item.quantity &&
           !_fitsStock(item.copyWith(quantity: qty))) {
         return false;
@@ -219,7 +225,8 @@ class CartNotifier extends Notifier<List<CartItem>> {
     }
     state = [
       for (final item in state)
-        if (item.sameLine(productId, unitLabel, modifiers: modifiers))
+        if (item.sameLine(productId, unitLabel,
+                modifiers: modifiers, note: itemNote))
           item.withQuantity(qty)
         else
           item,
@@ -249,10 +256,26 @@ class CartNotifier extends Notifier<List<CartItem>> {
   }
 
   void remove(int productId,
-      {String unitLabel = '', List<CartModifier> modifiers = const []}) {
+      {String unitLabel = '',
+      List<CartModifier> modifiers = const [],
+      String itemNote = ''}) {
     state = state
-        .where((i) => !i.sameLine(productId, unitLabel, modifiers: modifiers))
+        .where((i) => !i.sameLine(productId, unitLabel,
+            modifiers: modifiers, note: itemNote))
         .toList();
+  }
+
+  /// Mengubah catatan baris yang dipilih tanpa menggabungkannya dengan baris lain.
+  void setItemNote(int productId, String note,
+      {String unitLabel = '', List<CartModifier> modifiers = const []}) {
+    final trimmed = note.trim();
+    state = [
+      for (final item in state)
+        if (item.sameLine(productId, unitLabel, modifiers: modifiers))
+          item.copyWith(itemNote: trimmed)
+        else
+          item,
+    ];
   }
 
   /// Sets a line's flat discount, capped at the line's gross amount (unit

@@ -1,8 +1,9 @@
 # Desain fitur: Penambah / topping (BAKSO LEN POS)
 
-Status: data layer (skema 18) dan pemilih kasir (skema 19: snapshot
-`order_items.modifier_snapshot`). Struk dan riwayat membaca snapshot nama opsi
-yang tersimpan.
+Status: data layer (skema 18), pemilih kasir (skema 19: snapshot
+`order_items.modifier_snapshot`), dan catatan per item (skema 20:
+`order_items.item_note`). Struk dan riwayat membaca snapshot nama opsi dan
+catatan yang tersimpan.
 
 ## Tujuan
 Warung bakso menjual satu produk dengan tambahan berbayar: "Telur +3.000",
@@ -20,8 +21,9 @@ harga secara manual atau membuat produk baru untuk setiap kombinasi.
 Keduanya memakai pola skema yang sama: grup milik satu produk, opsi milik grup,
 `priceDelta` per opsi.
 
-## Skema (versi 18 dan 19)
+## Skema (versi 18, 19, dan 20)
 - Skema 19 menambah `order_items.modifier_snapshot` (JSON nama/harga opsi) agar struk dan riwayat tetap benar walau opsi diubah atau dihapus.
+- Skema 20 menambah `order_items.item_note` untuk catatan per item; catatan juga menjadi bagian identitas baris keranjang.
 - `product_modifier_groups` — `id`, `product_id` → `products.id`, `name`,
   `is_active` (default 1). Index `idx_modifier_groups_product`.
 - `product_modifier_options` — `id`, `group_id` → `product_modifier_groups.id`,
