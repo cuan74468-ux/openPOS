@@ -4,7 +4,7 @@ on:
     branches: [l10n-id]
     paths-ignore: ['docs/**', 'README.md', 'landing/**']
   pull_request:
-    branches: [l10n-id, 'blp/**']
+    branches: [main, l10n-id, 'blp/**']
   workflow_dispatch:
 
 permissions:
