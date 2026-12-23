@@ -20,10 +20,11 @@ void main() {
 
   setUpAll(() => verifier = SchemaVerifier(GeneratedHelper()));
 
-  const shipped = [4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
+  const shipped = [4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18];
 
   for (final from in shipped) {
-    test('upgrade v$from → v${AppDatabase.currentSchemaVersion} yields the expected schema',
+    test(
+        'upgrade v$from → v${AppDatabase.currentSchemaVersion} yields the expected schema',
         () async {
       final connection = await verifier.startAt(from);
       final db = AppDatabase(connection);
@@ -80,9 +81,11 @@ void main() {
     addTearDown(db.close);
     await verifier.migrateAndValidate(db, AppDatabase.currentSchemaVersion);
 
-    final rows = await db.customSelect(
-      'SELECT invoice_no, total FROM orders ORDER BY created_at',
-    ).get();
+    final rows = await db
+        .customSelect(
+          'SELECT invoice_no, total FROM orders ORDER BY created_at',
+        )
+        .get();
     expect(rows.map((r) => r.read<int?>('invoice_no')), [1, 2]);
     expect(rows.map((r) => r.read<double>('total')), [5, 7]);
   });
@@ -149,10 +152,9 @@ void main() {
     addTearDown(db.close);
     await verifier.migrateAndValidate(db, AppDatabase.currentSchemaVersion);
 
-    Future<int> count(String table) async => (await db
-            .customSelect('SELECT COUNT(*) AS c FROM $table')
-            .getSingle())
-        .read<int>('c');
+    Future<int> count(String table) async =>
+        (await db.customSelect('SELECT COUNT(*) AS c FROM $table').getSingle())
+            .read<int>('c');
     expect(await count('orders'), 6);
     expect(await count('order_items'), 5);
     expect(await count('order_taxes'), 6);
@@ -258,9 +260,11 @@ void main() {
   test('v14 → v15 adds the indexes and touches no rows', () async {
     final schema = await verifier.schemaAt(14);
     final raw = schema.rawDatabase;
-    raw.execute("INSERT INTO products (id, sku, name, price) VALUES (1, 'TEA', 'Tea', 100)");
+    raw.execute(
+        "INSERT INTO products (id, sku, name, price) VALUES (1, 'TEA', 'Tea', 100)");
     raw.execute("INSERT INTO customers (id, name) VALUES (1, 'Asha')");
-    raw.execute("INSERT INTO tax_rates (id, name, rate) VALUES (1, 'VAT', 0.13)");
+    raw.execute(
+        "INSERT INTO tax_rates (id, name, rate) VALUES (1, 'VAT', 0.13)");
     raw.execute(
       'INSERT INTO orders (id, status, subtotal, tax_total, total, payment_method, invoice_no, customer_id, created_at, updated_at) VALUES '
       "(1, 'completed', 100, 13, 113, 'cash', 1, 1, 1000, 1000), "
@@ -274,13 +278,13 @@ void main() {
       'INSERT INTO order_taxes (order_id, tax_rate_id, tax_rate_name, tax_rate_percent, taxable_amount, tax_amount, is_inclusive) VALUES '
       "(1, 1, 'VAT', 0.13, 100, 13, 0), (2, 1, 'VAT', 0.13, 200, 26, 1)",
     );
-    raw.execute('INSERT INTO returns (order_id, amount, created_at) VALUES (1, 13, 1500)');
+    raw.execute(
+        'INSERT INTO returns (order_id, amount, created_at) VALUES (1, 13, 1500)');
     raw.execute(
         "INSERT INTO stock_adjustments (product_id, delta, reason_code, created_at) VALUES (1, -1, 'sale', 1000)");
     raw.execute(
         "INSERT INTO audit_log (entity_type, entity_id, action, created_at) VALUES ('order', 1, 'create', 1000)");
-    raw.execute(
-        'INSERT INTO expenses (amount, date, category_id, created_at) '
+    raw.execute('INSERT INTO expenses (amount, date, category_id, created_at) '
         "SELECT 50, 1000, id, 1000 FROM expense_categories LIMIT 1");
     String dump(String table) => raw
         .select('SELECT * FROM $table ORDER BY id')
@@ -304,10 +308,12 @@ void main() {
       // stock_adjustments; every column that existed at v14 must be
       // untouched.
       final v16Columns = {
-        'orders': ['tip_amount', 'voided_at', 'stock_linked'],
-        'returns': ['tip_amount'],
-        'stock_adjustments': ['order_id'],
-      }[t] ?? const <String>[];
+            'orders': ['tip_amount', 'voided_at', 'stock_linked'],
+            'returns': ['tip_amount'],
+            'stock_adjustments': ['order_id'],
+            'order_items': ['modifier_snapshot'],
+          }[t] ??
+          const <String>[];
       expect(
           rows
               .map((r) => (Map.of(r.data)
@@ -340,7 +346,8 @@ void main() {
     );
     raw.execute(
         'INSERT INTO returns (order_id, amount, created_at) VALUES (1, 13, 1500), (2, 50, 2500)');
-    raw.execute("INSERT INTO products (id, sku, name, price) VALUES (1, 'TEA', 'Tea', 5)");
+    raw.execute(
+        "INSERT INTO products (id, sku, name, price) VALUES (1, 'TEA', 'Tea', 5)");
     raw.execute(
         'INSERT INTO stock_adjustments (product_id, delta, reason_code, created_at) VALUES '
         "(1, -1, 'sale', 1000), (1, 1, 'void', 2000), (1, 4, 'receive', 3000)");
@@ -363,7 +370,9 @@ void main() {
     final returns = await db
         .customSelect('SELECT amount, tip_amount FROM returns ORDER BY id')
         .get();
-    expect(returns.map((r) => (r.read<double>('amount'), r.read<double>('tip_amount'))),
+    expect(
+        returns.map(
+            (r) => (r.read<double>('amount'), r.read<double>('tip_amount'))),
         [(13.0, 0.0), (50.0, 0.0)]);
     expect(await db.shiftsDao.currentShift(), isNull);
     final adj = await db.inventoryDao.getAdjustmentsForProduct(1);
@@ -403,7 +412,8 @@ void main() {
   });
 
   for (var i = 0; i < v16Statements.length; i++) {
-    test('interrupted after v16 statement ${i + 1} '
+    test(
+        'interrupted after v16 statement ${i + 1} '
         '(${v16Statements[i]}): rolled back, the next launch upgrades',
         () async {
       final schema = await verifier.schemaAt(15);
@@ -444,9 +454,11 @@ void main() {
   test('a database from a newer app is refused, not re-stamped', () async {
     final schema = await verifier.schemaAt(AppDatabase.currentSchemaVersion);
     final raw = schema.rawDatabase
-      ..execute('PRAGMA user_version = ${AppDatabase.currentSchemaVersion + 1}');
+      ..execute(
+          'PRAGMA user_version = ${AppDatabase.currentSchemaVersion + 1}');
     final db = AppDatabase(schema.newConnection());
-    await expectLater(db.customSelect('SELECT 1').get(),
+    await expectLater(
+        db.customSelect('SELECT 1').get(),
         throwsA(isA<StateError>().having(
             (e) => e.message, 'message', contains('newer than this app'))));
     await db.close();

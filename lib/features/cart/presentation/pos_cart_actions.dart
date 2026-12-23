@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:pos_app/core/database/app_database.dart' show Product;
 import 'package:pos_app/core/providers/hive_provider.dart';
+import 'package:pos_app/features/cart/domain/cart_item.dart';
+import 'package:pos_app/features/cart/presentation/widgets/modifier_picker_sheet.dart';
 import 'package:pos_app/features/cart/domain/pos_catalog_provider.dart';
 import 'package:pos_app/features/cart/domain/stock_cap.dart';
 import 'package:pos_app/features/cart/presentation/providers/cart_notifier.dart';
@@ -55,6 +57,36 @@ class PosCartActions {
   void add(Product p) {
     if (!_allowQty(p, _committed(p) + 1)) return;
     _cart.addProduct(p);
+  }
+
+  /// Adds [p] with the selected topping/modifier choices. The effective price
+  /// is the base price plus each chosen delta; stock remains one product unit
+  /// per item (a topping never splits stock).
+  void addWithModifiers(Product p, List<CartModifier> modifiers) {
+    if (!_allowQty(p, _committed(p) + 1)) return;
+    _cart.addProduct(p, modifiers: modifiers);
+  }
+
+  /// Shows the modifier sheet for [p] and adds the chosen options. Products
+  /// without active groups use the normal one-tap path.
+  Future<void> pickModifiers(
+      BuildContext context, Product p, List<ModifierGroupChoice> groups) async {
+    if (groups.isEmpty) {
+      add(p);
+      return;
+    }
+    final picked = await showAppSheet<List<CartModifier>>(
+      context: context,
+      draggable: true,
+      initialSize: 0.72,
+      builder: (_) => ModifierPickerSheet(
+        product: p,
+        groups: groups,
+        fmt: _container.read(currencyFormatterProvider),
+      ),
+    );
+    if (picked == null) return;
+    addWithModifiers(p, picked);
   }
 
   /// Moves [p]'s main-unit line by [delta] (the tile stepper: +1 / -1).

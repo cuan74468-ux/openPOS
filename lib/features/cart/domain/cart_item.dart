@@ -1,9 +1,11 @@
+import 'dart:convert';
+
 import 'package:pos_app/core/utils/money.dart';
 
 /// One cart line. A product sold in its main unit and the same product sold
 /// in its secondary unit (e.g. pcs vs dozen) are *separate* lines — they have
-/// different prices and different stock math — so line identity is
-/// (productId, unitLabel), not productId alone.
+/// different prices and different stock math. Lines with different modifier
+/// choices are separate too: identity is (productId, unitLabel, modifiers).
 class CartItem {
   CartItem({
     required this.productId,
@@ -14,6 +16,8 @@ class CartItem {
     this.lineDiscount = 0.0,
     this.unitLabel = '',
     this.unitsPerQty = 1.0,
+    this.modifiers = const [],
+    this.modifierSnapshot = '',
   });
 
   final int productId;
@@ -33,15 +37,34 @@ class CartItem {
   /// unit, the product's conversionRate for the secondary unit).
   final double unitsPerQty;
 
+  /// Chosen topping/modifier options captured on this line.
+  final List<CartModifier> modifiers;
+
+  /// JSON snapshot written with the order line; empty when no modifiers.
+  final String modifierSnapshot;
+
   bool get isSecondaryUnit => unitLabel.isNotEmpty;
+
+  /// Name shown on cart, receipt and history. Product name plus picked options.
+  String get displayName => modifiers.isEmpty
+      ? name
+      : [name, ...modifiers.map((m) => m.name)].join(', ');
 
   /// Stock impact of this line, in the product's main unit.
   /// Rounded because stock is tracked as whole main units.
   int get mainUnitQty => (quantity * unitsPerQty).round();
 
-  /// True when [other] belongs to the same line (same product, same unit).
-  bool sameLine(int productId, String unitLabel) =>
-      this.productId == productId && this.unitLabel == unitLabel;
+  /// True when [other] belongs to the same line: same product, same unit,
+  /// and the same ordered modifier choices. Two bowls with different toppings
+  /// stay separate so qty, discounts and snapshots never silently merge.
+  bool sameLine(int productId, String unitLabel,
+          {List<CartModifier> modifiers = const []}) =>
+      this.productId == productId &&
+      this.unitLabel == unitLabel &&
+      _sameModifiers(this.modifiers, modifiers);
+
+  bool isSameCartLine(CartItem other) =>
+      sameLine(other.productId, other.unitLabel, modifiers: other.modifiers);
 
   /// The line before its discount: unit price × quantity.
   double get grossAmount => roundMoney(unitPrice * quantity);
@@ -67,5 +90,59 @@ class CartItem {
         lineDiscount: lineDiscount ?? this.lineDiscount,
         unitLabel: unitLabel,
         unitsPerQty: unitsPerQty,
+        modifiers: modifiers,
+        modifierSnapshot: modifierSnapshot,
       );
+}
+
+/// One chosen modifier option captured on a cart/order line.
+class CartModifier {
+  const CartModifier({
+    required this.id,
+    required this.name,
+    required this.priceDelta,
+    this.groupName = '',
+  });
+
+  final int id;
+  final String name;
+  final double priceDelta;
+  final String groupName;
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'priceDelta': priceDelta,
+        if (groupName.isNotEmpty) 'groupName': groupName,
+      };
+
+  factory CartModifier.fromJson(Map<String, dynamic> json) => CartModifier(
+        id: (json['id'] as num?)?.toInt() ?? 0,
+        name: json['name'] as String,
+        priceDelta: (json['priceDelta'] as num?)?.toDouble() ?? 0,
+        groupName: json['groupName'] as String? ?? '',
+      );
+}
+
+String encodeCartModifiers(List<CartModifier> mods) => mods.isEmpty
+    ? ''
+    : jsonEncode(mods.map((m) => m.toJson()).toList(growable: false));
+
+List<CartModifier> decodeCartModifiers(String? raw) {
+  if (raw == null || raw.isEmpty) return const [];
+  return (jsonDecode(raw) as List)
+      .map((e) => CartModifier.fromJson(e as Map<String, dynamic>))
+      .toList(growable: false);
+}
+
+bool _sameModifiers(List<CartModifier> a, List<CartModifier> b) {
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (a[i].id != b[i].id ||
+        a[i].name != b[i].name ||
+        a[i].priceDelta != b[i].priceDelta) {
+      return false;
+    }
+  }
+  return true;
 }

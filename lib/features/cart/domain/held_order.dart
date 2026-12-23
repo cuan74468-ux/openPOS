@@ -109,6 +109,10 @@ class HeldOrder {
                   'lineDiscount': i.lineDiscount,
                   if (i.unitLabel.isNotEmpty) 'unitLabel': i.unitLabel,
                   if (i.unitsPerQty != 1.0) 'unitsPerQty': i.unitsPerQty,
+                  if (i.modifiers.isNotEmpty)
+                    'modifiers': i.modifiers.map((m) => m.toJson()).toList(),
+                  if (i.modifierSnapshot.isNotEmpty)
+                    'modifierSnapshot': i.modifierSnapshot,
                 })
             .toList(),
       };
@@ -153,6 +157,17 @@ class HeldOrder {
             lineDiscount: (m['lineDiscount'] as num?)?.toDouble() ?? 0.0,
             unitLabel: m['unitLabel'] as String? ?? '',
             unitsPerQty: (m['unitsPerQty'] as num?)?.toDouble() ?? 1.0,
+            modifiers: (m['modifiers'] as List?)
+                    ?.map(
+                        (e) => CartModifier.fromJson(e as Map<String, dynamic>))
+                    .toList() ??
+                const [],
+            modifierSnapshot: m['modifierSnapshot'] as String? ??
+                encodeCartModifiers((m['modifiers'] as List?)
+                        ?.map((e) =>
+                            CartModifier.fromJson(e as Map<String, dynamic>))
+                        .toList() ??
+                    const []),
           );
         }).toList(),
       );
