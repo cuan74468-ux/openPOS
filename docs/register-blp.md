@@ -1,10 +1,10 @@
 # Register BLP kanonik
 
-Diperbarui 23 Desember 2026 setelah PR #10 di-merge. Nomor mengikuti register masterplan v1.0, bukan label PR sebelumnya.
+Diperbarui 23 Desember 2026 setelah PR #10 di-merge. Penomoran mengikuti register masterplan; varian dan modifier adalah dua item BLP-11.
 
 | BLP | Pekerjaan | Status di main | Bukti |
 | --- | --- | --- | --- |
-| BLP-01 | Identitas BAKSO LEN POS | Selesai di kode | PR #1; applicationId tetap `id.linggauai.kasirumkm` |
+| BLP-01 | Identitas BAKSO LEN POS | Selesai di kode | PR #1; `applicationId` tetap `id.linggauai.kasirumkm` |
 | BLP-02 | Tampilan dan struk offline | Sebagian | PR #1; uji printer 58 mm dan pemulihan belum ada bukti perangkat |
 | BLP-03 | Rupiah dan lokal | Selesai di kode | PR #2 |
 | BLP-04 | Jam perangkat dan area sentuh kasir | Selesai di kode | PR #1, #2 |
@@ -14,8 +14,7 @@ Diperbarui 23 Desember 2026 setelah PR #10 di-merge. Nomor mengikuti register ma
 | BLP-08 | Printer dan struk | Sebagian | Struk ada; printer belum diuji lintas perangkat |
 | BLP-09 | Stabilisasi kasir | Sebagian | CI hijau; defect lapangan belum diverifikasi |
 | BLP-10 | Data dan pemulihan | Belum mulai | Ekspor ZIP ada di kode; belum ada bukti restore perangkat |
-| BLP-11 | Varian produk | Selesai di kode | PR #8 |
-| BLP-11 | Modifier dan toping | Selesai di kode, belum dirilis | PR #10; skema 18 di main |
+| BLP-11 | Varian dan modifier/toping | Selesai di kode, belum dirilis | PR #8, PR #10; skema 18 di main |
 | BLP-12 | Catatan per item | Belum mulai | Tidak ada PR |
 | BLP-13 | Mode layanan | Belum mulai | Tidak ada PR |
 | BLP-14 | Split payment | Belum mulai | Tidak ada PR |
@@ -30,7 +29,7 @@ Diperbarui 23 Desember 2026 setelah PR #10 di-merge. Nomor mengikuti register ma
 
 ## Keputusan yang didelegasikan
 
-- **PR #10:** di-merge ke `main` setelah CI hijau; nomor kerja mengikuti register ini.
-- **Application Id:** tetap `id.linggauai.kasirumkm` agar pembaruan pengguna tidak terputus; rencana rename ke `id.linggauai.baksolenpos` memerlukan uji migrasi tersendiri.
+- **PR #10:** di-merge ke `main` setelah CI hijau; penomoran mengikuti register ini.
+- **Application Id:** tetap `id.linggauai.kasirumkm` agar pembaruan pengguna tidak terputus; rename ke `id.linggauai.baksolenpos` memerlukan uji migrasi tersendiri.
 - **Publikasi:** ditahan. Landing, Pages, release, tag, dan tautan unduhan belum dipublikasikan sampai APK terbukti tersedia; tautan unduhan 404 tidak boleh dijanjikan.
 - **Drive:** folder `02 Register pekerjaan` dan `04 Bukti pengujian` masih kosong; register ini menjadi draf sumber sebelum diunggah atau diisi manual.
