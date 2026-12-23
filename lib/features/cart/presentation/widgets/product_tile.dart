@@ -5,7 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pos_app/core/database/app_database.dart';
 import 'package:pos_app/features/cart/domain/pos_catalog_provider.dart';
 import 'package:pos_app/features/cart/presentation/pos_cart_actions.dart';
+import 'package:pos_app/features/cart/presentation/widgets/modifier_picker_sheet.dart';
 import 'package:pos_app/features/products/domain/favorites_provider.dart';
+import 'package:pos_app/core/providers/database_provider.dart';
 import 'package:pos_app/features/products/domain/products_provider.dart';
 
 /// Watches only what it shows: this product's main-unit quantity, whether
@@ -36,7 +38,19 @@ class PosProductTile extends ConsumerWidget {
     final isFavorite =
         ref.watch(favoritesProvider.select((ids) => ids.contains(product.id)));
 
-    void onTap() => PosCartActions.of(context).add(product);
+    Future<void> onTap() async {
+      final actions = PosCartActions.of(context);
+      final actionsContext = context;
+      final db = ref.read(databaseProvider);
+      final groups = await loadModifierChoices(db, product.id);
+      if (groups.isEmpty) {
+        actions.add(product);
+      } else {
+        if (!actionsContext.mounted) return;
+        await actions.pickModifiers(actionsContext, product, groups);
+      }
+    }
+
     void onIncrement() => PosCartActions.of(context).step(product, 1);
     void onDecrement() => PosCartActions.of(context).step(product, -1);
     void onToggleFavorite() =>
@@ -62,7 +76,13 @@ class PosProductTile extends ConsumerWidget {
       // Root tile stays tappable at cap — PosCartActions surfaces
       // the "Only N in stock" snackbar. The greyed `+` button is the
       // visual cap indicator.
-      onTap: outOfStock ? null : (inCart ? onIncrement : onTap),
+      onTap: outOfStock
+          ? null
+          : (inCart
+              ? onIncrement
+              : () {
+                  onTap();
+                }),
       onLongPress: outOfStock ? null : onLongPress,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),

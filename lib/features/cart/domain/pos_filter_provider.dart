@@ -48,8 +48,8 @@ class PosFilterNotifier extends StateNotifier<PosFilterState> {
   void clearSearch() => state = state.copyWith(search: '');
 
   /// Search, category and favourites-only all off; sort and view stay.
-  void clearFilters() => state = state.copyWith(
-      search: '', clearCategory: true, favoritesOnly: false);
+  void clearFilters() => state =
+      state.copyWith(search: '', clearCategory: true, favoritesOnly: false);
   void toggleFavoritesOnly() =>
       state = state.copyWith(favoritesOnly: !state.favoritesOnly);
 }

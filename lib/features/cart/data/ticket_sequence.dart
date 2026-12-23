@@ -45,8 +45,8 @@ class TicketSequence {
         // legacy-number rule the rest of the app sees.
         final ticket =
             HeldOrder.fromJson(jsonDecode(value) as Map<String, dynamic>);
-        final parsed = int.tryParse(
-            ticket.ticketNumber.replaceAll(RegExp(r'[^0-9]'), ''));
+        final parsed =
+            int.tryParse(ticket.ticketNumber.replaceAll(RegExp(r'[^0-9]'), ''));
         if (parsed != null && parsed > max) max = parsed;
       } catch (_) {
         // Unparseable rows are ignored — the counter only needs the maximum.

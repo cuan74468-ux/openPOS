@@ -117,8 +117,8 @@ Future<int> placeOrder(
           // Suffix the sold unit so receipts and history read naturally
           // ("Eggs (dozen)"); the raw label/conversion are snapshot too.
           productName: item.isSecondaryUnit
-              ? '${item.name} (${item.unitLabel})'
-              : item.name,
+              ? '${item.displayName} (${item.unitLabel})'
+              : item.displayName,
           unitPrice: item.unitPrice,
           quantity: item.quantity,
           unitLabel: Value(item.unitLabel),
@@ -129,6 +129,7 @@ Future<int> placeOrder(
           // What a main unit cost today — the product's price may change
           // tomorrow, the profit on this sale must not.
           unitCost: Value(unitCosts[item.productId]),
+          modifierSnapshot: Value(encodeCartModifiers(item.modifiers)),
         ),
     ]);
 

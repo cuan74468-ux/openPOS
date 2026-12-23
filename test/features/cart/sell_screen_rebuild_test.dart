@@ -8,6 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
 import 'package:pos_app/core/database/app_database.dart';
+import 'package:pos_app/core/providers/database_provider.dart';
+import 'package:drift/native.dart';
 import 'package:pos_app/core/providers/hive_provider.dart';
 import 'package:pos_app/core/theme/tron_border.dart';
 import 'package:pos_app/features/cart/domain/cart_item.dart';
@@ -68,7 +70,10 @@ void main() {
     heldBox = await Hive.openBox<dynamic>('held_orders', bytes: Uint8List(0));
     settingsBox = await Hive.openBox<dynamic>('settings', bytes: Uint8List(0));
     final products = catalog();
+    final db = AppDatabase(NativeDatabase.memory(logStatements: false));
+    addTearDown(db.close);
     c = ProviderContainer(overrides: [
+      databaseProvider.overrideWithValue(db),
       settingsBoxProvider.overrideWithValue(settingsBox),
       heldOrdersBoxProvider.overrideWithValue(heldBox),
       productsStreamProvider.overrideWith((ref) => Stream.value(products)),
@@ -106,6 +111,7 @@ void main() {
     try {
       await action();
       await tester.pump();
+      await tester.pump();
     } finally {
       debugOnRebuildDirtyWidget = null;
     }
@@ -127,8 +133,8 @@ void main() {
     final listBefore = view();
 
     // First tap: adds the product (empty cart → one line).
-    var rebuilt = await rebuiltDuring(
-        tester, () => tester.tap(find.text('Item 003')));
+    var rebuilt =
+        await rebuiltDuring(tester, () => tester.tap(find.text('Item 003')));
     expect(qtyOf(4), 1);
     expect(
       [for (final w in rebuilt.whereType<GridProductTile>()) w.product.name],
@@ -146,8 +152,8 @@ void main() {
         reason: 'a cart change must not re-run the filter/sort');
 
     // Second tap on the same tile: the stepper path (1 → 2).
-    rebuilt = await rebuiltDuring(
-        tester, () => tester.tap(find.text('Item 003')));
+    rebuilt =
+        await rebuiltDuring(tester, () => tester.tap(find.text('Item 003')));
     expect(qtyOf(4), 2);
     expect(
       [for (final w in rebuilt.whereType<GridProductTile>()) w.product.name],
@@ -158,8 +164,8 @@ void main() {
     expect(rebuilt.whereType<FilterChip>(), isEmpty);
 
     // A different product while the cart already has a line.
-    rebuilt = await rebuiltDuring(
-        tester, () => tester.tap(find.text('Item 010')));
+    rebuilt =
+        await rebuiltDuring(tester, () => tester.tap(find.text('Item 010')));
     expect(qtyOf(11), 1);
     expect(
       [for (final w in rebuilt.whereType<GridProductTile>()) w.product.name],
@@ -175,12 +181,12 @@ void main() {
   testWidgets('list: a tap rebuilds the tapped row only', (tester) async {
     c.read(posFilterProvider.notifier).toggleView();
     await pumpSellScreen(tester);
-    expect(tester.widgetList(find.byType(PosProductTile)).length,
-        greaterThan(8));
+    expect(
+        tester.widgetList(find.byType(PosProductTile)).length, greaterThan(8));
     final listBefore = view();
 
-    var rebuilt = await rebuiltDuring(
-        tester, () => tester.tap(find.text('Item 003')));
+    var rebuilt =
+        await rebuiltDuring(tester, () => tester.tap(find.text('Item 003')));
     expect(qtyOf(4), 1);
     expect(
       [for (final w in rebuilt.whereType<PosProductTile>()) w.product.name],
@@ -191,8 +197,8 @@ void main() {
     expect(rebuilt.whereType<FilterChip>(), isEmpty);
     expect(identical(view(), listBefore), isTrue);
 
-    rebuilt = await rebuiltDuring(
-        tester, () => tester.tap(find.text('Item 003')));
+    rebuilt =
+        await rebuiltDuring(tester, () => tester.tap(find.text('Item 003')));
     expect(qtyOf(4), 2);
     expect(
       [for (final w in rebuilt.whereType<PosProductTile>()) w.product.name],
@@ -276,8 +282,8 @@ void main() {
     // Item 006 (id 7): 13 in stock, a dozen already in the cart → room for
     // exactly one more piece; secondary-unit lines count in main units.
     final eggs = view().products.firstWhere((p) => p.id == 7);
-    expect(c.read(cartProvider.notifier).addProductInSecondaryUnit(eggs),
-        isTrue);
+    expect(
+        c.read(cartProvider.notifier).addProductInSecondaryUnit(eggs), isTrue);
     await tester.pump();
     await tester.tap(find.text('Item 006'));
     await tester.pump();
@@ -331,8 +337,10 @@ void main() {
         (tester) async {
       await pumpSellScreen(tester);
       expect(find.byType(HeldTicketsBar), findsOneWidget);
-      expect(find.byType(CustomPaint).evaluate().where((e) =>
-          (e.widget as CustomPaint).painter is TronBorderPainter), isEmpty);
+      expect(
+          find.byType(CustomPaint).evaluate().where(
+              (e) => (e.widget as CustomPaint).painter is TronBorderPainter),
+          isEmpty);
       // Idle: nothing asks for another frame, now or a few seconds on.
       expect(tester.binding.hasScheduledFrame, isFalse);
       expect(tester.binding.transientCallbackCount, 0);
@@ -354,13 +362,11 @@ void main() {
           (w) => w is CustomPaint && w.painter is TronBorderPainter);
       expect(border, findsOneWidget);
       // The comet moves from frame to frame…
-      final t0 = (tester.widget<CustomPaint>(border).painter!
-              as TronBorderPainter)
-          .t;
+      final t0 =
+          (tester.widget<CustomPaint>(border).painter! as TronBorderPainter).t;
       await tester.pump(const Duration(milliseconds: 500));
-      final t1 = (tester.widget<CustomPaint>(border).painter!
-              as TronBorderPainter)
-          .t;
+      final t1 =
+          (tester.widget<CustomPaint>(border).painter! as TronBorderPainter).t;
       expect(t1, isNot(t0));
       // …inside a RepaintBoundary that sits within the bar itself.
       expect(
