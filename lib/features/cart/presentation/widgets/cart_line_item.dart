@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pos_app/core/utils/currency_formatter.dart';
 import 'package:pos_app/features/cart/domain/cart_item.dart';
 import 'package:pos_app/features/cart/presentation/providers/cart_notifier.dart';
+import 'package:pos_app/shared/widgets/app_dialog.dart';
 
 // ─── Cart line item ────────────────────────────────────────────────────────────
 
@@ -16,7 +17,7 @@ class CartLineItem extends ConsumerWidget {
     final controller = TextEditingController(text: item.itemNote);
     final note = await showDialog<String>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      builder: (dialogContext) => AppDialog(
         title: const Text('Catatan item'),
         content: TextField(
           controller: controller,
