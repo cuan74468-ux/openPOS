@@ -1,10 +1,9 @@
-import 'dart:convert';
 import 'dart:math';
 
-import 'package:crypto/crypto.dart';
 import 'package:drift/drift.dart';
 
 import 'package:pos_app/core/database/app_database.dart';
+import 'package:pos_app/core/utils/sha256.dart';
 import 'package:pos_app/core/database/tables/settings_table.dart'
     show kApprovalThresholdKey, kDefaultApprovalThreshold;
 
@@ -45,8 +44,7 @@ String newPinSalt() {
 }
 
 /// SHA-256 of "salt:pin", hex. The PIN itself is never stored.
-String hashPin(String pin, String salt) =>
-    sha256.convert(utf8.encode('$salt:$pin')).toString();
+String hashPin(String pin, String salt) => sha256Hex('$salt:$pin');
 
 /// What [StaffService.add] returns: the new row's id.
 class StaffService {

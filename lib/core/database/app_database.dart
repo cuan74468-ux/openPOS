@@ -125,6 +125,7 @@ class AppDatabase extends _$AppDatabase {
           await transaction(() async {
             await m.createAll();
             await _seedDefaultData();
+            await _seedApprovalThreshold();
             await customStatement('PRAGMA user_version = $schemaVersion');
             // Born live: no dead 1.2.0 product_taxes rows here, ever.
             await markProductTaxesLive(this);
@@ -524,16 +525,20 @@ class AppDatabase extends _$AppDatabase {
 
   /// Seeds essential data on a fresh install.
   /// Wrapped in a check so it's idempotent — safe to call multiple times.
-  Future<void> _seedDefaultData() async {
-    // The approval threshold's default row (100000), written on a fresh
-    // install and after an erase. The upgrade path writes it too; this
-    // insert never overwrites a value the owner has set.
+  /// The approval threshold's default row (100000), written once on a fresh
+  /// install. A database upgrading from before v23 gets it in its own
+  /// migration step (see `if (from < 23)`); an erase leaves the table empty
+  /// and the reader falls back to the same default.
+  Future<void> _seedApprovalThreshold() async {
     await into(settings).insert(
       SettingsCompanion.insert(
           key: kApprovalThresholdKey,
           value: kDefaultApprovalThreshold.toStringAsFixed(2)),
       mode: InsertMode.insertOrIgnore,
     );
+  }
+
+  Future<void> _seedDefaultData() async {
     final existing = await select(expenseCategories).get();
     if (existing.isNotEmpty) return;
 
