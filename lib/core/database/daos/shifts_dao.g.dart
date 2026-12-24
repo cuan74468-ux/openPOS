@@ -8,5 +8,6 @@ mixin _$ShiftsDaoMixin on DatabaseAccessor<AppDatabase> {
   $CustomersTable get customers => attachedDatabase.customers;
   $TablesTable get tables => attachedDatabase.tables;
   $OrdersTable get orders => attachedDatabase.orders;
+  $OrderPaymentsTable get orderPayments => attachedDatabase.orderPayments;
   $ReturnsTable get returns => attachedDatabase.returns;
 }

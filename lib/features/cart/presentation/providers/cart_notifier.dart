@@ -40,6 +40,12 @@ class CartSessionNotifier extends Notifier<CartSession> {
   void setTable(int? id) => id == null
       ? state = state.copyWith(clearTable: true)
       : state = state.copyWith(tableId: id);
+
+  /// Service mode of this sale: 'dine-in' | 'bungkus' | 'delivery', or null
+  /// to clear it. A label only; it never changes stock or prices.
+  void setServiceMode(String? mode) => mode == null
+      ? state = state.copyWith(clearServiceMode: true)
+      : state = state.copyWith(serviceMode: mode);
   void setOrderDiscount(double amount, {required bool isPercent}) => state =
       state.copyWith(orderDiscount: amount, orderDiscountIsPercent: isPercent);
   void setTaxEnabled(bool enabled) =>

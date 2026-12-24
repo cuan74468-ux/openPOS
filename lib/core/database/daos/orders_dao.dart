@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import 'package:pos_app/core/database/app_database.dart';
 import 'package:pos_app/core/database/tables/customers_table.dart';
 import 'package:pos_app/core/database/tables/order_items_table.dart';
+import 'package:pos_app/core/database/tables/order_payments_table.dart';
 import 'package:pos_app/core/database/tables/order_taxes_table.dart';
 import 'package:pos_app/core/database/tables/orders_table.dart';
 import 'package:pos_app/core/database/tables/products_table.dart';
@@ -15,7 +16,15 @@ part 'orders_dao.g.dart';
 // OrderTaxOverrides table stays in @DriftDatabase for v2 (tax override feature);
 // not exposed here because no method on this DAO touches it.
 @DriftAccessor(
-  tables: [Orders, OrderItems, OrderTaxes, Returns, Customers, Products],
+  tables: [
+    Orders,
+    OrderItems,
+    OrderTaxes,
+    OrderPayments,
+    Returns,
+    Customers,
+    Products,
+  ],
 )
 class OrdersDao extends DatabaseAccessor<AppDatabase> with _$OrdersDaoMixin {
   OrdersDao(super.db);
@@ -158,14 +167,48 @@ class OrdersDao extends DatabaseAccessor<AppDatabase> with _$OrdersDaoMixin {
 
   // ── Write ──────────────────────────────────────────────────────────────
 
-  Future<int> insertOrder(OrdersCompanion entry) =>
-      into(orders).insert(entry);
+  /// Writes the order and its one default payment line: the whole total
+  /// under the order's own method. Every order has at least one payment
+  /// line, so the per-method reports read money from one place. A split sale
+  /// replaces that default line (see `placeOrder`).
+  Future<int> insertOrder(OrdersCompanion entry) async {
+    final id = await into(orders).insert(entry);
+    final created = entry.createdAt.present ? entry.createdAt.value : null;
+    await into(orderPayments).insert(OrderPaymentsCompanion.insert(
+      orderId: id,
+      method: entry.paymentMethod.value,
+      amount: entry.total.value,
+      createdAt: created == null ? const Value.absent() : Value(created),
+    ));
+    return id;
+  }
+
+  /// Replaces the payment lines of one sale with [lines]: the default line
+  /// written by [insertOrder] is removed first, so a split sale has exactly
+  /// the lines it was paid with.
+  Future<void> replacePayments(int orderId, List<OrderPaymentsCompanion> lines) =>
+      transaction(() async {
+        await (delete(orderPayments)..where((p) => p.orderId.equals(orderId)))
+            .go();
+        await batch((b) => b.insertAll(orderPayments, lines));
+      });
 
   Future<void> insertItems(List<OrderItemsCompanion> items) =>
       batch((b) => b.insertAll(orderItems, items));
 
   Future<void> insertTaxLines(List<OrderTaxesCompanion> lines) =>
       batch((b) => b.insertAll(orderTaxes, lines));
+
+  /// Payment lines of one sale (split payment). One row per method used.
+  Future<void> insertPayments(List<OrderPaymentsCompanion> lines) =>
+      batch((b) => b.insertAll(orderPayments, lines));
+
+  /// The payment lines of one sale, in the order they were taken.
+  Future<List<OrderPayment>> getPayments(int orderId) =>
+      (select(orderPayments)
+            ..where((p) => p.orderId.equals(orderId))
+            ..orderBy([(p) => OrderingTerm.asc(p.id)]))
+          .get();
 
   /// Marks [id] voided and stamps `voided_at` ([at], default now). The
   /// drawer close finds voids by `voided_at` (idx_orders_voided_at); the

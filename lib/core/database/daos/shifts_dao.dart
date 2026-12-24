@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import 'package:pos_app/core/database/app_database.dart';
 import 'package:pos_app/core/database/daos/orders_dao.dart';
+import 'package:pos_app/core/database/tables/order_payments_table.dart';
 import 'package:pos_app/core/database/tables/orders_table.dart';
 import 'package:pos_app/core/database/tables/returns_table.dart';
 import 'package:pos_app/core/database/tables/shifts_table.dart';
@@ -52,13 +53,19 @@ class MethodFlow {
 /// A money flow in a window, by payment method (trimmed, lower-case, blank
 /// read as cash). Methods with nothing in the window are absent.
 class FlowByMethod {
-  const FlowByMethod(this.byMethod);
+  const FlowByMethod(this.byMethod, {this.orders});
   final Map<String, MethodFlow> byMethod;
+
+  /// Number of orders (sales, refunds or voids) in the window. Given when
+  /// known: a split sale is one order even though it sits under two methods.
+  /// Otherwise the per-method counts add up.
+  final int? orders;
 
   MethodFlow get cash => byMethod['cash'] ?? MethodFlow.zero;
   MethodFlow operator [](String method) => byMethod[method] ?? MethodFlow.zero;
 
-  int get count => byMethod.values.fold(0, (s, m) => s + m.count);
+  int get count =>
+      orders ?? byMethod.values.fold(0, (s, m) => s + m.count);
   double get amount =>
       roundMoney(byMethod.values.fold(0.0, (s, m) => s + m.amount));
   double get tips => roundMoney(byMethod.values.fold(0.0, (s, m) => s + m.tips));
@@ -280,7 +287,7 @@ DateTime _latest(Iterable<DateTime> ts) =>
 ///    order with invoice prefix `IMP` AND no `stock_linked` (see
 ///    [_notImported]); a shop whose own prefix is IMP still has its sales
 ///    counted.
-@DriftAccessor(tables: [Shifts, Orders, Returns])
+@DriftAccessor(tables: [Shifts, Orders, OrderPayments, Returns])
 class ShiftsDao extends DatabaseAccessor<AppDatabase> with _$ShiftsDaoMixin {
   ShiftsDao(super.db);
 
@@ -446,6 +453,11 @@ class ShiftsDao extends DatabaseAccessor<AppDatabase> with _$ShiftsDaoMixin {
   /// Same bucketing as [OrdersDao.methodSql], on alias `o`.
   static const _method =
       "COALESCE(NULLIF(LOWER(TRIM(o.payment_method)), ''), 'cash')";
+  /// Same bucketing on a payment line (alias `p`): split payments are written
+  /// by the app as clean values, but a line backfilled from an older CSV
+  /// import may still carry ' Cash ' or ''.
+  static const _payMethod =
+      "COALESCE(NULLIF(LOWER(TRIM(p.method)), ''), 'cash')";
 
   static FlowByMethod _flows(List<QueryRow> rows) => FlowByMethod({
         for (final r in rows)
@@ -457,22 +469,52 @@ class ShiftsDao extends DatabaseAccessor<AppDatabase> with _$ShiftsDaoMixin {
           ),
       });
 
-  /// Orders rung up in [from, to), gross. One range seek on
-  /// idx_orders_created_at.
-  Future<FlowByMethod> salesInWindow(DateTime from, DateTime to) async =>
-      _flows(await customSelect(
-        'SELECT $_method AS method, COUNT(*) AS c, '
-        '  COALESCE(SUM(total), 0.0) AS amount, '
-        '  COALESCE(SUM(tip_amount), 0.0) AS tips, '
-        '  COALESCE(SUM(tax_total), 0.0) AS tax '
-        'FROM orders o '
-        'WHERE created_at >= ? AND created_at < ? '
-        "  AND status IN ('completed', 'refunded', 'voided') "
-        '  AND $_notImported '
-        'GROUP BY 1',
-        variables: [Variable(from), Variable(to)],
-        readsFrom: {orders},
-      ).get());
+  /// Orders rung up in [from, to), gross, by payment method. Money comes
+  /// from order_payments, so a split sale counts each part under its own
+  /// method. Tip and tax belong to the whole order, not to a method, so
+  /// they sit on the order's first payment line only; the order count is
+  /// one per order, whatever its number of methods.
+  Future<FlowByMethod> salesInWindow(DateTime from, DateTime to) async {
+    final rows = await customSelect(
+      'SELECT $_payMethod AS method, '
+      '  COUNT(DISTINCT o.id) AS c, '
+      '  COALESCE(SUM(p.amount), 0.0) AS amount, '
+      '  COALESCE(SUM(CASE WHEN p.id = (SELECT MIN(f.id) FROM order_payments f '
+      '    WHERE f.order_id = o.id) THEN o.tip_amount ELSE 0.0 END), 0.0) AS tips, '
+      '  COALESCE(SUM(CASE WHEN p.id = (SELECT MIN(f.id) FROM order_payments f '
+      '    WHERE f.order_id = o.id) THEN o.tax_total ELSE 0.0 END), 0.0) AS tax '
+      'FROM orders o JOIN order_payments p ON p.order_id = o.id '
+      'WHERE o.created_at >= ? AND o.created_at < ? '
+      "  AND o.status IN ('completed', 'refunded', 'voided') "
+      '  AND $_notImported '
+      'GROUP BY 1',
+      variables: [Variable(from), Variable(to)],
+      readsFrom: {orders, orderPayments},
+    ).get();
+    final orderCount = (await customSelect(
+      'SELECT COUNT(*) AS c FROM orders o '
+      'WHERE o.created_at >= ? AND o.created_at < ? '
+      "  AND o.status IN ('completed', 'refunded', 'voided') "
+      '  AND $_notImported',
+      variables: [Variable(from), Variable(to)],
+      readsFrom: {orders},
+    ).getSingle())
+        .read<int>('c');
+    return FlowByMethod(
+      {
+        for (final r in rows)
+          r.read<String>('method'): MethodFlow(
+            // Orders that used this method (a split sale counts under each
+            // method it used).
+            count: r.read<int>('c'),
+            amount: roundMoney(r.read<double>('amount')),
+            tips: roundMoney(r.read<double>('tips')),
+            tax: roundMoney(r.read<double>('tax')),
+          ),
+      },
+      orders: orderCount,
+    );
+  }
 
   /// Refunds handed out in [from, to), under the original order's method.
   /// A range seek on idx_returns_created_at, then each order by primary key.

@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' show Value;
 
 import 'package:pos_app/core/database/app_database.dart';
 import 'package:pos_app/core/services/audit_service.dart';
+import 'package:pos_app/features/cart/domain/split_payment.dart';
 import 'package:pos_app/core/utils/money.dart';
 import 'package:pos_app/features/cart/domain/cart_item.dart';
 import 'package:pos_app/features/cart/presentation/providers/cart_notifier.dart';
@@ -36,6 +37,11 @@ Future<int> placeOrder(
   double tipAmount = 0,
   String? saleKey,
   DateTime? now,
+  /// Payment lines of a split sale. Omitted: one line for [paymentMethod]
+  /// covering the whole total (every single-method sale).
+  List<PaymentLine>? payments,
+  /// 'dine-in' | 'bungkus' | 'delivery', or null when not picked.
+  String? serviceMode,
 }) {
   final at = now == null ? const Value<DateTime>.absent() : Value(now);
   // Never negative; the tip is kept apart from the sale (`total` is tip-free).
@@ -46,6 +52,16 @@ Future<int> placeOrder(
   if (tip > maxTip) {
     return Future.error(TipTooLargeException(maxTip));
   }
+  // Payment lines are checked before anything is written. A split sale must
+  // add up to the total; a single-method sale gets one line for the total.
+  final lines = payments ??
+      [PaymentLine(method: paymentMethod, amount: summary.total)];
+  final linesError = checkPaymentLines(lines, summary.total);
+  if (linesError != null) {
+    return Future.error(ArgumentError(linesError));
+  }
+  // The order's own method: the one method, or 'split' when several paid it.
+  final orderMethod = summaryMethod(lines);
   return db.transaction(() async {
     // Read once: needed for the cost snapshot and again for stock below.
     final products = <int, Product?>{};
@@ -82,11 +98,14 @@ Future<int> placeOrder(
         discountIsPercent: Value(session.orderDiscountIsPercent),
         total: summary.total,
         tipAmount: Value(tip),
-        paymentMethod: paymentMethod,
-        tenderedAmount: paymentMethod == 'cash'
+        paymentMethod: orderMethod,
+        serviceMode: Value(serviceMode),
+        // Cash tendered and change are kept for any sale with a cash line.
+        // In a split sale the change is given on the cash line only.
+        tenderedAmount: lines.any((l) => l.method == 'cash')
             ? Value(tenderedAmount)
             : const Value.absent(),
-        changeAmount: paymentMethod == 'cash'
+        changeAmount: lines.any((l) => l.method == 'cash')
             ? Value(roundMoney((tenderedAmount - summary.total - tip)
                 .clamp(0, double.infinity)))
             : const Value.absent(),
@@ -108,6 +127,18 @@ Future<int> placeOrder(
             Value(session.customerId != null ? summary.pointsToEarn : 0),
       ),
     );
+
+    // Replaces the default line insertOrder wrote, so the sale keeps exactly
+    // the lines it was paid with (one for a single method, several for split).
+    await db.ordersDao.replacePayments(id, [
+      for (final line in lines)
+        OrderPaymentsCompanion.insert(
+          orderId: id,
+          method: line.method,
+          amount: roundMoney(line.amount),
+          createdAt: at,
+        ),
+    ]);
 
     await db.ordersDao.insertItems([
       for (final (index, item) in cart.indexed)
@@ -199,7 +230,7 @@ Future<int> placeOrder(
     await audit.orderPlaced(
       id,
       total: summary.total,
-      paymentMethod: paymentMethod,
+      paymentMethod: orderMethod,
       tip: tip,
       saleKey: saleKey,
       at: now,

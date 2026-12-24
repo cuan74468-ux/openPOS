@@ -20,7 +20,7 @@ void main() {
 
   setUpAll(() => verifier = SchemaVerifier(GeneratedHelper()));
 
-  const shipped = [4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18];
+  const shipped = [4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21];
 
   for (final from in shipped) {
     test(
@@ -247,6 +247,9 @@ void main() {
     // v18: product modifiers / toppings
     'idx_modifier_groups_product': 'product_modifier_groups',
     'idx_modifier_options_group': 'product_modifier_options',
+    // v22: split payment lines
+    'idx_order_payments_order_id': 'order_payments',
+    'idx_order_payments_method': 'order_payments',
   };
 
   Future<Map<String, String>> indexes(AppDatabase db) async => {
@@ -308,7 +311,7 @@ void main() {
       // stock_adjustments; every column that existed at v14 must be
       // untouched.
       final v16Columns = {
-            'orders': ['tip_amount', 'voided_at', 'stock_linked'],
+            'orders': ['tip_amount', 'voided_at', 'stock_linked', 'service_mode'],
             'returns': ['tip_amount'],
             'stock_adjustments': ['order_id'],
             'order_items': ['modifier_snapshot', 'item_note'],
