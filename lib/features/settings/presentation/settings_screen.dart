@@ -44,8 +44,6 @@ class SettingsScreen extends ConsumerWidget {
             SettingsSectionHeader(posStrings.localInventory),
             const InventorySection(),
           ],
-          SettingsSectionHeader(posStrings.staff),
-          const StaffSection(),
           SettingsSectionHeader(posStrings.appearance),
           const AppearanceSection(),
           SettingsSectionHeader(posStrings.hardware),
@@ -53,6 +51,10 @@ class SettingsScreen extends ConsumerWidget {
           SettingsSectionHeader(posStrings.dataManagement),
           const BackupSection(),
           if (!indonesiaOnly) const TrySampleShopTile(),
+          // Staff and the void/refund approval threshold, below the data
+          // management rows so the everyday settings keep their order.
+          SettingsSectionHeader(posStrings.staff),
+          const StaffSection(),
           SettingsSectionHeader(posStrings.dangerZone),
           const DangerSection(),
           if (indonesiaOnly) ...[
