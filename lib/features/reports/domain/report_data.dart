@@ -92,6 +92,21 @@ class PayRow {
   final double total;
 }
 
+/// One line of the report's void/refund approvals: who approved, which kind
+/// ('void' or 'refund'), how many and their total amount (BLP-16b).
+class ApprovalRow {
+  const ApprovalRow({
+    required this.approvedBy,
+    required this.kind,
+    required this.count,
+    required this.amount,
+  });
+  final String approvedBy;
+  final String kind;
+  final int count;
+  final double amount;
+}
+
 class ReportData {
   const ReportData({
     required this.revenue,
@@ -110,7 +125,16 @@ class ReportData {
     this.taxLabel = genericTaxLabel,
     this.netTips = 0,
     this.taxByRate = const [],
+    this.approvals = const [],
+    this.modeBreakdown = const [],
   });
+
+  /// Sales of the period grouped by service mode (dine-in / bungkus /
+  /// delivery; empty mode = the cashier left it alone). BLP-13.
+  final List<({String mode, int count, double total})> modeBreakdown;
+
+  /// Voids and refunds of the period, grouped by who approved them (BLP-16b).
+  final List<ApprovalRow> approvals;
 
   /// [vatCollected] split per tax rate (the rows add up to it exactly).
   /// The dashboard lists them only when there are two or more.
@@ -428,7 +452,32 @@ Future<ReportData> loadReport(
     if (chartHighlightIndex < 0) chartHighlightIndex = months.length - 1;
   }
 
+  // Who approved each void and refund in the period (BLP-16b / Ketentuan
+  // 1.7): every void and refund is here, staff-approved or owner-approved.
+  final approvalRows = await db.approvalsDao
+      .summaryInPeriod(from, to.add(const Duration(milliseconds: 999)));
+  final modeRows = sections.extras
+      ? await db.ordersDao.serviceModeBreakdownForPeriod(from, to)
+      : const <Map<String, dynamic>>[];
+
   return ReportData(
+    modeBreakdown: [
+      for (final r in modeRows)
+        (
+          mode: r['mode'] as String,
+          count: r['count'] as int,
+          total: r['total'] as double,
+        ),
+    ],
+    approvals: [
+      for (final r in approvalRows)
+        ApprovalRow(
+          approvedBy: r.approvedBy,
+          kind: r.kind,
+          count: r.count,
+          amount: r.amount,
+        ),
+    ],
     revenue: revenue,
     vatCollected: vatCollected,
     costOfGoods: goods?.cost ?? 0,

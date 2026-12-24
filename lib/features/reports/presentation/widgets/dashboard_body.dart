@@ -7,6 +7,7 @@ import 'package:pos_app/core/utils/currency_formatter.dart';
 
 import 'package:pos_app/core/theme/tokens.dart';
 import 'package:pos_app/core/utils/percent.dart';
+import 'package:pos_app/features/cart/domain/service_mode.dart';
 import 'package:pos_app/features/reports/domain/report_data.dart';
 import 'package:pos_app/features/reports/presentation/widgets/kpi_card.dart';
 import 'package:pos_app/features/reports/presentation/widgets/mini_bar_chart.dart';
@@ -254,6 +255,57 @@ class DashboardBody extends StatelessWidget {
                   ],
                 );
               }).toList(),
+            ),
+          ),
+        ],
+
+        // ── Void / refund approvals (BLP-16b) ─────────────────────────────
+        // Every void and refund of the period, grouped by who approved it:
+        // 'staf' at or below the threshold, the owner's name above it.
+        // ── Service mode (BLP-13) ──────────────────────────────────────────
+        if (sections.extras && data.modeBreakdown.isNotEmpty) ...[
+          const SizedBox(height: 22),
+          _SectionHeader(posStrings.serviceMode, cs),
+          Card(
+            child: Column(
+              children: [
+                for (final (i, m) in data.modeBreakdown.indexed) ...[
+                  if (i > 0) const Divider(height: 1, indent: 16),
+                  ListTile(
+                    dense: true,
+                    title: Text(m.mode.isEmpty
+                        ? (indonesiaOnly ? 'Tanpa mode' : 'No mode')
+                        : (serviceModeLabel(m.mode) ?? m.mode)),
+                    subtitle: Text(posStrings.sold(m.count.toString())),
+                    trailing: Text('$symbol ${_fmt(m.total)}',
+                        style: TextStyle(
+                            fontWeight: FontWeight.w600, color: cs.primary)),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+
+        if (data.approvals.isNotEmpty) ...[
+          const SizedBox(height: 22),
+          _SectionHeader(posStrings.approvalThreshold, cs),
+          Card(
+            child: Column(
+              children: [
+                for (final (i, a) in data.approvals.indexed) ...[
+                  if (i > 0) const Divider(height: 1, indent: 16),
+                  ListTile(
+                    dense: true,
+                    title: Text(
+                        '${a.approvedBy} \u00b7 ${a.kind == 'void' ? posStrings.posVoid : posStrings.localRefund}'),
+                    subtitle: Text(posStrings.sold(a.count.toString())),
+                    trailing: Text('$symbol ${_fmt(a.amount)}',
+                        style: TextStyle(
+                            fontWeight: FontWeight.w600, color: cs.primary)),
+                  ),
+                ],
+              ],
             ),
           ),
         ],

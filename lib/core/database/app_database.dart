@@ -14,6 +14,7 @@ import 'package:pos_app/core/database/daos/inventory_dao.dart';
 import 'package:pos_app/core/database/daos/orders_dao.dart';
 import 'package:pos_app/core/database/daos/products_dao.dart';
 import 'package:pos_app/core/database/daos/shifts_dao.dart';
+import 'package:pos_app/core/database/daos/approvals_dao.dart';
 import 'package:pos_app/core/database/daos/tables_dao.dart';
 import 'package:pos_app/core/database/daos/tax_dao.dart';
 import 'package:pos_app/core/database/tables/audit_log_table.dart';
@@ -40,6 +41,10 @@ import 'package:pos_app/core/database/tables/tax_group_members_table.dart';
 import 'package:pos_app/core/database/tables/tax_groups_table.dart';
 import 'package:pos_app/core/database/tables/tax_rates_table.dart';
 import 'package:pos_app/core/database/tables/order_payments_table.dart';
+import 'package:pos_app/core/database/tables/staff_table.dart';
+import 'package:pos_app/core/database/tables/approvals_table.dart';
+import 'package:pos_app/core/database/tables/print_events_table.dart';
+import 'package:pos_app/core/database/tables/settings_table.dart';
 
 part 'app_database.g.dart';
 
@@ -71,6 +76,14 @@ part 'app_database.g.dart';
     OrderTaxOverrides,
     // Split payment (schema 22): one row per payment line of a sale
     OrderPayments,
+    // Shop settings kept in the database (schema 23)
+    Settings,
+    // Staff PINs and roles (schema 23)
+    Staff,
+    // Void / refund approvals (schema 24)
+    Approvals,
+    // Receipt print attempts (schema 26)
+    PrintEvents,
     Returns,
     // Expenses
     ExpenseCategories,
@@ -92,13 +105,14 @@ part 'app_database.g.dart';
     AuditDao,
     TablesDao,
     ShiftsDao,
+    ApprovalsDao,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   /// Bump together with a new `onUpgrade` step below.
-  static const int currentSchemaVersion = 22;
+  static const int currentSchemaVersion = 26;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -111,6 +125,7 @@ class AppDatabase extends _$AppDatabase {
           await transaction(() async {
             await m.createAll();
             await _seedDefaultData();
+            await _seedApprovalThreshold();
             await customStatement('PRAGMA user_version = $schemaVersion');
             // Born live: no dead 1.2.0 product_taxes rows here, ever.
             await markProductTaxesLive(this);
@@ -212,6 +227,7 @@ class AppDatabase extends _$AppDatabase {
                 orderItems.unitCost: const Constant<double>(null),
                 orderItems.modifierSnapshot: const Constant(''),
                 orderItems.itemNote: const Constant(''),
+                orderItems.inclusiveTax: const Constant(0.0),
               }));
               await customStatement('DROP TABLE IF EXISTS product_variants');
               await customStatement('DROP TABLE IF EXISTS product_modifiers');
@@ -318,6 +334,36 @@ class AppDatabase extends _$AppDatabase {
                 "FROM orders WHERE status IN ('completed', 'refunded', 'voided')",
               );
             }
+            if (from < 23) {
+              // Settings that live in the database (the void/refund approval
+              // threshold, default 100000), and the staff list whose PINs
+              // gate an approval above it. The PIN is hashed with a
+              // per-row salt, never stored as typed.
+              await m.createTable(settings);
+              await m.createTable(staff);
+              await customStatement(
+                "INSERT INTO settings (key, value) VALUES ('approval_threshold', '100000.00')",
+              );
+            }
+            if (from < 24) {
+              // Void / refund approvals (BLP-16b): every void and refund
+              // gets a row; the owner's PIN is needed above the threshold.
+              await m.createTable(approvals);
+              await m.createIndex(idxApprovalsOrderId);
+              await m.createIndex(idxApprovalsCreatedAt);
+            }
+            if (from >= 12 && from < 25) {
+              // Per-line included tax (D5): what part of each line's price
+              // was tax already inside it. A database from before v12 got
+              // the column in the recreate above; one already at v12+ adds
+              // it here. Existing rows keep 0, and the report falls back to
+              // its old share for them.
+              await m.addColumn(orderItems, orderItems.inclusiveTax);
+            }
+            if (from < 26) {
+              // Receipt print history (BLP-08c): a reprint can be traced.
+              await m.createTable(printEvents);
+            }
             await customStatement('PRAGMA user_version = $to');
           }).whenComplete(() => databaseUpgradeRunning.value = false);
         },
@@ -402,7 +448,8 @@ class AppDatabase extends _$AppDatabase {
   /// Factory reset: deletes every row, then seeds the same defaults as a
   /// fresh install, in one transaction (all or nothing). Children before
   /// parents so no foreign key is ever left dangling: stock adjustments,
-  /// order taxes/overrides/items, payment lines and returns before orders; orders before
+  /// order taxes/overrides/items, payment lines, approvals and returns before
+  /// orders; orders before
   /// the customers and restaurant tables they point at; product links
   /// before products; categories before tax rates. Leaves the database
   /// marked product-taxes-live (see `product_taxes_live.dart`).
@@ -413,6 +460,8 @@ class AppDatabase extends _$AppDatabase {
           orderTaxes,
           orderItems,
           orderPayments,
+          approvals,
+          printEvents,
           returns,
           orders,
           tables,
@@ -432,6 +481,8 @@ class AppDatabase extends _$AppDatabase {
           expenseCategories,
           auditLog,
           shifts,
+          staff,
+          settings,
         ]) {
           await delete(t).go();
         }
@@ -448,6 +499,18 @@ class AppDatabase extends _$AppDatabase {
   /// never from within [transaction].
   Future<void> compact() => customStatement('VACUUM');
 
+  /// One value from the [settings] table, or null when the key is absent.
+  Future<String?> settingsByKey(String key) async {
+    final row = await (select(settings)..where((s) => s.key.equals(key)))
+        .getSingleOrNull();
+    return row?.value;
+  }
+
+  /// Writes one value into the [settings] table (insert or replace).
+  Future<void> setSetting(String key, String value) =>
+      into(settings).insertOnConflictUpdate(
+          SettingsCompanion.insert(key: key, value: value));
+
   /// [eraseAllData], then [compact] so a reset doesn't leave a large file
   /// behind. Shrinking is a bonus: if `VACUUM` fails the erase has already
   /// committed, so the error is logged and the reset carries on.
@@ -462,6 +525,19 @@ class AppDatabase extends _$AppDatabase {
 
   /// Seeds essential data on a fresh install.
   /// Wrapped in a check so it's idempotent — safe to call multiple times.
+  /// The approval threshold's default row (100000), written once on a fresh
+  /// install. A database upgrading from before v23 gets it in its own
+  /// migration step (see `if (from < 23)`); an erase leaves the table empty
+  /// and the reader falls back to the same default.
+  Future<void> _seedApprovalThreshold() async {
+    await into(settings).insert(
+      SettingsCompanion.insert(
+          key: kApprovalThresholdKey,
+          value: kDefaultApprovalThreshold.toStringAsFixed(2)),
+      mode: InsertMode.insertOrIgnore,
+    );
+  }
+
   Future<void> _seedDefaultData() async {
     final existing = await select(expenseCategories).get();
     if (existing.isNotEmpty) return;

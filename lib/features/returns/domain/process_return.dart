@@ -4,6 +4,7 @@ import 'package:pos_app/core/database/app_database.dart';
 import 'package:pos_app/core/services/audit_service.dart';
 import 'package:pos_app/core/utils/money.dart';
 import 'package:pos_app/features/returns/domain/reverse_sale.dart';
+import 'package:pos_app/features/staff/domain/approval_gate.dart';
 
 /// Atomically commits a refund against a completed order.
 ///
@@ -46,6 +47,13 @@ Future<RefundResult> processReturn(
   String? reason,
   required bool trackStock,
   bool refundTip = false,
+  /// The owner's PIN. Needed when the refund amount is above the shop's
+  /// approval threshold; ignored at or below it.
+  String? ownerPin,
+  /// Who asked for it (a staff name), recorded with the approval.
+  String requestedBy = 'staf',
+  /// When it happened. Omitted: the database's own clock (every till refund).
+  DateTime? at,
 }) {
   return db.transaction(() async {
     final order = await db.ordersDao.getById(orderId);
@@ -56,6 +64,17 @@ Future<RefundResult> processReturn(
       throw StateError(
           'Order #$orderId is ${order.status} and cannot be refunded');
     }
+    // Above the threshold the owner's PIN is required; every refund records
+    // who approved it (BLP-16b).
+    final refundedSoFar = await refundableAmount(db, order);
+    final approvalAmount = order.total - refundedSoFar;
+    final problem = await approvalProblem(db,
+        amount: approvalAmount < amount ? amount : approvalAmount,
+        ownerPin: ownerPin);
+    if (problem != null) throw StateError(problem);
+    final approvedBy = await approverName(db,
+        amount: approvalAmount < amount ? amount : approvalAmount,
+        ownerPin: ownerPin);
 
     final refundable = await refundableAmount(db, order);
     // Tip still with the shop: the order's tip less what earlier refunds
@@ -98,6 +117,7 @@ Future<RefundResult> processReturn(
         tipAmount: Value(tipBack),
         restock: Value(restocked.any),
         reason: Value(reason),
+        createdAt: at == null ? const Value.absent() : Value(at),
       ),
     );
 
@@ -106,12 +126,21 @@ Future<RefundResult> processReturn(
       await reverseLoyalty(db, order);
     }
 
+    await recordApproval(db,
+        orderId: orderId,
+        kind: 'refund',
+        amount: refund,
+        requestedBy: requestedBy,
+        approvedBy: approvedBy,
+        reason: reason ?? '',
+        at: at);
     await audit.orderRefunded(
       orderId,
       amount: refund,
       restocked: restocked.any,
       reason: reason,
       tip: tipBack,
+      approvedBy: approvedBy,
     );
 
     return RefundResult(

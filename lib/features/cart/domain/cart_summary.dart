@@ -35,6 +35,7 @@ class CartSummary {
     required this.loyaltyDiscount,
     required this.taxLines,
     this.lineTaxes = const [],
+    this.lineInclusiveTaxes = const [],
     this.taxNotices = const [],
     required this.taxAmount,
     required this.total,
@@ -52,6 +53,11 @@ class CartSummary {
   /// Each cart line's share of [taxAmount] (same order as the cart; zeros
   /// when tax is off). They sum to [taxAmount] exactly.
   final List<double> lineTaxes;
+
+  /// Each cart line's share of the tax already INSIDE its price (inclusive
+  /// rates only; same order as the cart; zeros when tax is off or when no
+  /// inclusive rate applies). Used by the ex-VAT report split (D5).
+  final List<double> lineInclusiveTaxes;
 
   /// One line per rate that could not be charged ("Not charged: VAT can't
   /// go with Service"), shown on the cart. Empty normally.

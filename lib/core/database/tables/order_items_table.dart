@@ -43,4 +43,11 @@ class OrderItems extends Table {
   /// Kept with the line so receipts and history stay accurate even after
   /// modifier options are renamed or removed. Empty for lines with no extras.
   TextColumn get modifierSnapshot => text().withDefault(const Constant(''))();
+
+  /// This line's share of the tax that already sat INSIDE its price
+  /// (inclusive rates only; 0 when none applied). Kept apart from
+  /// [taxAmount] so the ex-VAT split of a sale that mixes inclusive and
+  /// added-on rates takes out only what was really inside each line
+  /// (known issue D5, fixed in schema v25).
+  RealColumn get inclusiveTax => real().withDefault(const Constant(0.0))();
 }

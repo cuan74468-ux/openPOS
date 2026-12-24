@@ -311,8 +311,9 @@ class OrdersDao extends DatabaseAccessor<AppDatabase> with _$OrdersDaoMixin {
   static const _netOrders =
       '(SELECT n.*, '
       '  CASE WHEN n.total > 0 THEN n.net / n.total ELSE 1.0 END AS kept '
-      'FROM (SELECT o.id, o.created_at, o.payment_method, o.total, '
-      '    o.subtotal, o.discount_total, o.loyalty_discount, o.tax_total, '
+      'FROM (SELECT o.id, o.created_at, o.payment_method, o.service_mode, '
+      '    o.total, o.subtotal, o.discount_total, o.loyalty_discount, '
+      '    o.tax_total, '
       '    ROUND(MAX(0.0, o.total - COALESCE(r.refunded, 0.0)), 2) AS net '
       '  FROM orders o '
       '  LEFT JOIN (SELECT order_id, SUM(amount) AS refunded '
@@ -512,13 +513,17 @@ class OrdersDao extends DatabaseAccessor<AppDatabase> with _$OrdersDaoMixin {
       '    CASE WHEN n.subtotal > 0 THEN oi.line_total / n.subtotal * '
       '      (n.subtotal - n.discount_total - n.loyalty_discount) '
       '    ELSE 0.0 END '
-      // The line's share of the VAT that sat inside the prices. Lines sold
-      // before v14 stored no tax share, so those fall back to the line's
-      // share of the order.
-      '    - COALESCE(it.inclusive, 0.0) * '
-      '      CASE WHEN ls.item_tax > 0 THEN oi.tax_amount / ls.item_tax '
-      '        WHEN n.subtotal > 0 THEN oi.line_total / n.subtotal '
-      '        ELSE 0.0 END)) AS sales '
+      // The line's own share of the VAT that sat inside its price (schema
+      // 25, `order_items.inclusive_tax`). When the order carries any such
+      // figure at all, the column is the truth: a line with 0 there (an
+      // added-on tax line) gives up nothing. Only an order with no figures
+      // anywhere (sold before v25) falls back to the old share.
+      '    - CASE WHEN ls.any_inclusive > 0 THEN oi.inclusive_tax '
+      '        ELSE COALESCE(it.inclusive, 0.0) * '
+      '          CASE WHEN ls.item_tax > 0 THEN oi.tax_amount / ls.item_tax '
+      '            WHEN n.subtotal > 0 THEN oi.line_total / n.subtotal '
+      '            ELSE 0.0 END '
+      '        END)) AS sales '
       'FROM order_items oi '
       'JOIN $_netOrders n ON n.id = oi.order_id '
       'LEFT JOIN products p ON p.id = oi.product_id '
@@ -530,7 +535,8 @@ class OrdersDao extends DatabaseAccessor<AppDatabase> with _$OrdersDaoMixin {
       '  WHERE t.is_inclusive = 1 '
       '    AND po.created_at >= ?1 AND po.created_at <= ?2 '
       '  GROUP BY t.order_id) it ON it.order_id = n.id '
-      'LEFT JOIN (SELECT i.order_id, SUM(i.tax_amount) AS item_tax '
+      'LEFT JOIN (SELECT i.order_id, SUM(i.tax_amount) AS item_tax, '
+      '  SUM(i.inclusive_tax) AS any_inclusive '
       '  FROM order_items i JOIN orders po ON po.id = i.order_id '
       '  WHERE po.created_at >= ?1 AND po.created_at <= ?2 '
       '  GROUP BY i.order_id) ls ON ls.order_id = n.id '
@@ -593,6 +599,29 @@ class OrdersDao extends DatabaseAccessor<AppDatabase> with _$OrdersDaoMixin {
     return rows
         .map((r) => {
               'method': r.read<String>('payment_method'),
+              'count': r.read<int>('count'),
+              'total': r.read<double>('total'),
+            })
+        .toList();
+  }
+
+  /// Sales of the period grouped by the service mode the cashier picked
+  /// (BLP-13): [{mode, count, total}]. Orders with no mode are left out
+  /// (the report says how many were not marked when any exist).
+  Future<List<Map<String, dynamic>>> serviceModeBreakdownForPeriod(
+      DateTime from, DateTime to) async {
+    final rows = await customSelect(
+      'SELECT COALESCE(NULLIF(LOWER(TRIM(service_mode)), \'\'), \'\') AS mode, '
+      '  COUNT(*) AS count, COALESCE(SUM(net), 0.0) AS total '
+      'FROM $_netOrders '
+      'WHERE created_at >= ? AND created_at <= ? '
+      'GROUP BY 1 ORDER BY 1',
+      variables: [Variable(from), Variable(to)],
+      readsFrom: {orders, returns},
+    ).get();
+    return rows
+        .map((r) => {
+              'mode': r.read<String>('mode'),
               'count': r.read<int>('count'),
               'total': r.read<double>('total'),
             })

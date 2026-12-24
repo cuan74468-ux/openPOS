@@ -14,6 +14,7 @@ import 'package:pos_app/features/settings/presentation/widgets/inventory_section
 import 'package:pos_app/features/settings/presentation/widgets/invoice_section.dart';
 import 'package:pos_app/features/settings/presentation/widgets/printer_section.dart';
 import 'package:pos_app/features/settings/presentation/widgets/settings_section_header.dart';
+import 'package:pos_app/features/settings/presentation/widgets/staff_section.dart';
 import 'package:pos_app/features/settings/presentation/widgets/store_profile_section.dart';
 import 'package:pos_app/features/side_nav/presentation/side_nav.dart';
 
@@ -50,6 +51,10 @@ class SettingsScreen extends ConsumerWidget {
           SettingsSectionHeader(posStrings.dataManagement),
           const BackupSection(),
           if (!indonesiaOnly) const TrySampleShopTile(),
+          // Staff and the void/refund approval threshold, below the data
+          // management rows so the everyday settings keep their order.
+          SettingsSectionHeader(posStrings.staff),
+          const StaffSection(),
           SettingsSectionHeader(posStrings.dangerZone),
           const DangerSection(),
           if (indonesiaOnly) ...[

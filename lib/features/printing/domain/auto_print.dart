@@ -1,6 +1,9 @@
 import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:drift/drift.dart' show Value;
+
+import 'package:pos_app/core/database/app_database.dart' show PrintEventsCompanion;
 import 'package:pos_app/core/providers/database_provider.dart';
 import 'package:pos_app/core/providers/hive_provider.dart';
 import 'package:pos_app/features/printing/domain/receipt_printer.dart';
@@ -67,9 +70,24 @@ class AutoPrintService {
             ),
           );
       await db.ordersDao.incrementPrintCount(orderId);
+      // Receipt print history (BLP-08c): a reprint can be traced later.
+      await db.approvalsDao.insertPrintEvent(PrintEventsCompanion.insert(
+        orderId: orderId,
+        kind: Value(order.printCount > 0 ? 'copy' : 'receipt'),
+        result: const Value('ok'),
+      ));
       _ref.read(usageCounterProvider).record(UsageEvent.receiptPrinted);
       return null;
     } catch (e) {
+      // A failed attempt is logged too, so a printer problem is visible.
+      try {
+        await _ref.read(databaseProvider).approvalsDao
+            .insertPrintEvent(PrintEventsCompanion.insert(
+          orderId: orderId,
+          result: const Value('failed'),
+          note: Value(e.toString()),
+        ));
+      } catch (_) {/* the history must never hide the printer error */}
       return posStrings.printer((e).toString());
     }
   }

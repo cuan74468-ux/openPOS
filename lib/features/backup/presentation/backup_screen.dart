@@ -499,6 +499,19 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                       () => repo.exportSalesReport(shareOrigin: origin)),
               isLoading: _isExporting,
             ),
+            // General journal for an accountant: one debit per payment line,
+            // sales and tax on the credit side (BLP-17).
+            _BackupTile(
+              title: posStrings.accountingJournal,
+              subtitle: posStrings.accountingJournalSubtitle,
+              icon: Icons.receipt_long_outlined,
+              color: cs.tertiary,
+              onTap: _isExporting
+                  ? null
+                  : (origin) => _runExport(posStrings.accountingJournal,
+                      () => repo.exportAccountingJournal(shareOrigin: origin)),
+              isLoading: _isExporting,
+            ),
           ],
         ],
       ),

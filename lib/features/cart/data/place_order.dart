@@ -156,6 +156,12 @@ Future<int> placeOrder(
           unitsPerQty: Value(item.unitsPerQty),
           discount: Value(item.lineDiscount),
           taxAmount: Value(lineTax[index]),
+          // The included-tax part of that share (D5): what came with the
+          // price, so the ex-VAT report never takes added-on tax off a
+          // line that had none.
+          inclusiveTax: Value(summary.lineInclusiveTaxes.length == cart.length
+              ? summary.lineInclusiveTaxes[index]
+              : 0.0),
           lineTotal: item.lineSubtotal,
           // What a main unit cost today — the product's price may change
           // tomorrow, the profit on this sale must not.

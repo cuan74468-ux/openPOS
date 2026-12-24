@@ -44,6 +44,7 @@ void main() {
           unitPrice: 113,
           quantity: 1,
           taxAmount: const Value(13),
+          inclusiveTax: const Value(13),
           lineTotal: 113),
       OrderItemsCompanion.insert(
           orderId: id,
@@ -77,7 +78,8 @@ void main() {
     final sales = {
       for (final r in rows) r.name: (r.sales * 100).roundToDouble() / 100
     };
-    // Today: A 105.65, B 94.35 (B carries 10/23 of A's 13.00 VAT).
+    // Fixed in schema v25: each line gives up only its own included tax
+    // (A 13.00), so B keeps its 100.00.
     expect(sales, {'A': 100.00, 'B': 100.00});
-  }, skip: 'known issue D5, fixed in schema v17');
+  });
 }

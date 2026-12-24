@@ -35,6 +35,10 @@ const kErasedToWords = {
   'order_taxes': 'sales',
   'order_tax_overrides': 'sales',
   'order_payments': 'sales',
+  'approvals': 'sales',
+  'print_events': 'sales',
+  'staff': 'staff PINs',
+  'settings': 'your settings',
   'returns': 'refunds',
   'shifts': 'day closes',
   'products': 'products',
@@ -227,8 +231,9 @@ void main() {
           'This permanently deletes everything in Open POS on this device: '
           'sales, refunds and day closes, products and categories, '
           'customers, expenses and expense categories, tax rates, stock '
-          'history, held tickets, tables, receipt photos, usage counts, the '
-          'activity log and your settings.');
+          'history, held tickets, tables, receipt photos, usage counts, '
+          'staff PINs, approvals, receipt prints, the activity log and your '
+          'settings.');
       expect(
           kFactoryResetBackupsKept,
           "Automatic backups already saved on this device are kept; they "
