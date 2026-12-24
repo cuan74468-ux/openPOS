@@ -252,6 +252,7 @@
   "tipAmount": "Jumlah tip",
   "totalWithTip": "Total termasuk tip",
   "paymentMethod": "Metode pembayaran",
+  "serviceMode": "Mode layanan",
   "cash": "Tunai",
   "card": "Kartu",
   "cashTendered": "Uang diterima",

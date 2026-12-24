@@ -1,6 +1,7 @@
 import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:intl/intl.dart';
 
+import 'package:pos_app/features/cart/domain/service_mode.dart';
 import 'package:pos_app/features/receipts/domain/receipt_labels.dart';
 import 'package:pos_app/core/utils/currency_formatter.dart';
 import 'package:pos_app/features/receipts/presentation/receipt_body.dart';
@@ -37,6 +38,11 @@ String buildReceiptText(ReceiptBodyData data, CurrencyFormatter fmt) {
     if (o.hasTip) 'Tip: ${fmt.format(o.tipAmount)}',
     '${o.hasTip ? posStrings.totalPaid : 'Total'}: ${fmt.format(o.paidTotal)}',
     posStrings.paid((paymentText(o.paymentMethod)).toString()),
+    // Split sale: one line per method used, so the customer sees each part.
+    if (data.isSplit)
+      for (final p in data.payments)
+        '  ${paymentText(p.method, capitalize: true)}: ${fmt.format(p.amount)}',
+    if (serviceModeLabel(o.serviceMode) case final mode?) mode,
     if (indonesiaOnly) kasirName,
   ];
   return lines.join('\n');

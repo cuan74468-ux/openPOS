@@ -1,6 +1,7 @@
 import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:esc_pos_utils_plus/esc_pos_utils_plus.dart';
 
+import 'package:pos_app/features/cart/domain/service_mode.dart';
 import 'package:pos_app/features/receipts/domain/receipt_labels.dart';
 import 'package:pos_app/core/utils/currency_formatter.dart';
 import 'package:pos_app/features/receipts/presentation/receipt_body.dart';
@@ -143,11 +144,24 @@ Future<List<int>> renderReceiptBytes(
   final method = data.order.paymentMethod;
   final methodLabel = paymentText(method, capitalize: true);
   bytes.addAll(_kv(g, posStrings.payment, methodLabel));
+  // A split sale prints each part under its own method, so the customer can
+  // check the cash and the QRIS amounts against what they handed over.
+  if (data.isSplit) {
+    for (final p in data.payments) {
+      bytes.addAll(
+          _kv(g, '  ${paymentText(p.method, capitalize: true)}', fmt.format(p.amount)));
+    }
+  }
   if (data.order.tenderedAmount != null) {
     bytes.addAll(
         _kv(g, posStrings.tendered, fmt.format(data.order.tenderedAmount!)));
     bytes.addAll(
         _kv(g, posStrings.change, fmt.format(data.order.changeAmount ?? 0)));
+  }
+
+  // Service mode (dine-in / bungkus / delivery) when the cashier picked one.
+  if (serviceModeLabel(data.order.serviceMode) case final mode?) {
+    bytes.addAll(_kv(g, posStrings.serviceMode, mode));
   }
 
   // ── Loyalty (optional) ─────────────────────────────────────────────────
