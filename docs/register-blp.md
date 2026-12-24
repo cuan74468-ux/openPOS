@@ -15,9 +15,9 @@ Diperbarui 23 Desember 2026 setelah PR #10 di-merge. Penomoran mengikuti registe
 | BLP-09 | Stabilisasi kasir | Sebagian | CI hijau; defect lapangan belum diverifikasi |
 | BLP-10 | Data dan pemulihan | Belum mulai | Ekspor ZIP ada di kode; belum ada bukti restore perangkat |
 | BLP-11 | Varian dan modifier/toping | Selesai di kode, belum dirilis | PR #8, PR #10, PR #12; snapshot skema 19 |
-| BLP-12 | Catatan per item | Selesai di kode, belum dirilis | PR ini: skema 20, catatan keranjang + nota |
-| BLP-13 | Mode layanan | Belum mulai | Tidak ada PR |
-| BLP-14 | Split payment | Belum mulai | Tidak ada PR |
+| BLP-12 | Catatan per item | Selesai di kode, belum dirilis | PR #13; skema 20, catatan keranjang + nota |
+| BLP-13 | Mode layanan | Selesai di kode, belum dirilis | PR batch 1.6: skema 21, `orders.service_mode` (dine-in/bungkus/delivery) |
+| BLP-14 | Split payment | Selesai di kode, belum dirilis | PR batch 1.6: skema 22, `order_payments`, laporan kas per metode baca tabel pembayaran |
 | BLP-15 | Laporan operasional | Sebagian | Laporan awal ada di kode |
 | BLP-16 | Keamanan staf dan persetujuan | Belum mulai | Tidak ada PR |
 | BLP-17 | Ekspor akuntansi | Belum mulai | Tidak ada PR |
