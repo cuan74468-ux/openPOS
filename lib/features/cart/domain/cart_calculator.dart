@@ -153,6 +153,12 @@ class CartCalculator {
     // tax total). With one set of rates this is the whole tax prorated over
     // the taxable lines, as it always was.
     final lineTaxes = List<double>.filled(items.length, 0.0);
+    // Each line's share of the tax that already sits INSIDE its price. Kept
+    // apart from [lineTaxes] (which holds all its tax, added-on included):
+    // reports that take VAT out of a sale's prices need this share alone
+    // (known issue D5), or a line with added-on tax would give up part of
+    // another line's included tax.
+    final lineInclusiveTaxes = List<double>.filled(items.length, 0.0);
     if (session.taxEnabled) {
       for (var g = 0; g < groupKeys.length; g++) {
         final idx = [
@@ -164,6 +170,19 @@ class CartCalculator {
             [for (final i in idx) items[i].lineSubtotal]);
         for (var j = 0; j < idx.length; j++) {
           lineTaxes[idx[j]] = parts[j];
+        }
+        // Inclusive part of the same group: the rates whose tax is already
+        // inside the prices, prorated over the very same lines.
+        final inclusiveOfGroup = roundMoney(groupSpecs[g]
+            .where((s) => s.isInclusive)
+            .fold<double>(0, (sum, s) =>
+                sum + (computation.amountCents[s.id] ?? 0) / 100));
+        if (inclusiveOfGroup > 0) {
+          final incParts = prorateMoney(inclusiveOfGroup,
+              [for (final i in idx) items[i].lineSubtotal]);
+          for (var j = 0; j < idx.length; j++) {
+            lineInclusiveTaxes[idx[j]] = incParts[j];
+          }
         }
       }
     }
@@ -209,6 +228,7 @@ class CartCalculator {
       loyaltyDiscount: loyaltyDiscount,
       taxLines: taxLines,
       lineTaxes: lineTaxes,
+      lineInclusiveTaxes: lineInclusiveTaxes,
       taxNotices: taxNotices,
       taxAmount: taxAmount,
       total: total,

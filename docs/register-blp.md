@@ -18,9 +18,9 @@ Diperbarui 23 Desember 2026 setelah PR #10 di-merge. Penomoran mengikuti registe
 | BLP-12 | Catatan per item | Selesai di kode, belum dirilis | PR #13; skema 20, catatan keranjang + nota |
 | BLP-13 | Mode layanan | Selesai di kode, belum dirilis | PR batch 1.6: skema 21, `orders.service_mode` (dine-in/bungkus/delivery) |
 | BLP-14 | Split payment | Selesai di kode, belum dirilis | PR batch 1.6: skema 22, `order_payments`, laporan kas per metode baca tabel pembayaran |
-| BLP-15 | Laporan operasional | Sebagian | Laporan awal ada di kode |
-| BLP-16 | Keamanan staf dan persetujuan | Belum mulai | Tidak ada PR |
-| BLP-17 | Ekspor akuntansi | Belum mulai | Tidak ada PR |
+| BLP-15 | Laporan operasional | Selesai di kode, belum dirilis | PR batch 1.7: laporan per mode layanan dan persetujuan void/refund; perbaikan D5 (skema 25, `order_items.inclusive_tax`) |
+| BLP-16 | Keamanan staf dan persetujuan | Selesai di kode, belum dirilis | PR batch 1.7: skema 23 `settings` + `staff` (PIN ber-salt, peran), skema 24 `approvals`; ambang default 100000 di tabel settings, bisa diubah pemilik; setiap void/refund wajib alasan + penyetuju + audit log |
+| BLP-17 | Ekspor akuntansi | Selesai di kode, belum dirilis | PR batch 1.7: ekspor jurnal umum CSV (debit per baris pembayaran, kredit penjualan + pajak) |
 | BLP-18 | Produksi dan resep | Belum mulai | Tidak ada PR |
 | BLP-19 | Build, signing, rilis | Tertahan | Belum ada release/tag; kunci tidak pernah dibuka |
 | BLP-20 | Pilot lapangan | Belum mulai | Tidak ada bukti uji |

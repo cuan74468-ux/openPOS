@@ -14,6 +14,7 @@ import 'package:pos_app/features/settings/presentation/widgets/inventory_section
 import 'package:pos_app/features/settings/presentation/widgets/invoice_section.dart';
 import 'package:pos_app/features/settings/presentation/widgets/printer_section.dart';
 import 'package:pos_app/features/settings/presentation/widgets/settings_section_header.dart';
+import 'package:pos_app/features/settings/presentation/widgets/staff_section.dart';
 import 'package:pos_app/features/settings/presentation/widgets/store_profile_section.dart';
 import 'package:pos_app/features/side_nav/presentation/side_nav.dart';
 
@@ -43,6 +44,8 @@ class SettingsScreen extends ConsumerWidget {
             SettingsSectionHeader(posStrings.localInventory),
             const InventorySection(),
           ],
+          SettingsSectionHeader(posStrings.staff),
+          const StaffSection(),
           SettingsSectionHeader(posStrings.appearance),
           const AppearanceSection(),
           SettingsSectionHeader(posStrings.hardware),

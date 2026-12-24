@@ -21,6 +21,8 @@ import 'package:pos_app/features/returns/domain/reverse_sale.dart';
 import 'package:pos_app/features/returns/domain/void_order.dart' as void_svc;
 import 'package:pos_app/features/orders/domain/order_number.dart';
 import 'package:pos_app/features/printing/domain/auto_print.dart';
+import 'package:pos_app/features/staff/domain/staff_service.dart';
+import 'package:pos_app/features/staff/presentation/owner_pin_dialog.dart';
 import 'package:pos_app/features/usage/usage_providers.dart';
 import 'package:pos_app/features/usage/domain/usage_event.dart';
 import 'package:pos_app/shared/widgets/app_dialog.dart';
@@ -392,6 +394,20 @@ class _DetailBody extends StatelessWidget {
     final usage = ref.read(usageCounterProvider);
     final reason = reasonCtrl.text.trim();
 
+    // Above the shop's approval threshold the owner's PIN is required
+    // (Ketentuan 1.7); at or below it the void goes straight through.
+    String? ownerPin;
+    final threshold = await ApprovalThreshold.read(db);
+    if (!context.mounted) return;
+    if (needsOwnerApproval(data.order.total, threshold)) {
+      ownerPin = await showOwnerPinDialog(
+        context,
+        title: posStrings.ownerApprovalTitle,
+        message: posStrings.ownerApprovalBody,
+      );
+      if (ownerPin == null || !context.mounted) return;
+    }
+
     final restocked = await withErrorSnackbar(
       context,
       () => void_svc.voidOrder(
@@ -400,6 +416,7 @@ class _DetailBody extends StatelessWidget {
         orderId: orderId,
         reason: reason.isEmpty ? posStrings.localNoReasonGiven : reason,
         trackStock: trackStock,
+        ownerPin: ownerPin,
       ),
       failurePrefix: posStrings.voidFailed,
     );
@@ -564,6 +581,19 @@ class _DetailBody extends StatelessWidget {
     final audit = ref.read(auditServiceProvider);
     final usage = ref.read(usageCounterProvider);
 
+    // Above the shop's approval threshold the owner's PIN is required.
+    String? ownerPin;
+    final threshold = await ApprovalThreshold.read(db);
+    if (!context.mounted) return;
+    if (needsOwnerApproval(amount, threshold)) {
+      ownerPin = await showOwnerPinDialog(
+        context,
+        title: posStrings.ownerApprovalTitle,
+        message: posStrings.ownerApprovalBody,
+      );
+      if (ownerPin == null || !context.mounted) return;
+    }
+
     final result = await withErrorSnackbar(
       context,
       () => processReturn(
@@ -575,6 +605,7 @@ class _DetailBody extends StatelessWidget {
         reason: reason,
         trackStock: trackStock,
         refundTip: refundTip,
+        ownerPin: ownerPin,
       ),
       failurePrefix: posStrings.localRefundFailed,
     );

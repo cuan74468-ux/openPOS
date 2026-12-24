@@ -58,6 +58,7 @@ ReceiptBodyData _sampleData({int items = 1}) {
           lineTotal: 100.0,
         modifierSnapshot: '',
         itemNote: '',
+        inclusiveTax: 0.0,
         ),
     ],
     taxes: const [
