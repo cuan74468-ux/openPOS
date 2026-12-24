@@ -11,6 +11,7 @@ class CartSession {
     this.orderDiscountIsPercent = false,
     this.taxEnabled = true,
     this.loyaltyPointsToRedeem = 0,
+    this.serviceMode,
   });
 
   /// Stable display number (`#0042`), assigned once when the session opens and
@@ -29,6 +30,10 @@ class CartSession {
   final bool taxEnabled;
   final int loyaltyPointsToRedeem;
 
+  /// 'dine-in' | 'bungkus' | 'delivery', or null when the cashier left it
+  /// alone. A label on the sale only (BLP-13).
+  final String? serviceMode;
+
   /// True when this cart is editing a ticket that already exists on disk.
   bool get isEditingHeldTicket => heldTicketId != null;
 
@@ -44,6 +49,8 @@ class CartSession {
     bool clearHeldTicket = false,
     bool clearCustomer = false,
     bool clearTable = false,
+    String? serviceMode,
+    bool clearServiceMode = false,
   }) =>
       CartSession(
         ticketNumber: ticketNumber ?? this.ticketNumber,
@@ -58,6 +65,8 @@ class CartSession {
         taxEnabled: taxEnabled ?? this.taxEnabled,
         loyaltyPointsToRedeem:
             loyaltyPointsToRedeem ?? this.loyaltyPointsToRedeem,
+        serviceMode:
+            clearServiceMode ? null : (serviceMode ?? this.serviceMode),
       );
 
   /// A new, unsaved cart. [ticketNumber] comes from the persisted counter so

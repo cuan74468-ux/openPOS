@@ -35,6 +35,7 @@ class AutoPrintService {
       if (order == null) return posStrings.orderNotFoundForPrinting;
       final items = await db.ordersDao.getItems(orderId);
       final taxes = await db.ordersDao.getTaxBreakdown(orderId);
+      final payments = await db.ordersDao.getPayments(orderId);
       final businessName = _ref.read(settingsProvider).businessNameOrDefault;
       final customer = order.customerId == null
           ? null
@@ -50,6 +51,7 @@ class AutoPrintService {
         businessName: businessName,
         customer: customer,
         table: table,
+        payments: payments,
       );
 
       // Anything after the original is a marked copy. The count only goes up

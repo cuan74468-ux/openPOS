@@ -39,6 +39,7 @@ import 'package:pos_app/core/database/tables/tables_table.dart';
 import 'package:pos_app/core/database/tables/tax_group_members_table.dart';
 import 'package:pos_app/core/database/tables/tax_groups_table.dart';
 import 'package:pos_app/core/database/tables/tax_rates_table.dart';
+import 'package:pos_app/core/database/tables/order_payments_table.dart';
 
 part 'app_database.g.dart';
 
@@ -68,6 +69,8 @@ part 'app_database.g.dart';
     OrderItems,
     OrderTaxes,
     OrderTaxOverrides,
+    // Split payment (schema 22): one row per payment line of a sale
+    OrderPayments,
     Returns,
     // Expenses
     ExpenseCategories,
@@ -95,7 +98,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   /// Bump together with a new `onUpgrade` step below.
-  static const int currentSchemaVersion = 20;
+  static const int currentSchemaVersion = 22;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -296,6 +299,25 @@ class AppDatabase extends _$AppDatabase {
               await m.createIndex(idxModifierGroupsProduct);
               await m.createIndex(idxModifierOptionsGroup);
             }
+            if (from < 21) {
+              // Service mode (dine-in / bungkus / delivery): a label on the
+              // sale only. ADD COLUMN with NULL default rewrites no rows.
+              await m.addColumn(orders, orders.serviceMode);
+            }
+            if (from < 22) {
+              // Split payment: where each sale's money came from. The table
+              // starts empty; every existing sale gets one row from its own
+              // payment_method and total, so the reports read one source.
+              await m.createTable(orderPayments);
+              await m.createIndex(idxOrderPaymentsOrderId);
+              await m.createIndex(idxOrderPaymentsMethod);
+              await customStatement(
+                'INSERT INTO order_payments (order_id, method, amount, created_at) '
+                "SELECT id, COALESCE(NULLIF(LOWER(TRIM(payment_method)), ''), 'cash'), "
+                '  total, COALESCE(created_at, CURRENT_TIMESTAMP) '
+                "FROM orders WHERE status IN ('completed', 'refunded', 'voided')",
+              );
+            }
             await customStatement('PRAGMA user_version = $to');
           }).whenComplete(() => databaseUpgradeRunning.value = false);
         },
@@ -380,7 +402,7 @@ class AppDatabase extends _$AppDatabase {
   /// Factory reset: deletes every row, then seeds the same defaults as a
   /// fresh install, in one transaction (all or nothing). Children before
   /// parents so no foreign key is ever left dangling: stock adjustments,
-  /// order taxes/overrides/items and returns before orders; orders before
+  /// order taxes/overrides/items, payment lines and returns before orders; orders before
   /// the customers and restaurant tables they point at; product links
   /// before products; categories before tax rates. Leaves the database
   /// marked product-taxes-live (see `product_taxes_live.dart`).
@@ -390,6 +412,7 @@ class AppDatabase extends _$AppDatabase {
           orderTaxOverrides,
           orderTaxes,
           orderItems,
+          orderPayments,
           returns,
           orders,
           tables,

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:pos_app/core/providers/hive_provider.dart';
 import 'package:pos_app/core/theme/app_theme.dart';
+import 'package:pos_app/features/cart/domain/service_mode.dart';
 import 'package:pos_app/features/cart/presentation/providers/cart_notifier.dart';
 import 'package:pos_app/features/cart/presentation/widgets/ticket_name_dialog.dart';
 import 'package:pos_app/features/guides/guides_catalog.dart';
@@ -78,7 +79,36 @@ class CheckoutBar extends ConsumerWidget {
                 padding: const WidgetStatePropertyAll(
                     EdgeInsets.symmetric(horizontal: 10)))
             : AppTheme.ctaButtonStyle(cs);
-        return Row(
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // ── Service mode (BLP-13) ──────────────────────────────────
+            // Dine-in / bungkus / delivery: a label on the sale only.
+            // Tap the chosen one again to clear it.
+            if (indonesiaOnly)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: [
+                      for (final m in kServiceModes)
+                        ChoiceChip(
+                          key: ValueKey('mode-layanan-$m'),
+                          label: Text(serviceModeLabel(m) ?? m),
+                          selected: session.serviceMode == m,
+                          visualDensity: VisualDensity.compact,
+                          onSelected: (on) => ref
+                              .read(cartSessionProvider.notifier)
+                              .setServiceMode(on ? m : null),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            Row(
           children: [
             // ── Save as ticket ─────────────────────────────────────────
             if (held) ...[
@@ -221,6 +251,8 @@ class CheckoutBar extends ConsumerWidget {
                 ),
               ),
             ),
+          ],
+        ),
           ],
         );
       }),

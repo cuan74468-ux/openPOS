@@ -26,6 +26,8 @@ void main() {
   DateTime at(int h, [int m = 0, int s = 0]) =>
       DateTime(day.year, day.month, day.day, h, m, s);
 
+  /// Writes the sale and, like the app's own sale does, its payment line:
+  /// one line for the whole [total] under [method]. [payments] splits it.
   Future<int> order({
     required double total,
     String method = 'cash',
@@ -35,18 +37,33 @@ void main() {
     String prefix = '',
     int? stockLinked,
     DateTime? when,
-  }) =>
-      db.ordersDao.insertOrder(OrdersCompanion.insert(
-        stockLinked: Value(stockLinked),
-        subtotal: total - tax,
-        taxTotal: Value(tax),
-        total: total,
-        tipAmount: Value(tip),
-        paymentMethod: method,
-        status: Value(status),
-        invoicePrefix: Value(prefix),
-        createdAt: Value(when ?? at(12)),
-      ));
+    List<(String, double)>? payments,
+  }) async {
+    final id = await db.ordersDao.insertOrder(OrdersCompanion.insert(
+      stockLinked: Value(stockLinked),
+      subtotal: total - tax,
+      taxTotal: Value(tax),
+      total: total,
+      tipAmount: Value(tip),
+      paymentMethod: method,
+      status: Value(status),
+      invoicePrefix: Value(prefix),
+      createdAt: Value(when ?? at(12)),
+    ));
+    // insertOrder already wrote the one default line; a split replaces it.
+    if (payments != null) {
+      await db.ordersDao.replacePayments(id, [
+        for (final (m, amount) in payments)
+          OrderPaymentsCompanion.insert(
+            orderId: id,
+            method: m,
+            amount: amount,
+            createdAt: Value(when ?? at(12)),
+          ),
+      ]);
+    }
+    return id;
+  }
 
   Future<void> refund(int orderId, double amount,
           {double tip = 0, DateTime? when}) =>
@@ -539,6 +556,8 @@ void main() {
         () async {
       final plain = await figures(await seed(withTips: false));
       await db.delete(db.returns).go();
+      // Payment lines refer to their order: they go first.
+      await db.delete(db.orderPayments).go();
       await db.delete(db.orders).go();
       final tipped = await figures(await seed(withTips: true));
       expect(tipped, plain);
@@ -546,6 +565,54 @@ void main() {
       final stored = await db.select(db.orders).get();
       expect(stored.map((o) => o.total), [113.0, 50.0],
           reason: 'orders.total stays tip-free');
+    });
+  });
+
+  group('split payment in the drawer close (schema 22)', () {
+    test('a split sale counts its cash part as cash and its QRIS part as QRIS',
+        () async {
+      // 20 000 sale: 15 000 cash + 5 000 QRIS. Only the cash part is in the
+      // drawer; the QRIS part must not inflate it.
+      await order(
+        total: 20000,
+        method: 'split',
+        payments: [('cash', 15000), ('qris', 5000)],
+      );
+      final f = await dao.figuresForWindow(
+          DateTime(2026, 6, 10, 0), DateTime(2026, 6, 11));
+      expect(f.sales.cash.amount, 15000);
+      expect(f.sales['qris'].amount, 5000);
+      expect(f.sales.amount, 20000, reason: 'revenue is the whole sale');
+    });
+
+    test('the order is counted once, not once per method', () async {
+      await order(
+        total: 20000,
+        method: 'split',
+        payments: [('cash', 15000), ('qris', 5000)],
+      );
+      final f = await dao.figuresForWindow(
+          DateTime(2026, 6, 10, 0), DateTime(2026, 6, 11));
+      expect(f.sales.count, 1);
+    });
+
+    test('a single-method sale still lands under its one method', () async {
+      await order(total: 10000, method: 'qris');
+      final f = await dao.figuresForWindow(
+          DateTime(2026, 6, 10, 0), DateTime(2026, 6, 11));
+      expect(f.sales['qris'].amount, 10000);
+      expect(f.sales.cash.amount, 0);
+    });
+
+    test('expected cash counts only the cash line of a split sale', () async {
+      await order(
+        total: 20000,
+        method: 'split',
+        payments: [('cash', 15000), ('qris', 5000)],
+      );
+      final f = await dao.figuresForWindow(
+          DateTime(2026, 6, 10, 0), DateTime(2026, 6, 11));
+      expect(f.expectedCash(openingCash: 0), 15000);
     });
   });
 }

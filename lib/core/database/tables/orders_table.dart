@@ -55,6 +55,10 @@ class Orders extends Table {
   /// enters revenue or tax; the drawer close adds it to the cash expected.
   RealColumn get tipAmount => real().withDefault(const Constant(0.0))();
   TextColumn get paymentMethod => text()();
+  /// How the food is served: 'dine-in' | 'bungkus' | 'delivery'. NULL for
+  /// sales placed before schema 21 and for sales where it was not picked.
+  /// Part of the sale record only; it never changes stock or prices.
+  TextColumn get serviceMode => text().nullable()();
   RealColumn get tenderedAmount =>
       real().nullable()(); // cash tendered
   RealColumn get changeAmount =>

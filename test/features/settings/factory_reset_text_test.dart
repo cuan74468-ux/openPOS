@@ -34,6 +34,7 @@ const kErasedToWords = {
   'order_items': 'sales',
   'order_taxes': 'sales',
   'order_tax_overrides': 'sales',
+  'order_payments': 'sales',
   'returns': 'refunds',
   'shifts': 'day closes',
   'products': 'products',

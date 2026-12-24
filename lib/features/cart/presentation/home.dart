@@ -78,12 +78,16 @@ class _CartScreenState extends ConsumerState<CartScreen> {
       drawer: const PosDrawer(),
       appBar: AppBar(
         titleSpacing: indonesiaOnly ? 4 : null,
+        // Brand sits in the side drawer only; the till header shows the
+        // shop's own name (Settings → Business name).
         title: indonesiaOnly
-            ? const FittedBox(
+            ? FittedBox(
                 fit: BoxFit.scaleDown,
-                child: Text(kasirName,
+                child: Text(
+                    ref.watch(settingsProvider.select(
+                        (s) => s.businessNameOrDefault)),
                     maxLines: 1,
-                    style: TextStyle(
+                    style: const TextStyle(
                         fontWeight: FontWeight.w900, letterSpacing: -0.5)),
               )
             : const Text(kasirName),
@@ -546,11 +550,13 @@ class _PosProductGrid extends ConsumerWidget {
     // Watched once here, not per tile.
     final units = ref.watch(featureOnProvider(Feature.units));
     final stock = ref.watch(featureOnProvider(Feature.stockTracking));
-    // Two columns on a 360 dp phone, one when the text needs more room.
+    // Two cards per row on a phone (360 dp and up); more on tablets. One
+    // column only when the text is scaled so far that a second card would
+    // not fit.
     final scale = MediaQuery.textScalerOf(context).scale(15) / 15;
     final width = MediaQuery.sizeOf(context).width;
-    final columns =
-        ((width - 10) / (scale > 1.35 ? 255 : 155)).floor().clamp(1, 6);
+    final fits = ((width - 10) / (scale > 1.35 ? 255 : 155)).floor();
+    final columns = fits.clamp(scale > 1.35 ? 1 : 2, 4);
     return GridView.builder(
       padding: const EdgeInsets.fromLTRB(10, 6, 10, 10),
       gridDelegate: indonesiaOnly
@@ -632,6 +638,20 @@ class PosBottomBars extends ConsumerWidget {
       children: [
         if (held) const HeldTicketsBar(),
         const CheckoutBar(),
+        if (indonesiaOnly)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 2),
+            child: Text(
+              'Linggau AI Studio',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: Theme.of(context)
+                        .colorScheme
+                        .onSurfaceVariant
+                        .withValues(alpha: 0.6),
+                  ),
+            ),
+          ),
       ],
     );
   }

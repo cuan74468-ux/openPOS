@@ -31,6 +31,7 @@ final _receiptProvider =
   }
   final items = await db.ordersDao.getItems(orderId);
   final taxes = await db.ordersDao.getTaxBreakdown(orderId);
+  final payments = await db.ordersDao.getPayments(orderId);
   final businessName = ref.read(settingsProvider).businessNameOrDefault;
   Customer? customer;
   if (order.customerId != null) {
@@ -47,6 +48,7 @@ final _receiptProvider =
     businessName: businessName,
     customer: customer,
     table: table,
+    payments: payments,
   );
 });
 

@@ -12,5 +12,6 @@ mixin _$OrdersDaoMixin on DatabaseAccessor<AppDatabase> {
   $ProductsTable get products => attachedDatabase.products;
   $OrderItemsTable get orderItems => attachedDatabase.orderItems;
   $OrderTaxesTable get orderTaxes => attachedDatabase.orderTaxes;
+  $OrderPaymentsTable get orderPayments => attachedDatabase.orderPayments;
   $ReturnsTable get returns => attachedDatabase.returns;
 }

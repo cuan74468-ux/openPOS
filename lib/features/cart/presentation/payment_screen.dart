@@ -20,6 +20,7 @@ import 'package:pos_app/features/cart/presentation/clear_cart.dart';
 import 'package:pos_app/features/cart/presentation/providers/cart_notifier.dart';
 import 'package:pos_app/features/cart/presentation/providers/held_orders_notifier.dart';
 import 'package:pos_app/features/cart/data/place_order.dart';
+import 'package:pos_app/features/cart/domain/split_payment.dart';
 import 'package:pos_app/features/customers/domain/customers_provider.dart';
 import 'package:pos_app/features/guides/guides_catalog.dart';
 import 'package:pos_app/features/guides/presentation/guide_target.dart';
@@ -53,12 +54,48 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
   String _paymentMethod = 'cash';
   double? _verifiedAmount;
 
+  // Split payment: the rows the cashier is filling in (method + amount).
+  // Kept apart from `_paymentMethod`, which stays the one chosen chip.
+  final _splitMethods = <String>['cash', 'qris'];
+  final _splitCtrls = <TextEditingController>[];
+
   void _selectMethod(String method) {
     if (_placing || method == _paymentMethod) return;
     setState(() {
       _paymentMethod = method;
       _verifiedAmount = null;
     });
+  }
+
+  /// The split rows as the cashier typed them; a blank row counts as zero.
+  List<PaymentLine> _splitLines() => [
+        for (var i = 0; i < _splitMethods.length; i++)
+          PaymentLine(
+            method: _splitMethods[i],
+            amount: double.tryParse(_splitCtrls[i].text.replaceAll(',', '.')) ??
+                0.0,
+          ),
+      ];
+
+  void _addSplitRow(String method) {
+    if (_placing) return;
+    setState(() {
+      _splitMethods.add(method);
+      _splitCtrls.add(TextEditingController());
+    });
+  }
+
+  void _removeSplitRow(int index) {
+    if (_placing || _splitMethods.length <= 2) return;
+    setState(() {
+      _splitMethods.removeAt(index);
+      _splitCtrls.removeAt(index).dispose();
+    });
+  }
+
+  void _setSplitMethod(int index, String method) {
+    if (_placing) return;
+    setState(() => _splitMethods[index] = method);
   }
 
   bool _needsCheck(double due) =>
@@ -85,6 +122,9 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
   @override
   void initState() {
     super.initState();
+    for (var i = 0; i < _splitMethods.length; i++) {
+      _splitCtrls.add(TextEditingController());
+    }
     final summary = ref.read(cartSummaryProvider);
     final total = summary.total;
     // Show the redemption already on this ticket (e.g. set before stepping
@@ -107,6 +147,9 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
     _tenderedCtrl.dispose();
     _loyaltyCtrl.dispose();
     _customTipCtrl.dispose();
+    for (final c in _splitCtrls) {
+      c.dispose();
+    }
     super.dispose();
   }
 
@@ -146,6 +189,16 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
     final due = paidWithTip(summary.total, tip);
 
     if (_needsCheck(due)) return;
+    // Split: the parts must add up to the whole (the sale, not the tip —
+    // the tip rides on the sale and is paid with the first part).
+    if (_paymentMethod == 'split') {
+      final err = checkPaymentLines(_splitLines(), summary.total);
+      if (err != null) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(err)));
+        return;
+      }
+    }
     // Half a cent of slack: the field holds two decimals.
     if (_paymentMethod == 'cash' && _tendered < due - 0.005) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -233,6 +286,8 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
         session: session,
         paymentMethod: _paymentMethod,
         tenderedAmount: _tendered,
+        payments: _paymentMethod == 'split' ? _splitLines() : null,
+        serviceMode: session.serviceMode,
         invoicePrefix: invoicePrefix,
         trackStock: trackStock,
         tipAmount: tip,
@@ -447,9 +502,18 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
                   selected: _paymentMethod == 'card',
                   onTap: () => setState(() => _paymentMethod = 'card'),
                 ),
+              // Two or more methods for one sale (BLP-14).
+              _PaymentChip(
+                label: posStrings.split,
+                icon: Icons.call_split_rounded,
+                selected: _paymentMethod == 'split',
+                onTap: () => _selectMethod('split'),
+              ),
             ],
           ),
-          if (indonesiaOnly && _paymentMethod != 'cash') ...[
+          if (indonesiaOnly &&
+              _paymentMethod != 'cash' &&
+              _paymentMethod != 'split') ...[
             const SizedBox(height: 16),
             const Text(
                 'Cek mutasi di aplikasi penerima. Kasir hanya mencatat pembayaran, tanpa mengecek saldo otomatis.'),
@@ -464,6 +528,76 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
                   ? null
                   : (value) => setState(
                       () => _verifiedAmount = value == true ? due : null),
+            ),
+          ],
+          // ── Split payment (BLP-14) ───────────────────────────────────
+          if (_paymentMethod == 'split') ...[
+            const SizedBox(height: 20),
+            Text(posStrings.split, style: tt.titleMedium),
+            const SizedBox(height: 8),
+            for (var i = 0; i < _splitMethods.length; i++)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: DropdownButtonFormField<String>(
+                        key: ValueKey('split-method-$i'),
+                        initialValue: _splitMethods[i],
+                        items: [
+                          for (final m in kPaymentMethods)
+                            DropdownMenuItem(
+                              value: m,
+                              child: Text(paymentText(m, capitalize: true)),
+                            ),
+                        ],
+                        onChanged: _placing
+                            ? null
+                            : (v) {
+                                if (v != null) _setSplitMethod(i, v);
+                              },
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: TextField(
+                        key: ValueKey('split-amount-$i'),
+                        controller: _splitCtrls[i],
+                        enabled: !_placing,
+                        keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true),
+                        decoration: const InputDecoration(
+                          border: OutlineInputBorder(),
+                          prefixText: 'Rp ',
+                        ),
+                        onChanged: (_) => setState(() {}),
+                      ),
+                    ),
+                    if (_splitMethods.length > 2)
+                      IconButton(
+                        key: ValueKey('split-remove-$i'),
+                        tooltip: posStrings.delete439,
+                        onPressed: _placing ? null : () => _removeSplitRow(i),
+                        icon: const Icon(Icons.close_rounded),
+                      ),
+                  ],
+                ),
+              ),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                key: const ValueKey('split-add-row'),
+                onPressed:
+                    _placing ? null : () => _addSplitRow('cash'),
+                icon: const Icon(Icons.add_rounded),
+                label: const Text('Tambah baris'),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'Terisi ${fmt.format(_splitLines().fold<double>(0, (s, l) => s + l.amount))}'
+              ' dari ${fmt.format(summary.total)}',
+              style: tt.bodySmall,
             ),
           ],
           if (_paymentMethod == 'cash') ...[

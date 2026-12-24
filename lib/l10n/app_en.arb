@@ -691,6 +691,7 @@
   "tipAmount": "Tip amount",
   "totalWithTip": "Total with tip",
   "paymentMethod": "Payment method",
+  "serviceMode": "Service mode",
   "cash": "Cash",
   "card": "Card",
   "cashTendered": "Cash tendered",

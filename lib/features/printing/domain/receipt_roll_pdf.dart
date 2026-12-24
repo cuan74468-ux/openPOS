@@ -3,6 +3,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import 'package:pos_app/features/cart/domain/service_mode.dart';
 import 'package:pos_app/features/receipts/domain/receipt_labels.dart';
 import 'package:pos_app/core/utils/bundled_fonts.dart';
 import 'package:pos_app/core/utils/currency_formatter.dart';
@@ -178,10 +179,17 @@ Future<pw.Document> buildReceiptRollPdf(
           // ── Payment ────────────────────────────────────────────────────
           kv(posStrings.payment,
               paymentText(order.paymentMethod, capitalize: true)),
+          if (data.isSplit)
+            for (final pm in data.payments)
+              kv('  ${paymentText(pm.method, capitalize: true)}',
+                  fmt.format(pm.amount)),
           if (order.tenderedAmount != null) ...[
             kv(posStrings.tendered, fmt.format(order.tenderedAmount!)),
             kv(posStrings.change, fmt.format(order.changeAmount ?? 0)),
           ],
+
+          if (serviceModeLabel(order.serviceMode) case final mode?)
+            kv(posStrings.serviceMode, mode),
 
           // ── Loyalty ────────────────────────────────────────────────────
           if (order.showsLoyalty) ...[

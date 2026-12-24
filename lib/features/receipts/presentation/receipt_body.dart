@@ -1,6 +1,7 @@
 import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 
+import 'package:pos_app/features/cart/domain/service_mode.dart';
 import 'package:pos_app/features/receipts/domain/receipt_labels.dart';
 import 'package:pos_app/core/database/app_database.dart';
 import 'package:pos_app/core/theme/tokens.dart';
@@ -17,6 +18,7 @@ class ReceiptBodyData {
     required this.businessName,
     this.customer,
     this.table,
+    this.payments = const [],
   });
   final Order order;
   final List<OrderItem> items;
@@ -24,6 +26,13 @@ class ReceiptBodyData {
   final String businessName;
   final Customer? customer;
   final PosTable? table;
+
+  /// Payment lines of the sale. One line for a single-method sale; several
+  /// for a split sale (shown on the receipt so the customer sees each part).
+  final List<OrderPayment> payments;
+
+  /// True when the sale was paid in more than one method.
+  bool get isSplit => payments.length > 1;
 }
 
 // ─── Reusable receipt body ────────────────────────────────────────────────────
@@ -227,6 +236,22 @@ class ReceiptBody extends StatelessWidget {
                     style: labelStyle.copyWith(fontSize: 12),
                   ),
                 ),
+                // Split sale: each part under its own method.
+                if (data.isSplit)
+                  for (final p in data.payments)
+                    _BillRow(
+                      label: paymentText(p.method, capitalize: true),
+                      value: fmt.format(p.amount),
+                      labelStyle: labelStyle.copyWith(color: cs.onSurface),
+                      valueStyle: bodyStyle.copyWith(color: cs.onSurface),
+                    ),
+                if (serviceModeLabel(order.serviceMode) case final mode?)
+                  _BillRow(
+                    label: posStrings.serviceMode,
+                    value: mode,
+                    labelStyle: labelStyle.copyWith(color: cs.onSurface),
+                    valueStyle: bodyStyle.copyWith(color: cs.onSurface),
+                  ),
                 if (order.tenderedAmount != null) ...[
                   const SizedBox(height: 4),
                   _BillRow(
