@@ -68,13 +68,17 @@ class AuditService {
       );
 
   /// [tip] is the tip that was still with the shop and is handed back.
-  Future<void> orderVoided(int orderId, {String? reason, double tip = 0}) =>
+  Future<void> orderVoided(int orderId,
+          {String? reason, double tip = 0, String? approvedBy}) =>
       log(
         entityType: 'order',
         entityId: orderId,
         action: 'void',
-        newValue: {'tip': tip},
-        metadata: reason != null ? {'reason': reason} : null,
+        newValue: {'tip': tip, if (approvedBy != null) 'approved_by': approvedBy},
+        metadata: {
+          if (reason != null) 'reason': reason,
+          if (approvedBy != null) 'approved_by': approvedBy,
+        },
       );
 
   Future<void> orderRefunded(
@@ -83,13 +87,22 @@ class AuditService {
     required bool restocked,
     String? reason,
     double tip = 0,
+    String? approvedBy,
   }) =>
       log(
         entityType: 'order',
         entityId: orderId,
         action: 'refund',
-        newValue: {'amount': amount, 'tip': tip, 'restocked': restocked},
-        metadata: reason != null ? {'reason': reason} : null,
+        newValue: {
+          'amount': amount,
+          'tip': tip,
+          'restocked': restocked,
+          if (approvedBy != null) 'approved_by': approvedBy,
+        },
+        metadata: {
+          if (reason != null) 'reason': reason,
+          if (approvedBy != null) 'approved_by': approvedBy,
+        },
       );
 
   Future<void> taxOverridden({

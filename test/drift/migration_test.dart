@@ -20,7 +20,7 @@ void main() {
 
   setUpAll(() => verifier = SchemaVerifier(GeneratedHelper()));
 
-  const shipped = [4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21];
+  const shipped = [4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25];
 
   for (final from in shipped) {
     test(
@@ -250,6 +250,9 @@ void main() {
     // v22: split payment lines
     'idx_order_payments_order_id': 'order_payments',
     'idx_order_payments_method': 'order_payments',
+    // v24: approvals
+    'idx_approvals_order_id': 'approvals',
+    'idx_approvals_created_at': 'approvals',
   };
 
   Future<Map<String, String>> indexes(AppDatabase db) async => {
@@ -314,7 +317,7 @@ void main() {
             'orders': ['tip_amount', 'voided_at', 'stock_linked', 'service_mode'],
             'returns': ['tip_amount'],
             'stock_adjustments': ['order_id'],
-            'order_items': ['modifier_snapshot', 'item_note'],
+            'order_items': ['modifier_snapshot', 'item_note', 'inclusive_tax'],
           }[t] ??
           const <String>[];
       expect(
