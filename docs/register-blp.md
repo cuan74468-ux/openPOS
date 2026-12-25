@@ -21,7 +21,10 @@ Diperbarui 23 Desember 2026 setelah PR #10 di-merge. Penomoran mengikuti registe
 | BLP-15 | Laporan operasional | Selesai di kode, belum dirilis | PR batch 1.7: laporan per mode layanan dan persetujuan void/refund; perbaikan D5 (skema 25, `order_items.inclusive_tax`) |
 | BLP-16 | Keamanan staf dan persetujuan | Selesai di kode, belum dirilis | PR batch 1.7: skema 23 `settings` + `staff` (PIN ber-salt, peran), skema 24 `approvals`; ambang default 100000 di tabel settings, bisa diubah pemilik; setiap void/refund wajib alasan + penyetuju + audit log |
 | BLP-17 | Ekspor akuntansi | Selesai di kode, belum dirilis | PR batch 1.7: ekspor jurnal umum CSV (debit per baris pembayaran, kredit penjualan + pajak) |
-| BLP-18 | Produksi dan resep | Belum mulai | Tidak ada PR |
+| BLP-18 | Produksi dan resep | Selesai di kode, belum dirilis | PR batch 1.8: skema 27 `ingredients` + `recipe_items`, skema 28 `production_entries`; bahan dipotong per porsi saat jual, produksi memakai resep, waste wajib alasan |
+| BLP-23 | Voucher | Selesai di kode, belum dirilis | PR batch 1.8: skema 29 `vouchers` + `voucher_redemptions`; pengurangan diskon, batas pakai, masa berlaku, pemilih satu ketukan di pembayaran |
+| BLP-24 | Barcode | Selesai di kode, belum dirilis | PR batch 1.8: skema 30 `products.barcode`; cari produk dari kode atau SKU di kasir; cetak label Code128 PDF; tanpa kamera (R12) |
+| BLP-25 | Antrean / KDS | Ditunda | R15 (v2.7/3.1): KDS di-pause, fitur butuh sinkronisasi antar perangkat ditunda; skema K3 berakhir di 30 |
 | BLP-19 | Build, signing, rilis | Tertahan | Belum ada release/tag; kunci tidak pernah dibuka |
 | BLP-20 | Pilot lapangan | Belum mulai | Tidak ada bukti uji |
 | BLP-21 | Handover dan layanan | Belum mulai | Harga dan paket belum ditetapkan |

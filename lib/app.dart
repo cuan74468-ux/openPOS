@@ -17,6 +17,7 @@ import 'package:pos_app/features/help/presentation/shortcuts_screen.dart';
 import 'package:pos_app/features/help/presentation/support_screen.dart';
 import 'package:pos_app/features/cart/presentation/cart_detail_screen.dart';
 import 'package:pos_app/features/cart/presentation/home.dart';
+import 'package:pos_app/features/ingredients/presentation/recipes_screen.dart';
 import 'package:pos_app/features/cart/presentation/payment_screen.dart';
 import 'package:pos_app/features/customers/presentation/customers_screen.dart';
 import 'package:pos_app/features/expenses/presentation/expenses_screen.dart';
@@ -245,6 +246,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/inventory',
         pageBuilder: (_, state) => _slide(state, const InventoryScreen()),
+      ),
+      GoRoute(
+        path: '/recipes',
+        pageBuilder: (_, state) => _slide(state, const RecipesScreen()),
       ),
       GoRoute(
         path: '/customers',

@@ -13,6 +13,7 @@ import 'package:pos_app/features/cart/presentation/providers/cart_notifier.dart'
 import 'package:pos_app/features/cart/domain/pos_catalog_provider.dart';
 import 'package:pos_app/features/cart/domain/pos_filter_provider.dart';
 import 'package:pos_app/features/cart/presentation/widgets/grid_product_tile.dart';
+import 'package:pos_app/features/cart/presentation/widgets/barcode_scan_dialog.dart';
 import 'package:pos_app/features/cart/presentation/widgets/checkout_bar.dart';
 import 'package:pos_app/features/cart/presentation/widgets/held_tickets_bar.dart';
 import 'package:pos_app/features/cart/presentation/widgets/product_tile.dart';
@@ -227,6 +228,13 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                           filterN.setSearch(q);
                         },
                       ),
+                    ),
+                    // Scan a product code straight into the cart (BLP-24).
+                    IconButton(
+                      key: const ValueKey('scan-barcode'),
+                      icon: const Icon(Icons.qr_code_scanner_rounded),
+                      tooltip: posStrings.scanBarcode,
+                      onPressed: () => showBarcodeScanDialog(context),
                     ),
                     PopupMenuButton<PosSortMode>(
                       icon: Icon(

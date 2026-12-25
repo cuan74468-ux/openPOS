@@ -17,6 +17,7 @@ Product product({required int stock, bool outOfStock = false}) => Product(
       isHiddenInPos: false,
       isOutOfStock: outOfStock,
       isActive: true,
+        barcode: '',
       createdAt: DateTime(2026),
       updatedAt: DateTime(2026),
     );

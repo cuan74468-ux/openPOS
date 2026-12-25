@@ -30,6 +30,7 @@ void main() {
         isHiddenInPos: false,
         isOutOfStock: outOfStock,
         isActive: true,
+        barcode: '',
         createdAt: DateTime(2026),
         updatedAt: DateTime(2026),
       );

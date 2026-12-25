@@ -3,6 +3,7 @@ import 'package:pos_app/core/app_version.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:go_router/go_router.dart';
 import 'package:pos_app/core/providers/hive_provider.dart';
 
 import 'package:pos_app/features/sample_shop/presentation/try_sample_shop_tile.dart';
@@ -43,6 +44,18 @@ class SettingsScreen extends ConsumerWidget {
           if (stock) ...[
             SettingsSectionHeader(posStrings.localInventory),
             const InventorySection(),
+            // Raw materials and recipes (BLP-18a), with stock tracking: an
+            // ingredient is stock too.
+            Card(
+              margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+              child: ListTile(
+                key: const ValueKey('settings-recipes'),
+                leading: const Icon(Icons.restaurant_menu_rounded),
+                title: Text(posStrings.recipes),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => context.push('/recipes'),
+              ),
+            ),
           ],
           SettingsSectionHeader(posStrings.appearance),
           const AppearanceSection(),
