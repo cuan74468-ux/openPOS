@@ -54,7 +54,9 @@ jobs:
         # emulator lalu memakai APK ini lewat --use-application-binary.
         run: |
           set -euo pipefail
-          flutter build apk --debug --no-pub \
+          # Flavor offline, sama dengan APK yang dijual: tangkapan layar harus
+          # dari aplikasi yang benar-benar dikirim, bukan varian cloud.
+          flutter build apk --debug --no-pub --flavor offline \
             --target=integration_test/tangkapan_layar_test.dart \
             --dart-define=OPENPOS_LANGUAGE=id
           ls -l build/app/outputs/flutter-apk/

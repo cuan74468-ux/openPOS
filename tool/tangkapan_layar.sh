@@ -19,11 +19,24 @@ adb shell wm dismiss-keyguard || true
 
 # APK uji sudah dibangun sebelum emulator hidup (langkah "Bangun APK uji"):
 # Gradle -Xmx8G + emulator sekaligus pernah membuat build gagal tanpa pesan.
-app="$PWD/build/app/outputs/flutter-apk/app-debug.apk"
-if [ ! -s "$app" ]; then
-  echo "GAGAL: APK uji tidak ada di $app" >&2
+# Dengan --flavor offline, Flutter menamai berkasnya app-offline-debug.apk;
+# app-debug.apk dipakai bila build dijalankan tanpa flavor.
+if [ -n "${APK_UJI:-}" ] && [ -s "$APK_UJI" ]; then
+  app="$APK_UJI"
+else
+  app=""
+  for candidate in \
+    "$PWD/build/app/outputs/flutter-apk/app-offline-debug.apk" \
+    "$PWD/build/app/outputs/flutter-apk/app-debug.apk"; do
+    if [ -s "$candidate" ]; then app="$candidate"; break; fi
+  done
+fi
+if [ -z "$app" ]; then
+  echo "GAGAL: APK uji tidak ada di build/app/outputs/flutter-apk/" >&2
+  ls -l build/app/outputs/flutter-apk/ >&2 || true
   exit 1
 fi
+echo "APK uji: $app"
 
 flutter drive --driver=test_driver/integration_test.dart \
   --target=integration_test/tangkapan_layar_test.dart \

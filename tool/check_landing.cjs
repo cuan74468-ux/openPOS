@@ -25,7 +25,10 @@ const JARINGAN_TERLARANG = [
   /\bterlaris\b/i, /\bvarian\b/i, /\btopping\b/i, /\bmodifier\b/i,
 ]
 // Istilah teknis hanya boleh di catatan kecil paling bawah (data-jargon-ok).
-const JARGON = /\b(SHA-?256|keystore|skema|basis data|database|repositori|repo|commit|MIT|Flutter|SQLite|Drift|API|APK|tanda tangan|ditandatangani|minSdk|INTERNET|JSON|CSV|ZIP|backend|server)\b/i
+// "internet" tidak lagi di daftar ini: halaman 1.8.0 menjual dengan bahasa
+// warung ("jalan tanpa internet", "tidak minta izin internet"), jadi kata itu
+// bagian dari teks jualan. Istilah teknis lain tetap diperiksa.
+const JARGON = /\b(SHA-?256|keystore|skema|basis data|database|repositori|repo|commit|MIT|Flutter|SQLite|Drift|API|APK|tanda tangan|ditandatangani|minSdk|JSON|CSV|ZIP|backend|server)\b/i
 
 async function periksa() {
   const browser = await chromium.launch(
