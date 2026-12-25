@@ -20,6 +20,9 @@ import 'package:pos_app/features/cart/presentation/clear_cart.dart';
 import 'package:pos_app/features/cart/presentation/providers/cart_notifier.dart';
 import 'package:pos_app/features/cart/presentation/providers/held_orders_notifier.dart';
 import 'package:pos_app/features/cart/data/place_order.dart';
+import 'package:pos_app/features/cart/domain/quick_cash.dart';
+import 'package:pos_app/features/vouchers/domain/voucher_service.dart';
+import 'package:pos_app/features/vouchers/domain/vouchers_provider.dart';
 import 'package:pos_app/features/cart/domain/split_payment.dart';
 import 'package:pos_app/features/customers/domain/customers_provider.dart';
 import 'package:pos_app/features/guides/guides_catalog.dart';
@@ -96,6 +99,31 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
   void _setSplitMethod(int index, String method) {
     if (_placing) return;
     setState(() => _splitMethods[index] = method);
+  }
+
+  /// First row paid in cash, or -1 when no row is cash.
+  int get _cashRowIndex => _splitMethods.indexOf('cash');
+
+  /// Sets the cash row to [amount] (a round note the cashier was handed).
+  void _setSplitCash(double amount) {
+    final i = _cashRowIndex;
+    if (_placing || i < 0) return;
+    setState(() => _splitCtrls[i].text = exactAmountText(amount));
+  }
+
+  /// "Uang Pas" on the split screen: the cash row takes whatever the other
+  /// rows have not covered yet, so the parts add up to [total].
+  void _fillSplitCash(double total) {
+    final i = _cashRowIndex;
+    if (_placing || i < 0) return;
+    final others = [
+      for (var j = 0; j < _splitMethods.length; j++)
+        if (j != i)
+          double.tryParse(_splitCtrls[j].text.replaceAll(',', '.')) ?? 0.0,
+    ].fold<double>(0, (s, v) => s + v);
+    final rest = total - others;
+    setState(() =>
+        _splitCtrls[i].text = exactAmountText(rest < 0 ? 0 : rest));
   }
 
   bool _needsCheck(double due) =>
@@ -593,6 +621,25 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
                 label: const Text('Tambah baris'),
               ),
             ),
+            // R14: the cash row also gets one-tap amounts. "Uang Pas" fills
+            // whatever is still unpaid into the cash row, so the parts add
+            // up to the sale with one tap.
+            if (indonesiaOnly && _splitMethods.contains('cash'))
+              Wrap(spacing: 8, runSpacing: 6, children: [
+                ActionChip(
+                  key: const ValueKey('split-cash-exact'),
+                  label: Text(posStrings.exactAmount),
+                  onPressed: _placing ? null : () => _fillSplitCash(summary.total),
+                ),
+                for (final amount in quickCashAmounts(summary.total))
+                  ActionChip(
+                    key: ValueKey('split-cash-quick-$amount'),
+                    label: Text(fmt.format(amount.toDouble())),
+                    onPressed: _placing
+                        ? null
+                        : () => _setSplitCash(amount.toDouble()),
+                  ),
+              ]),
             const SizedBox(height: 6),
             Text(
               'Terisi ${fmt.format(_splitLines().fold<double>(0, (s, l) => s + l.amount))}'
@@ -618,16 +665,25 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
               ),
               onChanged: (_) => setState(() => _tenderedEdited = true),
             ),
+            // Quick cash buttons (R14): "Uang Pas" plus the round notes a
+            // cashier is handed. The notes are the ones above this total,
+            // so a tap always lands on an amount that covers the sale, and
+            // the change shows at once.
             if (indonesiaOnly && fmt.currencyCode == 'IDR')
-              Wrap(spacing: 8, children: [
+              Wrap(spacing: 8, runSpacing: 6, children: [
                 ActionChip(
-                    label: const Text('Uang pas'),
-                    onPressed: () => _receive(due, exact: true)),
-                for (final amount in const [10000, 20000, 50000, 100000])
-                  if (amount > due)
-                    ActionChip(
-                        label: Text('Rp${amount ~/ 1000}.000'),
-                        onPressed: () => _receive(amount.toDouble())),
+                  key: const ValueKey('cash-exact'),
+                  label: Text(posStrings.exactAmount),
+                  onPressed: _placing ? null : () => _receive(due, exact: true),
+                ),
+                for (final amount in quickCashAmounts(due))
+                  ActionChip(
+                    key: ValueKey('cash-quick-$amount'),
+                    label: Text(fmt.format(amount.toDouble())),
+                    onPressed: _placing
+                        ? null
+                        : () => _receive(amount.toDouble()),
+                  ),
               ]),
             if (_tendered >= due - 0.005 && due > 0) ...[
               const SizedBox(height: 12),
@@ -661,6 +717,15 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
               ),
             ],
           ],
+          // Vouchers (BLP-23), one tap to choose — never typed at the till
+          // (R13). Only active vouchers are offered; picking one checks its
+          // rules and says plainly why it cannot be used.
+          if (indonesiaOnly)
+            _VoucherPicker(
+              fmt: fmt,
+              summary: summary,
+              onChanged: () => setState(() {}),
+            ),
           // Loyalty off (or Customers off): the cart's customer is never
           // looked up here.
           if (loyalty)
@@ -924,4 +989,89 @@ class _LoyaltySection extends StatelessWidget {
       ],
     );
   }
+}
+
+// ─── Voucher picker (BLP-23) ──────────────────────────────────────────────────
+
+/// Active vouchers as one-tap chips (R13: the cashier never types a code at
+/// the till). Picking one checks its rules against the sale and applies the
+/// discount to the cart session; picking "none" clears it.
+class _VoucherPicker extends ConsumerWidget {
+  const _VoucherPicker({
+    required this.fmt,
+    required this.summary,
+    required this.onChanged,
+  });
+
+  final CurrencyFormatter fmt;
+  final CartSummary summary;
+  final VoidCallback onChanged;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final vouchers = ref.watch(vouchersProvider).valueOrNull ?? const [];
+    final active = [for (final v in vouchers) if (v.isActive) v];
+    if (active.isEmpty) return const SizedBox.shrink();
+    final session = ref.watch(cartSessionProvider);
+    final tt = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.only(top: 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(posStrings.voucher, style: tt.titleMedium),
+          const SizedBox(height: 8),
+          if (session.voucherCode != null && session.voucherDiscount > 0) ...[
+            const SizedBox(height: 6),
+            Text(
+              '${session.voucherCode} \u00b7 -${fmt.format(session.voucherDiscount)}',
+              key: const ValueKey('voucher-summary'),
+              style: tt.bodySmall,
+            ),
+            const SizedBox(height: 6),
+          ],
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            children: [
+              ChoiceChip(
+                key: const ValueKey('voucher-none'),
+                label: Text(posStrings.noVoucher),
+                selected: session.voucherCode == null,
+                onSelected: (_) {
+                  ref.read(cartSessionProvider.notifier).setVoucher(null, 0);
+                  onChanged();
+                },
+              ),
+              for (final v in active)
+                ChoiceChip(
+                  key: ValueKey('voucher-${v.code}'),
+                  label: Text(_label(v, fmt)),
+                  selected: session.voucherCode == v.code,
+                  onSelected: (_) async {
+                    final db = ref.read(databaseProvider);
+                    final result = await VoucherService(db)
+                        .discountFor(v.code, summary.subtotal + summary.orderDiscount);
+                    if (!context.mounted) return;
+                    if (result.problem != null) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text(result.problem!)));
+                      return;
+                    }
+                    ref
+                        .read(cartSessionProvider.notifier)
+                        .setVoucher(v.code, result.discount);
+                    onChanged();
+                  },
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  static String _label(Voucher v, CurrencyFormatter fmt) => v.kind == 'percent'
+      ? '${v.code} · ${v.value.toStringAsFixed(0)}%'
+      : '${v.code} · ${fmt.format(v.value)}';
 }

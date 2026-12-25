@@ -53,6 +53,19 @@ class ProductsDao extends DatabaseAccessor<AppDatabase>
   Future<Product?> getById(int id) =>
       (select(products)..where((p) => p.id.equals(id))).getSingleOrNull();
 
+  /// Finds the product a scanned or typed code points at (BLP-24): the
+  /// product's own barcode first, then its SKU. A shop label printed from a
+  /// SKU still finds its product when no barcode was set.
+  Future<Product?> findByScan(String code) async {
+    final trimmed = code.trim();
+    if (trimmed.isEmpty) return null;
+    final byBarcode = await (select(products)
+          ..where((p) => p.barcode.equals(trimmed)))
+        .getSingleOrNull();
+    if (byBarcode != null) return byBarcode;
+    return getBySku(trimmed);
+  }
+
   Future<int> upsert(ProductsCompanion entry) =>
       into(products).insertOnConflictUpdate(entry);
 
@@ -74,6 +87,21 @@ class ProductsDao extends DatabaseAccessor<AppDatabase>
   /// never touched. Stock never goes below 0, and a tracked product that
   /// reaches 0 is flagged out of stock — otherwise selling the last unit
   /// would silently turn it into an unlimited product.
+  /// Adds [quantity] units to a product's stock (a production batch). A
+  /// product that was marked out of stock comes back on the shelf.
+  Future<void> addStock(int productId, int quantity) async {
+    if (quantity <= 0) return;
+    final product = await getById(productId);
+    if (product == null) return;
+    final now = product.stockQuantity + quantity;
+    await (update(products)..where((p) => p.id.equals(productId))).write(
+      ProductsCompanion(
+        stockQuantity: Value(now),
+        isOutOfStock: now > 0 ? const Value(false) : const Value.absent(),
+      ),
+    );
+  }
+
   Future<int> deductStock(int productId, int quantity) async {
     final product = await getById(productId);
     if (product == null || quantity <= 0 || product.stockQuantity <= 0) {

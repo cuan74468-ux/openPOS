@@ -37,6 +37,9 @@ dependencies:
   # BLE write raises instead of being swallowed by the plugin.
   flutter_blue_plus: ^1.36.8
   pdf: ^3.11.1
+  # Code128 label printing (BLP-24). Already in the lock file through pdf;
+  # used directly so a product label encodes the same way everywhere.
+  barcode: ^2.2.9
   printing: ^5.13.2
 
   # ── Camera & Images ───────────────────────────────────────────────────

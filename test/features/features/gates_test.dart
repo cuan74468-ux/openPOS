@@ -297,6 +297,7 @@ void main() {
           isComposite: false,
           isHiddenInPos: false,
           isActive: true,
+        barcode: '',
           createdAt: DateTime(2026),
           updatedAt: DateTime(2026),
         );

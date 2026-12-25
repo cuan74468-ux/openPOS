@@ -48,6 +48,14 @@ class CartSessionNotifier extends Notifier<CartSession> {
       : state = state.copyWith(serviceMode: mode);
   void setOrderDiscount(double amount, {required bool isPercent}) => state =
       state.copyWith(orderDiscount: amount, orderDiscountIsPercent: isPercent);
+
+  /// Applies an accepted voucher (BLP-23): its code and the money it takes
+  /// off. Null clears it. The caller has already checked it with
+  /// VoucherService; the calculator subtracts the discount from the sale.
+  void setVoucher(String? code, double discount) => code == null
+      ? state = state.copyWith(clearVoucher: true)
+      : state = state.copyWith(
+          voucherCode: code.trim().toUpperCase(), voucherDiscount: discount);
   void setTaxEnabled(bool enabled) =>
       state = state.copyWith(taxEnabled: enabled);
   void setLoyaltyPoints(int points) =>

@@ -45,12 +45,18 @@ class CartCalculator {
     }
     subtotal = roundMoney(subtotal);
 
-    // 2. Order-level discount
-    final orderDiscount = orderDiscountFor(
+    // 2. Order-level discount, then any voucher (BLP-23). A voucher takes
+    //    what is left after the manual discount, never more, so a sale can
+    //    never be discounted below zero.
+    final manualDiscount = orderDiscountFor(
       subtotal: subtotal,
       discount: session.orderDiscount,
       isPercent: session.orderDiscountIsPercent,
     );
+    final afterManual = roundMoney(subtotal - manualDiscount);
+    final voucherDiscount = roundMoney(
+        session.voucherDiscount.clamp(0.0, afterManual < 0 ? 0.0 : afterManual));
+    final orderDiscount = roundMoney(manualDiscount + voucherDiscount);
     final discountedSubtotal = roundMoney(subtotal - orderDiscount);
 
     // 3. Prorate the order discount across lines so tax is computed on what

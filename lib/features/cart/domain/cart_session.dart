@@ -12,6 +12,8 @@ class CartSession {
     this.taxEnabled = true,
     this.loyaltyPointsToRedeem = 0,
     this.serviceMode,
+    this.voucherCode,
+    this.voucherDiscount = 0.0,
   });
 
   /// Stable display number (`#0042`), assigned once when the session opens and
@@ -34,6 +36,12 @@ class CartSession {
   /// alone. A label on the sale only (BLP-13).
   final String? serviceMode;
 
+  /// The voucher code applied to this cart (BLP-23), upper-case, or null
+  /// when none. The money it takes off is [voucherDiscount], worked out
+  /// when the code was accepted; the calculator subtracts it from the sale.
+  final String? voucherCode;
+  final double voucherDiscount;
+
   /// True when this cart is editing a ticket that already exists on disk.
   bool get isEditingHeldTicket => heldTicketId != null;
 
@@ -51,6 +59,9 @@ class CartSession {
     bool clearTable = false,
     String? serviceMode,
     bool clearServiceMode = false,
+    String? voucherCode,
+    double? voucherDiscount,
+    bool clearVoucher = false,
   }) =>
       CartSession(
         ticketNumber: ticketNumber ?? this.ticketNumber,
@@ -67,6 +78,9 @@ class CartSession {
             loyaltyPointsToRedeem ?? this.loyaltyPointsToRedeem,
         serviceMode:
             clearServiceMode ? null : (serviceMode ?? this.serviceMode),
+        voucherCode: clearVoucher ? null : (voucherCode ?? this.voucherCode),
+        voucherDiscount:
+            clearVoucher ? 0.0 : (voucherDiscount ?? this.voucherDiscount),
       );
 
   /// A new, unsaved cart. [ticketNumber] comes from the persisted counter so

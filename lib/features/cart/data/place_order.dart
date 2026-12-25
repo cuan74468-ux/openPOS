@@ -128,6 +128,21 @@ Future<int> placeOrder(
       ),
     );
 
+    // A voucher used on this sale (BLP-23): one redemption row, inside the
+    // same transaction, so the use limit can never be counted wrong.
+    if (session.voucherCode != null && session.voucherDiscount > 0) {
+      final voucher = await db.vouchersDao.byCode(session.voucherCode!);
+      if (voucher != null) {
+        await db.vouchersDao.insertRedemption(
+            VoucherRedemptionsCompanion.insert(
+              voucherId: voucher.id,
+              orderId: id,
+              discount: roundMoney(session.voucherDiscount),
+              createdAt: at,
+            ));
+      }
+    }
+
     // Replaces the default line insertOrder wrote, so the sale keeps exactly
     // the lines it was paid with (one for a single method, several for split).
     await db.ordersDao.replacePayments(id, [
@@ -219,6 +234,26 @@ Future<int> placeOrder(
         }
       } else {
         await deduct(item.productId, mainUnits, 'Order #$invoiceNo');
+      }
+      // Raw materials (BLP-18a): a product with a recipe uses its
+      // ingredients per portion, taken in this same transaction. Only what
+      // is actually on the shelf goes, the same rule as product stock.
+      if (product != null && !product.isComposite) {
+        final recipe = await db.ingredientsDao.recipeFor(item.productId);
+        for (final line in recipe) {
+          final need = line.quantity * mainUnits;
+          final took = await db.ingredientsDao.takeIngredient(line.ingredientId, need);
+          if (took > 0) {
+            await audit.log(
+              entityType: 'ingredient',
+              entityId: line.ingredientId,
+              action: 'use',
+              newValue: {'taken': took, 'order_id': id},
+              metadata: {'note': 'Order #$invoiceNo (via ${item.name})'},
+              at: now,
+            );
+          }
+        }
       }
     }
 

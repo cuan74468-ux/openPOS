@@ -39,6 +39,11 @@ const kErasedToWords = {
   'print_events': 'sales',
   'staff': 'staff PINs',
   'settings': 'your settings',
+  'ingredients': 'ingredients and recipes',
+  'recipe_items': 'ingredients and recipes',
+  'production_entries': 'production and waste',
+  'vouchers': 'vouchers',
+  'voucher_redemptions': 'vouchers',
   'returns': 'refunds',
   'shifts': 'day closes',
   'products': 'products',
@@ -232,7 +237,8 @@ void main() {
           'sales, refunds and day closes, products and categories, '
           'customers, expenses and expense categories, tax rates, stock '
           'history, held tickets, tables, receipt photos, usage counts, '
-          'staff PINs, approvals, receipt prints, the activity log and your '
+          'staff PINs, approvals, receipt prints, ingredients and recipes, '
+          'production and waste, vouchers, the activity log and your '
           'settings.');
       expect(
           kFactoryResetBackupsKept,
@@ -293,7 +299,14 @@ void main() {
     }
 
     Future<void> tapAndSettle(WidgetTester tester, String label) async {
-      await tester.tap(find.text(label));
+      // The reset dialog scrolls its text; on a short screen the buttons can
+      // sit below the fold, so bring the target into view before tapping.
+      final target = find.text(label);
+      if (target.evaluate().isNotEmpty) {
+        await tester.ensureVisible(target.first);
+        await tester.pumpAndSettle();
+      }
+      await tester.tap(target);
       await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 20)));
       await tester.pumpAndSettle();
