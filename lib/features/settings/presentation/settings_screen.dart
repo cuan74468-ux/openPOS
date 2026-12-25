@@ -44,18 +44,6 @@ class SettingsScreen extends ConsumerWidget {
           if (stock) ...[
             SettingsSectionHeader(posStrings.localInventory),
             const InventorySection(),
-            // Raw materials and recipes (BLP-18a), with stock tracking: an
-            // ingredient is stock too.
-            Card(
-              margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-              child: ListTile(
-                key: const ValueKey('settings-recipes'),
-                leading: const Icon(Icons.restaurant_menu_rounded),
-                title: Text(posStrings.recipes),
-                trailing: const Icon(Icons.chevron_right_rounded),
-                onTap: () => context.push('/recipes'),
-              ),
-            ),
           ],
           SettingsSectionHeader(posStrings.appearance),
           const AppearanceSection(),
@@ -68,6 +56,20 @@ class SettingsScreen extends ConsumerWidget {
           // management rows so the everyday settings keep their order.
           SettingsSectionHeader(posStrings.staff),
           const StaffSection(),
+          // Raw materials and recipes (BLP-18a), below the rows the everyday
+          // settings keep: an ingredient is stock too, so it sits with them
+          // only while stock tracking is on.
+          if (stock)
+            Card(
+              margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+              child: ListTile(
+                key: const ValueKey('settings-recipes'),
+                leading: const Icon(Icons.restaurant_menu_rounded),
+                title: Text(posStrings.recipes),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => context.push('/recipes'),
+              ),
+            ),
           SettingsSectionHeader(posStrings.dangerZone),
           const DangerSection(),
           if (indonesiaOnly) ...[
