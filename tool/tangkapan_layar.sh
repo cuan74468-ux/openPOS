@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# Dijalankan DI DALAM runner emulator oleh .github/workflows/tangkapan-layar.yml.
+#
+# Menjalankan integration_test/tangkapan_layar_test.dart pada emulator.
+# Saat aplikasi mencetak "SHOT <nama>" di log, skrip ini mengambil gambar
+# layar asli dengan `adb exec-out screencap` ke landing/tangkapan/<nama>.png.
+# Gambar diambil dari layar yang sedang tampil — bukan mockup, bukan render.
+set -euo pipefail
+
+mkdir -p landing/tangkapan
+rm -f landing/tangkapan/*.png
+
+log="$RUNNER_TEMP/tangkapan-test.log"
+: > "$log"
+adb logcat -c || true
+adb shell svc power stayon true || true
+adb shell input keyevent KEYCODE_WAKEUP || true
+adb shell wm dismiss-keyguard || true
+
+flutter test integration_test/tangkapan_layar_test.dart -d emulator-5554 \
+  --dart-define=OPENPOS_LANGUAGE=id >> "$log" 2>&1 &
+test_pid=$!
+
+seen=" "
+while kill -0 "$test_pid" 2>/dev/null; do
+  names=$(
+    {
+      adb logcat -d 2>/dev/null || true
+      cat "$log" 2>/dev/null || true
+    } | grep -oE 'SHOT [0-9a-z-]+' | awk '{print $2}' | sort -u || true
+  )
+  for name in $names; do
+    case "$seen" in
+      *" $name "*) continue ;;
+    esac
+    seen="$seen$name "
+    echo "Mengambil layar: $name"
+    # Beri jeda agar transisi layar selesai, lalu rekam layar yang tampil.
+    sleep 2
+    adb exec-out screencap -p > "landing/tangkapan/$name.png"
+  done
+  sleep 1
+done
+
+status=0
+wait "$test_pid" || status=$?
+if [ "$status" -ne 0 ]; then
+  echo "Tes tangkapan layar gagal (status $status). 80 baris terakhir log:"
+  tail -80 "$log" || true
+  exit "$status"
+fi
+
+ls -l landing/tangkapan
+
+# Minimal lima gambar yang diminta landing harus ada dan tidak kosong.
+count=0
+for name in 01-kasir 02-keranjang 03-pembayaran 04-struk 05-laporan; do
+  file="landing/tangkapan/$name.png"
+  if [ ! -s "$file" ]; then
+    echo "GAGAL: $file tidak ada atau kosong"
+    tail -60 "$log" || true
+    exit 1
+  fi
+  count=$((count + 1))
+done
+echo "OK: $count tangkapan layar asli tersimpan"

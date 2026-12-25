@@ -49,6 +49,7 @@ const _navGroupOf = {
   '/features': 'Shop',
   '/help/support': 'Help',
   '/help/learn': 'Help',
+  '/reports': 'Money',
 };
 
 Future<void> goTo(WidgetTester t, String route) async {

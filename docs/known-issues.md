@@ -2,13 +2,11 @@
 
 Defects that are recorded but not yet fixed, each with the test that proves it.
 
-## D5: Top products ex-VAT split with mixed included and added-on VAT
+## D5: Top products ex-VAT split with mixed included and added-on VAT — FIXED
 
-Top products ex-VAT split misallocates price-included VAT when one sale mixes included and added-on rates; total unaffected; fix with per-line included-tax column in schema v17 (with per-item refunds).
+Fixed in schema 25 (PR #15, ikut rilis 1.8.0): each order line now stores its own included-tax share in `order_items.inclusive_tax`, and `OrdersDao.topSellingProductsForPeriod` splits from that column instead of sharing the order's included VAT by tax share. Regression test `test/core/database/top_products_mixed_vat_test.dart` runs unskipped.
 
-- Where: `OrdersDao.topSellingProductsForPeriod` (`lib/core/database/daos/orders_dao.dart`) shares the order's included VAT over every line by that line's share of all line tax, added-on tax included.
-- Example: one sale of product A at 113 with only 13% included and product B at 100 with only 10% added on. Expected A 100.00 and B 100.00. Actual A 105.65 and B 94.35.
-- Proof: `test/core/database/top_products_mixed_vat_test.dart`, skipped with `known issue D5, fixed in schema v17`. Remove the skip when the fix lands.
+> Catatan: temuan C1–C3 di bawah hanya berlaku untuk build `cloud` (Google Play, opsional). Build `offline` yang diterbitkan di GitHub tidak memuat kode cloud dan tidak punya izin INTERNET.
 
 ## C1: Cloud backup: backups are not encrypted by the app, and the server chooses what to offer
 

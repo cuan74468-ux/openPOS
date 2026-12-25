@@ -1,0 +1,68 @@
+name: Tangkapan layar BAKSO LEN POS
+
+# Mengambil tangkapan layar ASLI BAKSO LEN POS 1.8.0 dari aplikasi yang
+# berjalan di emulator Android, untuk dipakai di halaman landing.
+# Jalankan sekali saat menyiapkan PR cut; hasilnya diunggah sebagai artifact
+# "tangkapan-layar" (5 PNG) untuk ditinjau lalu di-commit ke landing/tangkapan/.
+# Tidak ada APK yang dipublikasikan dari workflow ini.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tangkapan-layar-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  layar:
+    if: github.repository == 'cuan74468-ux/openPOS'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.2'
+          channel: stable
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter gen-l10n
+      - name: Aktifkan KVM untuk emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Jalankan aplikasi di emulator dan rekam layar asli
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          disable-animations: false
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash tool/tangkapan_layar.sh
+      - name: Unggah tangkapan layar
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tangkapan-layar
+          path: landing/tangkapan/*.png
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Unggah log tes bila gagal
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tangkapan-layar-log
+          path: ${{ runner.temp }}/tangkapan-test.log
+          if-no-files-found: ignore
+          retention-days: 7
