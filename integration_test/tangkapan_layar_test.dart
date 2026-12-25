@@ -56,6 +56,11 @@ void main() {
     await tap(t, find.textContaining('Bayar'));
     await waitFor(t, find.text('Uang Pas'));
     await settle(t, 800);
+    // Uang dari pelanggan sudah terisi tepat total saat layar dibuka, jadi
+    // tanpa ini 03 dan 03b akan sama persis. Kasir mengetik 50.000 dulu
+    // (kembalian tampil), lalu Uang Pas mengembalikannya ke tepat total.
+    await typeInto(t, 'Uang dari pelanggan', '50000');
+    await settle(t, 600);
     await hold(t, '03-pembayaran');
 
     await tap(t, key('cash-exact'));
