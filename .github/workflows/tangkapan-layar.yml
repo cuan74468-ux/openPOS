@@ -7,6 +7,15 @@ name: Tangkapan layar BAKSO LEN POS
 # Tidak ada APK yang dipublikasikan dari workflow ini.
 on:
   workflow_dispatch:
+  # Sementara cut belum di main, workflow_dispatch hanya bisa dipanggil dari
+  # main. Dorongan yang menyentuh berkas perekam memicu ulang di branch cut.
+  push:
+    branches: [rilis/1.8.0]
+    paths:
+      - .github/workflows/tangkapan-layar.yml
+      - integration_test/tangkapan_layar_test.dart
+      - integration_test/support.dart
+      - tool/tangkapan_layar.sh
 
 permissions:
   contents: read
