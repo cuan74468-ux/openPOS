@@ -54,6 +54,10 @@ Future<RefundResult> processReturn(
   String requestedBy = 'staf',
   /// When it happened. Omitted: the database's own clock (every till refund).
   DateTime? at,
+  /// Skip the owner-PIN gate. Only the sample-shop loader passes this: its
+  /// sales are made up and no owner exists yet, so a changed threshold must
+  /// never stop the demo from loading. Recorded as approved by 'contoh'.
+  bool approvalBypass = false,
 }) {
   return db.transaction(() async {
     final order = await db.ordersDao.getById(orderId);
@@ -65,16 +69,22 @@ Future<RefundResult> processReturn(
           'Order #$orderId is ${order.status} and cannot be refunded');
     }
     // Above the threshold the owner's PIN is required; every refund records
-    // who approved it (BLP-16b).
-    final refundedSoFar = await refundableAmount(db, order);
-    final approvalAmount = order.total - refundedSoFar;
-    final problem = await approvalProblem(db,
-        amount: approvalAmount < amount ? amount : approvalAmount,
-        ownerPin: ownerPin);
-    if (problem != null) throw StateError(problem);
-    final approvedBy = await approverName(db,
-        amount: approvalAmount < amount ? amount : approvalAmount,
-        ownerPin: ownerPin);
+    // who approved it (BLP-16b). The sample shop's loader may skip the gate
+    // (no owner exists for a made-up shop); it is marked 'contoh'.
+    final String approvedBy;
+    if (approvalBypass) {
+      approvedBy = 'contoh';
+    } else {
+      final refundedSoFar = await refundableAmount(db, order);
+      final approvalAmount = order.total - refundedSoFar;
+      final problem = await approvalProblem(db,
+          amount: approvalAmount < amount ? amount : approvalAmount,
+          ownerPin: ownerPin);
+      if (problem != null) throw StateError(problem);
+      approvedBy = await approverName(db,
+          amount: approvalAmount < amount ? amount : approvalAmount,
+          ownerPin: ownerPin);
+    }
 
     final refundable = await refundableAmount(db, order);
     // Tip still with the shop: the order's tip less what earlier refunds

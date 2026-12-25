@@ -32,6 +32,10 @@ Future<RestockResult> voidOrder(
   String requestedBy = 'staf',
   /// When it happened. Omitted: the database's own clock (every till void).
   DateTime? at,
+  /// Skip the owner-PIN gate. Only the sample-shop loader passes this: its
+  /// sales are made up and no owner exists yet, so a changed threshold must
+  /// never stop the demo from loading. Recorded as approved by 'contoh'.
+  bool approvalBypass = false,
 }) {
   return db.transaction(() async {
     final order = await db.ordersDao.getById(orderId);
@@ -43,12 +47,18 @@ Future<RestockResult> voidOrder(
           'Order #$orderId is already ${order.status} and cannot be voided');
     }
     // Above the threshold the owner's PIN is required; every void records
-    // who approved it (BLP-16b).
-    final problem =
-        await approvalProblem(db, amount: order.total, ownerPin: ownerPin);
-    if (problem != null) throw StateError(problem);
-    final approvedBy = await approverName(db,
-        amount: order.total, ownerPin: ownerPin);
+    // who approved it (BLP-16b). The sample shop's own loader may skip the
+    // gate (no owner exists for a made-up shop); it is marked 'contoh'.
+    final String approvedBy;
+    if (approvalBypass) {
+      approvedBy = 'contoh';
+    } else {
+      final problem =
+          await approvalProblem(db, amount: order.total, ownerPin: ownerPin);
+      if (problem != null) throw StateError(problem);
+      approvedBy =
+          await approverName(db, amount: order.total, ownerPin: ownerPin);
+    }
 
     // Read inside the transaction: a concurrent refund can't restock twice.
     final plan = await readRestockPlan(db, order, trackStock: trackStock);

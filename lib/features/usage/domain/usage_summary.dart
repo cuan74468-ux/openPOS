@@ -195,7 +195,7 @@ bool canSendUsageSummary(UsageSelection s, String message) =>
 
 // ── The payload ──────────────────────────────────────────────────────────────
 
-final kUsageSummaryHeader = '$kasirName feedback and usage summary';
+const kUsageSummaryHeader = '$kasirName feedback and usage summary';
 
 /// Line that starts the shopkeeper's own words; everything after it is the
 /// message. It is always the last section, so nothing typed can be
