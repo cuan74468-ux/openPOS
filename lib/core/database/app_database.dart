@@ -15,6 +15,8 @@ import 'package:pos_app/core/database/daos/orders_dao.dart';
 import 'package:pos_app/core/database/daos/products_dao.dart';
 import 'package:pos_app/core/database/daos/shifts_dao.dart';
 import 'package:pos_app/core/database/daos/approvals_dao.dart';
+import 'package:pos_app/core/database/daos/ingredients_dao.dart';
+import 'package:pos_app/core/database/daos/vouchers_dao.dart';
 import 'package:pos_app/core/database/daos/tables_dao.dart';
 import 'package:pos_app/core/database/daos/tax_dao.dart';
 import 'package:pos_app/core/database/tables/audit_log_table.dart';
@@ -45,6 +47,9 @@ import 'package:pos_app/core/database/tables/staff_table.dart';
 import 'package:pos_app/core/database/tables/approvals_table.dart';
 import 'package:pos_app/core/database/tables/print_events_table.dart';
 import 'package:pos_app/core/database/tables/settings_table.dart';
+import 'package:pos_app/core/database/tables/ingredients_table.dart';
+import 'package:pos_app/core/database/tables/production_table.dart';
+import 'package:pos_app/core/database/tables/vouchers_table.dart';
 
 part 'app_database.g.dart';
 
@@ -84,6 +89,14 @@ part 'app_database.g.dart';
     Approvals,
     // Receipt print attempts (schema 26)
     PrintEvents,
+    // Raw materials and product recipes (schema 27)
+    Ingredients,
+    RecipeItems,
+    // Production and waste (schema 28)
+    ProductionEntries,
+    // Vouchers (schema 29)
+    Vouchers,
+    VoucherRedemptions,
     Returns,
     // Expenses
     ExpenseCategories,
@@ -106,13 +119,15 @@ part 'app_database.g.dart';
     TablesDao,
     ShiftsDao,
     ApprovalsDao,
+    IngredientsDao,
+    VouchersDao,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   /// Bump together with a new `onUpgrade` step below.
-  static const int currentSchemaVersion = 26;
+  static const int currentSchemaVersion = 30;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -364,6 +379,32 @@ class AppDatabase extends _$AppDatabase {
               // Receipt print history (BLP-08c): a reprint can be traced.
               await m.createTable(printEvents);
             }
+            if (from < 27) {
+              // Raw materials and recipes (BLP-18a). New tables only: no row
+              // of an existing sale or product changes.
+              await m.createTable(ingredients);
+              await m.createTable(recipeItems);
+              await m.createIndex(idxRecipeItemsProduct);
+            }
+            if (from < 28) {
+              // Production and waste (BLP-18b): a new table, no existing row
+              // changes.
+              await m.createTable(productionEntries);
+              await m.createIndex(idxProductionCreatedAt);
+            }
+            if (from < 29) {
+              // Vouchers (BLP-23): the codes and their uses. New tables only.
+              await m.createTable(vouchers);
+              await m.createTable(voucherRedemptions);
+              await m.createIndex(idxVouchersCode);
+              await m.createIndex(idxVoucherRedemptionsVoucher);
+            }
+            if (from < 30) {
+              // Product barcode (BLP-24): an optional code printed on the
+              // product's own packaging. Empty for every product already on
+              // the shelf; the till matches the SKU when it is empty.
+              await m.addColumn(products, products.barcode);
+            }
             await customStatement('PRAGMA user_version = $to');
           }).whenComplete(() => databaseUpgradeRunning.value = false);
         },
@@ -461,6 +502,8 @@ class AppDatabase extends _$AppDatabase {
           orderItems,
           orderPayments,
           approvals,
+          voucherRedemptions,
+          vouchers,
           printEvents,
           returns,
           orders,
@@ -483,6 +526,9 @@ class AppDatabase extends _$AppDatabase {
           shifts,
           staff,
           settings,
+          productionEntries,
+          recipeItems,
+          ingredients,
         ]) {
           await delete(t).go();
         }

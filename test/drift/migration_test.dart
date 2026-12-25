@@ -20,7 +20,7 @@ void main() {
 
   setUpAll(() => verifier = SchemaVerifier(GeneratedHelper()));
 
-  const shipped = [4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25];
+  const shipped = [4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29];
 
   for (final from in shipped) {
     test(
@@ -250,6 +250,13 @@ void main() {
     // v22: split payment lines
     'idx_order_payments_order_id': 'order_payments',
     'idx_order_payments_method': 'order_payments',
+    // v27: recipes (BLP-18a)
+    'idx_recipe_items_product': 'recipe_items',
+    // v28: production and waste
+    'idx_production_created_at': 'production_entries',
+    // v29: vouchers
+    'idx_vouchers_code': 'vouchers',
+    'idx_voucher_redemptions_voucher': 'voucher_redemptions',
     // v24: approvals
     'idx_approvals_order_id': 'approvals',
     'idx_approvals_created_at': 'approvals',
@@ -318,6 +325,7 @@ void main() {
             'returns': ['tip_amount'],
             'stock_adjustments': ['order_id'],
             'order_items': ['modifier_snapshot', 'item_note', 'inclusive_tax'],
+            'products': ['barcode'],
           }[t] ??
           const <String>[];
       expect(

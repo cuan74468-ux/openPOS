@@ -34,6 +34,11 @@ class Products extends Table {
       boolean().withDefault(const Constant(false))();
   BoolColumn get isActive =>
       boolean().withDefault(const Constant(true))();
+
+  /// The barcode printed on the product's own packaging (BLP-24), e.g. an
+  /// EAN-13. Empty when the shop has none: the till then matches the SKU
+  /// instead, so scanning a shop label printed from SKU still finds it.
+  TextColumn get barcode => text().withDefault(const Constant(''))();
   DateTimeColumn get createdAt =>
       dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt =>
