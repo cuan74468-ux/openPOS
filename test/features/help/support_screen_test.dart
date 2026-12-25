@@ -5,7 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pos_app/features/help/presentation/support_screen.dart';
 
 void main() {
-  testWidgets('no Documentation row, no duplicate Ordering App card',
+  testWidgets(
+      'no upstream-brand rows: no email/rating/other-app card, no docs/ordering',
       (tester) async {
     tester.view.physicalSize = const Size(800, 3000);
     tester.view.devicePixelRatio = 1;
@@ -14,7 +15,10 @@ void main() {
       child: MaterialApp(home: SupportScreen()),
     ));
     expect(find.text('Chat on WhatsApp'), findsOneWidget);
-    expect(find.text('RebuzzPOS'), findsOneWidget);
+    expect(find.byKey(const ValueKey('support-email')), findsNothing);
+    expect(find.textContaining('rebuzzpos'), findsNothing);
+    expect(find.textContaining('RebuzzPOS'), findsNothing);
+    expect(find.text('Rate Open POS'), findsNothing);
     expect(find.text('Documentation'), findsNothing);
     expect(find.text('Ordering App'), findsNothing);
   });

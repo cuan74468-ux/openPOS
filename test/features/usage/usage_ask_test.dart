@@ -51,8 +51,6 @@ class _Prompter implements ReviewPrompter {
     return available;
   }
 
-  @override
-  Future<void> openStoreListing({required String appStoreId}) async {}
 }
 
 void main() {

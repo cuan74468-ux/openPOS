@@ -1,14 +1,11 @@
 import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
-import 'package:pos_app/core/theme/app_theme.dart';
 import 'package:pos_app/core/whats_new/release_notes.dart';
 import 'package:pos_app/core/whats_new/whats_new_dialog.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pos_app/core/app_version.dart';
 import 'package:pos_app/features/help/support_contact.dart';
-import 'package:pos_app/features/review/domain/review_prompter.dart';
-import 'package:pos_app/features/review/review_providers.dart';
 import 'package:pos_app/features/side_nav/presentation/side_nav.dart';
 import 'package:pos_app/features/usage/presentation/usage_host.dart';
 import 'package:pos_app/features/usage/usage_constants.dart';
@@ -100,14 +97,6 @@ class SupportScreen extends ConsumerWidget {
             textAlign: TextAlign.center,
             style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
           ),
-          Align(
-            child: TextButton.icon(
-              key: const ValueKey('support-email'),
-              icon: const Icon(Icons.email_outlined, size: 18),
-              label: Text(posStrings.orEmail((kSupportEmail).toString())),
-              onPressed: () => openSupportMailOrExplain(context),
-            ),
-          ),
           const SizedBox(height: 20),
           _SectionHeader(posStrings.resources, tt, cs),
           // Replaces the old "Report a Bug" / "Request a Feature" rows.
@@ -120,28 +109,6 @@ class SupportScreen extends ConsumerWidget {
             cs: cs,
             tt: tt,
             onTap: () => context.push(kUsageRoute),
-          ),
-          if (storeReviewSupported)
-            _SupportTile(
-              icon: Icons.star_outline_rounded,
-              title: posStrings.rateOpenPos,
-              subtitle: posStrings.leaveAReviewOnTheStore,
-              cs: cs,
-              tt: tt,
-              onTap: () => ref
-                  .read(reviewPrompterProvider)
-                  .openStoreListing(appStoreId: kAppStoreId),
-            ),
-          const SizedBox(height: 20),
-          _SectionHeader(posStrings.moreFromTheTeam, tt, cs),
-          _UpgradeCard(
-            icon: Icons.rocket_launch_rounded,
-            title: 'RebuzzPOS',
-            subtitle: posStrings.onlinePosWithAdditionalFeatures,
-            gradient: const [AppTheme.matteBlack, AppTheme.stormGrey],
-            cs: cs,
-            tt: tt,
-            onTap: () => openRebuzzSiteOrExplain(context),
           ),
           const SizedBox(height: 20),
           _SectionHeader(posStrings.appInfo, tt, cs),
@@ -174,106 +141,11 @@ class SupportScreen extends ConsumerWidget {
             tt: tt,
             onTap: () => showLicensePage(
               context: context,
-              applicationName: 'Open POS',
+              applicationName: kasirName,
               applicationVersion: kAppVersion,
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _UpgradeCard extends StatelessWidget {
-  const _UpgradeCard({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.gradient,
-    required this.cs,
-    required this.tt,
-    required this.onTap,
-  });
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final List<Color> gradient;
-  final ColorScheme cs;
-  final TextTheme tt;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final dark = cs.brightness == Brightness.dark;
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: dark
-                ? [
-                    gradient[0].withValues(alpha: 0.25),
-                    gradient[1].withValues(alpha: 0.12),
-                  ]
-                : [
-                    gradient[0].withValues(alpha: 0.10),
-                    gradient[1].withValues(alpha: 0.06),
-                  ],
-          ),
-          border: Border.all(
-            color: dark
-                ? gradient[0].withValues(alpha: 0.30)
-                : gradient[0].withValues(alpha: 0.25),
-          ),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: gradient,
-                ),
-              ),
-              child: Icon(icon, color: Colors.white, size: 24),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: tt.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    subtitle,
-                    style: tt.bodySmall?.copyWith(
-                      color: cs.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
-            Icon(
-              Icons.arrow_forward_rounded,
-              color: gradient[0],
-              size: 20,
-            ),
-          ],
-        ),
       ),
     );
   }

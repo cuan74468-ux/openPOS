@@ -28,8 +28,6 @@ class _FakePrompter implements ReviewPrompter {
     };
   }
 
-  @override
-  Future<void> openStoreListing({required String appStoreId}) async {}
 }
 
 void main() {

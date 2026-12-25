@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show immutable;
 // `characters` comes with Flutter (re-exported by widgets.dart).
 import 'package:flutter/widgets.dart' show StringCharacters;
 
+import 'package:pos_app/l10n/pos_locale.dart' show kasirName;
 import 'package:pos_app/features/onboarding/domain/business_type.dart';
 import 'package:pos_app/features/usage/domain/usage_event.dart';
 import 'package:pos_app/features/usage/usage_constants.dart';
@@ -194,7 +195,7 @@ bool canSendUsageSummary(UsageSelection s, String message) =>
 
 // ── The payload ──────────────────────────────────────────────────────────────
 
-const kUsageSummaryHeader = 'Open POS feedback and usage summary';
+final kUsageSummaryHeader = '$kasirName feedback and usage summary';
 
 /// Line that starts the shopkeeper's own words; everything after it is the
 /// message. It is always the last section, so nothing typed can be

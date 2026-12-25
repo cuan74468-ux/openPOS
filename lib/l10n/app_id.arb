@@ -607,12 +607,7 @@
   "support": "Dukungan",
   "contact": "Kontak",
   "chatOnWhatsapp": "Chat lewat WhatsApp",
-  "orEmail": "Atau kirim email ke {v0}",
   "resources": "Referensi",
-  "rateOpenPos": "Beri nilai BAKSO LEN POS",
-  "leaveAReviewOnTheStore": "Tulis ulasan di toko aplikasi",
-  "moreFromTheTeam": "Karya tim lainnya",
-  "onlinePosWithAdditionalFeatures": "Kasir online dengan 40+ fitur tambahan",
   "appInfo": "Info aplikasi",
   "version": "Versi",
   "whatSNew791": "Yang baru",
@@ -621,8 +616,6 @@
   "openSourceLicences": "Lisensi sumber terbuka",
   "fontsAndLibrariesOpenPosIsBuilt": "Font dan pustaka yang digunakan BAKSO LEN POS",
   "whatsappDidnTOpenMessageUsOn": "WhatsApp tidak terbuka. Hubungi kami lewat WhatsApp di {v0}.",
-  "noMailAppOpenedEmailUsAt": "Aplikasi email tidak terbuka. Kirim email ke {v0}.",
-  "couldnTOpenTheBrowserVisitRebuzzpos": "Browser tidak terbuka. Gunakan menu Bantuan.",
   "foodTruckOrStand": "Warung makan atau gerobak",
   "cafOrCounterService": "Kedai kopi dan minuman",
   "restaurantWithTables": "Rumah makan dengan meja",
@@ -1378,5 +1371,6 @@
   "localProductsAtOrBelowThisQuantityShow": "Produk dengan stok sebanyak ini atau kurang akan diberi tanda",
   "localTipIsTooLargeAtMost": "Tip terlalu besar (maksimal {v0})",
   "localSeeHowMuchOfEachProductYou": "Lihat sisa stok tiap produk.",
-  "localNoStockTrackedYet": "Belum ada stok yang dicatat"
+  "localNoStockTrackedYet": "Belum ada stok yang dicatat",
+  "usageSummarySharedAsFileToWhatsapp": "Ringkasan terlalu panjang untuk tautan WhatsApp, jadi dibagikan sebagai file. Kirim file itu lewat WhatsApp ke 0831 6069 7880."
 }

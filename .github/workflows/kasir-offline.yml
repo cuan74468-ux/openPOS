@@ -71,7 +71,7 @@ jobs:
           if grep -Eq 'android.permission.(INTERNET|ACCESS_NETWORK_STATE)' dist/permissions.txt; then exit 1; fi
           "$tools" dump badging "$apk" > "$RUNNER_TEMP/apk-info"
           grep -F "application-label:'BAKSO LEN POS'" "$RUNNER_TEMP/apk-info"
-          grep -F "name='id.linggauai.kasirumkm' versionCode='16' versionName='1.5.0'" "$RUNNER_TEMP/apk-info"
+          grep -F "name='id.linggauai.kasirumkm' versionCode='19' versionName='1.8.0'" "$RUNNER_TEMP/apk-info"
           grep -F "sdkVersion:'26'" "$RUNNER_TEMP/apk-info"
           for file in LICENSE assets/images/app_icon_144.png assets/images/struk.png; do
             unzip -p "$apk" "assets/flutter_assets/$file" | cmp - "$file"

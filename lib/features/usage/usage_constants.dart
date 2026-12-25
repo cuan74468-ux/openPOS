@@ -59,7 +59,8 @@ const kFeedbackMessageMaxLength = 500;
 
 /// Where a summary is sent — only ever by the shopkeeper, through WhatsApp
 /// or their mail app (the app itself never sends anything).
-const kUsageWhatsAppNumber = '9779802850777';
+const kUsageWhatsAppNumber =
+    indonesiaOnly ? '6283160697880' : '9779802850777';
 const kUsageEmailAddress = 'mail@brandbuilder.com.np';
 final kUsageEmailSubject = posStrings.openPosUsageSummary;
 
@@ -77,8 +78,9 @@ final kUsageEmailUnavailable =
     posStrings.noMailAppOpenedTheSummaryWas((kUsageEmailAddress).toString());
 
 /// Shown when a long summary went to the share sheet as a .txt file.
-final kUsageSharedAsFileHint =
-    posStrings.theSummaryIsTooLongForA((kUsageEmailAddress).toString());
+final kUsageSharedAsFileHint = indonesiaOnly
+    ? posStrings.usageSummarySharedAsFileToWhatsapp
+    : posStrings.theSummaryIsTooLongForA((kUsageEmailAddress).toString());
 
 /// Heading of the live preview. The email adds only the fixed subject.
 final kUsagePreviewHeading =
