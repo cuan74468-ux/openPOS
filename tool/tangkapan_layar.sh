@@ -42,6 +42,34 @@ flutter drive --driver=test_driver/integration_test.dart \
   --target=integration_test/tangkapan_layar_test.dart \
   --use-application-binary="$app" \
   -d emulator-5554 --no-pub >> "$log" 2>&1 &
+# Emulator tanpa GPU kadang memunculkan dialog "System UI isn't responding"
+# di atas aplikasi; dialog itu ikut masuk gambar. Ketuk "Wait" lalu tunggu
+# sampai dialog hilang, beberapa kali bila perlu.
+tutup_dialog_anr() {
+  for _ in 1 2 3 4 5; do
+    local dump
+    dump=$(adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 \
+      && adb shell cat /sdcard/ui.xml 2>/dev/null || true)
+    if ! printf '%s' "$dump" | grep -q "isn't responding"; then
+      return 0
+    fi
+    # Ambil koordinat tombol Wait dari dump; cadangan: posisi tetap tengah.
+    local b
+    b=$(printf '%s' "$dump" | grep -oE 'text="Wait"[^>]*bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' | head -1 || true)
+    local xy="540 1130"
+    if [ -n "$b" ]; then
+      local nums
+      nums=$(printf '%s' "$b" | grep -oE '[0-9]+' | tail -4 | tr '\n' ' ')
+      set -- $nums
+      xy="$(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 ))"
+    fi
+    echo "Dialog ANR emulator muncul; ketuk Wait di $xy"
+    adb shell input tap $xy || true
+    sleep 2
+  done
+  return 0
+}
+
 test_pid=$!
 
 seen=" "
@@ -60,6 +88,7 @@ while kill -0 "$test_pid" 2>/dev/null; do
     echo "Mengambil layar: $name"
     # Beri jeda agar transisi layar selesai, lalu rekam layar yang tampil.
     sleep 2
+    tutup_dialog_anr
     adb exec-out screencap -p > "landing/tangkapan/$name.png"
   done
   sleep 1
