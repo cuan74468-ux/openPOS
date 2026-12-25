@@ -17,8 +17,18 @@ adb shell svc power stayon true || true
 adb shell input keyevent KEYCODE_WAKEUP || true
 adb shell wm dismiss-keyguard || true
 
-flutter test integration_test/tangkapan_layar_test.dart -d emulator-5554 \
-  --dart-define=OPENPOS_LANGUAGE=id >> "$log" 2>&1 &
+# APK uji sudah dibangun sebelum emulator hidup (langkah "Bangun APK uji"):
+# Gradle -Xmx8G + emulator sekaligus pernah membuat build gagal tanpa pesan.
+app="$PWD/build/app/outputs/flutter-apk/app-debug.apk"
+if [ ! -s "$app" ]; then
+  echo "GAGAL: APK uji tidak ada di $app" >&2
+  exit 1
+fi
+
+flutter drive --driver=test_driver/integration_test.dart \
+  --target=integration_test/tangkapan_layar_test.dart \
+  --use-application-binary="$app" \
+  -d emulator-5554 --no-pub >> "$log" 2>&1 &
 test_pid=$!
 
 seen=" "

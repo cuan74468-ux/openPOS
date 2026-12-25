@@ -15,6 +15,7 @@ on:
       - .github/workflows/tangkapan-layar.yml
       - integration_test/tangkapan_layar_test.dart
       - integration_test/support.dart
+      - test_driver/integration_test.dart
       - tool/tangkapan_layar.sh
 
 permissions:
@@ -44,6 +45,19 @@ jobs:
           cache: true
       - run: flutter pub get --enforce-lockfile
       - run: flutter gen-l10n
+      - name: Sisa memori dan disk sebelum membangun
+        run: |
+          free -m
+          df -h /
+      - name: Bangun APK uji sebelum emulator hidup
+        # Dibangun terpisah supaya Gradle punya seluruh memori runner;
+        # emulator lalu memakai APK ini lewat --use-application-binary.
+        run: |
+          set -euo pipefail
+          flutter build apk --debug --no-pub \
+            --target=integration_test/tangkapan_layar_test.dart \
+            --dart-define=OPENPOS_LANGUAGE=id
+          ls -l build/app/outputs/flutter-apk/
       - name: Aktifkan KVM untuk emulator
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
