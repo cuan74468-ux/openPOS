@@ -159,7 +159,8 @@ async function periksa() {
       assert.ok(hasil.galeri >= 5 && hasil.galeri <= 6, 'galeri 5-6 tangkapan layar asli')
       assert.equal(hasil.galeriLokal, true, 'tangkapan layar dari landing/tangkapan/')
       assert.equal(hasil.asetLuar, 0, 'tidak ada aset dari internet')
-      assert.equal(hasil.gayaLuar, 0, 'CSS tanpa impor/URL internet')
+      // gayaLuar is a boolean (any style with an @import or an http URL).
+      assert.equal(hasil.gayaLuar, false, 'CSS tanpa impor/URL internet')
       assert.deepEqual(disaring, [], 'halaman utuh tanpa jaringan')
       // Unduhan: tepat satu .apk, build gratis GitHub tertaut
       assert.equal(hasil.apkJumlah, 1)
