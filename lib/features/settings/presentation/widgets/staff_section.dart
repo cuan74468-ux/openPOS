@@ -1,3 +1,4 @@
+import 'package:pos_app/features/staff/presentation/owner_pin_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -43,6 +44,10 @@ class _StaffSectionState extends ConsumerState<StaffSection> {
   }
 
   Future<void> _editThreshold() async {
+    if (!await authorizeSettings(context, ref.read(databaseProvider)) ||
+        !mounted) {
+      return;
+    }
     final fmt = ref.read(currencyFormatterProvider);
     final ctrl = TextEditingController(
         text: (_threshold ?? kDefaultApprovalThreshold).toStringAsFixed(0));
@@ -82,20 +87,26 @@ class _StaffSectionState extends ConsumerState<StaffSection> {
     );
     if (saved != true) return;
     final value = double.tryParse(ctrl.text.trim());
-    if (value == null) return;
+    if (!mounted || value == null || !value.isFinite || value < 0) return;
     final db = ref.read(databaseProvider);
     await ApprovalThreshold.write(db, value);
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text('${posStrings.approvalThreshold}: ${fmt.format(value)}')));
+          content:
+              Text('${posStrings.approvalThreshold}: ${fmt.format(value)}')));
       await _load();
     }
   }
 
   Future<void> _addPerson() async {
+    final first = !_people.any((p) => p.isActive && p.role == kRoleOwner);
+    final db = ref.read(databaseProvider);
+    if (!await authorizeSettings(context, db, initialSetup: first) || !mounted) {
+      return;
+    }
     final nameCtrl = TextEditingController();
     final pinCtrl = TextEditingController();
-    var role = kRoleStaff;
+    var role = first ? kRoleOwner : kRoleStaff;
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => StatefulBuilder(
@@ -123,18 +134,23 @@ class _StaffSectionState extends ConsumerState<StaffSection> {
                   LengthLimitingTextInputFormatter(8),
                 ],
                 decoration: const InputDecoration(
-                    labelText: 'PIN (4-8 angka)',
-                    border: OutlineInputBorder()),
+                    labelText: 'PIN (4-8 angka)', border: OutlineInputBorder()),
               ),
               const SizedBox(height: 12),
-              SegmentedButton<String>(
-                segments: [
-                  ButtonSegment(value: kRoleStaff, label: Text(posStrings.staff)),
-                  ButtonSegment(value: kRoleOwner, label: Text(posStrings.owner)),
-                ],
-                selected: {role},
-                onSelectionChanged: (s) => setLocal(() => role = s.first),
-              ),
+              if (first)
+                const Text(
+                    'Akun pertama adalah pemilik. Simpan PIN dengan aman.')
+              else
+                SegmentedButton<String>(
+                  segments: [
+                    ButtonSegment(
+                        value: kRoleStaff, label: Text(posStrings.staff)),
+                    ButtonSegment(
+                        value: kRoleOwner, label: Text(posStrings.owner)),
+                  ],
+                  selected: {role},
+                  onSelectionChanged: (s) => setLocal(() => role = s.first),
+                ),
             ],
           ),
           actions: [
@@ -152,7 +168,8 @@ class _StaffSectionState extends ConsumerState<StaffSection> {
     );
     if (ok != true || !mounted) return;
     try {
-      await StaffService(ref.read(databaseProvider)).add(
+      if (first && await StaffService(db).hasOwner()) return;
+      await StaffService(db).add(
         name: nameCtrl.text,
         pin: pinCtrl.text,
         role: role,
@@ -168,6 +185,18 @@ class _StaffSectionState extends ConsumerState<StaffSection> {
   }
 
   Future<void> _remove(StaffData person) async {
+    if (person.role == kRoleOwner &&
+        person.isActive &&
+        _people.where((p) => p.isActive && p.role == kRoleOwner).length <= 1) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text(
+              'Tambahkan pemilik lain sebelum menghapus pemilik terakhir.')));
+      return;
+    }
+    if (!await authorizeSettings(context, ref.read(databaseProvider)) ||
+        !mounted) {
+      return;
+    }
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AppDialog(
@@ -183,7 +212,7 @@ class _StaffSectionState extends ConsumerState<StaffSection> {
         ],
       ),
     );
-    if (ok != true) return;
+    if (ok != true || !mounted) return;
     await StaffService(ref.read(databaseProvider)).remove(person.id);
     await _load();
   }
@@ -217,9 +246,8 @@ class _StaffSectionState extends ConsumerState<StaffSection> {
                   ? Icons.shield_rounded
                   : Icons.person_outline_rounded),
               title: Text(p.name),
-              subtitle: Text(p.role == kRoleOwner
-                  ? posStrings.owner
-                  : posStrings.staff),
+              subtitle: Text(
+                  p.role == kRoleOwner ? posStrings.owner : posStrings.staff),
               trailing: IconButton(
                 tooltip: posStrings.removeStaff,
                 icon: Icon(Icons.delete_outline_rounded, color: cs.error),

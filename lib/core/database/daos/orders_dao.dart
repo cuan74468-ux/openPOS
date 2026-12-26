@@ -1,3 +1,4 @@
+import 'package:pos_app/core/database/payment_allocation.dart';
 import 'package:drift/drift.dart';
 
 import 'package:pos_app/core/database/app_database.dart';
@@ -588,21 +589,27 @@ class OrdersDao extends DatabaseAccessor<AppDatabase> with _$OrdersDaoMixin {
   Future<List<Map<String, dynamic>>> paymentBreakdownForPeriod(
       DateTime from, DateTime to) async {
     final rows = await customSelect(
-      'SELECT $methodSql AS payment_method, '
-      '  COUNT(*) as count, SUM(net) as total '
-      'FROM $_netOrders '
-      'WHERE created_at >= ? AND created_at <= ? '
-      'GROUP BY 1',
+      'SELECT n.id AS event_id, n.total, n.net, '
+      'COALESCE(p.method,n.payment_method) AS pay_method, '
+      'COALESCE(p.amount,n.total) AS pay_amount '
+      'FROM $_netOrders n LEFT JOIN order_payments p ON p.order_id=n.id '
+      'WHERE n.created_at >= ? AND n.created_at <= ? ORDER BY n.id,p.id',
       variables: [Variable(from), Variable(to)],
-      readsFrom: {orders, returns},
+      readsFrom: {orders, returns, orderPayments},
     ).get();
-    return rows
-        .map((r) => {
-              'method': r.read<String>('payment_method'),
-              'count': r.read<int>('count'),
-              'total': r.read<double>('total'),
-            })
-        .toList();
+    final counts = <String,int>{};
+    final totals = <String,double>{};
+    for (final e in paymentEvents(rows)) {
+      final net = e.first.read<double>('net');
+      final kept = paymentSlice(originalParts(e),
+        alreadyReturned:e.first.read<double>('total') - net, amount:net);
+      for (final part in kept.entries) {
+        counts[part.key]=(counts[part.key]??0)+1;
+        totals[part.key]=roundMoney((totals[part.key]??0)+part.value);
+      }
+    }
+    return [for(final k in totals.keys.toList()..sort())
+      {'method':k, 'count':counts[k], 'total':totals[k]}];
   }
 
   /// Sales of the period grouped by the service mode the cashier picked

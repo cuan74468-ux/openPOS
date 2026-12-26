@@ -44,16 +44,21 @@ Future<RefundResult> processReturn(
   required int orderId,
   required double amount,
   required bool restock,
+  double? expectedRefundable,
   String? reason,
   required bool trackStock,
   bool refundTip = false,
+
   /// The owner's PIN. Needed when the refund amount is above the shop's
   /// approval threshold; ignored at or below it.
   String? ownerPin,
+
   /// Who asked for it (a staff name), recorded with the approval.
   String requestedBy = 'staf',
+
   /// When it happened. Omitted: the database's own clock (every till refund).
   DateTime? at,
+
   /// Skip the owner-PIN gate. Only the sample-shop loader passes this: its
   /// sales are made up and no owner exists yet, so a changed threshold must
   /// never stop the demo from loading. Recorded as approved by 'contoh'.
@@ -76,7 +81,7 @@ Future<RefundResult> processReturn(
       approvedBy = 'contoh';
     } else {
       final refundedSoFar = await refundableAmount(db, order);
-      final approvalAmount = order.total - refundedSoFar;
+      final approvalAmount = roundMoney(order.total - refundedSoFar + amount);
       final problem = await approvalProblem(db,
           amount: approvalAmount < amount ? amount : approvalAmount,
           ownerPin: ownerPin);
@@ -87,6 +92,11 @@ Future<RefundResult> processReturn(
     }
 
     final refundable = await refundableAmount(db, order);
+    if (!amount.isFinite || amount < 0) throw ArgumentError.value(amount);
+    if (expectedRefundable != null &&
+        roundMoney(expectedRefundable - refundable) != 0) {
+      throw StateError('Sisa transaksi berubah. Buka kembali pesanan.');
+    }
     // Tip still with the shop: the order's tip less what earlier refunds
     // returned. Handed back on request, and always by the closing refund.
     final tipLeft = roundMoney(
@@ -116,9 +126,8 @@ Future<RefundResult> processReturn(
             reasonCode: 'return', note: 'Refund for Order')
         : RestockResult.nothing;
 
-    final tipBack = tipLeft > 0 && (refundTip || refund >= refundable)
-        ? tipLeft
-        : 0.0;
+    final tipBack =
+        tipLeft > 0 && (refundTip || refund >= refundable) ? tipLeft : 0.0;
 
     final returnId = await db.ordersDao.insertReturn(
       ReturnsCompanion.insert(

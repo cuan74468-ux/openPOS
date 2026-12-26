@@ -1,6 +1,6 @@
 # Register BLP kanonik
 
-Diperbarui 25 Desember 2026 setelah PR #14–#16 di-merge ke `main` (PR #16 = `41c4ede`) dan cut rilis 1.8.0 disiapkan. Penomoran mengikuti register masterplan; varian dan modifier adalah dua item BLP-11.
+Diperbarui 27 Desember 2026 untuk [1.8.1+20](rilis-1.8.1.md). Skema 30 dipertahankan. Bukti pengujian perangkat fisik tetap terpisah dari CI.
 
 | BLP | Pekerjaan | Status di main | Bukti |
 | --- | --- | --- | --- |
@@ -14,19 +14,19 @@ Diperbarui 25 Desember 2026 setelah PR #14–#16 di-merge ke `main` (PR #16 = `4
 | BLP-08 | Printer dan struk | Sebagian | Struk ada; printer belum diuji lintas perangkat |
 | BLP-09 | Stabilisasi kasir | Sebagian | CI hijau; defect lapangan belum diverifikasi |
 | BLP-10 | Data dan pemulihan | Sebagian | Ekspor ZIP dan backup ada di kode; belum ada bukti restore perangkat |
-| BLP-11 | Varian dan modifier/toping | Tidak dipakai di alur jual | PR #8, #10, #12; skema 12–14 membuang varian/modifier karena tak pernah sampai ke alur penjualan. Jangan diklaim di landing |
+| BLP-11 | Varian dan modifier/toping | Editor dan pemilih | Edit produk, katalog dan kode barang. Varian wajib satu pilihan per kelompok, toping opsional. |
 | BLP-12 | Catatan per item | Selesai di kode, ikut 1.6+ | PR #13; skema 20, catatan keranjang + nota |
 | BLP-13 | Mode layanan | Selesai di kode, ikut 1.6+ | PR #14: skema 21, `orders.service_mode` (dine-in/bungkus/delivery) |
-| BLP-14 | Split payment | Selesai di kode, ikut 1.6+ | PR #14: skema 22, `order_payments`, laporan kas per metode baca tabel pembayaran |
+| BLP-14 | Split payment | Koreksi pembalikan | Uji split_close_test dan split_local_test mencakup kas, QRIS, retur, pembatalan, dan konfirmasi. |
 | BLP-15 | Laporan operasional | Selesai di kode, ikut 1.6+ | PR #15: laporan per mode layanan dan persetujuan void/refund; perbaikan D5 (skema 25, `order_items.inclusive_tax`) |
 | BLP-16 | Keamanan staf dan persetujuan | Selesai di kode, ikut 1.6+ | PR #15: skema 23 `settings` + `staff` (PIN ber-salt, peran), skema 24 `approvals`; ambang default 100000 di tabel settings, bisa diubah pemilik; setiap void/refund wajib alasan + penyetuju + audit log |
-| BLP-17 | Ekspor akuntansi | Selesai di kode, ikut 1.6+ | PR #15: ekspor jurnal umum CSV (debit per baris pembayaran, kredit penjualan + pajak) |
-| BLP-18 | Produksi dan resep | Selesai di kode, ikut 1.8.0 | PR #16: skema 27 `ingredients` + `recipe_items`, skema 28 `production_entries`; bahan dipotong per porsi saat jual, produksi memakai resep, waste wajib alasan |
-| BLP-19 | Build, signing, rilis | Cut 1.8.0 disiapkan | Branch `rilis/1.8.0`: bump `1.8.0+19`, catatan rilis 1.6–1.8, landing baru + `check_landing.cjs` diperkuat, workflow `rilis-bertanda-tangan.yml` (4 secrets pemilik), `tangkapan-layar.yml` + PNG asli. Tag `v1.8.0`, Release, dan Pages menyusul setelah CI hijau |
+| BLP-17 | Ekspor akuntansi | Koreksi CSV | Jurnal delapan kolom, alokasi per metode serta retur, diuji melalui accounting_journal_export_test. |
+| BLP-18 | Produksi dan resep | Editor dan pencatatan | Takaran, biaya bahan, produksi, susut, dan pemulihan stok. Uji recipe_stock_test. |
+| BLP-19 | Build, signing, rilis | 1.8.1+20 | Periksa sertifikat yang sama, struktur APK dan salinan unduhan sebelum publikasi. Status aktual ada di GitHub Releases. |
 | BLP-20 | Pilot lapangan | Belum mulai | Tidak ada bukti uji |
-| BLP-21 | Handover dan layanan | Sebagian | Harga ditetapkan R17: Gratis · Rp29.000 early-bird 30 hari · Rp49.000 · Rp79.000 Pemilik 2 outlet; tombol beli landing nonaktif sampai uji Rp1.000 lulus |
+| BLP-21 | Handover dan layanan | Sebagian | Rp49.000. Beli nonaktif hingga verifikasi Mayar dan uji Rp1.000. |
 | BLP-22 | Dokumentasi kanonik | Sebagian | Dokumen ini; bukti uji dan register Drive belum terisi |
-| BLP-23 | Voucher | Selesai di kode, ikut 1.8.0 | PR #16: skema 29 `vouchers` + `voucher_redemptions`; pengurangan diskon, batas pakai, masa berlaku, pemilih satu ketukan di pembayaran |
+| BLP-23 | Voucher | Pengaturan dan validasi | Pembuatan voucher dan status aktif di Pengaturan, cek ulang batas pakai saat menyimpan penjualan. |
 | BLP-24 | Barcode | Selesai di kode, ikut 1.8.0 | PR #16: skema 30 `products.barcode`; cari produk dari kode atau SKU di kasir; cetak label Code128 PDF; tanpa kamera (R12) |
 | BLP-25 | Antrean / KDS | Ditunda | R15: KDS di-pause, fitur yang butuh sinkronisasi antarperangkat ditunda; skema berakhir di 30 |
 

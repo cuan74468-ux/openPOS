@@ -1,3 +1,9 @@
+import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:pos_app/features/backup/data/snapshot_providers.dart';
+import 'package:pos_app/features/expenses/data/receipt_photos.dart';
+import 'package:pos_app/features/products/presentation/product_photo.dart';
+import 'package:pos_app/features/products/presentation/product_options.dart';
 import 'package:pos_app/core/utils/rupiah_input.dart';
 import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:drift/drift.dart' show Value;
@@ -71,6 +77,30 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
   bool _isComposite = false;
   bool _isHiddenInPos = false;
   bool _loading = false;
+  String? _image;
+  final _unsavedPhotos = <String>{};
+
+  Future<void> _choosePhoto()async{
+    try {
+      final photo=await ImagePicker().pickImage(source:ImageSource.gallery,maxWidth:480,maxHeight:480,
+        imageQuality:80,requestFullMetadata:false);
+      if(photo==null||!mounted)return;
+      final name='product-${const Uuid().v4()}.jpg';
+      final folder=await receiptsDir();
+      final path=await importPickedPhoto(photo.path,folder,tempDir:await getTemporaryDirectory(),name:name);
+      if(!mounted){await deleteReceiptPhoto(path,folder);return;}
+      _unsavedPhotos.add(path);
+      setState(()=>_image=name);
+    }on Exception {
+      if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Foto tidak bisa dibuka. Pilih foto lain.')));
+    }
+  }
+
+  Future<void> _cleanPhotos()async{
+    if(_unsavedPhotos.isEmpty)return;
+    final folder=await receiptsDir();
+    for(final path in _unsavedPhotos){await deleteReceiptPhoto(path,folder);}
+  }
   bool _initialised = false;
 
   final List<_ComponentEntry> _components = [];
@@ -110,6 +140,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
   void dispose() {
     _nameCtrl.dispose();
     _skuCtrl.dispose();
+    if(!_loading) _cleanPhotos();
     _barcodeCtrl.dispose();
     _priceCtrl.dispose();
     _purchasePriceCtrl.dispose();
@@ -128,6 +159,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
       setState(() {
         _nameCtrl.text = p.name;
         _skuCtrl.text = p.sku;
+        _image=p.imagePath;
         _barcodeCtrl.text = p.barcode;
         _priceCtrl.text = p.price.toStringAsFixed(2);
         _purchasePriceCtrl.text =
@@ -228,13 +260,14 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
 
       int compositeId;
       if (_isEdit) {
-        // Targeted update — doesn't touch isActive, imagePath, createdAt
+        // Targeted update — doesn't touch isActive or createdAt
         await db.productsDao.updateProduct(
           widget.productId!,
           ProductsCompanion(
             name: Value(_nameCtrl.text.trim()),
             sku: Value(sku),
             barcode: Value(_barcodeCtrl.text.trim()),
+            imagePath: Value(_image),
             price: Value(double.parse(_priceCtrl.text)),
             purchasePrice: Value(purchasePrice),
             unit: Value(unit),
@@ -257,6 +290,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
             name: _nameCtrl.text.trim(),
             sku: sku,
             barcode: Value(_barcodeCtrl.text.trim()),
+            imagePath: Value(_image),
             price: double.parse(_priceCtrl.text),
             purchasePrice: Value(purchasePrice),
             unit: Value(unit),
@@ -299,6 +333,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
         await db.productsDao.replaceComponents(compositeId, []);
       }
 
+      _unsavedPhotos.removeWhere((path)=>_image!=null && path.endsWith(_image!));
       if (mounted) {
         setState(() => _loading = false);
         context.pop();
@@ -561,6 +596,18 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                       ),
                     ),
                     const SizedBox(height: 14),
+                    if(indonesiaOnly)ListTile(
+                      contentPadding:EdgeInsets.zero,
+                      leading:_image==null?const Icon(Icons.add_photo_alternate_outlined):ProductPhoto(name:_image!),
+                      title:Text(_image==null?'Tambah foto produk':'Ganti foto produk'),
+                      onTap:_loading?null:_choosePhoto,
+                      trailing:_image==null?null:IconButton(tooltip:'Lepas foto',icon:const Icon(Icons.close),
+                        onPressed:_loading?null:()=>setState(()=>_image=null))),
+                    if(indonesiaOnly && _isEdit)ListTile(
+                      contentPadding:EdgeInsets.zero,
+                      leading:const Icon(Icons.tune),title:const Text('Varian dan toping'),
+                      trailing:const Icon(Icons.chevron_right),onTap:()=>Navigator.push(context,
+                        MaterialPageRoute<void>(builder:(_)=>ProductOptions(db:ref.read(databaseProvider),productId:widget.productId!)))),
                     categoriesAsync.when(
                       data: (cats) => DropdownButtonFormField<int?>(
                         initialValue: _categoryId,

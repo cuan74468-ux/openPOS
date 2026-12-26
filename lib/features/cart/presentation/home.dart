@@ -558,19 +558,16 @@ class _PosProductGrid extends ConsumerWidget {
     // Watched once here, not per tile.
     final units = ref.watch(featureOnProvider(Feature.units));
     final stock = ref.watch(featureOnProvider(Feature.stockTracking));
-    // Two cards per row on a phone (360 dp and up); more on tablets. One
-    // column only when the text is scaled so far that a second card would
-    // not fit.
+    // Scale the row height with text, keep two tiles on phone screens.
     final scale = MediaQuery.textScalerOf(context).scale(15) / 15;
     final width = MediaQuery.sizeOf(context).width;
-    final fits = ((width - 10) / (scale > 1.35 ? 255 : 155)).floor();
-    final columns = fits.clamp(scale > 1.35 ? 1 : 2, 4);
+    final columns = width < 310 ? 1 : ((width - 10) / 160).floor().clamp(2, 4);
     return GridView.builder(
       padding: const EdgeInsets.fromLTRB(10, 6, 10, 10),
       gridDelegate: indonesiaOnly
           ? SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: columns,
-              mainAxisExtent: 88 + 60 * scale,
+              mainAxisExtent: 74 + 58 * scale,
               mainAxisSpacing: 10,
               crossAxisSpacing: 10,
             )

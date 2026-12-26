@@ -51,7 +51,7 @@ class PosProductTile extends ConsumerWidget {
       }
     }
 
-    void onIncrement() => PosCartActions.of(context).step(product, 1);
+    Future<void> onIncrement() => onTap();
     void onDecrement() => PosCartActions.of(context).step(product, -1);
     void onToggleFavorite() =>
         ref.read(favoritesProvider.notifier).toggle(product.id);

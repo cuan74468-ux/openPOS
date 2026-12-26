@@ -1,3 +1,5 @@
+import 'package:pos_app/features/production/domain/batch_stock.dart';
+import 'package:pos_app/core/services/audit_service.dart';
 import 'package:drift/drift.dart' show Value;
 
 import 'package:pos_app/core/database/app_database.dart';
@@ -23,7 +25,9 @@ import 'package:pos_app/features/orders/domain/order_number.dart';
 ///   restocked it. Demo-data orders land here too and never deducted, so
 ///   they can over-restock; that debug-only demo data was removed in 1.3.0.
 class RestockPlan {
-  const RestockPlan._({this.owed, this.byLines = false});
+  const RestockPlan._(
+      {this.owed, this.byLines = false, this.ingredients = const {}});
+  final Map<int, double> ingredients;
 
   /// Nothing to put back.
   static const none = RestockPlan._();
@@ -36,7 +40,8 @@ class RestockPlan {
 
   /// Whether a restock would put anything back: drives "Restock items" and
   /// the void text.
-  bool get any => byLines || (owed?.isNotEmpty ?? false);
+  bool get any =>
+      ingredients.isNotEmpty || byLines || (owed?.isNotEmpty ?? false);
 }
 
 /// What [planRestock] decides from, read by [readRestockFacts].
@@ -44,11 +49,14 @@ class RestockFacts {
   const RestockFacts({
     required this.owed,
     this.imported = false,
+    this.ingredients = const {},
     this.restocked = false,
   });
 
   /// `stockToRestock`: units still owed, or null for a legacy order.
   final Map<int, int>? owed;
+
+  final Map<int, double> ingredients;
 
   /// A legacy CSV import (IMP prefix, never placed by the till).
   final bool imported;
@@ -63,7 +71,12 @@ class RestockFacts {
 /// it, so the screen offers exactly what the transaction would do.
 Future<RestockFacts> readRestockFacts(AppDatabase db, Order order) async {
   final owed = await db.inventoryDao.stockToRestock(order.id);
-  if (owed != null) return RestockFacts(owed: owed);
+  if (owed != null) {
+    final restored = await db.ordersDao.hasRestockedReturn(order.id);
+    return RestockFacts(
+        owed: owed,
+        ingredients: restored ? const {} : await ingredientUsage(db, order));
+  }
   // A legacy IMP order is either a CSV import or a real sale from a shop
   // that used the prefix before it was reserved. Only the audit log tells
   // them apart: placeOrder writes `order` / `place`, the import writes
@@ -79,7 +92,9 @@ Future<RestockFacts> readRestockFacts(AppDatabase db, Order order) async {
 /// [trackStock] as it is now (consulted for a legacy order only).
 RestockPlan planRestock(RestockFacts facts, {required bool trackStock}) {
   final owed = facts.owed;
-  if (owed != null) return RestockPlan._(owed: owed);
+  if (owed != null) {
+    return RestockPlan._(owed: owed, ingredients: facts.ingredients);
+  }
   if (facts.imported || !trackStock || facts.restocked) {
     return RestockPlan.none;
   }
@@ -99,11 +114,13 @@ Future<RestockPlan> readRestockPlan(
 /// [units] in all. It can differ from what the screen showed when it was
 /// opened — the transaction's own reading wins.
 class RestockResult {
-  const RestockResult({this.products = 0, this.units = 0});
+  const RestockResult(
+      {this.products = 0, this.units = 0, this.ingredients = 0});
+  final int ingredients;
   static const nothing = RestockResult();
   final int products;
   final int units;
-  bool get any => units > 0;
+  bool get any => units > 0 || ingredients > 0;
 }
 
 /// Carries out [plan] for [order]. Every unit goes back through
@@ -118,10 +135,31 @@ Future<RestockResult> applyRestock(
   required String note,
 }) async {
   final restocked = <int>{};
+  final batches = (plan.owed?.isNotEmpty ?? false)
+      ? await ingredientUsage(db, order, prepared: true)
+      : const <int, double>{};
+  final audit = AuditService(db);
+  for (final e in plan.ingredients.entries) {
+    await db.ingredientsDao.returnIngredient(e.key, e.value);
+    await audit.log(
+        entityType: 'ingredient',
+        entityId: e.key,
+        action: 'restore',
+        newValue: {
+          'returned': e.value,
+          'order_id': order.id,
+          'reason': reasonCode
+        });
+  }
   var total = 0;
   Future<void> addBack(int productId, int units, String notes) async {
     final added = await db.productsDao.restock(productId, units);
     if (added == 0) return;
+    final prepared = (batches[productId] ?? 0).toInt().clamp(0, added);
+    if (prepared > 0) {
+      await setPreparedUnits(
+          db, productId, await preparedUnits(db, productId) + prepared);
+    }
     restocked.add(productId);
     total += added;
     await db.inventoryDao.logAdjustment(
@@ -144,7 +182,10 @@ Future<RestockResult> applyRestock(
   } else if (plan.byLines) {
     await _restockLines(db, order, label, addBack);
   }
-  return RestockResult(products: restocked.length, units: total);
+  return RestockResult(
+      products: restocked.length,
+      units: total,
+      ingredients: plan.ingredients.length);
 }
 
 Future<void> _restockLines(

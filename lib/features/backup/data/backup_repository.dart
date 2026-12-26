@@ -1,3 +1,4 @@
+import 'package:pos_app/core/database/payment_allocation.dart';
 import 'package:pos_app/l10n/pos_locale.dart';
 import 'dart:io';
 import 'dart:ui' show Rect;
@@ -922,7 +923,7 @@ class BackupRepository {
   ///
   /// Every completed or refunded sale writes its takings as a debit split by
   /// payment method (a split sale has one debit per method) against sales
-  /// (net of tax) and the tax collected. Voided and refunded orders stay out
+  /// (net of tax) and the tax collected. Voided orders stay out
   /// of the sales side; a refund row brings the money back as a credit.
   Future<void> exportAccountingJournal({required Rect shareOrigin}) async {
     final file = await _tempFile('jurnal_umum.csv');
@@ -936,66 +937,62 @@ class BackupRepository {
   Future<void> writeAccountingJournalCsv(File file) async {
     const csv = ListToCsvConverter();
     final sink = file.openWrite();
+    var first = true;
+    void write(List<Object> cells) {
+      if (!first) sink.write(_csvEol);
+      first = false;
+      sink.write(csv.convert([cells]));
+    }
+
     try {
-      sink.write(csv.convert([
-        [
-          'Date',
-          'Bill No',
-          'Order ID',
-          'Account',
-          'Debit',
-          'Credit',
-          'Payment',
-          'Notes',
-        ]
-      ]));
-      final rows = await _db.customSelect(
-        'SELECT o.id, o.status, o.total, o.tax_total, o.payment_method, '
-        '  o.invoice_no, o.invoice_prefix, o.created_at, '
-        '  p.method AS pay_method, p.amount AS pay_amount '
-        'FROM orders o LEFT JOIN order_payments p ON p.order_id = o.id '
-        'ORDER BY o.created_at, o.id, p.id',
-        readsFrom: {_db.orders, _db.orderPayments},
-      ).get();
-      final seen = <int>{};
-      for (final r in rows) {
-        final id = r.read<int>('id');
-        final status = r.read<String>('status');
-        final total = roundMoney(r.read<double>('total'));
-        final tax = roundMoney(r.read<double>('tax_total'));
-        final method = r.read<String>('payment_method');
-        final payMethod = r.read<String?>('pay_method') ?? method;
-        final payAmount = roundMoney(r.read<double?>('pay_amount') ?? total);
-        final date =
-            r.read<DateTime>('created_at').toIso8601String().split('T').first;
-        final no = r.read<int?>('invoice_no');
-        final prefix = r.read<String?>('invoice_prefix') ?? '';
-        final bill = spreadsheetText(
-            no == null ? '#$id' : (prefix.isEmpty ? '#$no' : '$prefix-$no'));
-        if (status == 'voided') continue;
-        final first = seen.add(id);
-        // One debit per payment line: a split sale has one per method.
-        sink.write(csv.convert([
-          [
-            date,
-            bill,
-            id,
-            'Kas / Bank ($payMethod)',
-            payAmount,
-            0.0,
-            payMethod,
-            'Uang masuk',
-          ]
-        ]));
-        if (!first) continue;
-        // Once per order: the sales side, net of tax, and the tax collected.
-        final net = roundMoney(total - tax);
-        sink.write(csv.convert([
-          [date, bill, id, 'Penjualan', 0.0, net, method, 'Pendapatan'],
-          if (tax > 0)
-            [date, bill, id, 'Pajak', 0.0, tax, method, 'Pajak'],
-        ]));
-      }
+      write(['Date','Bill No','Order ID','Account','Debit','Credit','Payment','Notes']);
+      await _db.transaction(() async {
+        // Read both sides from a single snapshot. Cancelled sales are omitted
+        // on both sides, including any refunds prior to their cancellation.
+        for (final refund in [false,true]) {
+          final rows = await _db.customSelect(refund
+              ? reversalQuery(voided:false,filter:"o.status IN ('completed','refunded')")
+              : '''
+                SELECT o.id AS event_id, o.id AS order_id, o.created_at AS event_date,
+                  o.total, o.tax_total, o.payment_method, o.invoice_no, o.invoice_prefix,
+                  o.total AS amount, o.tip_amount AS tips, 0.0 AS previous,
+                  COALESCE(p.method,o.payment_method) AS pay_method,
+                  COALESCE(p.amount,o.total) AS pay_amount
+                FROM orders o LEFT JOIN order_payments p ON p.order_id=o.id
+                WHERE o.status IN ('completed','refunded')
+                ORDER BY o.id,p.id
+                ''', readsFrom:{_db.orders,_db.orderPayments,_db.returns}).get();
+          for (final event in paymentEvents(rows)) {
+            final r=event.first;
+            final id=r.read<int>('order_id');
+            final total=r.read<double>('total');
+            final amount=roundMoney(r.read<double>('amount'));
+            final previous=r.read<double>('previous');
+            final tip=roundMoney(r.read<double>('tips'));
+            final taxTotal=r.read<double>('tax_total');
+            double taxAt(double amount) => total <= 0 ? 0.0 :
+                roundMoney(taxTotal * amount.clamp(0,total)/total);
+            final tax=roundMoney(taxAt(previous+amount)-taxAt(previous));
+            final date=r.read<DateTime>('event_date').toIso8601String().split('T').first;
+            final no=r.read<int?>('invoice_no');
+            final prefix=r.read<String?>('invoice_prefix')??'';
+            final bill=spreadsheetText(no==null?'#$id':(prefix.isEmpty?'#$no':'$prefix-$no'));
+            final method=spreadsheetText(r.read<String>('payment_method'));
+            void line(String account, double debit, double credit, String via,String note) {
+              write([date,bill,id,account,refund?credit:debit,refund?debit:credit,via,note]);
+            }
+            for(final part in paymentSlice(originalParts(event),
+                alreadyReturned:previous,amount:amount,tip:tip).entries){
+              line('Kas / Bank (${part.key})',part.value,0.0,spreadsheetText(part.key),
+                  refund?'Pengembalian dana':'Uang masuk');
+            }
+            if(amount>0) {line(refund?'Retur penjualan':'Penjualan',0.0,
+                roundMoney(amount-tax),method,refund?'Retur':'Pendapatan');}
+            if(tax>0) line('Pajak',0.0,tax,method,refund?'Koreksi pajak':'Pajak');
+            if(tip>0) line('Tip',0.0,tip,method,refund?'Koreksi tip':'Tip');
+          }
+        }
+      });
       await sink.flush();
     } finally {
       await sink.close();

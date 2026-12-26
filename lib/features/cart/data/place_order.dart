@@ -1,3 +1,6 @@
+import 'package:pos_app/features/cart/domain/cart_calculator.dart';
+import 'package:pos_app/features/vouchers/domain/voucher_service.dart';
+import 'package:pos_app/features/production/domain/batch_stock.dart';
 import 'package:drift/drift.dart' show Value;
 
 import 'package:pos_app/core/database/app_database.dart';
@@ -37,9 +40,11 @@ Future<int> placeOrder(
   double tipAmount = 0,
   String? saleKey,
   DateTime? now,
+
   /// Payment lines of a split sale. Omitted: one line for [paymentMethod]
   /// covering the whole total (every single-method sale).
   List<PaymentLine>? payments,
+
   /// 'dine-in' | 'bungkus' | 'delivery', or null when not picked.
   String? serviceMode,
 }) {
@@ -54,8 +59,8 @@ Future<int> placeOrder(
   }
   // Payment lines are checked before anything is written. A split sale must
   // add up to the total; a single-method sale gets one line for the total.
-  final lines = payments ??
-      [PaymentLine(method: paymentMethod, amount: summary.total)];
+  final lines =
+      payments ?? [PaymentLine(method: paymentMethod, amount: summary.total)];
   final linesError = checkPaymentLines(lines, summary.total);
   if (linesError != null) {
     return Future.error(ArgumentError(linesError));
@@ -63,6 +68,22 @@ Future<int> placeOrder(
   // The order's own method: the one method, or 'split' when several paid it.
   final orderMethod = summaryMethod(lines);
   return db.transaction(() async {
+    final code = session.voucherCode;
+    if (session.voucherDiscount > 0) {
+      if (code == null) throw StateError('Pilih ulang voucher.');
+      final check = await VoucherService(db)
+          .discountFor(code, summary.subtotal, now: now);
+      if (check.problem != null) throw StateError(check.problem!);
+      final manual = CartCalculator.orderDiscountFor(
+          subtotal: summary.subtotal,
+          discount: session.orderDiscount,
+          isPercent: session.orderDiscountIsPercent);
+      if (check.discount != roundMoney(session.voucherDiscount) ||
+          roundMoney(summary.orderDiscount - manual) != check.discount) {
+        throw StateError(
+            'Jumlah berubah. Pilih ulang voucher atau kurangi diskon manual.');
+      }
+    }
     // Read once: needed for the cost snapshot and again for stock below.
     final products = <int, Product?>{};
     for (final item in cart) {
@@ -133,13 +154,13 @@ Future<int> placeOrder(
     if (session.voucherCode != null && session.voucherDiscount > 0) {
       final voucher = await db.vouchersDao.byCode(session.voucherCode!);
       if (voucher != null) {
-        await db.vouchersDao.insertRedemption(
-            VoucherRedemptionsCompanion.insert(
-              voucherId: voucher.id,
-              orderId: id,
-              discount: roundMoney(session.voucherDiscount),
-              createdAt: at,
-            ));
+        await db.vouchersDao
+            .insertRedemption(VoucherRedemptionsCompanion.insert(
+          voucherId: voucher.id,
+          orderId: id,
+          discount: roundMoney(session.voucherDiscount),
+          createdAt: at,
+        ));
       }
     }
 
@@ -163,8 +184,8 @@ Future<int> placeOrder(
           // Suffix the sold unit so receipts and history read naturally
           // ("Eggs (dozen)"); the raw label/conversion are snapshot too.
           productName: item.isSecondaryUnit
-              ? '${item.displayName} (${item.unitLabel})'
-              : item.displayName,
+              ? '${item.copyWith(itemNote: '').displayName} (${item.unitLabel})'
+              : item.copyWith(itemNote: '').displayName,
           unitPrice: item.unitPrice,
           quantity: item.quantity,
           unitLabel: Value(item.unitLabel),
@@ -240,9 +261,12 @@ Future<int> placeOrder(
       // is actually on the shelf goes, the same rule as product stock.
       if (product != null && !product.isComposite) {
         final recipe = await db.ingredientsDao.recipeFor(item.productId);
+        final prepared =
+            await usePrepared(db, audit, product, mainUnits, id, now);
         for (final line in recipe) {
-          final need = line.quantity * mainUnits;
-          final took = await db.ingredientsDao.takeIngredient(line.ingredientId, need);
+          final need = line.quantity * (mainUnits - prepared);
+          final took =
+              await db.ingredientsDao.takeIngredient(line.ingredientId, need);
           if (took > 0) {
             await audit.log(
               entityType: 'ingredient',

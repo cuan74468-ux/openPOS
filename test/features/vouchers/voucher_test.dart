@@ -107,6 +107,10 @@ void main() {
           paymentMethod: 'cash',
           tenderedAmount: 0);
       expect(await svc.usesOf(id), 1);
+      await expectLater(placeOrder(db,audit,cart:cart,session:session,paymentMethod:'cash',
+        tenderedAmount:9000,summary:CartCalculator.compute(items:cart,session:session,selectedRates:const [])),throwsStateError);
+      expect(await svc.usesOf(id),1);
+      expect(await db.select(db.orders).get(),hasLength(1));
       expect((await svc.discountFor('SEKALI', 50000)).problem,
           contains('Batas pakai'));
     });

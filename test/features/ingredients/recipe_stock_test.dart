@@ -1,10 +1,14 @@
+import 'package:pos_app/features/production/domain/production_service.dart';
+import 'package:pos_app/features/returns/domain/process_return.dart';
+import 'package:pos_app/features/returns/domain/void_order.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:pos_app/core/database/app_database.dart';
 import 'package:pos_app/core/services/audit_service.dart';
 import 'package:pos_app/features/cart/data/place_order.dart';
-import 'package:pos_app/features/cart/domain/cart_calculator.dart' show CartCalculator;
+import 'package:pos_app/features/cart/domain/cart_calculator.dart'
+    show CartCalculator;
 import 'package:pos_app/features/cart/domain/cart_calculator.dart';
 import 'package:pos_app/features/cart/domain/cart_item.dart';
 import 'package:pos_app/features/cart/domain/cart_session.dart';
@@ -32,16 +36,23 @@ void main() {
   setUp(() async {
     db = openInMemoryDatabase();
     audit = AuditService(db);
-    daging = await db.ingredientsDao.insertIngredient(IngredientsCompanion.insert(
-        name: 'Daging sapi', unit: const Value('gram'), stockQuantity: const Value(1000)));
+    daging = await db.ingredientsDao.insertIngredient(
+        IngredientsCompanion.insert(
+            name: 'Daging sapi',
+            unit: const Value('gram'),
+            stockQuantity: const Value(1000)));
     mie = await db.ingredientsDao.insertIngredient(IngredientsCompanion.insert(
-        name: 'Mie', unit: const Value('gram'), stockQuantity: const Value(500)));
+        name: 'Mie',
+        unit: const Value('gram'),
+        stockQuantity: const Value(500)));
     bakso = await seedProduct(db, sku: 'BS', stock: 100, price: 20000);
     tea = await seedProduct(db, sku: 'TEA', stock: 100, price: 5000);
     // One bowl of bakso uses 100 g beef and 50 g noodles.
     await db.ingredientsDao.setRecipe(bakso, [
-      RecipeItemsCompanion.insert(productId: bakso, ingredientId: daging, quantity: 100),
-      RecipeItemsCompanion.insert(productId: bakso, ingredientId: mie, quantity: 50),
+      RecipeItemsCompanion.insert(
+          productId: bakso, ingredientId: daging, quantity: 100),
+      RecipeItemsCompanion.insert(
+          productId: bakso, ingredientId: mie, quantity: 50),
     ]);
   });
 
@@ -77,12 +88,15 @@ void main() {
 
   test('an ingredient never goes below zero', () async {
     await db.ingredientsDao.insertIngredient(IngredientsCompanion.insert(
-        name: 'Garam', unit: const Value('gram'), stockQuantity: const Value(30)));
+        name: 'Garam',
+        unit: const Value('gram'),
+        stockQuantity: const Value(30)));
     final garam = (await db.ingredientsDao.activeIngredients())
         .firstWhere((i) => i.name == 'Garam')
         .id;
     await db.ingredientsDao.setRecipe(tea, [
-      RecipeItemsCompanion.insert(productId: tea, ingredientId: garam, quantity: 50),
+      RecipeItemsCompanion.insert(
+          productId: tea, ingredientId: garam, quantity: 50),
     ]);
     await sell([item(tea, 5000, 1)]);
     expect((await db.ingredientsDao.getIngredient(garam))!.stockQuantity, 0,
@@ -91,7 +105,8 @@ void main() {
 
   test('a product without a recipe moves no ingredient', () async {
     await sell([item(tea, 5000, 3)]);
-    expect((await db.ingredientsDao.getIngredient(daging))!.stockQuantity, 1000);
+    expect(
+        (await db.ingredientsDao.getIngredient(daging))!.stockQuantity, 1000);
     expect((await db.ingredientsDao.getIngredient(mie))!.stockQuantity, 500);
   });
 
@@ -107,10 +122,40 @@ void main() {
 
   test('a recipe is replaced whole, and an empty one clears it', () async {
     await db.ingredientsDao.setRecipe(bakso, [
-      RecipeItemsCompanion.insert(productId: bakso, ingredientId: daging, quantity: 10),
+      RecipeItemsCompanion.insert(
+          productId: bakso, ingredientId: daging, quantity: 10),
     ]);
     expect(await db.ingredientsDao.recipeFor(bakso), hasLength(1));
     await db.ingredientsDao.setRecipe(bakso, const []);
     expect(await db.ingredientsDao.recipeFor(bakso), isEmpty);
+  });
+
+  test('changed recipe: return stock once, even with a subsequent void',
+      () async {
+    await sell([item(bakso, 20000, 2)]);
+    final id = (await db.select(db.orders).getSingle()).id;
+    await db.ingredientsDao.setRecipe(bakso, []);
+    await processReturn(db, audit,
+        orderId: id,
+        amount: 5000,
+        restock: true,
+        trackStock: true,
+        reason: 'Batal sebagian');
+    expect(
+        (await db.ingredientsDao.getIngredient(daging))!.stockQuantity, 1000);
+    await voidOrder(db, audit, orderId: id, reason: 'Batal', trackStock: true);
+    expect((await db.ingredientsDao.getIngredient(mie))!.stockQuantity, 500);
+    expect(
+        (await db.ingredientsDao.getIngredient(daging))!.stockQuantity, 1000);
+  });
+  test('prepared stock is used once, including after a void', () async {
+    await ProductionService(db, audit).produce(productId: bakso, portions: 2);
+    await sell([item(bakso, 20000, 3)]);
+    expect((await db.ingredientsDao.getIngredient(daging))!.stockQuantity, 700);
+    final id = (await db.select(db.orders).getSingle()).id;
+    await voidOrder(db, audit, orderId: id, reason: 'Batal', trackStock: true);
+    expect((await db.ingredientsDao.getIngredient(daging))!.stockQuantity, 800);
+    await sell([item(bakso, 20000, 2)]);
+    expect((await db.ingredientsDao.getIngredient(daging))!.stockQuantity, 800);
   });
 }

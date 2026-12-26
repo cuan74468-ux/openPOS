@@ -115,6 +115,15 @@ void main() {
         expect(
             find.descendant(of: find.byType(AppBar), matching: find.text(kasirName)),
             findsNothing);
+        for(final scale in [1.0,1.36,1.5,2.0]){
+          tester.platformDispatcher.textScaleFactorTestValue=scale;
+          await tester.pumpAndSettle();
+          final grid=tester.widget<GridView>(find.byType(GridView).first);
+          expect((grid.gridDelegate as SliverGridDelegateWithFixedCrossAxisCount).crossAxisCount,2);
+          expect(tester.takeException(),isNull);
+        }
+        tester.platformDispatcher.textScaleFactorTestValue=1;
+        await tester.pumpAndSettle();
         await tap(find.text('Mi ayam').first);
         final add = find.widgetWithIcon(StepButton, Icons.add_rounded).first;
         expect(tester.getSize(add).shortestSide, greaterThanOrEqualTo(48));

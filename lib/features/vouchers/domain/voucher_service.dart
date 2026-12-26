@@ -17,7 +17,8 @@ class VoucherService {
   /// Normalises a typed code the way it is stored: upper-case, trimmed.
   static String normalise(String code) => code.trim().toUpperCase();
 
-  Future<Voucher?> byCode(String code) => db.vouchersDao.byCode(normalise(code));
+  Future<Voucher?> byCode(String code) =>
+      db.vouchersDao.byCode(normalise(code));
 
   Future<List<Voucher>> all() => db.vouchersDao.watchAll().first;
 
@@ -31,17 +32,21 @@ class VoucherService {
     DateTime? validUntil,
   }) async {
     final problem = voucherSpecProblem(
-        code: code, kind: kind, value: value, minSpend: minSpend, maxUses: maxUses);
+        code: code,
+        kind: kind,
+        value: value,
+        minSpend: minSpend,
+        maxUses: maxUses);
     if (problem != null) throw ArgumentError(problem);
     return db.vouchersDao.insertVoucher(VouchersCompanion.insert(
-          code: normalise(code),
-          kind: kind,
-          value: value,
-          minSpend: Value(minSpend),
-          maxUses: Value(maxUses),
-          validFrom: Value(validFrom),
-          validUntil: Value(validUntil),
-        ));
+      code: normalise(code),
+      kind: kind,
+      value: value,
+      minSpend: Value(minSpend),
+      maxUses: Value(maxUses),
+      validFrom: Value(validFrom),
+      validUntil: Value(validUntil),
+    ));
   }
 
   Future<void> setActive(int id, bool active) =>
@@ -60,9 +65,12 @@ class VoucherService {
   /// The discount [code] gives on [subtotal], or null with the reason when
   /// it cannot be used. Never more than the sale and never negative.
   Future<({double discount, String? problem})> discountFor(
-      String code, double subtotal, {DateTime? now}) async {
+      String code, double subtotal,
+      {DateTime? now}) async {
     final v = await byCode(code);
-    if (v == null) return (discount: 0.0, problem: 'Kode voucher tidak ditemukan.');
+    if (v == null) {
+      return (discount: 0.0, problem: 'Kode voucher tidak ditemukan.');
+    }
     final why = voucherProblem(v, subtotal, uses: await usesOf(v.id), now: now);
     if (why != null) return (discount: 0.0, problem: why);
     return (discount: voucherDiscount(v, subtotal), problem: null);
@@ -76,11 +84,11 @@ class VoucherService {
     DateTime? at,
   }) =>
       db.vouchersDao.insertRedemption(VoucherRedemptionsCompanion.insert(
-            voucherId: voucherId,
-            orderId: orderId,
-            discount: roundMoney(discount),
-            createdAt: at == null ? const Value.absent() : Value(at),
-          ));
+        voucherId: voucherId,
+        orderId: orderId,
+        discount: roundMoney(discount),
+        createdAt: at == null ? const Value.absent() : Value(at),
+      ));
 }
 
 /// A voucher's own settings must make sense: a code, a known kind, a
@@ -96,6 +104,7 @@ String? voucherSpecProblem({
   if (kind != 'percent' && kind != 'amount') {
     return 'Jenis voucher tidak dikenal: $kind';
   }
+  if (!value.isFinite || !minSpend.isFinite) return 'Periksa nilai voucher.';
   if (!(value > 0)) return 'Nilai voucher harus lebih dari nol.';
   if (kind == 'percent' && value > 100) return 'Persen voucher paling 100.';
   if (minSpend < 0) return 'Minimal belanja tidak boleh negatif.';
@@ -116,7 +125,9 @@ String? voucherProblem(Voucher v, double subtotal,
   if (v.validUntil != null && at.isAfter(v.validUntil!)) {
     return 'Voucher sudah kedaluwarsa.';
   }
-  if (v.maxUses > 0 && uses >= v.maxUses) return 'Batas pakai voucher sudah habis.';
+  if (v.maxUses > 0 && uses >= v.maxUses) {
+    return 'Batas pakai voucher sudah habis.';
+  }
   if (subtotal + 0.005 < v.minSpend) {
     return 'Minimal belanja belum terpenuhi.';
   }

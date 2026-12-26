@@ -146,10 +146,13 @@ final posCatalogProvider =
 /// its own entry, so a tap rebuilds only the tile whose number moved.
 final cartMainUnitQtyProvider = Provider<Map<int, int>>((ref) {
   final cart = ref.watch(cartProvider);
-  return {
-    for (final i in cart)
-      if (!i.isSecondaryUnit) i.productId: i.quantity,
-  };
+  final result = <int, int>{};
+  for (final item in cart) {
+    if (!item.isSecondaryUnit) {
+      result[item.productId] = (result[item.productId] ?? 0) + item.quantity;
+    }
+  }
+  return result;
 });
 
 /// Main units of [productId] across every line of [cart] (pcs + boxes) —

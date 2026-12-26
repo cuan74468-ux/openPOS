@@ -1,3 +1,5 @@
+import 'package:pos_app/features/staff/domain/staff_service.dart';
+import 'package:pos_app/core/database/app_database.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -43,7 +45,8 @@ Future<String?> showOwnerPinDialog(
       ),
       actions: [
         TextButton(
-            onPressed: () => Navigator.pop(ctx), child: Text(posStrings.cancel)),
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(posStrings.cancel)),
         FilledButton(
           key: const ValueKey('owner-pin-ok'),
           onPressed: () => Navigator.pop(ctx, ctrl.text),
@@ -52,4 +55,29 @@ Future<String?> showOwnerPinDialog(
       ],
     ),
   );
+}
+
+/// Once set up, only an active owner may change protected settings.
+Future<bool> authorizeSettings(BuildContext context, AppDatabase db,
+    {bool initialSetup = false}) async {
+  final staff = StaffService(db);
+  final hasOwner = await staff.hasOwner();
+  if (!context.mounted) return false;
+  if (!hasOwner) {
+    if (initialSetup) return true;
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content:
+            Text('Tambahkan pemilik dan PIN lebih dulu di Pengaturan staf.')));
+    return false;
+  }
+  final pin = await showOwnerPinDialog(context,
+      title: 'Persetujuan pemilik',
+      message: 'Masukkan PIN pemilik untuk mengubah pengaturan.');
+  if (pin == null || !context.mounted) return false;
+  if (await staff.isOwnerPin(pin)) return context.mounted;
+  if (context.mounted) {
+    ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('PIN pemilik tidak sesuai.')));
+  }
+  return false;
 }

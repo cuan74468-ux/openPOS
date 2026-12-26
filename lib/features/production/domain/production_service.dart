@@ -1,15 +1,21 @@
+import 'package:pos_app/features/production/domain/batch_stock.dart';
 import 'package:drift/drift.dart';
 
 import 'package:pos_app/core/database/app_database.dart';
 import 'package:pos_app/core/services/audit_service.dart';
 
 /// Why a production or waste entry cannot be recorded, or null when it can.
-String? productionProblem({required String kind, required double quantity,
-    required String reason}) {
+String? productionProblem(
+    {required String kind, required double quantity, required String reason}) {
   if (kind != 'produce' && kind != 'waste') return 'Jenis tidak dikenal: $kind';
-  if (!(quantity > 0)) return 'Jumlah harus lebih dari nol.';
+  if (!quantity.isFinite || !(quantity > 0)) {
+    return 'Jumlah harus lebih dari nol.';
+  }
+  if (kind == 'produce' && quantity != quantity.truncateToDouble()) {
+    return 'Gunakan porsi utuh.';
+  }
   if (kind == 'waste' && reason.trim().isEmpty) {
-    return 'Waste wajib diberi alasan.';
+    return 'Isi alasan susut.';
   }
   return null;
 }
@@ -28,13 +34,17 @@ class ProductionService {
     required double portions,
     DateTime? at,
   }) async {
-    final problem = productionProblem(
-        kind: 'produce', quantity: portions, reason: '');
+    final problem =
+        productionProblem(kind: 'produce', quantity: portions, reason: '');
     if (problem != null) throw ArgumentError(problem);
     await db.transaction(() async {
       final product = await db.productsDao.getById(productId);
       if (product == null) throw StateError('Produk #$productId tidak ada.');
       final recipe = await db.ingredientsDao.recipeFor(productId);
+      if (product.isComposite || recipe.isEmpty) {
+        throw StateError('Pilih produk biasa dengan resep.');
+      }
+      final prior = await preparedUnits(db, productId);
       // Check first, then take: an ingredient short for the batch refuses the
       // whole batch before anything is written.
       for (final line in recipe) {
@@ -50,7 +60,15 @@ class ProductionService {
             .takeIngredient(line.ingredientId, line.quantity * portions);
       }
       await db.productsDao.addStock(productId, portions.round());
-      await db.into(db.productionEntries).insert(ProductionEntriesCompanion.insert(
+      await setPreparedUnits(
+          db,
+          productId,
+          prior.clamp(
+                  0, product.stockQuantity < 0 ? 0 : product.stockQuantity) +
+              portions.round());
+      await db
+          .into(db.productionEntries)
+          .insert(ProductionEntriesCompanion.insert(
             kind: 'produce',
             productId: Value(productId),
             quantity: portions,
@@ -74,13 +92,15 @@ class ProductionService {
     required String reason,
     DateTime? at,
   }) async {
-    final problem = productionProblem(
-        kind: 'waste', quantity: quantity, reason: reason);
+    final problem =
+        productionProblem(kind: 'waste', quantity: quantity, reason: reason);
     if (problem != null) throw ArgumentError(problem);
     return db.transaction(() async {
       final wasted =
           await db.ingredientsDao.takeIngredient(ingredientId, quantity);
-      await db.into(db.productionEntries).insert(ProductionEntriesCompanion.insert(
+      await db
+          .into(db.productionEntries)
+          .insert(ProductionEntriesCompanion.insert(
             kind: 'waste',
             ingredientId: Value(ingredientId),
             quantity: wasted,
