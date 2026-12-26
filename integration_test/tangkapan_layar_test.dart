@@ -59,12 +59,12 @@ void main() {
     // Uang dari pelanggan sudah terisi tepat total saat layar dibuka, jadi
     // tanpa ini 03 dan 03b akan sama persis. Kasir mengetik 50.000 dulu
     // (kembalian tampil), lalu Uang Pas mengembalikannya ke tepat total.
-    await typeInto(t, 'Uang dari pelanggan', '50000');
-    await settle(t, 600);
-    // Tutup keyboard numerik yang muncul saat mengetik: gambar untuk
-    // landing harus layar bersih, tanpa papan ketik.
-    FocusManager.instance.primaryFocus?.unfocus();
-    await settle(t, 900);
+    // Uang dari pelanggan sudah terisi tepat total saat layar dibuka, jadi
+    // tanpa ini 03 dan 03b akan sama persis. Satu ketukan chip Rp 50.000
+    // (tanpa mengetik, jadi tanpa keyboard) menampilkan kembalian; lalu
+    // Uang Pas mengembalikannya ke tepat total.
+    await tap(t, key('cash-quick-50000'));
+    await settle(t, 700);
     await hold(t, '03-pembayaran');
 
     await tap(t, key('cash-exact'));
