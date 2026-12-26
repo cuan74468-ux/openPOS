@@ -61,10 +61,15 @@ void main() {
     // (kembalian tampil), lalu Uang Pas mengembalikannya ke tepat total.
     await typeInto(t, 'Uang dari pelanggan', '50000');
     await settle(t, 600);
+    // Tutup keyboard numerik yang muncul saat mengetik: gambar untuk
+    // landing harus layar bersih, tanpa papan ketik.
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settle(t, 900);
     await hold(t, '03-pembayaran');
 
     await tap(t, key('cash-exact'));
-    await settle(t, 600);
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settle(t, 900);
     await hold(t, '03b-uang-pas');
 
     final terima = find.ancestor(
