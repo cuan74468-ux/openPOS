@@ -158,4 +158,27 @@ void main() {
     await sell([item(bakso, 20000, 2)]);
     expect((await db.ingredientsDao.getIngredient(daging))!.stockQuantity, 800);
   });
+
+  test('bundle consumes ingredients once and snapshots full recipe cost',
+      () async {
+    await (db.update(db.ingredients)..where((i) => i.id.equals(daging)))
+        .write(const IngredientsCompanion(costPerUnit: Value(100)));
+    await (db.update(db.ingredients)..where((i) => i.id.equals(mie)))
+        .write(const IngredientsCompanion(costPerUnit: Value(20)));
+    final set =
+        await seedProduct(db, sku: 'paket', composite: true, price: 40000);
+    await db.productsDao.replaceComponents(set, [
+      ProductComponentsCompanion.insert(
+          compositeProductId: set,
+          componentProductId: bakso,
+          quantity: const Value(2))
+    ]);
+    await sell([item(set, 40000, 1)]);
+    final id = (await db.select(db.orders).getSingle()).id;
+    expect((await db.ordersDao.getItems(id)).single.unitCost, 22000);
+    expect((await db.ingredientsDao.getIngredient(daging))!.stockQuantity, 800);
+    await voidOrder(db, audit, orderId: id, reason: 'Batal', trackStock: true);
+    expect(
+        (await db.ingredientsDao.getIngredient(daging))!.stockQuantity, 1000);
+  });
 }

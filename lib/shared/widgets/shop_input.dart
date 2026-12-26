@@ -1,5 +1,6 @@
 import 'package:pos_app/shared/widgets/app_dialog.dart';
 import 'package:flutter/material.dart';
+import 'package:pos_app/core/utils/rupiah_input.dart';
 
 /// Accept decimals from Indonesian keyboards. No exponents or grouping
 /// separators in quantities, so 0,125 stays 0.125.
@@ -15,7 +16,9 @@ String shopQty(num n) =>
 
 Future<List<String>?> shopInput(BuildContext context, String title,
     List<({String label, String? initial})> fields,
-    {String? Function(List<String>)? validate, String action = 'Simpan'}) {
+    {String? Function(List<String>)? validate,
+    String action = 'Simpan',
+    Set<int> rupiah = const {}}) {
   final values = fields.map((f) => f.initial ?? '').toList();
   String? error;
   return showDialog<List<String>>(
@@ -50,6 +53,9 @@ Future<List<String>?> shopInput(BuildContext context, String title,
                     FilledButton(
                         onPressed: () {
                           for (final (i, field) in fields.indexed) {
+                            if (rupiah.contains(i)) {
+                              values[i] = normaliseRupiah(values[i]) ?? '';
+                            }
                             if (values[i].isEmpty ||
                                 field.initial != null &&
                                     shopNumber(values[i]) == null) {

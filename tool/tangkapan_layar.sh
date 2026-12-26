@@ -104,9 +104,9 @@ fi
 
 ls -l landing/tangkapan
 
-# Minimal lima gambar yang diminta landing harus ada dan tidak kosong.
+# Keenam gambar yang diminta landing harus ada dan tidak kosong.
 count=0
-for name in 01-kasir 02-keranjang 03-pembayaran 04-struk 05-laporan; do
+for name in 01-kasir 02-keranjang 03-pembayaran 03b-uang-pas 04-struk 05-laporan; do
   file="landing/tangkapan/$name.png"
   if [ ! -s "$file" ]; then
     echo "GAGAL: $file tidak ada atau kosong"

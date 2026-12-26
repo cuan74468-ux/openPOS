@@ -66,6 +66,7 @@ class _ProductOptionsState extends State<ProductOptions> {
           (label: 'Nama pilihan', initial: null),
           (label: 'Tambahan harga (Rp)', initial: '0')
         ],
+        rupiah: const {1},
         validate: (v) =>
             g.options.any((o) => o.name.toLowerCase() == v.first.toLowerCase())
                 ? 'Nama sudah ada.'

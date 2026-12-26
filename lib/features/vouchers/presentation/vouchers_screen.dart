@@ -21,6 +21,7 @@ class VouchersScreen extends ConsumerWidget {
           (label: 'Batas pakai (0 tanpa batas)', initial: '0'),
           (label: 'Masa aktif (hari, 0 tanpa batas)', initial: '0'),
         ],
+        rupiah: {if (!percent) 1, 2},
         validate: (v) => int.tryParse(v[3]) == null ||
                 int.tryParse(v[4]) == null ||
                 int.parse(v[4]) > 36500

@@ -49,6 +49,21 @@ void main() {
     }
   }
 
+  test('a stale split preview cannot return the wrong method', () async {
+    final id = await sale('split');
+    await reverse(id, 'refund', day, amount: 20000);
+    await expectLater(
+        processReturn(db, AuditService(db),
+            orderId: id,
+            amount: 10000,
+            restock: false,
+            trackStock: true,
+            at: day,
+            expectedRefundable: 50000),
+        throwsStateError);
+    expect((await db.select(db.returns).get()).length, 1);
+  });
+
   for (final method in ['cash', 'qris', 'split']) {
     for (final action in ['sale', 'void', 'refund']) {
       test('$method $action: cash and QRIS reconcile', () async {

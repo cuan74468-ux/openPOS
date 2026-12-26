@@ -1,3 +1,4 @@
+import 'package:pos_app/core/utils/rupiah_input.dart';
 import 'package:pos_app/core/services/audit_service.dart';
 import 'package:pos_app/features/production/domain/production_service.dart';
 import 'package:pos_app/shared/widgets/shop_input.dart';
@@ -149,17 +150,21 @@ class _IngredientsCard extends StatelessWidget {
       BuildContext context, Ingredient i, String action) async {
     final waste = action == 'waste';
     final cost = action == 'cost';
-    final input = await shopInput(context, i.name, [
-      (
-        label: cost
-            ? 'Biaya per ${i.unit} (Rp)'
-            : waste
-                ? 'Susut (${i.unit})'
-                : 'Stok masuk (${i.unit})',
-        initial: cost ? shopQty(i.costPerUnit) : ''
-      ),
-      if (waste) (label: 'Alasan susut', initial: null),
-    ], validate: (v) {
+    final input = await shopInput(
+        context,
+        i.name,
+        [
+          (
+            label: cost
+                ? 'Biaya per ${i.unit} (Rp)'
+                : waste
+                    ? 'Susut (${i.unit})'
+                    : 'Stok masuk (${i.unit})',
+            initial: cost ? shopQty(i.costPerUnit) : ''
+          ),
+          if (waste) (label: 'Alasan susut', initial: null),
+        ],
+        rupiah: cost ? const {0} : const {}, validate: (v) {
       final qty = shopNumber(v.first)!;
       if (!cost && qty <= 0) return 'Jumlah harus lebih dari nol.';
       if (waste && qty > i.stockQuantity) return 'Stok tidak cukup.';
@@ -257,7 +262,7 @@ class _IngredientsCard extends StatelessWidget {
     final name = nameCtrl.text.trim();
     if (!context.mounted) return;
     final stock = shopNumber(stockCtrl.text);
-    final cost = shopNumber(costCtrl.text);
+    final cost = shopNumber(normaliseRupiah(costCtrl.text) ?? '');
     if (name.isEmpty || stock == null || cost == null) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
           content: Text('Periksa nama, stok, dan biaya bahan.')));

@@ -1,16 +1,16 @@
 name: Tangkapan layar BAKSO LEN POS
 
-# Mengambil tangkapan layar ASLI BAKSO LEN POS 1.8.0 dari aplikasi yang
+# Mengambil tangkapan layar ASLI BAKSO LEN POS 1.8.1 dari aplikasi yang
 # berjalan di emulator Android, untuk dipakai di halaman landing.
 # Jalankan sekali saat menyiapkan PR cut; hasilnya diunggah sebagai artifact
-# "tangkapan-layar" (5 PNG) untuk ditinjau lalu di-commit ke landing/tangkapan/.
+# "tangkapan-layar" (6 PNG) untuk ditinjau lalu di-commit ke landing/tangkapan/.
 # Tidak ada APK yang dipublikasikan dari workflow ini.
 on:
   workflow_dispatch:
   # Sementara cut belum di main, workflow_dispatch hanya bisa dipanggil dari
   # main. Dorongan yang menyentuh berkas perekam memicu ulang di branch cut.
   push:
-    branches: [rilis/1.8.0]
+    branches: [blp/perbaikan-181]
     paths:
       - .github/workflows/tangkapan-layar.yml
       - integration_test/tangkapan_layar_test.dart
@@ -34,6 +34,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Gunakan mirror Maven Central untuk runner Android
+        run: install -Dm644 tool/ci-maven.gradle "$HOME/.gradle/init.d/ci-maven.gradle"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

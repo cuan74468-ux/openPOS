@@ -73,7 +73,8 @@ class PosCartActions {
   Future<bool> pickModifiers(
       BuildContext context, Product p, List<ModifierGroupChoice> groups) async {
     if (groups.isEmpty) {
-      add(p);
+      if (!_allowQty(p, _committed(p) + 1)) return false;
+      _cart.addProduct(p);
       return true;
     }
     final picked = await showAppSheet<List<CartModifier>>(

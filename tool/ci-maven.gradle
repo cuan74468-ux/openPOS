@@ -1,0 +1,24 @@
+// GitHub-hosted runners share Maven Central rate limits. Resolve Central
+// from Google's public mirror first, including Flutter's included build.
+// Keep Google Maven and Gradle Plugin Portal for their own artifacts.
+def centralMirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+def useMirror = { repos ->
+    repos.withType(org.gradle.api.artifacts.repositories.MavenArtifactRepository).all { repo ->
+        if (repo.url?.host in ['repo.maven.apache.org', 'repo1.maven.org']) {
+            repo.setUrl(centralMirror)
+        }
+    }
+}
+gradle.beforeSettings { settings ->
+    settings.pluginManagement.repositories {
+        maven { url = centralMirror }
+        google()
+        gradlePluginPortal()
+    }
+    useMirror(settings.pluginManagement.repositories)
+    useMirror(settings.dependencyResolutionManagement.repositories)
+}
+gradle.beforeProject { project ->
+    useMirror(project.repositories)
+    useMirror(project.buildscript.repositories)
+}

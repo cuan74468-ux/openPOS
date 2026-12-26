@@ -676,7 +676,9 @@ class _DetailBody extends StatelessWidget {
         audit,
         orderId: orderId,
         amount: amount,
-        expectedRefundable: refundable,
+        // Reject a stale payment breakdown. Single tenders have no allocation to preview.
+        expectedRefundable:
+            data.receipt.payments.length > 1 ? refundable : null,
         restock: restock,
         reason: reason,
         trackStock: trackStock,

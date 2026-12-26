@@ -39,6 +39,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Gunakan mirror Maven Central untuk runner Android
+        run: install -Dm644 tool/ci-maven.gradle "$HOME/.gradle/init.d/ci-maven.gradle"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

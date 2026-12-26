@@ -11,6 +11,10 @@ import 'package:pos_app/features/cart/domain/cart_item.dart';
 import 'package:pos_app/features/cart/presentation/providers/cart_notifier.dart';
 import 'package:pos_app/features/tips/tip_math.dart';
 
+class VoucherChanged extends StateError {
+  VoucherChanged(super.message);
+}
+
 /// Atomically commits a completed sale. Returns the new order ID.
 ///
 /// [trackStock] false (Stock tracking switched off) skips every stock
@@ -70,17 +74,17 @@ Future<int> placeOrder(
   return db.transaction(() async {
     final code = session.voucherCode;
     if (session.voucherDiscount > 0) {
-      if (code == null) throw StateError('Pilih ulang voucher.');
+      if (code == null) throw VoucherChanged('Pilih ulang voucher.');
       final check = await VoucherService(db)
           .discountFor(code, summary.subtotal, now: now);
-      if (check.problem != null) throw StateError(check.problem!);
+      if (check.problem != null) throw VoucherChanged(check.problem!);
       final manual = CartCalculator.orderDiscountFor(
           subtotal: summary.subtotal,
           discount: session.orderDiscount,
           isPercent: session.orderDiscountIsPercent);
       if (check.discount != roundMoney(session.voucherDiscount) ||
           roundMoney(summary.orderDiscount - manual) != check.discount) {
-        throw StateError(
+        throw VoucherChanged(
             'Jumlah berubah. Pilih ulang voucher atau kurangi diskon manual.');
       }
     }
@@ -152,16 +156,14 @@ Future<int> placeOrder(
     // A voucher used on this sale (BLP-23): one redemption row, inside the
     // same transaction, so the use limit can never be counted wrong.
     if (session.voucherCode != null && session.voucherDiscount > 0) {
-      final voucher = await db.vouchersDao.byCode(session.voucherCode!);
-      if (voucher != null) {
-        await db.vouchersDao
-            .insertRedemption(VoucherRedemptionsCompanion.insert(
-          voucherId: voucher.id,
-          orderId: id,
-          discount: roundMoney(session.voucherDiscount),
-          createdAt: at,
-        ));
-      }
+      final voucher = await VoucherService(db).byCode(session.voucherCode!);
+      if (voucher == null) throw VoucherChanged('Pilih ulang voucher.');
+      await db.vouchersDao.insertRedemption(VoucherRedemptionsCompanion.insert(
+        voucherId: voucher.id,
+        orderId: id,
+        discount: roundMoney(session.voucherDiscount),
+        createdAt: at,
+      ));
     }
 
     // Replaces the default line insertOrder wrote, so the sale keeps exactly
@@ -242,6 +244,26 @@ Future<int> placeOrder(
 
     // Stock tracking off: nothing is deducted (the shop recounts when it
     // turns tracking back on — see the Features screen).
+    Future<void> consume(Product product, int mainUnits, String label) async {
+      final recipe = await db.ingredientsDao.recipeFor(product.id);
+      final prepared =
+          await usePrepared(db, audit, product, mainUnits, id, now);
+      for (final line in recipe) {
+        final need = line.quantity * (mainUnits - prepared);
+        final took =
+            await db.ingredientsDao.takeIngredient(line.ingredientId, need);
+        if (took > 0) {
+          await audit.log(
+              entityType: 'ingredient',
+              entityId: line.ingredientId,
+              action: 'use',
+              newValue: {'taken': took, 'order_id': id},
+              metadata: {'note': 'Order #$invoiceNo (via $label)'},
+              at: now);
+        }
+      }
+    }
+
     for (final item in trackStock ? cart : const <CartItem>[]) {
       final product = products[item.productId];
       // Stock is tracked in main units — a secondary-unit line deducts
@@ -250,34 +272,18 @@ Future<int> placeOrder(
       if (product != null && product.isComposite) {
         final components = await db.productsDao.getComponents(item.productId);
         for (final comp in components) {
+          final part = await db.productsDao.getById(comp.componentProductId);
+          if (part != null && !part.isComposite) {
+            await consume(part, comp.quantity * mainUnits, item.name);
+          }
           await deduct(comp.componentProductId, comp.quantity * mainUnits,
               'Order #$invoiceNo (via ${item.name})');
         }
       } else {
         await deduct(item.productId, mainUnits, 'Order #$invoiceNo');
       }
-      // Raw materials (BLP-18a): a product with a recipe uses its
-      // ingredients per portion, taken in this same transaction. Only what
-      // is actually on the shelf goes, the same rule as product stock.
       if (product != null && !product.isComposite) {
-        final recipe = await db.ingredientsDao.recipeFor(item.productId);
-        final prepared =
-            await usePrepared(db, audit, product, mainUnits, id, now);
-        for (final line in recipe) {
-          final need = line.quantity * (mainUnits - prepared);
-          final took =
-              await db.ingredientsDao.takeIngredient(line.ingredientId, need);
-          if (took > 0) {
-            await audit.log(
-              entityType: 'ingredient',
-              entityId: line.ingredientId,
-              action: 'use',
-              newValue: {'taken': took, 'order_id': id},
-              metadata: {'note': 'Order #$invoiceNo (via ${item.name})'},
-              at: now,
-            );
-          }
-        }
+        await consume(product, mainUnits, item.name);
       }
     }
 
@@ -313,15 +319,27 @@ Future<int> placeOrder(
 Future<double?> _unitCostNow(AppDatabase db, Product? product) async {
   if (product == null) return null;
   if (!product.isComposite) {
-    return product.purchasePrice > 0 ? product.purchasePrice : null;
+    if (product.purchasePrice > 0) return product.purchasePrice;
+    final recipe = await db.ingredientsDao.recipeFor(product.id);
+    if (recipe.isEmpty) return null;
+    double cost = 0;
+    for (final line in recipe) {
+      final ingredient =
+          await db.ingredientsDao.getIngredient(line.ingredientId);
+      if (ingredient == null || ingredient.costPerUnit <= 0) return null;
+      cost += ingredient.costPerUnit * line.quantity;
+    }
+    return roundMoney(cost);
   }
   final components = await db.productsDao.getComponents(product.id);
   if (components.isEmpty) return null;
   var cost = 0.0;
   for (final comp in components) {
     final part = await db.productsDao.getById(comp.componentProductId);
-    if (part == null || part.purchasePrice <= 0) return null;
-    cost += comp.quantity * part.purchasePrice;
+    if (part == null || part.isComposite) return null;
+    final unit = await _unitCostNow(db, part);
+    if (unit == null) return null;
+    cost += comp.quantity * unit;
   }
   return roundMoney(cost);
 }

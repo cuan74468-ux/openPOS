@@ -348,9 +348,11 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
         // tickets are cleaned on resume; this is the second guard).
         messenger.showSnackBar(
           SnackBar(
-              content: Text(e is TipTooLargeException
-                  ? tipTooLargeText(fmt.format(e.max))
-                  : saleFailureMessage(e))),
+              content: Text(e is VoucherChanged
+                  ? e.message
+                  : e is TipTooLargeException
+                      ? tipTooLargeText(fmt.format(e.max))
+                      : saleFailureMessage(e))),
         );
       }
       return;
@@ -1049,8 +1051,10 @@ class _VoucherPicker extends ConsumerWidget {
       for (final v in vouchers)
         if (v.isActive) v
     ];
-    if (active.isEmpty) return const SizedBox.shrink();
     final session = ref.watch(cartSessionProvider);
+    if (active.isEmpty && session.voucherCode == null) {
+      return const SizedBox.shrink();
+    }
     final tt = Theme.of(context).textTheme;
     return Padding(
       padding: const EdgeInsets.only(top: 20),

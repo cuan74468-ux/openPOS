@@ -62,6 +62,17 @@ void main() {
     expect(cart().single.quantity, 1);
   });
 
+  test('edit a note twice, then merge only with the matching line', () {
+    final p = product();
+    n().addProduct(p);
+    n().addProduct(p, itemNote: 'pedas');
+    n().setItemNote(p.id, 'sedang', previousNote: 'pedas');
+    n().setItemNote(p.id, 'tanpa cabai', previousNote: 'sedang');
+    expect(cart().map((i) => i.itemNote), ['', 'tanpa cabai']);
+    n().setItemNote(p.id, '', previousNote: 'tanpa cabai');
+    expect(cart().single.quantity, 2);
+  });
+
   test('held ticket JSON keeps the note and old tickets read as blank', () {
     final ticket = HeldOrder(
       id: 'note-1',
