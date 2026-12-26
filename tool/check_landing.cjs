@@ -1,202 +1,145 @@
-// Memeriksa landing BAKSO LEN POS di 360, 768 dan 1366 piksel tanpa jaringan:
-// tata letak, gambar lokal termuat, satu tautan APK, paket harga, tombol Beli
-// nonaktif, klaim yang dilarang, jargon di teks jualan, dan kredit lisensi.
-//
-// Jalankan dari akar repo:  node tool/check_landing.cjs
-// Chrome dicari lewat channel 'chrome'; set LANDING_CHROME=/path/ke/chromium
-// untuk memakai peramban lain yang sudah terpasang.
+// Jalankan dari akar repo dengan node tool/check_landing.cjs.
+// LANDING_CHROME dapat menunjuk Chromium lokal sebagai pengganti Chrome.
 const { chromium } = require('playwright-core')
-const { mkdirSync } = require('node:fs')
+const { mkdirSync, readFileSync } = require('node:fs')
 const { resolve } = require('node:path')
 const { pathToFileURL } = require('node:url')
 const assert = require('node:assert/strict')
 
-// Satu-satunya tautan .apk di halaman: lampiran APK resmi di Release terbaru.
-const UNDUHAN = '/releases/latest/download/BAKSO-LEN-POS.apk'
-const REPO = 'https://github.com/cuan74468-ux/openPOS'
-const RILIS = REPO + '/releases'
+const halaman = resolve('landing/index.html')
 const WA = 'https://wa.me/6283160697880'
+const tangkapan = ['01-kasir', '02-keranjang', '03-pembayaran', '03b-uang-pas', '04-struk', '05-laporan']
+  .map(nama => 'tangkapan/' + nama + '.png')
 
-const JARINGAN_TERLARANG = [
+const klaimTerlarang = [
   /\bkamera\b/i, /\bpindai/i, /\bscan\b/i, /\bKDS\b/i, /kitchen\s+display/i,
   /\bantrean\b/i, /\bantrian\b/i, /\blogin\b/i, /\bsinkron/i,
   /multi[-\s]?printer/i, /\bprinter ganda\b/i, /\bbilling\b/i,
   /\bdijamin\b/i, /\bpaling laku\b/i, /\bnomor\s*1\b/i, /\bsatu-satunya\b/i,
   /\bterlaris\b/i, /\bvarian\b/i, /\btopping\b/i, /\bmodifier\b/i,
+  /semua merek printer|tanpa error|unduh|gratis|pembelian segera|belum (bisa|aktif|dibuka)/i,
+  /dua outlet|2 outlet|30 hari|pembaruan 1 tahun/i,
+  /solusi|revolusioner|tingkatkan efisiensi|tanpa ribet|tak terbayangkan|sempurna|kelas dunia/i,
+  /lengkap dan powerful|untuk usaha Anda yang semakin maju|memudahkan Anda|hadir untuk/i,
+  /siap membantu|yang pasti|tidak perlu repot|seamless|ultimate|one-stop/i,
+  /\b(SHA(?:-?256)?|keystore|skema|basis data|database|repositori|repo|commit|MIT|Flutter|SQLite|Drift|API|APK|tanda tangan|bertanda tangan|ditandatangani|minSdk|JSON|ZIP|backend|server|build|GitHub)\b/i,
 ]
-// Istilah teknis hanya boleh di catatan kecil paling bawah (data-jargon-ok).
-// "internet" tidak lagi di daftar ini: halaman 1.8.0 menjual dengan bahasa
-// warung ("jalan tanpa internet", "tidak minta izin internet"), jadi kata itu
-// bagian dari teks jualan. Istilah teknis lain tetap diperiksa.
-const JARGON = /\b(SHA-?256|keystore|skema|basis data|database|repositori|repo|commit|MIT|Flutter|SQLite|Drift|API|APK|tanda tangan|ditandatangani|minSdk|JSON|CSV|ZIP|backend|server)\b/i
+
+async function periksaUkuran(browser, width, height, harga) {
+  const page = await browser.newPage({ viewport: { width, height }, offline: true })
+  const galat = []
+  page.on('request', r => {
+    if (!r.url().startsWith('file:')) galat.push(r.url())
+  })
+  page.on('pageerror', e => galat.push(e.message))
+  await page.goto(pathToFileURL(halaman).href)
+  await page.evaluate(async () => {
+    // Muat juga gambar di bawah layar sebelum mengambil bukti halaman penuh.
+    for (const gambar of document.images) gambar.loading = 'eager'
+    await Promise.all([...document.images].map(i => i.decode()))
+    await document.fonts.ready
+  })
+  const hasil = await page.evaluate(() => {
+    const semua = s => [...document.querySelectorAll(s)]
+    const teks = e => e.textContent.replace(/\s+/g, ' ').trim()
+    const salinan = document.body.cloneNode(true)
+    salinan.querySelectorAll('script,style').forEach(e => e.remove())
+    const terlihat = e => {
+      const r = e.getBoundingClientRect()
+      return r.top >= 0 && r.bottom <= innerHeight && r.width > 0 && r.height > 0
+    }
+    return {
+      lebar: document.documentElement.scrollWidth,
+      bahasa: document.documentElement.lang,
+      bagian: semua('main > section').map(e => e.id),
+      teks: teks(salinan),
+      judul: teks(document.querySelector('h1')),
+      hero: teks(document.querySelector('#beranda')),
+      hargaTerlihat: terlihat(document.querySelector('#nominal')) && terlihat(document.querySelector('#beranda .beli')),
+      paket: semua('[data-paket]').map(e => e.dataset.paket),
+      jumlahIsi: semua('#harga li').length,
+      fitur: semua('#fitur li').length,
+      masalah: semua('#masalah p').length,
+      harga: teks(document.querySelector('#harga .harga')),
+      tombol: semua('button').filter(e => /beli/i.test(teks(e))).map(e => ({
+        label: teks(e), area: e.closest('section,header')?.id || 'header',
+        mati: e.disabled && e.type === 'button' && !e.closest('a,form') && !e.onclick && !e.hasAttribute('formaction'),
+      })),
+      checkout: semua('form, [data-checkout], iframe, [download], a[data-beli]').length,
+      tautan: semua('a[href]').map(e => e.getAttribute('href')),
+      luar: semua('[src],[srcset],link[href]').filter(e =>
+        /(?:https?:)?\/\//i.test(e.getAttribute('src') || e.getAttribute('srcset') || e.getAttribute('href'))).length,
+      galeri: semua('.galeri img').map(e => e.getAttribute('src')),
+      caption: semua('figcaption').map(e => teks(e) && e.clientHeight <= parseFloat(getComputedStyle(e).lineHeight) + 1),
+      pertanyaan: semua('#faq summary').map(teks),
+      kontak: teks(document.querySelector('footer')),
+    }
+  })
+
+  assert.equal(hasil.lebar, width, 'tidak boleh meluap horizontal')
+  assert.equal(hasil.bahasa, 'id')
+  assert.deepEqual(hasil.bagian, ['beranda', 'masalah', 'fitur', 'aplikasi', 'harga', 'faq'])
+  assert.equal(hasil.judul, 'Kasir di HP sendiri. Sekali bayar.')
+  assert.match(hasil.hero, /warung.*Android.*Catat jualan, hitung kembalian, cetak struk\. Jalan tanpa internet\./i)
+  assert.ok(hasil.hero.includes(harga + ' sekali bayar. Tanpa langganan bulanan.'))
+  assert.equal(hasil.hargaTerlihat, true, 'harga dan tombol harus terlihat tanpa menggulir')
+  assert.equal(hasil.masalah, 3)
+  assert.equal(hasil.fitur, 9)
+  assert.deepEqual(hasil.galeri, tangkapan)
+  assert.deepEqual(hasil.caption, tangkapan.map(() => true), 'enam keterangan gambar satu baris')
+  assert.equal(hasil.luar, 0)
+  assert.deepEqual(hasil.tautan, [...tangkapan, WA], 'hanya gambar lokal dan kontak WhatsApp')
+  assert.deepEqual(hasil.paket, ['early-bird'])
+  assert.equal(hasil.jumlahIsi, 4)
+  assert.equal(hasil.harga, harga)
+  assert.deepEqual(hasil.teks.match(/Rp[\d.]+/g), Array(5).fill(harga))
+  assert.deepEqual(hasil.tombol, [
+    { label: 'Beli', area: 'header', mati: true },
+    { label: 'Beli — ' + harga, area: 'beranda', mati: true },
+    { label: 'Beli — ' + harga, area: 'harga', mati: true },
+  ])
+  assert.equal(hasil.checkout, 0)
+  for (const pola of klaimTerlarang) assert.doesNotMatch(hasil.teks, pola)
+  assert.deepEqual(hasil.pertanyaan, ['Butuh internet?', 'Bayar bulanan?', 'Data saya di mana?',
+    'Bisa untuk dua warung?', 'HP-nya harus Android berapa?'])
+  assert.match(hasil.kontak, /^Linggau AI Studio WhatsApp 0831-6069-7880$/)
+  await page.screenshot({ path: 'bukti-landing/' + width + '.png', fullPage: true })
+
+  for (const [i, gambar] of tangkapan.entries()) {
+    await page.locator('.galeri a').nth(i).click()
+    const foto = page.locator('dialog[open] img')
+    await foto.evaluate(e => e.decode())
+    assert.ok((await foto.getAttribute('src')).endsWith('/' + gambar))
+    if (i % 2) await page.keyboard.press('Escape')
+    else await page.getByRole('button', { name: 'Tutup gambar' }).click()
+    assert.equal(await page.locator('dialog').isVisible(), false)
+  }
+  for (const item of await page.locator('details').all()) {
+    await item.locator('summary').click()
+    const jawaban = item.locator('p')
+    assert.ok(await jawaban.isVisible())
+    assert.ok(await jawaban.evaluate(e => e.scrollHeight - parseFloat(getComputedStyle(e).paddingBottom) <=
+      2 * parseFloat(getComputedStyle(e).lineHeight) + 1), 'jawaban maksimal dua baris')
+  }
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width)
+  assert.deepEqual(galat, [], 'tanpa jaringan dan tanpa galat JavaScript')
+  console.log(width, 'OK', harga, '· 6 gambar · 3 tombol Beli nonaktif · 5 jawaban')
+  await page.close()
+}
 
 async function periksa() {
-  const browser = await chromium.launch(
-    process.env.LANDING_CHROME
-      ? { executablePath: process.env.LANDING_CHROME }
-      : { channel: 'chrome' })
-  const disaring = []
+  const html = readFileSync(halaman, 'utf8')
+  const nominal = html.match(/Rp[\d.]+/g) || []
+  assert.equal(nominal.length, 1, 'angka harga hanya ditulis sekali')
+  assert.match(nominal[0], /^Rp[1-9]\d{0,2}(?:\.\d{3})+$/)
+  assert.doesNotMatch(html, /github\.com|\.apk\b|mayar|@import|url\(\s*['"]?\s*(https?:)?\/\//i)
+  const browser = await chromium.launch(process.env.LANDING_CHROME
+    ? { executablePath: process.env.LANDING_CHROME }
+    : { channel: 'chrome' })
   try {
     mkdirSync('bukti-landing', { recursive: true })
     for (const [width, height] of [[360, 800], [768, 1024], [1366, 900]]) {
-      const page = await browser.newPage({ viewport: { width, height }, offline: true })
-      page.on('request', r => {
-        const u = r.url()
-        if (!u.startsWith('file:') && !u.startsWith('data:')) disaring.push(u)
-      })
-      page.on('pageerror', e => { throw e })
-      await page.goto(pathToFileURL(resolve('landing/index.html')).href)
-      await page.evaluate(async () => {
-        for (let y = 0; y <= document.body.scrollHeight; y += 500) {
-          scrollTo(0, y)
-          await new Promise(r => setTimeout(r, 40))
-        }
-        scrollTo(0, 0)
-        await Promise.all([...document.images].map(i => i.complete
-          ? Promise.resolve()
-          : new Promise(r => { i.onload = r; i.onerror = r })))
-        if (document.fonts && document.fonts.ready) await document.fonts.ready
-      })
-      const hasil = await page.evaluate(({ UNDUHAN, REPO, RILIS, WA }) => {
-        const rapikan = s => s.replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim()
-        const salinan = document.body.cloneNode(true)
-        salinan.querySelectorAll('script,style,noscript,template').forEach(e => e.remove())
-        const teks = rapikan(salinan.textContent)
-
-        const main = document.querySelector('main')
-        let teksJualan = ''
-        const jalan = document.createTreeWalker(main, NodeFilter.SHOW_TEXT)
-        for (let n = jalan.nextNode(); n; n = jalan.nextNode()) {
-          if (n.parentElement && n.parentElement.closest('[data-jargon-ok]')) continue
-          teksJualan += ' ' + n.nodeValue
-        }
-        teksJualan = rapikan(teksJualan)
-
-        const gambar = [...document.images]
-        const galeri = [...document.querySelectorAll('.galeri img')]
-        const tautan = [...document.querySelectorAll('a[href]')].map(a => a.getAttribute('href'))
-        const apk = tautan.filter(h => /\.apk(\?|#|$)/i.test(h))
-        const buildGratis = tautan.filter(h => h === RILIS || h === RILIS + '/')
-
-        const luar = tautan.filter(h => !(
-          h.startsWith('#') || h === REPO || h.startsWith(REPO + '/') || h === WA))
-        const asetLuar = [...document.querySelectorAll('[src],[srcset],link[href],script[src],iframe,#x')]
-          .filter(e => {
-            const u = e.getAttribute('src') || e.getAttribute('srcset') || (e.tagName === 'LINK' ? e.getAttribute('href') : '')
-            return u && !/^favicon\.png$/.test(u) && /^(https?:)?\/\//i.test(u)
-          }).length
-        const gayaLuar = [...document.querySelectorAll('style')]
-          .some(s => /url\(\s*['"]?\s*(https?:)?\/\//i.test(s.textContent) || /@import/i.test(s.textContent))
-
-        const kartu = [...document.querySelectorAll('[data-paket]')].map(k => ({
-          paket: k.getAttribute('data-paket'), isi: rapikan(k.textContent),
-        }))
-        const tombolBeli = [...document.querySelectorAll('button[data-beli]')].map(b => ({
-          mati: b.disabled === true,
-          label: rapikan(b.textContent),
-          dalamTautan: !!b.closest('a'),
-          onclick: b.hasAttribute('onclick') || b.hasAttribute('formaction'),
-          harga: b.getAttribute('data-beli'),
-        }))
-        const tautanBeli = document.querySelectorAll('a[data-beli], [data-checkout], form[action]').length
-        const urutan = ['beranda', 'fitur', 'aplikasi', 'harga', 'kertas', 'bayar', 'faq']
-        const simpul = urutan.map(id => document.getElementById(id))
-        const urutanBenar = simpul.every(Boolean) && simpul.every((n, i) =>
-          i === 0 || (simpul[i - 1].compareDocumentPosition(n) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0)
-        const kepala = document.querySelector('header')
-        const judul = [...document.querySelectorAll('main h2')].map(h => rapikan(h.textContent))
-
-        return {
-          content: document.documentElement.scrollWidth,
-          lebar: innerWidth,
-          bahasa: document.documentElement.lang,
-          gambar: gambar.length,
-          gambarRusak: gambar.filter(i => !(i.complete && i.naturalWidth > 0)).map(i => i.getAttribute('src')),
-          galeri: galeri.length,
-          galeriLokal: galeri.every(i => (i.getAttribute('src') || '').startsWith('tangkapan/')),
-          apkJumlah: apk.length,
-          apkJelas: apk.length === 1 && apk[0].endsWith(UNDUHAN),
-          buildGratis: buildGratis.length,
-          tautanAsing: luar,
-          asetLuar,
-          gayaLuar,
-          kartu,
-          tombolBeli,
-          tautanBeli,
-          urutanBenar,
-          faq: document.querySelectorAll('#faq details').length,
-          kepalaAda: !!kepala && !!kepala.querySelector(`a[href="${RILIS}"]`) &&
-            !!kepala.querySelector('a[href="#harga"]'),
-          judul,
-          teks,
-          teksJualan,
-        }
-      }, { UNDUHAN, REPO, RILIS, WA })
-
-      const terlarang = JARINGAN_TERLARANG.filter(r => r.test(hasil.teks)).map(String)
-      const jargon = [...new Set((hasil.teksJualan.match(new RegExp(JARGON.source, 'gi')) || []))]
-      const label = {
-        lebar: hasil.lebar, content: hasil.content, bahasa: hasil.bahasa,
-        gambar: hasil.gambar, gambarRusak: hasil.gambarRusak,
-        galeri: hasil.galeri, galeriLokal: hasil.galeriLokal,
-        apkJumlah: hasil.apkJumlah, apkJelas: hasil.apkJelas, buildGratis: hasil.buildGratis,
-        tautanAsing: hasil.tautanAsing, asetLuar: hasil.asetLuar, gayaLuar: hasil.gayaLuar,
-        paket: hasil.kartu.map(k => k.paket), tombolBeli: hasil.tombolBeli.map(b => b.label),
-        faq: hasil.faq, kepalaAda: hasil.kepalaAda, terlarang, jargon,
-      }
-      console.log(width, JSON.stringify(label))
-      await page.screenshot({ path: 'bukti-landing/' + width + '.png', fullPage: true })
-      await page.close()
-
-      // Tata letak
-      assert.equal(hasil.content, width, 'tidak boleh meluap horizontal')
-      assert.equal(hasil.bahasa, 'id')
-      assert.equal(hasil.kepalaAda, true, 'header wajib punya tautan unduh GitHub dan CTA Beli')
-      assert.equal(hasil.urutanBenar, true, 'urutan bagian: hero, galeri, spesifikasi, harga, kertas, bayar, FAQ')
-      // Gambar asli lokal
-      assert.ok(hasil.gambar >= 6, 'minimal 6 gambar termuat')
-      assert.deepEqual(hasil.gambarRusak, [], 'semua gambar wajib termuat')
-      assert.ok(hasil.galeri >= 5 && hasil.galeri <= 6, 'galeri 5-6 tangkapan layar asli')
-      assert.equal(hasil.galeriLokal, true, 'tangkapan layar dari landing/tangkapan/')
-      assert.equal(hasil.asetLuar, 0, 'tidak ada aset dari internet')
-      // gayaLuar is a boolean (any style with an @import or an http URL).
-      assert.equal(hasil.gayaLuar, false, 'CSS tanpa impor/URL internet')
-      assert.deepEqual(disaring, [], 'halaman utuh tanpa jaringan')
-      // Unduhan: tepat satu .apk, build gratis GitHub tertaut
-      assert.equal(hasil.apkJumlah, 1)
-      assert.equal(hasil.apkJelas, true, 'satu-satunya .apk = ' + UNDUHAN)
-      assert.ok(hasil.buildGratis >= 1, 'tautan build gratis GitHub Releases wajib ada')
-      assert.deepEqual(hasil.tautanAsing, [], 'tautan hanya ke GitHub resmi, WhatsApp, atau anchor')
-      // Paket harga (Bagian 18.3 / 19.5)
-      assert.deepEqual(hasil.kartu.map(k => k.paket), ['gratis', 'early-bird', 'normal', 'dua-outlet'])
-      const [gratis, early, normal, outlet] = hasil.kartu.map(k => k.isi)
-      assert.match(gratis, /Rp0\b/); assert.match(gratis, /Unduh gratis/)
-      assert.match(early, /Rp29\.000/); assert.match(early, /30 hari/)
-      assert.match(normal, /Rp49\.000/); assert.match(normal, /pembaruan 1 tahun/i)
-      assert.match(outlet, /Rp79\.000/); assert.match(outlet, /2 outlet/i)
-      assert.match(hasil.teks, /Rp100[–-]300 ribu per bulan/)
-      assert.match(hasil.teks, /Rp1,2[–-]3,6 juta/)
-      // Tombol Beli nonaktif sampai uji Rp1.000 lulus (R17)
-      assert.equal(hasil.tombolBeli.length, 3, 'tiga tombol Beli untuk paket berbayar')
-      for (const b of hasil.tombolBeli) {
-        assert.equal(b.mati, true, 'tombol Beli wajib nonaktif')
-        assert.equal(b.label, 'Pembelian segera dibuka')
-        assert.equal(b.dalamTautan, false)
-        assert.equal(b.onclick, false)
-      }
-      assert.deepEqual(hasil.tombolBeli.map(b => b.harga), ['29', '49', '79'])
-      assert.equal(hasil.tautanBeli, 0, 'tidak ada tautan checkout/pembayaran')
-      assert.ok((hasil.teks.match(/Pembelian segera dibuka/g) || []).length >= 4)
-      // Klaim & kejujuran
-      assert.deepEqual(terlarang, [], 'tidak ada klaim fitur ditunda/terlarang')
-      assert.deepEqual(jargon, [], 'tanpa jargon teknis di teks jualan')
-      assert.ok(hasil.judul.includes('Kenapa harus ganti kertas?') && hasil.judul.includes('Kenapa harus bayar?'))
-      assert.ok(hasil.faq >= 5 && hasil.faq <= 7, 'FAQ 5-7')
-      // Angka, kredit, lisensi
-      assert.match(hasil.teks, /1\.8\.0\+19/)
-      assert.match(hasil.teks, /Linggau AI Studio/)
-      assert.match(hasil.teks, /lisensi MIT/i)
-      assert.match(hasil.teks, /hak cipta/i)
+      await periksaUkuran(browser, width, height, nominal[0])
     }
   } finally {
     await browser.close()

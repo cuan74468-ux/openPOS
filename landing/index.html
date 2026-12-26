@@ -3,491 +3,344 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BAKSO LEN POS — kasir warung sekali bayar, jalan tanpa internet</title>
-<meta name="description" content="Aplikasi kasir untuk warung dan kedai dari Linggau AI Studio. Sekali bayar, bukan langganan. Catatan jualan, stok, dan laporan tersimpan di HP Anda, tetap jalan tanpa internet.">
+<title>BAKSO LEN POS — Kasir warung di HP Android</title>
+<meta name="description" content="Kasir warung di HP Android. Catat jualan, hitung kembalian, cetak struk. Jalan tanpa internet. Sekali bayar, tanpa langganan bulanan.">
 <link rel="icon" href="favicon.png">
 <style>
-  :root{
-    --merah:#D7263D;
-    --merah-tua:#AE1B2F;
-    --merah-muda:#FDEDEF;
-    --tinta:#16181D;
-    --tinta-2:#3A3F4B;
-    --abu:#666D7C;
-    --garis:#ECE4DE;
-    --latar:#FFFBF7;
-    --putih:#FFFFFF;
-    --krem:#FBF3EC;
-    --hijau:#1F7A54;
-    --hijau-muda:#E8F4EE;
-    --radius:20px;
-    --bayang:0 18px 50px -24px rgba(22,24,29,.35);
-    --lebar:1120px;
+  :root {
+    --merah: #db1024;
+    --tinta: #1c1a1b;
+    --abu: #565356;
+    --garis: #e7e4e4;
+    --pudar: #fff3f3;
+    --ruang: clamp(44px, 6.2vw, 88px);
   }
-  *,*::before,*::after{box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  body{
-    margin:0;background:var(--latar);color:var(--tinta);
-    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-    line-height:1.55;font-size:17px;-webkit-font-smoothing:antialiased;
-    overflow-wrap:anywhere;
+  * { box-sizing: border-box }
+  body {
+    margin: 0;
+    color: var(--tinta);
+    background: white;
+    font: 1rem/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
   }
-  img{max-width:100%;display:block}
-  a{color:inherit}
-  h1,h2,h3{margin:0;line-height:1.15;letter-spacing:-.02em}
-  p{margin:0}
-  .bungkus{width:min(var(--lebar),100% - 32px);margin-inline:auto}
-  .bagian{padding:clamp(48px,8vw,96px) 0}
-  .bagian + .bagian{padding-top:0}
-  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--merah-tua);background:var(--merah-muda);border-radius:999px;padding:7px 14px}
-  .judul{font-size:clamp(28px,4.2vw,44px);font-weight:800}
-  .pengantar{color:var(--abu);font-size:clamp(17px,2vw,20px);max-width:62ch;margin-top:14px}
-  .kepala-bagian{max-width:70ch;margin-bottom:clamp(24px,4vw,44px)}
+  h1, h2, h3, p, ul, figure { margin: 0 }
+  h1, h2, h3, b, strong, summary { line-height: 1.15 }
+  h1, h2 { font-weight: 800; text-wrap: balance; letter-spacing: -.05em }
+  h2 { font-size: clamp(1.8rem, 3.1vw, 2.65rem) }
+  h3 { font-size: 1.2rem; letter-spacing: -.03em }
+  img { max-width: 100%; display: block; height: auto }
+  a { color: inherit }
+  button { font: inherit; color: inherit; border: 0; background: none; padding: 0 }
+  summary, button:not(:disabled) { cursor: pointer }
+  :focus-visible { outline: 3px solid var(--tinta); outline-offset: 4px }
+  svg { width: 1.4em; height: 1.4em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none }
+  .isi { width: min(1140px, 90%); margin-inline: auto }
+  .baris { display: flex; align-items: center; justify-content: space-between; gap: 12px }
+  .merah { color: var(--merah) }
+  .beli {
+    display: inline-flex; align-items: center; justify-content: center; gap: .6em;
+    min-height: 56px; border-radius: 13px; color: white; background: var(--merah);
+    font-weight: 750; font-size: 1.125rem; padding: .7em 1.5em;
+    width: 100%; opacity: 1; cursor: not-allowed; -webkit-text-fill-color: currentColor;
+  }
+  .beli svg { width: 1.23em; height: 1.23em }
+  header { border-bottom: 1px solid var(--garis) }
+  header .isi { min-height: 68px; gap: 8px }
+  .merek { display: flex; align-items: center; font-size: clamp(.78rem, 2.55vw, 1.15rem); font-weight: 850; letter-spacing: -.04em; gap: 7px }
+  .merek img { width: clamp(29px, 6vw, 40px); border-radius: 26% }
+  .ringkas { color: var(--abu); font-size: .72rem; line-height: 1.35; text-align: right; margin-left: auto }
+  .ringkas strong { display: block; font-size: .875rem; color: var(--tinta) }
+  header .beli { min-height: 44px; padding: 0 1.05em; width: auto; font-size: .95rem; border-radius: 11px }
 
-  /* Tombol */
-  .tombol{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 22px;border-radius:999px;font-weight:700;font-size:16px;text-decoration:none;border:2px solid transparent;cursor:pointer;transition:transform .15s ease,background .15s ease,color .15s ease;text-align:center}
-  .tombol:active{transform:scale(.98)}
-  .tombol a{text-decoration:none}
-  .tombol-merah{background:var(--merah);color:#fff}
-  .tombol-merah:hover{background:var(--merah-tua)}
-  .tombol-garis{background:transparent;color:var(--tinta);border-color:var(--garis)}
-  .tombol-garis:hover{border-color:var(--tinta)}
-  .tombol-kecil{min-height:40px;padding:0 16px;font-size:14px}
-  .tombol-mati{background:#E9E5E1;color:#6B6F78;cursor:not-allowed;border-color:#E9E5E1}
-  .tombol-mati:hover{background:#E9E5E1}
-  .tombol-lebar{width:100%}
+  /* Dua gambar produk di beranda menggunakan berkas yang sama dengan galeri. */
+  #beranda { display: grid; padding-block: 36px 32px; text-align: center; align-items: center; gap: 30px }
+  .pengantar { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: .875rem; font-weight: 700; color: var(--merah) }
+  h1 { font-size: clamp(1.8rem, 9.65vw, 3.6rem); line-height: 1.055; letter-spacing: -.061em; margin: 15px 0 17px }
+  h1 span { display: block }
+  .uraian { font-size: 1.025rem; color: var(--abu); text-wrap: balance; margin: 0 auto 23px; max-width: 27em }
+  .catatan { color: var(--abu); font-size: .82rem; margin-top: 10px; text-wrap: balance }
+  .contoh { width: min(100%, 434px); margin: auto; aspect-ratio: 1 / 1; position: relative; isolation: isolate }
+  .contoh::before { content: ""; position: absolute; inset: 10% 8% 5% 6%; border-radius: 50%; background: var(--merah) }
+  .hp {
+    position: absolute; z-index: 1; left: 9%; top: 2%; width: 43.5%; padding: 1.26%;
+    transform: rotate(-6deg); border-radius: 14% / 7%; background: #151415;
+    box-shadow: inset 0 0 0 2px #383638, 0 1px 0 1px #141314, 0 13px 26px -12px #3611165c;
+  }
+  .hp img { border-radius: 12% / 5.7% }
+  .hp::before { position: absolute; content: ""; inset: 3% auto auto 48%; width: 4%; aspect-ratio: 1; border-radius: 50%; background: #191819 }
+  .struk {
+    position: absolute; top: 16%; right: 3%; width: 45%; transform: rotate(9deg);
+    filter: drop-shadow(0 7px 10px #41131624);
+  }
+  .kertas { overflow: hidden; background: white; padding-block: 7% }
+  .kertas img { margin-block: -49.5% -33.5%; filter: brightness(1.06) }
+  .kertas::after {
+    content: ""; position: absolute; inset: auto 0 -2% 0; height: 2.5%; background: white;
+    mask: conic-gradient(from 315deg at 50% 100%, #000 90deg, transparent 0) 0 0 / 6.25% 100%;
+  }
+  .garis { position: absolute; width: 13%; height: auto; top: 1%; right: 24%; color: var(--merah); stroke-width: 3 }
 
-  /* Header */
-  .kepala{position:sticky;top:0;z-index:20;background:rgba(255,251,247,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--garis)}
-  .kepala-isi{display:flex;align-items:center;gap:18px;min-height:64px;flex-wrap:wrap;padding:8px 0}
-  .merek{display:inline-flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.01em;text-decoration:none;font-size:17px;white-space:nowrap}
-  .merek img{width:34px;height:34px;border-radius:9px}
-  .nav{display:none;gap:6px;margin-right:auto}
-  .nav a{text-decoration:none;color:var(--tinta-2);font-size:15px;font-weight:600;padding:8px 12px;border-radius:999px}
-  .nav a:hover{background:var(--krem);color:var(--tinta)}
-  .kepala-aksi{display:flex;gap:8px;margin-left:auto;align-items:center}
-  .kepala-aksi .sembunyi-kecil{display:none}
-  @media (min-width:560px){.kepala-aksi .sembunyi-kecil{display:inline-flex}}
-  @media (min-width:900px){.nav{display:flex}}
+  .masalah { padding-block: 34px; background: var(--pudar) }
+  .masalah h2 { font-size: clamp(1.47rem, 2.1vw, 1.8rem); letter-spacing: -.035em }
+  .tiga { display: grid; gap: 22px; margin-top: 26px }
+  .masalah p { display: flex; gap: 15px; align-items: center; text-wrap: pretty; font-weight: 550; line-height: 1.4 }
+  .masalah svg { width: 30px; height: 30px; color: var(--merah) }
+  #fitur, #faq { padding-block: var(--ruang) }
+  #fitur .tiga { gap: 28px }
+  h3 { display: flex; gap: 10px; align-items: center; margin-bottom: 14px }
+  h3 svg { color: var(--merah) }
+  ul { list-style: none; padding: 0; color: var(--abu); display: grid; gap: 10px }
+  li { padding-left: 1.42em; position: relative; text-wrap: pretty }
+  li::before { content: ""; position: absolute; left: 2px; top: .43em; width: .37em; height: .7em; border: solid var(--merah); border-width: 0 2px 2px 0; transform: rotate(45deg) }
 
-  /* Hero */
-  .hero{padding:clamp(36px,6vw,84px) 0 clamp(40px,6vw,80px);position:relative;overflow:hidden}
-  .hero::before{content:"";position:absolute;inset:-20% -30% auto auto;width:70vw;height:70vw;max-width:820px;max-height:820px;border-radius:50%;background:radial-gradient(circle at 30% 30%,rgba(215,38,61,.14),rgba(215,38,61,0) 65%);pointer-events:none}
-  .hero-isi{display:grid;gap:clamp(32px,5vw,56px);align-items:center;position:relative}
-  @media (min-width:960px){.hero-isi{grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr)}}
-  .hero h1{font-size:clamp(34px,5.6vw,60px);font-weight:850}
-  .hero h1 em{font-style:normal;color:var(--merah)}
-  .hero .pengantar{font-size:clamp(18px,2.1vw,21px);color:var(--tinta-2);max-width:46ch}
-  .hero-rugi{margin-top:16px;font-size:clamp(18px,2.1vw,21px);color:var(--tinta-2);max-width:46ch}
-  .hero-rugi strong{color:var(--tinta)}
-  .hero-aksi{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
-  .hero-aksi .tombol{min-height:56px;padding:0 26px;font-size:17px}
-  .ciri{display:flex;flex-wrap:wrap;gap:8px 10px;list-style:none;padding:0;margin:26px 0 0}
-  .ciri li{font-size:14px;font-weight:650;color:var(--tinta-2);background:var(--putih);border:1px solid var(--garis);border-radius:999px;padding:6px 13px}
-  .ciri li::before{content:"✓ ";color:var(--merah);font-weight:800}
-  .catatan-buka{margin-top:20px;font-size:14px;color:var(--abu);max-width:50ch;border-left:3px solid var(--merah);padding-left:12px}
+  #aplikasi { border-top: 1px solid var(--garis); padding-block: var(--ruang) }
+  #aplikasi > p { color: var(--abu); margin-top: 10px; font-size: .95rem }
+  .galeri { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px 16px; margin-top: 28px }
+  .galeri a { display: block; border-radius: 15px }
+  .galeri a:hover { outline: 2px solid var(--merah); outline-offset: 2px }
+  .galeri img { width: 100%; border-radius: 15px; border: 1px solid #dcdadb; cursor: zoom-in }
+  figcaption { text-align: center; font-size: clamp(.83rem, 1.05vw, .96rem); font-weight: 650; margin-top: 10px; letter-spacing: -.02em }
+  dialog { padding: 0; border: 0; border-radius: 16px; max-width: 92vw; max-height: 96vh; color: inherit }
+  dialog::backdrop { background: #181617cf }
+  dialog .baris { padding: 4px 6px 4px 16px }
+  dialog button { width: 44px; height: 44px; font-size: 1.6rem; line-height: 1 }
+  dialog img { width: auto; max-height: calc(94vh - 52px); margin-inline: auto }
+  body:has(dialog[open]) { overflow: hidden }
 
-  .panggung{display:flex;flex-direction:column;align-items:center;gap:14px}
-  .hp{width:min(300px,78vw);border-radius:44px;padding:12px;background:#101114;box-shadow:0 40px 80px -30px rgba(22,24,29,.55),0 0 0 1px rgba(255,255,255,.06) inset}
-  .hp img{width:100%;height:auto;border-radius:32px}
-  .panggung-ket{font-size:13px;color:var(--abu);text-align:center}
+  .kartu { padding: 30px 22px; border-radius: 24px; background: var(--pudar); display: grid; gap: 22px; text-align: center }
+  .kartu h2 { color: var(--merah); font-weight: 750; font-size: 1rem; letter-spacing: .06em; text-transform: uppercase }
+  .harga { display: block; font-size: clamp(2.65rem, 14.65vw, 6rem); line-height: 1.1; margin: 8px 0; letter-spacing: -.07em; font-weight: 850 }
+  .kartu p { font-size: 1.125rem; font-weight: 600 }
+  .kartu ul { padding-top: 20px; border-top: 1px dashed #e3c4c6; color: var(--tinta); text-align: left; margin-bottom: 24px }
+  .kartu .beli { font-size: 1.05rem; padding-inline: 10px }
+  #faq { display: grid; gap: 20px }
+  details { border-bottom: 1px solid var(--garis) }
+  summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-block: 19px; list-style: none; font-weight: 650; line-height: 1.35 }
+  summary::-webkit-details-marker { display: none }
+  summary::after { content: "+"; color: var(--merah); font: 1.55rem/1 system-ui }
+  details[open] summary::after { content: "−" }
+  details p { color: var(--abu); padding-bottom: 19px }
+  footer { border-top: 1px solid var(--garis); font-size: .94rem }
+  footer .baris { flex-direction: column; padding-block: 28px; gap: 0 }
+  footer a { line-height: 3; text-underline-offset: 4px; text-decoration-color: var(--merah) }
 
-  /* Kartu & galeri */
-  .galeri{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
-  @media (min-width:780px){.galeri{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}}
-  .galeri figure{margin:0;background:var(--putih);border:1px solid var(--garis);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column}
-  .galeri img{width:100%;height:auto;background:#F3EFEB}
-  .galeri figcaption{padding:12px 14px 15px;font-size:14px;line-height:1.45}
-  .galeri figcaption strong{display:block;font-size:15px;margin-bottom:2px}
-  .galeri figcaption span{color:var(--abu)}
-
-  /* Spesifikasi */
-  .daftar-fitur{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));list-style:none;padding:0;margin:0}
-  .daftar-fitur li{background:var(--putih);border:1px solid var(--garis);border-radius:var(--radius);padding:20px 20px 22px}
-  .daftar-fitur h3{font-size:18px;font-weight:750;display:flex;gap:10px;align-items:baseline}
-  .daftar-fitur h3::before{content:"✓";flex:none;color:var(--merah);font-weight:850}
-  .daftar-fitur p{color:var(--abu);font-size:15px;margin-top:6px}
-  .halus{font-size:13px;color:var(--abu);margin-top:22px;line-height:1.6;max-width:80ch}
-  .halus a{color:var(--abu)}
-
-  /* Harga */
-  .pemberitahuan{display:flex;gap:12px;align-items:flex-start;background:var(--merah-muda);border:1px solid #F6C7CE;border-radius:16px;padding:14px 16px;margin-bottom:26px;font-size:15px;color:var(--tinta-2);max-width:820px}
-  .pemberitahuan strong{color:var(--merah-tua)}
-  .harga-grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));align-items:stretch}
-  .kartu-harga{position:relative;background:var(--putih);border:1px solid var(--garis);border-radius:var(--radius);padding:24px 22px 22px;display:flex;flex-direction:column}
-  .kartu-harga .nama{font-weight:750;font-size:15px;color:var(--tinta-2);letter-spacing:.01em}
-  .kartu-harga .harga{font-size:clamp(30px,3.4vw,38px);font-weight:850;margin-top:8px;letter-spacing:-.03em}
-  .kartu-harga .waktu{font-size:14px;color:var(--abu);margin-top:2px}
-  .kartu-harga ul{list-style:none;padding:0;margin:18px 0 22px;display:grid;gap:9px;font-size:15px;color:var(--tinta-2)}
-  .kartu-harga ul li{padding-left:24px;position:relative}
-  .kartu-harga ul li::before{content:"✓";position:absolute;left:0;top:0;color:var(--merah);font-weight:800}
-  .kartu-harga .kaki{margin-top:auto}
-  .kartu-harga .ket-tombol{font-size:13px;color:var(--abu);margin-top:10px;text-align:center}
-  .lencana{display:inline-block;font-size:12px;font-weight:750;border-radius:999px;padding:4px 11px;background:var(--krem);color:var(--tinta-2);margin-bottom:10px}
-  .disarankan{border:2px solid var(--merah);box-shadow:var(--bayang)}
-  .disarankan .lencana{background:var(--merah);color:#fff}
-  .hemat .lencana{background:var(--hijau-muda);color:var(--hijau)}
-
-  .pembanding{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:22px}
-  .pembanding div{border-radius:16px;padding:16px 18px;border:1px dashed var(--garis);background:var(--putih)}
-  .pembanding div:first-child{border:1px solid #B8DCC9;background:var(--hijau-muda)}
-  .pembanding b{display:block;font-size:17px}
-  .pembanding span{font-size:14px;color:var(--tinta-2)}
-
-  /* Kertas & bayar */
-  .dua-kolom{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}
-  .kartu-lebar{background:var(--putih);border:1px solid var(--garis);border-radius:var(--radius);padding:clamp(22px,3vw,34px)}
-  .kartu-lebar h3{font-size:clamp(22px,2.6vw,28px);font-weight:800}
-  .kartu-lebar .pengantar{margin-top:8px;font-size:16px}
-  .daftar-rugi{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:16px}
-  .daftar-rugi li{padding-left:22px;position:relative}
-  .daftar-rugi li::before{content:"";position:absolute;left:0;top:.55em;width:9px;height:9px;border-radius:50%;background:var(--merah)}
-  .daftar-rugi b{display:block;font-size:17px}
-  .daftar-rugi span{color:var(--abu);font-size:15px;display:block;margin-top:2px}
-  .jujur{margin-top:18px;font-size:14px;color:var(--abu);border-top:1px solid var(--garis);padding-top:14px}
-
-  /* FAQ */
-  .faq{display:grid;gap:10px;max-width:820px}
-  .faq details{background:var(--putih);border:1px solid var(--garis);border-radius:16px;padding:0 18px}
-  .faq summary{cursor:pointer;font-weight:700;font-size:17px;padding:17px 0;list-style:none;display:flex;justify-content:space-between;gap:14px;align-items:center}
-  .faq summary::-webkit-details-marker{display:none}
-  .faq summary::after{content:"+";font-size:22px;font-weight:500;color:var(--merah);line-height:1;flex:none}
-  .faq details[open] summary::after{content:"–"}
-  .faq details p{padding:0 0 18px;color:var(--tinta-2);font-size:15.5px}
-
-  /* Footer */
-  .kaki{background:#14161B;color:#D9DCE3;padding:clamp(40px,6vw,64px) 0 32px;margin-top:clamp(48px,8vw,96px)}
-  .kaki a{color:#fff}
-  .kaki-atas{display:grid;gap:26px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
-  .kaki .merek{color:#fff}
-  .kaki p{font-size:14px;color:#A7ADBA;margin-top:10px;max-width:42ch}
-  .kaki h4{margin:0 0 10px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#8E95A3}
-  .kaki ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:15px}
-  .kaki a{text-decoration:none}
-  .kaki a:hover{text-decoration:underline}
-  .kaki-catatan{margin-top:36px;border-top:1px solid #2A2E37;padding-top:20px;font-size:12.5px;color:#8E95A3;line-height:1.65}
-  .kaki-catatan strong{color:#C9CED8}
+  @media (min-width: 480px) {
+    header .isi { gap: 20px; min-height: 78px }
+    .ringkas { font-size: .92rem }
+    .ringkas strong { display: inline; font-size: inherit }
+    header .beli { padding-inline: 28px }
+    #beranda .beli { width: auto; min-width: 235px }
+    .catatan { font-size: .9rem }
+    footer .baris { flex-direction: row }
+  }
+  @media (min-width: 700px) {
+    #beranda { grid-template-columns: 1.04fr 1fr; text-align: left; padding-block: clamp(44px, 5vw, 78px); gap: 2% }
+    .pengantar { justify-content: flex-start; font-size: clamp(.92rem, 1.35vw, 1.05rem) }
+    h1 { text-wrap: wrap; font-size: clamp(3rem, 6.28vw, 5.25rem); margin-block: 22px }
+    .uraian { font-size: clamp(1.05rem, 1.7vw, 1.28rem); margin: 0 0 30px; max-width: 22em; text-wrap: pretty }
+    .catatan { font-size: clamp(.8rem, 1.27vw, .94rem) }
+    .contoh { width: 100% }
+    .tiga, .galeri { grid-template-columns: repeat(3, 1fr) }
+    .tiga { gap: 3.5vw }
+    .masalah { padding-block: 40px }
+    .masalah p { align-items: start; font-size: clamp(.94rem, 1.41vw, 1.11rem) }
+    .masalah h2 { text-align: center }
+    #fitur .tiga { margin-top: 38px; gap: min(4vw, 56px) }
+    .galeri { gap: 28px 22px }
+    figcaption { font-size: .97rem }
+    .kartu { grid-template-columns: 1fr 1fr; align-items: center; padding: clamp(32px, 5vw, 72px); gap: 6% }
+    .kartu ul { padding: 0; border: none }
+    .harga { font-size: clamp(3.35rem, 7vw, 6rem) }
+    #faq { grid-template-columns: 1fr 1.5fr; align-items: start }
+    #faq h2 { margin-top: 12px }
+  }
+  @media (min-width: 1040px) {
+    #beranda .beli { font-size: 1.23rem; min-height: 61px; min-width: 260px }
+    .galeri { grid-template-columns: repeat(6, 1fr); gap: 16px }
+    figcaption { font-size: .9rem }
+    .kartu { text-align: left }
+    .kartu ul, summary { font-size: 1.125rem }
+  }
 </style>
 </head>
 <body>
-
-<header class="kepala">
-  <div class="bungkus kepala-isi">
-    <a class="merek" href="#atas"><img src="favicon.png" alt="Ikon BAKSO LEN POS" width="34" height="34"><span>BAKSO LEN POS</span></a>
-    <nav class="nav" aria-label="Navigasi utama">
-      <a href="#fitur">Fitur</a>
-      <a href="#aplikasi">Aplikasi</a>
-      <a href="#harga">Harga</a>
-      <a href="#faq">Tanya jawab</a>
-    </nav>
-    <div class="kepala-aksi">
-      <a class="tombol tombol-garis tombol-kecil sembunyi-kecil" href="https://github.com/cuan74468-ux/openPOS/releases">Unduh gratis</a>
-      <a class="tombol tombol-merah tombol-kecil" href="#harga">Beli</a>
-    </div>
+<header>
+  <div class="isi baris">
+    <strong class="merek"><img src="favicon.png" width="40" height="40" alt="">BAKSO LEN POS</strong>
+    <p class="ringkas"><strong id="nominal">Rp49.000</strong> sekali bayar</p>
+    <button class="beli" type="button" disabled>Beli</button>
   </div>
 </header>
+<main>
+  <section id="beranda" class="isi">
+    <div>
+      <p class="pengantar">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10v11h18V10M2 9l2-6h16l2 6a3.3 3.3 0 0 1-6.6 0 3.4 3.4 0 0 1-6.8 0A3.3 3.3 0 0 1 2 9Zm6.6 0 .8-6m6 6-.8-6M8 21v-6h5v6"/></svg>
+        Kasir warung untuk Android
+      </p>
+      <h1>Kasir di HP sendiri. <span class="merah">Sekali bayar.</span></h1>
+      <p class="uraian">Catat jualan, hitung kembalian, cetak struk. Jalan tanpa internet.</p>
+      <button class="beli" type="button" disabled>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16l1 13q0 1-1 1H4q-1 0-1-1L4 7ZM8 10V6a4 4 0 0 1 8 0v4"/></svg>
+        <span data-harga="Beli — ">Beli</span>
+      </button>
+      <p class="catatan"><span data-harga></span> sekali bayar. Tanpa langganan bulanan.</p>
+    </div>
+    <div class="contoh" aria-hidden="true">
+      <div class="struk"><div class="kertas"><img src="tangkapan/04-struk.png" width="1080" height="2340" alt=""></div></div>
+      <div class="hp"><img src="tangkapan/01-kasir.png" width="1080" height="2340" alt="" fetchpriority="high"></div>
+      <svg class="garis" viewBox="0 0 56 50"><path d="M6 29 13 6m6 28L39 14M27 44l24-6"/></svg>
+    </div>
+  </section>
 
-<main id="atas">
+  <section class="masalah" id="masalah">
+    <div class="isi">
+      <h2>Pernah begini di warung?</h2>
+      <div class="tiga">
+        <p><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m2 2 20 20M2 8a15.5 15.5 0 0 1 3.8-2M10 5a16 16 0 0 1 12 3M5.4 12a10 10 0 0 1 4.2-2M15 10a11 11 0 0 1 3.6 2M8.6 16a5.7 5.7 0 0 1 6.8 0"/><circle cx="12" cy="20" r=".5"/></svg>Sinyal putus, kasir ikut mandek.</p>
+        <p><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 7h8M8 12h.1m3.9 0h.1m3.9 0h.1M8 17h.1m3.9 0h.1m3.9 0h.1"/></svg>Hitung kembalian manual bikin salah.</p>
+        <p><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 2h14v20l-3.5-2-3.5 2-3.5-2L5 22ZM9 7h6m-5 4 4 4m0-4-4 4"/></svg>Catatan jualan hilang, laporan disusun ulang dari nol.</p>
+      </div>
+    </div>
+  </section>
 
-  <!-- 1. HERO -->
-  <section class="hero" id="beranda">
-    <div class="bungkus hero-isi">
+  <section class="isi" id="fitur">
+    <h2>Dari pesanan sampai laporan</h2>
+    <div class="tiga">
       <div>
-        <span class="eyebrow">Aplikasi kasir dari Linggau AI Studio</span>
-        <h1 style="margin-top:18px">Catatan warung <em>rapi sendiri</em>. Sekali bayar, jualan lebih tenang.</h1>
-        <p class="pengantar">BAKSO LEN POS mencatat penjualan, stok, dan uang masuk warung Anda di satu HP. Tetap jalan tanpa internet, tanpa akun, tanpa iklan.</p>
-        <p class="hero-rugi"><strong>Berhenti menulis ulang pesanan.</strong> Berhenti menghitung kembalian di kertas.</p>
-        <div class="hero-aksi">
-          <a class="tombol tombol-merah" href="#harga">Lihat paket &amp; harga</a>
-          <a class="tombol tombol-garis" href="https://github.com/cuan74468-ux/openPOS/releases">Unduh gratis dari GitHub</a>
-        </div>
-        <ul class="ciri">
-          <li>Sekali bayar, bukan langganan</li>
-          <li>Pembaruan 1 tahun</li>
-          <li>Tanpa internet</li>
+        <h3><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 8h20l-3 12H5L2 8Zm4 0 4-6m8 6-4-6m-5 10v4m6-4v4"/></svg>Di meja kasir</h3>
+        <ul>
+          <li>Catat transaksi dan hitung kembalian.</li>
+          <li>Tombol Uang Pas dan nominal cepat.</li>
+          <li>Struk siap cetak untuk printer Bluetooth 58 mm.</li>
         </ul>
-        <p class="catatan-buka">Jujur dari awal: tombol Beli belum aktif. Kami sedang menyiapkan pembayaran resmi — sementara itu build gratis di GitHub sudah bisa diunduh dan dipakai sekarang.</p>
       </div>
-      <div class="panggung">
-        <div class="hp"><img src="tangkapan/01-kasir.png" alt="Layar kasir BAKSO LEN POS di HP: daftar menu warung dengan harga Rupiah" width="540" height="1170"></div>
-        <p class="panggung-ket">Tampilan asli aplikasi di HP — bukan gambar hiasan.</p>
+      <div>
+        <h3><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7Zm0 20V12l9-5M3 7l9 5m-5-7.2 9 5V13"/></svg>Produk dan promo</h3>
+        <ul>
+          <li>Catat bahan dan resep. Stok bahan terpotong tiap porsi terjual.</li>
+          <li>Barcode produk dan label Code128.</li>
+          <li>Voucher dan diskon, satu ketukan di pembayaran.</li>
+        </ul>
       </div>
-    </div>
-  </section>
-
-  <!-- 2. GALERI TANGKAPAN LAYAR ASLI -->
-  <section class="bagian" id="fitur">
-    <div class="bungkus">
-      <div class="kepala-bagian">
-        <span class="eyebrow">Isi aplikasi</span>
-        <h2 class="judul" style="margin-top:14px">Lihat sendiri di dalamnya</h2>
-        <p class="pengantar">Semua gambar di bawah diambil langsung dari aplikasi yang benar-benar berjalan di sebuah HP. Toko contoh bernama Warung Musi; isinya hanya contoh.</p>
-      </div>
-      <div class="galeri">
-        <figure>
-          <img src="tangkapan/01-kasir.png" alt="Layar kasir dengan daftar menu dan tombol keranjang" loading="lazy" width="540" height="1170">
-          <figcaption><strong>Layar kasir</strong><span>Tinggal ketuk menunya, keranjang langsung terisi.</span></figcaption>
-        </figure>
-        <figure>
-          <img src="tangkapan/02-keranjang.png" alt="Layar keranjang berisi tiga pesanan dengan jumlah dan total" loading="lazy" width="540" height="1170">
-          <figcaption><strong>Keranjang</strong><span>Jumlah dan total dihitung sendiri, tidak perlu corat-coret.</span></figcaption>
-        </figure>
-        <figure>
-          <img src="tangkapan/03-pembayaran.png" alt="Layar pembayaran tunai dengan pilihan nominal cepat" loading="lazy" width="540" height="1170">
-          <figcaption><strong>Pembayaran</strong><span>Pilih tunai atau QRIS. Nominal cepat tinggal diketuk.</span></figcaption>
-        </figure>
-        <figure>
-          <img src="tangkapan/03b-uang-pas.png" alt="Layar pembayaran setelah tombol Uang Pas ditekan, menampilkan uang diterima dan kembalian" loading="lazy" width="540" height="1170">
-          <figcaption><strong>Uang Pas</strong><span>Sekali ketuk uang pas terisi, kembalian langsung terlihat.</span></figcaption>
-        </figure>
-        <figure>
-          <img src="tangkapan/04-struk.png" alt="Layar struk setelah transaksi selesai" loading="lazy" width="540" height="1170">
-          <figcaption><strong>Struk</strong><span>Ringkasan transaksi jadi sendiri, siap dicetak ke printer struk.</span></figcaption>
-        </figure>
-        <figure>
-          <img src="tangkapan/05-laporan.png" alt="Layar laporan penjualan di aplikasi" loading="lazy" width="540" height="1170">
-          <figcaption><strong>Laporan</strong><span>Rekap jualan tersusun dari transaksi yang tercatat.</span></figcaption>
-        </figure>
-      </div>
-    </div>
-  </section>
-
-  <!-- 3. SPESIFIKASI JUJUR -->
-  <section class="bagian" id="aplikasi">
-    <div class="bungkus">
-      <div class="kepala-bagian">
-        <span class="eyebrow">Apa yang ada</span>
-        <h2 class="judul" style="margin-top:14px">Yang benar-benar bisa dilakukan hari ini</h2>
-        <p class="pengantar">Kami hanya menulis yang sudah ada di dalam aplikasi. Bukan daftar janji.</p>
-      </div>
-      <ul class="daftar-fitur">
-        <li><h3>Jalan tanpa internet</h3><p>Aplikasi ini tidak meminta izin internet. Sinyal hilang pun catatan tetap bisa dibuka dan jualan tetap jalan.</p></li>
-        <li><h3>Semua catatan di HP Anda</h3><p>Transaksi, stok, dan laporan tersimpan di perangkat Anda sendiri, bukan di tempat orang lain.</p></li>
-        <li><h3>Tanpa akun, tanpa iklan</h3><p>Buka aplikasi langsung jualan. Tidak ada pendaftaran dan tidak ada iklan yang mengganggu.</p></li>
-        <li><h3>Uang Pas &amp; kembalian</h3><p>Tombol cepat Rp50.000, Rp100.000, atau uang pas persis. Kembalian langsung tampil di layar.</p></li>
-        <li><h3>Pembatalan terkunci</h3><p>Void atau refund di atas Rp100.000 wajib PIN pemilik dan tercatat alasannya. Mau diubah batasnya? Pemilik bisa mengatur sendiri di menu pengaturan.</p></li>
-        <li><h3>Bahan, resep, dan produksi</h3><p>Stok bahan (misalnya bakso, mie, kuah) berkurang otomatis tiap porsi terjual. Produksi dan bahan terbuang bisa dicatat dengan alasan.</p></li>
-        <li><h3>Voucher &amp; diskon</h3><p>Potong persen atau rupiah, dengan minimal belanja, batas pakai, dan masa berlaku.</p></li>
-        <li><h3>Kode produk &amp; label</h3><p>Ketik kode produk di kasir untuk mencari menu dengan cepat, dan cetak label barcode untuk produk.</p></li>
-        <li><h3>Dine-in, bungkus, atau kirim</h3><p>Tandai tiap pesanan sesuai cara pelanggan mengambil, lalu lihat hasilnya per cara layanan di laporan.</p></li>
-        <li><h3>Bayar dua cara sekaligus</h3><p>Satu transaksi bisa tunai sebagian dan QRIS sebagian. Catatan kas per cara bayar ikut rapi.</p></li>
-        <li><h3>Laporan &amp; ekspor keuangan</h3><p>Rekap jualan tersusun sendiri dari transaksi. Catatan keuangan bisa diekspor ke file yang bisa dibuka di Excel.</p></li>
-        <li><h3>Cadangan ke satu file</h3><p>Simpan salinan data warung di kartu memori atau Drive milik Anda. Pulihkan lagi saat pindah HP — belum kami uji di semua merek HP, jadi coba dulu sebelum warung jalan.</p></li>
-        <li><h3>Struk untuk printer 58 mm</h3><p>Kirim struk ke printer struk thermal lewat Bluetooth. Belum diuji di semua merek printer — coba dulu di printer warung Anda sebelum ramai pembeli.</p></li>
-        <li><h3>Android 8 ke atas</h3><p>Berjalan di HP Android versi 8.0 (Android Oreo) dan yang lebih baru.</p></li>
-      </ul>
-    </div>
-  </section>
-
-  <!-- 4. HARGA -->
-  <section class="bagian" id="harga">
-    <div class="bungkus">
-      <div class="kepala-bagian">
-        <span class="eyebrow">Harga</span>
-        <h2 class="judul" style="margin-top:14px">Sekali bayar, bukan langganan</h2>
-        <p class="pengantar">Pilih yang cocok untuk warung Anda. Tidak ada tagihan tiap bulan.</p>
-      </div>
-
-      <div class="pemberitahuan">
-        <div><strong>Pembelian segera dibuka.</strong> Tombol Beli di semua paket berbayar masih nonaktif dan belum terhubung ke pembayaran apa pun. Sementara menunggu, build gratis di GitHub sudah bisa diunduh dan dipakai. Tidak ada hitung mundur — tanggal pembukaan diumumkan lewat WhatsApp resmi kami.</div>
-      </div>
-
-      <div class="harga-grid">
-        <article class="kartu-harga" data-paket="gratis">
-          <span class="nama">Gratis</span>
-          <div class="harga">Rp0</div>
-          <div class="waktu">Untuk mencoba dulu, atau yang bisa memasang sendiri.</div>
-          <ul>
-            <li>Aplikasi yang sama dari halaman GitHub resmi</li>
-            <li>Semua fitur di daftar atas ikut</li>
-            <li>Pembaruan mengikuti rilis di GitHub</li>
-            <li>Tanpa panduan pasang dan tanpa bantuan WhatsApp</li>
-          </ul>
-          <div class="kaki">
-            <a class="tombol tombol-garis tombol-lebar" href="https://github.com/cuan74468-ux/openPOS/releases/latest/download/BAKSO-LEN-POS.apk">Unduh gratis (file aplikasi)</a>
-            <p class="ket-tombol">Versi 1.8.0 · Android 8 ke atas · langsung dari GitHub</p>
-          </div>
-        </article>
-
-        <article class="kartu-harga hemat" data-paket="early-bird">
-          <span class="lencana">30 hari pertama</span>
-          <span class="nama">Early-bird</span>
-          <div class="harga">Rp29.000</div>
-          <div class="waktu">sekali bayar, khusus 30 hari sejak pembelian dibuka</div>
-          <ul>
-            <li>Semua yang ada di paket Rp49.000</li>
-            <li>Hemat Rp20.000</li>
-            <li>Setelah 30 hari, harga kembali Rp49.000</li>
-          </ul>
-          <div class="kaki">
-            <button class="tombol tombol-mati tombol-lebar beli" type="button" disabled data-beli="29">Pembelian segera dibuka</button>
-            <p class="ket-tombol">Belum bisa dibeli</p>
-          </div>
-        </article>
-
-        <article class="kartu-harga disarankan" data-paket="normal">
-          <span class="lencana">Disarankan untuk satu warung</span>
-          <span class="nama">Paket resmi</span>
-          <div class="harga">Rp49.000</div>
-          <div class="waktu">sekali bayar, sudah termasuk pembaruan 1 tahun</div>
-          <ul>
-            <li>Aplikasi resmi dari Linggau AI Studio</li>
-            <li>Pembaruan 1 tahun tanpa biaya tambahan</li>
-            <li>Panduan pasang dari awal sampai transaksi pertama</li>
-            <li>Bantuan lewat WhatsApp bila tersangkut</li>
-          </ul>
-          <div class="kaki">
-            <button class="tombol tombol-mati tombol-lebar beli" type="button" disabled data-beli="49">Pembelian segera dibuka</button>
-            <p class="ket-tombol">Belum bisa dibeli</p>
-          </div>
-        </article>
-
-        <article class="kartu-harga" data-paket="dua-outlet">
-          <span class="nama">Pemilik 2 outlet</span>
-          <div class="harga">Rp79.000</div>
-          <div class="waktu">sekali bayar untuk pemilik dua warung</div>
-          <ul>
-            <li>Semua yang ada di paket Rp49.000</li>
-            <li>Bonus template struk</li>
-            <li>Dibantu pindah data dari catatan warung yang lama</li>
-          </ul>
-          <div class="kaki">
-            <button class="tombol tombol-mati tombol-lebar beli" type="button" disabled data-beli="79">Pembelian segera dibuka</button>
-            <p class="ket-tombol">Belum bisa dibeli</p>
-          </div>
-        </article>
-      </div>
-
-      <div class="pembanding">
-        <div><b>Rp49.000 sekali bayar</b><span>Dipakai terus, pembaruan 1 tahun ikut. Kira-kira harga 4 gelas kopi.</span></div>
-        <div><b>Rp100–300 ribu per bulan di kasir langganan lain</b><span>Setahun jadi Rp1,2–3,6 juta — dan terus ditagih selama warung buka.</span></div>
-      </div>
-      <p class="halus">Pembanding diambil dari kisaran harga langganan aplikasi kasir lain yang beredar di Indonesia (Rp100.000–Rp300.000 per bulan). Harga Rp29.000 berlaku 30 hari sejak pembelian dibuka; setelah itu Rp49.000. Harga tidak berubah sendiri dan tidak ada hitung mundur palsu.</p>
-    </div>
-  </section>
-
-  <!-- 5. KENAPA GANTI KERTAS -->
-  <section class="bagian" id="kertas">
-    <div class="bungkus">
-      <div class="kepala-bagian">
-        <span class="eyebrow">Kalau tetap pakai kertas</span>
-        <h2 class="judul" style="margin-top:14px">Kenapa harus ganti kertas?</h2>
-        <p class="pengantar">Ini yang biasanya baru terasa belakangan kalau warung masih mencatat di kertas atau menghitung di kepala.</p>
-      </div>
-      <div class="kartu-lebar">
-        <ul class="daftar-rugi">
-          <li><b>Waktu habis dua kali</b><span>Menulis pesanan di kertas lalu menghitung uangnya = kerja dua kali. Di aplikasi: pilih menu, tekan Bayar, tekan Terima. Selesai.</span></li>
-          <li><b>Nota bisa sobek, luntur, atau hilang</b><span>Kertas terkena kuah atau terselip entah ke mana. Catatan di aplikasi tersimpan rapi, dan rekap jualan tersusun sendiri dari transaksi.</span></li>
-          <li><b>Uang selisih yang diam-diam</b><span>Salah tulis atau salah tekan di kertas tidak ketahuan. Di aplikasi, pembatalan transaksi di atas Rp100.000 wajib PIN pemilik dan alasannya tercatat.</span></li>
-          <li><b>Modal tidak kelihatan</b><span>Di kertas, modal hanya di ingatan. Di aplikasi, stok bahan terpotong tiap porsi terjual, dan bahan terbuang bisa dicatat dengan alasan.</span></li>
-          <li><b>HP hilang, catatan ikut hilang?</b><span>Kertas tidak bisa dicadangkan. Data di aplikasi tersimpan di HP dan bisa dicadangkan ke satu file, lalu dipulihkan di HP baru.</span></li>
+      <div>
+        <h3><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3v18h18M8 16v-5m5 5V5m5 11V8"/></svg>Saat tutup warung</h3>
+        <ul>
+          <li>Laporan penjualan jadi sendiri.</li>
+          <li>Ekspor CSV untuk pembukuan.</li>
+          <li>Data tersimpan di HP. Tidak perlu akun, tidak perlu internet.</li>
         </ul>
       </div>
     </div>
   </section>
 
-  <!-- 6. KENAPA HARUS BAYAR -->
-  <section class="bagian" id="bayar">
-    <div class="bungkus">
-      <div class="kepala-bagian">
-        <span class="eyebrow">Kalau menunda</span>
-        <h2 class="judul" style="margin-top:14px">Kenapa harus bayar?</h2>
-        <p class="pengantar">Build gratis tetap ada di GitHub dan boleh dipakai siapa saja. Ini yang Anda dapat — dan yang terlewat — saat memilih paket resmi.</p>
+  <section class="isi" id="aplikasi">
+    <h2>Tampilan di HP</h2>
+    <p>Ketuk gambar untuk memperbesar.</p>
+    <div class="galeri">
+      <figure>
+        <a href="tangkapan/01-kasir.png" aria-label="Perbesar gambar pilih menu">
+          <img src="tangkapan/01-kasir.png" width="1080" height="2340" loading="lazy" alt="Menu dan harga di layar kasir">
+        </a>
+        <figcaption>Pilih menu</figcaption>
+      </figure>
+      <figure>
+        <a href="tangkapan/02-keranjang.png" aria-label="Perbesar gambar cek pesanan">
+          <img src="tangkapan/02-keranjang.png" width="1080" height="2340" loading="lazy" alt="Daftar pesanan dan total belanja">
+        </a>
+        <figcaption>Cek pesanan</figcaption>
+      </figure>
+      <figure>
+        <a href="tangkapan/03-pembayaran.png" aria-label="Perbesar gambar lihat kembalian">
+          <img src="tangkapan/03-pembayaran.png" width="1080" height="2340" loading="lazy" alt="Kembalian saat pembeli membayar tunai">
+        </a>
+        <figcaption>Lihat kembalian</figcaption>
+      </figure>
+      <figure>
+        <a href="tangkapan/03b-uang-pas.png" aria-label="Perbesar gambar ketuk uang pas">
+          <img src="tangkapan/03b-uang-pas.png" width="1080" height="2340" loading="lazy" alt="Pembayaran dengan uang pas">
+        </a>
+        <figcaption>Ketuk Uang Pas</figcaption>
+      </figure>
+      <figure>
+        <a href="tangkapan/04-struk.png" aria-label="Perbesar gambar cetak struk">
+          <img src="tangkapan/04-struk.png" width="1080" height="2340" loading="lazy" alt="Struk untuk pembeli">
+        </a>
+        <figcaption>Cetak struk</figcaption>
+      </figure>
+      <figure>
+        <a href="tangkapan/05-laporan.png" aria-label="Perbesar gambar cek omzet hari ini">
+          <img src="tangkapan/05-laporan.png" width="1080" height="2340" loading="lazy" alt="Laporan penjualan harian">
+        </a>
+        <figcaption>Cek omzet hari ini</figcaption>
+      </figure>
+    </div>
+    <dialog aria-labelledby="judul-gambar">
+      <div class="baris"><strong id="judul-gambar"></strong><button type="button" aria-label="Tutup gambar">×</button></div>
+    </dialog>
+  </section>
+
+  <section id="harga" class="isi">
+    <div class="kartu" data-paket="early-bird">
+      <div>
+        <h2>Early bird</h2>
+        <strong class="harga" data-harga></strong>
+        <p>Sekali bayar</p>
       </div>
-      <div class="dua-kolom">
-        <div class="kartu-lebar">
-          <h3>Kalau terus menunda</h3>
-          <ul class="daftar-rugi">
-            <li><b>Harga Rp29.000 hanya 30 hari pertama</b><span>Setelah itu Rp49.000. Menunda berarti membayar Rp20.000 lebih untuk aplikasi yang sama.</span></li>
-            <li><b>Tidak dapat pembaruan 1 tahun</b><span>Paket resmi termasuk pembaruan 1 tahun: perbaikan dan fitur baru tanpa biaya tambahan selama masa itu.</span></li>
-            <li><b>Harus pasang dan belajar sendiri</b><span>Build gratis tidak termasuk panduan pasang dan bantuan lewat WhatsApp.</span></li>
-            <li><b>Masih menagih tiap bulan di aplikasi langganan</b><span>Rp100–300 ribu per bulan = Rp1,2–3,6 juta setahun. Di sini Rp49.000 sekali, tidak ditagih lagi.</span></li>
-          </ul>
-        </div>
-        <div class="kartu-lebar">
-          <h3>Yang Anda dapat di paket resmi</h3>
-          <ul class="daftar-rugi">
-            <li><b>Aplikasi yang sama persis</b><span>Tidak ada isi yang disembunyikan. Isi build gratis dan paket resmi sama.</span></li>
-            <li><b>Pembaruan 1 tahun</b><span>Perbaikan dan fitur baru selama setahun sejak pembelian, tanpa biaya tambahan.</span></li>
-            <li><b>Panduan pasang</b><span>Langkah demi langkah dari memasang sampai transaksi pertama tercatat.</span></li>
-            <li><b>Bantuan lewat WhatsApp</b><span>Kalau tersangkut, tinggal tanya. Paket Rp79.000 juga dibantu pindah data lama.</span></li>
-          </ul>
-          <p class="jujur" data-jargon-ok>Aplikasi resmi ditandatangani digital agar Android mengenali sebagai aplikasi dari Linggau AI Studio. Kami tidak menjanjikan omzet naik — yang dijual adalah alat bantu catat yang rapi beserta dukungannya.</p>
-        </div>
+      <div>
+        <ul>
+          <li>Kasir Android tanpa internet</li>
+          <li>Hitung kembalian dan cetak struk</li>
+          <li>Catatan resep dan stok bahan</li>
+          <li>Laporan penjualan dan ekspor CSV</li>
+        </ul>
+        <button class="beli" type="button" disabled><span data-harga="Beli — ">Beli</span></button>
       </div>
     </div>
   </section>
 
-  <!-- 7. FAQ -->
-  <section class="bagian" id="faq">
-    <div class="bungkus">
-      <div class="kepala-bagian">
-        <span class="eyebrow">Tanya jawab</span>
-        <h2 class="judul" style="margin-top:14px">Pertanyaan yang sering ditanya</h2>
-      </div>
-      <div class="faq">
-        <details>
-          <summary>Apakah data warung saya aman?</summary>
-          <p>Data tersimpan di HP Anda sendiri. Aplikasi yang dijual tidak meminta izin internet, jadi catatan warung tidak bisa dikirim ke mana pun lewat aplikasi ini. Tidak ada akun dan tidak ada iklan. Karena itu, biasakan membuat cadangan ke file secara rutin.</p>
-        </details>
-        <details>
-          <summary>Kalau HP hilang atau ganti HP, bagaimana?</summary>
-          <p>Buat cadangan ke satu file, lalu simpan di kartu memori atau Drive milik Anda. Saat ganti HP, pulihkan dari file itu. Pemulihan ke HP baru belum kami uji di semua merek HP — simpan cadangan rutin dan coba dulu di HP baru sebelum dipakai jualan.</p>
-        </details>
-        <details>
-          <summary>Apa bedanya build gratis di GitHub dengan paket berbayar?</summary>
-          <p>Isi aplikasinya sama persis. Build gratis bisa diunduh siapa saja di halaman GitHub Releases resmi. Paket berbayar menambah panduan pasang, bantuan lewat WhatsApp, dan pembaruan 1 tahun. Membeli juga mendukung pengembangan aplikasi ini.</p>
-        </details>
-        <details>
-          <summary>Bayarnya sekali atau tiap bulan?</summary>
-          <p>Sekali bayar. Tidak ada tagihan bulanan. Paket Rp49.000 sudah termasuk pembaruan 1 tahun. Harga Rp29.000 berlaku 30 hari pertama sejak pembelian dibuka, setelah itu kembali Rp49.000.</p>
-        </details>
-        <details>
-          <summary>Kapan pembelian dibuka dan bagaimana cara bayarnya?</summary>
-          <p>Pembelian belum dibuka; tombol Beli masih bertuliskan "Pembelian segera dibuka". Saat dibuka, tombol Beli akan mengarah ke halaman pembayaran resmi, lalu link unduhan resmi dikirim ke nomor WhatsApp yang Anda isi saat membayar. Kami tidak pernah meminta OTP, password, atau PIN lewat WhatsApp.</p>
-        </details>
-        <details>
-          <summary>Apakah ini penipuan?</summary>
-          <p>Kami Linggau AI Studio, pembuat aplikasi ini. Unduhan resmi hanya dari halaman GitHub resmi yang tertaut di halaman ini dan dari link yang dikirim setelah pembayaran. Kalau masih ragu, mulai dari build gratis dulu — tidak ada kewajiban membeli.</p>
-        </details>
-        <details>
-          <summary>Bisakah cetak struk ke printer?</summary>
-          <p>Bisa, untuk printer struk thermal 58 mm lewat Bluetooth. Belum kami uji di semua merek printer — coba dulu di printer warung Anda sebelum dipakai saat ramai pembeli.</p>
-        </details>
-      </div>
+  <section id="faq" class="isi">
+    <h2>Tanya jawab</h2>
+    <div>
+      <details><summary>Butuh internet?</summary><p>Tidak. Jalan penuh di HP.</p></details>
+      <details><summary>Bayar bulanan?</summary><p>Tidak. Sekali bayar.</p></details>
+      <details><summary>Data saya di mana?</summary><p>Di HP Anda sendiri.</p></details>
+      <details><summary>Bisa untuk dua warung?</summary><p>Bisa. Pakai satu HP di tiap warung.</p></details>
+      <details><summary>HP-nya harus Android berapa?</summary><p>Android 8 ke atas.</p></details>
     </div>
   </section>
 </main>
-
-<footer class="kaki">
-  <div class="bungkus">
-    <div class="kaki-atas">
-      <div>
-        <a class="merek" href="#atas"><img src="favicon.png" alt="" width="34" height="34"><span>BAKSO LEN POS</span></a>
-        <p>Aplikasi kasir untuk warung dan kedai, dibuat oleh Linggau AI Studio di Lubuklinggau.</p>
-      </div>
-      <div>
-        <h4>Halaman</h4>
-        <ul>
-          <li><a href="#fitur">Fitur</a></li>
-          <li><a href="#harga">Harga</a></li>
-          <li><a href="#faq">Tanya jawab</a></li>
-          <li><a href="https://github.com/cuan74468-ux/openPOS/releases">Unduh gratis dari GitHub</a></li>
-        </ul>
-      </div>
-      <div>
-        <h4>Hubungi</h4>
-        <ul>
-          <li><a href="https://wa.me/6283160697880" rel="noopener">WhatsApp: 0831-6069-7880</a></li>
-          <li><a href="https://github.com/cuan74468-ux/openPOS">Kode sumber (lisensi MIT)</a></li>
-        </ul>
-      </div>
-    </div>
-    <div class="kaki-catatan" data-jargon-ok>
-      <strong>Catatan kecil.</strong> Versi 1.8.0+19 · basis data 30 · dibuat dengan Flutter dan SQLite (Drift) di perangkat · APK rilis tidak memuat izin INTERNET. Dasar aplikasi ini adalah proyek open source berlisensi MIT; teks lisensi dan pemberitahuan hak cipta dipertahankan di dalam aplikasi. © 2026 Linggau AI Studio.
-    </div>
+<footer>
+  <div class="isi baris">
+    <strong>Linggau AI Studio</strong>
+    <a href="https://wa.me/6283160697880">WhatsApp 0831-6069-7880</a>
   </div>
 </footer>
 
+<script>
+  const harga = document.getElementById('nominal').textContent
+  for (const tempat of document.querySelectorAll('[data-harga]')) {
+    tempat.textContent = tempat.dataset.harga + harga
+  }
+
+  const dialog = document.querySelector('dialog')
+  if (typeof dialog.showModal === 'function') {
+    const foto = new Image()
+    document.querySelector('.galeri').addEventListener('click', event => {
+      const tautan = event.target.closest('a')
+      if (!tautan || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+      event.preventDefault()
+      dialog.append(foto)
+      foto.src = tautan.href
+      foto.alt = tautan.querySelector('img').alt
+      document.getElementById('judul-gambar').textContent = tautan.nextElementSibling.textContent
+      dialog.showModal()
+    })
+    dialog.querySelector('button').addEventListener('click', () => dialog.close())
+    dialog.addEventListener('click', event => {
+      if (event.target === dialog) dialog.close()
+    })
+  }
+</script>
 </body>
 </html>
