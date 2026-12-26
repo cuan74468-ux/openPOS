@@ -81,13 +81,14 @@ jobs:
             "$KEYSTORE_PASSWORD" "$KEY_PASSWORD" "$KEY_ALIAS" "$ks" > android/key.properties
           chmod 600 android/key.properties "$ks"
           echo "Keystore siap dipakai."
-      - name: Siapkan Gradle wrapper (android/gradlew git-ignored)
-        # ./gradlew tidak ikut repo; flutter build --config-only membuatnya
-        # tanpa membangun APK, sama seperti tool/check_offline_manifest.sh.
-        run: |
-          set -euo pipefail
-          flutter build apk --config-only --flavor offline --no-pub
-          test -x android/gradlew
+      - name: Siapkan Gradle wrapper dan periksa manifest offline
+        # ./gradlew git-ignored; skrip ini membuatnya lewat flutter build
+        # --config-only lalu memproses manifest release, sehingga
+        # GeneratedPluginRegistrant ikut benar dan izin INTERNET terbukti
+        # tidak ada pada build offline.
+        run: bash tool/check_offline_manifest.sh
+      - name: Pastikan gradlew tersedia
+        run: test -x android/gradlew
       - name: Bangun APK offline bertanda tangan
         working-directory: android
         run: |
