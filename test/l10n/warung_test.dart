@@ -174,6 +174,9 @@ void main() {
         await settle();
         expect(find.text(kSupportWhatsAppDisplay), findsOneWidget);
         expect(find.text('RebuzzPOS'), findsNothing);
+        expect(find.textContaining('rebuzzpos'), findsNothing);
+        expect(find.byKey(const ValueKey('support-email')), findsNothing);
+        expect(find.text('Beri nilai BAKSO LEN POS'), findsNothing);
         c.read(routerProvider).go('/settings');
         await settle();
         expect(find.byKey(const ValueKey('try-sample-shop')), findsNothing);

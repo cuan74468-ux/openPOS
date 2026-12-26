@@ -292,9 +292,15 @@ Future<void> _seed(
       tenderedAmount: sale.method == 'cash' ? _tendered(summary.total) : 0,
       now: sale.at,
     );
+    // The demo shop has no owner and its sales are made up: the approval
+    // gate is skipped so a changed threshold never stops the sample from
+    // loading (the row says it came from the sample, 'contoh').
     if (i == kSampleVoidIndex) {
       await voidOrder(db, audit,
-          orderId: orderId, reason: kSampleVoidReason, trackStock: true);
+          orderId: orderId,
+          reason: kSampleVoidReason,
+          trackStock: true,
+          approvalBypass: true);
       await _backdateUndo(db, orderId, sale.at.add(const Duration(minutes: 3)));
     } else if (i == kSampleRefundIndex) {
       await processReturn(db, audit,
@@ -302,7 +308,8 @@ Future<void> _seed(
           amount: summary.total,
           restock: true,
           reason: kSampleRefundReason,
-          trackStock: true);
+          trackStock: true,
+          approvalBypass: true);
       await _backdateUndo(
           db, orderId, sale.at.add(const Duration(minutes: 40)));
     }

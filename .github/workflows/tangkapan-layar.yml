@@ -1,0 +1,93 @@
+name: Tangkapan layar BAKSO LEN POS
+
+# Mengambil tangkapan layar ASLI BAKSO LEN POS 1.8.0 dari aplikasi yang
+# berjalan di emulator Android, untuk dipakai di halaman landing.
+# Jalankan sekali saat menyiapkan PR cut; hasilnya diunggah sebagai artifact
+# "tangkapan-layar" (5 PNG) untuk ditinjau lalu di-commit ke landing/tangkapan/.
+# Tidak ada APK yang dipublikasikan dari workflow ini.
+on:
+  workflow_dispatch:
+  # Sementara cut belum di main, workflow_dispatch hanya bisa dipanggil dari
+  # main. Dorongan yang menyentuh berkas perekam memicu ulang di branch cut.
+  push:
+    branches: [rilis/1.8.0]
+    paths:
+      - .github/workflows/tangkapan-layar.yml
+      - integration_test/tangkapan_layar_test.dart
+      - integration_test/support.dart
+      - test_driver/integration_test.dart
+      - tool/tangkapan_layar.sh
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tangkapan-layar-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  layar:
+    if: github.repository == 'cuan74468-ux/openPOS'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.2'
+          channel: stable
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter gen-l10n
+      - name: Sisa memori dan disk sebelum membangun
+        run: |
+          free -m
+          df -h /
+      - name: Bangun APK uji sebelum emulator hidup
+        # Dibangun terpisah supaya Gradle punya seluruh memori runner;
+        # emulator lalu memakai APK ini lewat --use-application-binary.
+        run: |
+          set -euo pipefail
+          # Flavor offline, sama dengan APK yang dijual: tangkapan layar harus
+          # dari aplikasi yang benar-benar dikirim, bukan varian cloud.
+          flutter build apk --debug --no-pub --flavor offline \
+            --target=integration_test/tangkapan_layar_test.dart \
+            --dart-define=OPENPOS_LANGUAGE=id
+          ls -l build/app/outputs/flutter-apk/
+      - name: Aktifkan KVM untuk emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Jalankan aplikasi di emulator dan rekam layar asli
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          disable-animations: false
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash tool/tangkapan_layar.sh
+      - name: Unggah tangkapan layar
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tangkapan-layar
+          path: landing/tangkapan/*.png
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Unggah log tes bila gagal
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tangkapan-layar-log
+          path: ${{ runner.temp }}/tangkapan-test.log
+          if-no-files-found: ignore
+          retention-days: 7

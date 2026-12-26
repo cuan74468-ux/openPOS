@@ -574,8 +574,12 @@ class _DetailBody extends StatelessWidget {
 
     final amount = double.tryParse(amountCtrl.text.trim());
     if (amount == null) return;
-    final reason =
-        reasonCtrl.text.trim().isEmpty ? null : reasonCtrl.text.trim();
+    // A refund always carries a reason, as a void does (Ketentuan 1.7): an
+    // empty box is recorded as "(tanpa alasan)" rather than nothing, so the
+    // approval row and the audit entry are never blank.
+    final reason = reasonCtrl.text.trim().isEmpty
+        ? posStrings.localNoReasonGiven
+        : reasonCtrl.text.trim();
 
     final db = ref.read(databaseProvider);
     final audit = ref.read(auditServiceProvider);

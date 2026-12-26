@@ -1,6 +1,6 @@
 # BAKSO LEN POS · Build dan penandatanganan lokal
 
-Panduan internal 1.5.0+16. Pilih revisi yang telah ditinjau. Jangan memuat data operasional, kunci atau sandi di GitHub. Penandatanganan dilakukan oleh pemilik pada komputer tepercaya.
+Panduan internal 1.8.0+19 (skema 30). Pilih revisi yang telah ditinjau. Jangan memuat data operasional, kunci atau sandi di GitHub. Penandatanganan dilakukan oleh pemilik pada komputer tepercaya.
 
 ## Verifikasi kode
 
@@ -15,7 +15,26 @@ flutter test --no-pub
 flutter test --no-pub --dart-define=OPENPOS_LANGUAGE=id test/l10n
 ```
 
-CI untuk PR merakit APK secara sementara, memeriksa manifest, nama, versi, ID, izin, aset, lisensi dan keselarasan. Tidak ada APK yang dibagikan oleh PR. Alur lama untuk tanda tangan di server telah dikeluarkan dari cabang ini.
+CI untuk PR merakit APK secara sementara, memeriksa manifest, nama, versi, ID, izin, aset, lisensi dan keselarasan. Tidak ada APK yang dibagikan oleh PR.
+
+## APK rilis bertanda tangan lewat GitHub Actions
+
+Workflow `.github/workflows/rilis-bertanda-tangan.yml` (`workflow_dispatch`, hanya berjalan di `main`) merakit `:app:assembleOfflineRelease` lalu menandatanganinya dengan kunci rilis pemilik. Kunci tidak pernah ditulis di repo, chat, laporan, atau log: nilainya hanya ada di **Settings → Secrets and variables → Actions**:
+
+| Secret | Isi |
+| --- | --- |
+| `KEYSTORE_BASE64` | berkas keystore rilis (JKS), di-base64 satu baris (`base64 -w0 upload-keystore.jks`) |
+| `KEYSTORE_PASSWORD` | sandi keystore |
+| `KEY_ALIAS` | alias kunci di dalam keystore |
+| `KEY_PASSWORD` | sandi kunci |
+
+Workflow menulis `android/key.properties` dan keystore sementara di `$RUNNER_TEMP` (izin 600), membangun APK, lalu memeriksa: `zipalign -c -P 16 4`, `apksigner verify` dan cetak sertifikat (menolak sertifikat debug), izin hanya Bluetooth (menolak INTERNET/ACCESS_NETWORK_STATE), label `BAKSO LEN POS`, `id.linggauai.kasirumkm` versi `1.8.0` (versionCode 19), minSdk 26, `LICENSE` + ikon + struk di dalam APK. Hasilnya artifact `BAKSO-LEN-POS-apk` berisi `BAKSO-LEN-POS.apk` + `SHA256SUMS`; berkas rahasia dihapus di langkah akhir. Lampirkan `BAKSO-LEN-POS.apk` ke GitHub Release `v1.8.0`; build gratis di Releases tetap ada.
+
+Workflow `tangkapan-layar.yml` (manual) menjalankan aplikasi di emulator Android dan mengambil tangkapan layar asli untuk landing.
+
+## Tangkapan layar landing
+
+Lima PNG di `landing/tangkapan/` diambil dari aplikasi yang berjalan di emulator Android lewat workflow `tangkapan-layar.yml` + `integration_test/tangkapan_layar_test.dart` (`adb exec-out screencap`), bukan mockup. Halaman landing diperiksa `tool/check_landing.cjs` (tata letak 360/768/1366, gambar termuat, satu tautan APK, klaim teks, kredit MIT) di job `landing` pada PR.
 
 ## APK lokal tanpa tanda tangan di Windows
 

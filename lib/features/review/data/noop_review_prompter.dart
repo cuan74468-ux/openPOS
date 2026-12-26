@@ -6,7 +6,4 @@ class NoopReviewPrompter implements ReviewPrompter {
 
   @override
   Future<bool> maybeRequestReview() async => false;
-
-  @override
-  Future<void> openStoreListing({required String appStoreId}) async {}
 }

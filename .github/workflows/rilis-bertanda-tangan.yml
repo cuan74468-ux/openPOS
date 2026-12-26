@@ -1,0 +1,139 @@
+name: Rilis APK bertanda tangan
+
+# Merakit APK rilis BAKSO LEN POS 1.8.0+19 yang DITANDATANGANI dengan kunci
+# rilis pemilik. Dijalankan manual di main setelah PR cut digabung.
+#
+# Rahasia yang wajib sudah diisi di Settings -> Secrets and variables -> Actions
+# (hanya pemilik yang mengisi; nilainya tidak pernah dicetak atau ditulis ke
+# repo/laporan):
+#   KEYSTORE_BASE64     isi berkas keystore rilis, di-base64 satu baris
+#   KEYSTORE_PASSWORD   sandi keystore
+#   KEY_ALIAS           nama alias kunci di dalam keystore
+#   KEY_PASSWORD        sandi kunci
+#
+# Hasil: artifact "BAKSO-LEN-POS-apk" berisi BAKSO-LEN-POS.apk (siap dilampirkan
+# ke GitHub Release v1.8.0) + SHA256SUMS. APK tidak menerima izin INTERNET.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rilis-bertanda-tangan
+  cancel-in-progress: false
+
+jobs:
+  apk:
+    if: >-
+      github.repository == 'cuan74468-ux/openPOS' &&
+      github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.2'
+          channel: stable
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter gen-l10n
+      - name: Periksa 4 rahasia tanda tangan sudah diisi
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          missing=0
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [ -z "${!name:-}" ]; then
+              echo "Rahasia $name belum diisi."
+              missing=1
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then
+            echo "Lengkapi keempat secrets lebih dulu; nilai tidak dicetak di log."
+            exit 1
+          fi
+          echo "Keempat rahasia tersedia; nilainya tidak dicetak."
+      - name: Siapkan keystore dan android/key.properties
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          ks="$RUNNER_TEMP/upload-keystore.jks"
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$ks"
+          test -s "$ks"
+          printf 'storePassword=%s\nkeyPassword=%s\nkeyAlias=%s\nstoreFile=%s\n' \
+            "$KEYSTORE_PASSWORD" "$KEY_PASSWORD" "$KEY_ALIAS" "$ks" > android/key.properties
+          chmod 600 android/key.properties "$ks"
+          echo "Keystore siap dipakai."
+      - name: Bangun APK offline bertanda tangan
+        working-directory: android
+        run: |
+          set -euo pipefail
+          lang=$(printf 'OPENPOS_LANGUAGE=id' | base64)
+          cloud=$(printf 'OPENPOS_CLOUD=false' | base64)
+          ./gradlew :app:assembleOfflineRelease "-Pdart-defines=$lang,$cloud"
+      - name: Periksa tanda tangan, izin, versi, dan berkas di dalam APK
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          src=build/app/outputs/apk/offline/release/app-offline-release.apk
+          test -f "$src"
+          apk=dist/BAKSO-LEN-POS.apk
+          cp "$src" "$apk"
+          bt=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)
+          aapt=$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -1)
+          test -x "$bt" && test -x "$aapt"
+          zipalign="$(dirname "$aapt")/zipalign"
+          "$zipalign" -c -P 16 4 "$apk"
+          certs=$("$bt" verify --print-certs "$apk")
+          echo "$certs" | sed -n '1,8p'
+          if echo "$certs" | grep -q 'Android Debug'; then
+            echo "GAGAL: APK masih bertanda tangan debug."
+            exit 1
+          fi
+          "$bt" verify --verbose "$apk" | sed -n '1,12p'
+          "$aapt" dump permissions "$apk" > dist/permissions.txt
+          cat dist/permissions.txt
+          grep -q 'android.permission.BLUETOOTH' dist/permissions.txt
+          if grep -Eq 'android.permission.(INTERNET|ACCESS_NETWORK_STATE)' dist/permissions.txt; then
+            echo "GAGAL: APK rilis offline memuat izin jaringan."
+            exit 1
+          fi
+          "$aapt" dump badging "$apk" > "$RUNNER_TEMP/apk-info"
+          grep -F "application-label:'BAKSO LEN POS'" "$RUNNER_TEMP/apk-info"
+          grep -F "name='id.linggauai.kasirumkm' versionCode='19' versionName='1.8.0'" "$RUNNER_TEMP/apk-info"
+          grep -F "sdkVersion:'26'" "$RUNNER_TEMP/apk-info"
+          for file in LICENSE assets/images/app_icon_144.png assets/images/struk.png; do
+            unzip -p "$apk" "assets/flutter_assets/$file" | cmp - "$file"
+          done
+          sha256sum "$apk" | tee dist/SHA256SUMS
+          stat -c '%s %n' "$apk" | tee -a dist/SHA256SUMS
+          echo "Sidik jari sertifikat (SHA-256):" >> dist/SHA256SUMS
+          echo "$certs" | grep -i 'SHA-256' | head -1 >> dist/SHA256SUMS || true
+      - name: Simpan artifact APK bertanda tangan
+        uses: actions/upload-artifact@v4
+        with:
+          name: BAKSO-LEN-POS-apk
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Bersihkan berkas rahasia dari runner
+        if: always()
+        run: |
+          rm -f android/key.properties "$RUNNER_TEMP/upload-keystore.jks" || true

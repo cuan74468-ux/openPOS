@@ -19,13 +19,7 @@ abstract interface class ReviewPrompter {
   /// catch-all (see `ReviewController`).
   Future<bool> maybeRequestReview();
 
-  /// Opens the app's store page (user-initiated "Rate Open POS").
-  /// [appStoreId] is used on iOS; Android uses the app's package name.
-  Future<void> openStoreListing({required String appStoreId});
 }
-
-/// App Store id of Open POS (confirmed via Apple's lookup API).
-const kAppStoreId = '6761003751';
 
 /// Android application id.
 const kAndroidPackage = 'com.brandbuilder.openpos';

@@ -1269,19 +1269,7 @@
   "support": "Support",
   "contact": "Contact",
   "chatOnWhatsapp": "Chat on WhatsApp",
-  "orEmail": "Or email {v0}",
-  "@orEmail": {
-    "placeholders": {
-      "v0": {
-        "type": "String"
-      }
-    }
-  },
   "resources": "Resources",
-  "rateOpenPos": "Rate Open POS",
-  "leaveAReviewOnTheStore": "Leave a review on the store",
-  "moreFromTheTeam": "More from the team",
-  "onlinePosWithAdditionalFeatures": "Online POS with 40+ additional features",
   "appInfo": "App Info",
   "version": "Version",
   "whatSNew791": "What's new",
@@ -1311,15 +1299,6 @@
       }
     }
   },
-  "noMailAppOpenedEmailUsAt": "No mail app opened. Email us at {v0}.",
-  "@noMailAppOpenedEmailUsAt": {
-    "placeholders": {
-      "v0": {
-        "type": "String"
-      }
-    }
-  },
-  "couldnTOpenTheBrowserVisitRebuzzpos": "Couldn't open the browser. Visit rebuzzpos.com.",
   "foodTruckOrStand": "Food truck or stand",
   "cafOrCounterService": "Café or counter service",
   "restaurantWithTables": "Restaurant with tables",
@@ -3180,5 +3159,6 @@
     }
   },
   "localSeeHowMuchOfEachProductYou": "See how much of each product you have left.",
-  "localNoStockTrackedYet": "No stock tracked yet"
+  "localNoStockTrackedYet": "No stock tracked yet",
+  "usageSummarySharedAsFileToWhatsapp": "The summary is too long for a WhatsApp link, so it was shared as a file. Send the file on WhatsApp to +977 9802850777."
 }

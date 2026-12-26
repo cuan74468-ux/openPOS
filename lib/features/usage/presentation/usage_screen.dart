@@ -260,22 +260,24 @@ class _UsageScreenState extends ConsumerState<UsageScreen> {
                         },
                 ),
               ),
-              const SizedBox(height: 4),
-              Align(
-                child: TextButton.icon(
-                  key: const ValueKey('send-email'),
-                  icon: const Icon(Icons.email_outlined),
-                  label: Text(posStrings.orSendByEmail),
-                  onPressed: !canSend
-                      ? null
-                      : () => _send(
-                          text,
-                          () => sendUsageViaEmail(text,
-                              launch: ref.read(linkLauncherProvider)),
-                          ScaffoldMessenger.of(context),
-                          unavailable: kUsageEmailUnavailable),
+              if (!indonesiaOnly) ...[
+                const SizedBox(height: 4),
+                Align(
+                  child: TextButton.icon(
+                    key: const ValueKey('send-email'),
+                    icon: const Icon(Icons.email_outlined),
+                    label: Text(posStrings.orSendByEmail),
+                    onPressed: !canSend
+                        ? null
+                        : () => _send(
+                            text,
+                            () => sendUsageViaEmail(text,
+                                launch: ref.read(linkLauncherProvider)),
+                            ScaffoldMessenger.of(context),
+                            unavailable: kUsageEmailUnavailable),
+                  ),
                 ),
-              ),
+              ],
             ],
           ),
           header(posStrings.usageSummary),

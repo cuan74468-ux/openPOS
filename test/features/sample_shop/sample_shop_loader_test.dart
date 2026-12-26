@@ -440,6 +440,19 @@ void main() {
     });
   });
 
+  test('the sample still loads when the approval threshold is zero', () async {
+    // A real shop that sets its threshold to 0 (every void/refund needs the
+    // owner) must not stop the sample shop from loading: the loader skips
+    // the owner-PIN gate for its made-up sales and marks them 'contoh'.
+    await db.setSetting('approval_threshold', '0.00');
+    await load('ID');
+    final orders = await db.select(db.orders).get();
+    expect(orders, isNotEmpty, reason: 'the sample shop loaded');
+    final approvals = await db.select(db.approvals).get();
+    expect(approvals, isNotEmpty);
+    expect(approvals.every((a) => a.approvedBy == 'contoh'), isTrue);
+  });
+
   test('automatic Cloud backup never uploads the sample shop', () async {
     await load('US');
     // Orders and products are there, but the shop is the sample's: the
