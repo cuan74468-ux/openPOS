@@ -567,7 +567,7 @@ class _PosProductGrid extends ConsumerWidget {
       gridDelegate: indonesiaOnly
           ? SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: columns,
-              mainAxisExtent: 74 + 58 * scale,
+              mainAxisExtent: 68 + 52 * scale,
               mainAxisSpacing: 10,
               crossAxisSpacing: 10,
             )

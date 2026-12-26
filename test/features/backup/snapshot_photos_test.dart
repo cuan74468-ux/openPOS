@@ -118,6 +118,25 @@ void main() {
 
   Archive entriesOf(File zip) => ZipDecoder().decodeBytes(zip.readAsBytesSync());
 
+  test('manual snapshot restores product photos by basename only', () async {
+    const name = 'product-443729ab-8bb2-48e6-9650-25cee7a84a61.jpg';
+    await seed(restored);
+    await seed(live, sku: 'OLD');
+    photo(receiptsIn(restored), name, 'product bytes');
+    final db = AppDatabase(NativeDatabase(dbFileIn(restored)));
+    await db
+        .update(db.products)
+        .write(const ProductsCompanion(imagePath: Value(name)));
+    await db.customStatement('PRAGMA wal_checkpoint(TRUNCATE)');
+    await db.close();
+    final zip = await backupOf(restored);
+    expect(entriesOf(zip).findFile('receipts/$name'), isNotNull);
+    await restoreInto(live, zip);
+    expect(File(p.join(receiptsIn(live).path, name)).readAsStringSync(),
+        'product bytes');
+    expect(isProductPhotoName('../$name'), isFalse);
+  });
+
   test('photos round-trip and their paths are re-pointed to this device',
       () async {
     final src = receiptsIn(restored);
