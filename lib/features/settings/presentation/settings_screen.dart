@@ -1,7 +1,6 @@
 import 'package:pos_app/features/staff/presentation/owner_pin_dialog.dart';
-import 'package:pos_app/features/vouchers/presentation/vouchers_screen.dart';
+import 'package:pos_app/features/settings/presentation/widgets/shop_features.dart';
 import 'package:pos_app/core/providers/database_provider.dart';
-import 'package:pos_app/features/vouchers/domain/vouchers_provider.dart';
 import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:pos_app/core/app_version.dart';
 import 'package:flutter/material.dart';
@@ -32,13 +31,13 @@ class SettingsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Sections of switched-off features are not built.
     final stock = ref.watch(featureOnProvider(Feature.stockTracking));
     return Scaffold(
       drawer: const PosDrawer(),
       appBar: AppBar(title: Text(posStrings.settings)),
       body: ListView(
         children: [
+          if (indonesiaOnly) const ShopFeatures(),
           SettingsSectionHeader(posStrings.storeProfile),
           const StoreProfileSection(),
           SettingsSectionHeader(posStrings.currency),
@@ -58,30 +57,11 @@ class SettingsScreen extends ConsumerWidget {
           if (!indonesiaOnly) const TrySampleShopTile(),
           // Staff and the void/refund approval threshold, below the data
           // management rows so the everyday settings keep their order.
-          SettingsSectionHeader(posStrings.staff),
-          const StaffSection(),
-          if (indonesiaOnly)
-            ListTile(
-                leading: const Icon(Icons.local_offer_outlined),
-                title: const Text('Voucher belanja'),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () async {
-                  if (!await authorizeSettings(
-                          context, ref.read(databaseProvider),
-                          initialSetup: true) ||
-                      !context.mounted) {
-                    return;
-                  }
-                  ref.invalidate(voucherUsesProvider);
-                  await Navigator.push(
-                      context,
-                      MaterialPageRoute<void>(
-                          builder: (_) => const VouchersScreen()));
-                }),
-          // Raw materials and recipes (BLP-18a), below the rows the everyday
-          // settings keep: an ingredient is stock too, so it sits with them
-          // only while stock tracking is on.
-          if (stock)
+          if (!indonesiaOnly) ...[
+            SettingsSectionHeader(posStrings.staff),
+            const StaffSection(),
+          ],
+          if (!indonesiaOnly && stock)
             Card(
               margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               child: ListTile(

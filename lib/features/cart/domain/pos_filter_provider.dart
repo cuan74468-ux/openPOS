@@ -1,5 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:hive_flutter/hive_flutter.dart';
+import 'package:pos_app/core/providers/hive_provider.dart';
+import 'package:pos_app/l10n/pos_locale.dart';
+
+const _gridKey = 'pos_grid_view';
+
 enum PosSortMode { mostSold, nameAZ, nameZA, priceLH, priceHL }
 
 class PosFilterState {
@@ -37,13 +43,20 @@ class PosFilterState {
 }
 
 class PosFilterNotifier extends StateNotifier<PosFilterState> {
-  PosFilterNotifier() : super(const PosFilterState());
+  PosFilterNotifier([this._box])
+      : super(PosFilterState(isGrid: _box?.get(_gridKey) != false));
+
+  final Box<dynamic>? _box;
 
   void setSortMode(PosSortMode m) => state = state.copyWith(sortMode: m);
   void setCategory(int? id) => id == null
       ? state = state.copyWith(clearCategory: true)
       : state = state.copyWith(selectedCategoryId: id);
-  void toggleView() => state = state.copyWith(isGrid: !state.isGrid);
+  Future<void> toggleView() async {
+    state = state.copyWith(isGrid: !state.isGrid);
+    await _box?.put(_gridKey, state.isGrid);
+  }
+
   void setSearch(String q) => state = state.copyWith(search: q);
   void clearSearch() => state = state.copyWith(search: '');
 
@@ -56,5 +69,6 @@ class PosFilterNotifier extends StateNotifier<PosFilterState> {
 
 final posFilterProvider =
     StateNotifierProvider<PosFilterNotifier, PosFilterState>(
-  (_) => PosFilterNotifier(),
+  (ref) =>
+      PosFilterNotifier(indonesiaOnly ? ref.watch(settingsBoxProvider) : null),
 );

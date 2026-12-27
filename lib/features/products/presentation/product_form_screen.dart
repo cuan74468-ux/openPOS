@@ -571,6 +571,14 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                           : null,
                     ),
                     const SizedBox(height: 14),
+                    if(indonesiaOnly)ListTile(
+                      contentPadding:EdgeInsets.zero,
+                      leading:SizedBox.square(dimension:52,child:ProductPhoto(name:_image,sku:_skuCtrl.text,title:_nameCtrl.text)),
+                      title:Text(_image==null?'Tambah foto produk':'Ganti foto produk'),
+                      onTap:_loading?null:_choosePhoto,
+                      trailing:_image==null?null:IconButton(tooltip:'Lepas foto',icon:const Icon(Icons.close),
+                        onPressed:_loading?null:()=>setState(()=>_image=null))),
+                    if(indonesiaOnly)const SizedBox(height:14),
                     TextFormField(
                       controller: _skuCtrl,
                       textCapitalization: TextCapitalization.characters,
@@ -596,13 +604,6 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                       ),
                     ),
                     const SizedBox(height: 14),
-                    if(indonesiaOnly)ListTile(
-                      contentPadding:EdgeInsets.zero,
-                      leading:_image==null?const Icon(Icons.add_photo_alternate_outlined):ProductPhoto(name:_image!),
-                      title:Text(_image==null?'Tambah foto produk':'Ganti foto produk'),
-                      onTap:_loading?null:_choosePhoto,
-                      trailing:_image==null?null:IconButton(tooltip:'Lepas foto',icon:const Icon(Icons.close),
-                        onPressed:_loading?null:()=>setState(()=>_image=null))),
                     if(indonesiaOnly && _isEdit)ListTile(
                       contentPadding:EdgeInsets.zero,
                       leading:const Icon(Icons.tune),title:const Text('Varian dan toping'),

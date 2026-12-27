@@ -201,6 +201,17 @@ class _PosDrawerState extends ConsumerState<PosDrawer> {
           ],
         ),
       ),
+      if (indonesiaOnly)
+        ListTile(
+          key: const ValueKey('nav-shop-features'),
+          leading: const Icon(Icons.tune_rounded),
+          title: const Text('Fitur usaha'),
+          trailing: const Icon(Icons.chevron_right_rounded),
+          onTap: () {
+            Navigator.of(context).pop();
+            context.go('/settings');
+          },
+        ),
       if (!introSeen) const _FeaturesIntroLine(),
       const Divider(indent: 20, endIndent: 20, height: 8),
       const SizedBox(height: 4),

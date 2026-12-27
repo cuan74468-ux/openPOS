@@ -10,6 +10,11 @@ import 'package:pos_app/core/providers/hive_provider.dart';
 import 'package:pos_app/core/utils/rupiah_input.dart';
 import 'package:pos_app/features/cart/data/ticket_sequence.dart'
     show heldOrdersBoxProvider;
+import 'package:pos_app/features/cart/domain/pos_filter_provider.dart';
+import 'package:pos_app/features/cart/presentation/home.dart';
+import 'package:pos_app/features/cart/presentation/widgets/grid_product_tile.dart';
+import 'package:pos_app/features/products/presentation/product_photo.dart';
+import 'package:pos_app/features/cart/presentation/widgets/product_tile.dart';
 import 'package:pos_app/features/help/support_contact.dart';
 import 'package:pos_app/features/onboarding/domain/business_type.dart';
 import 'package:pos_app/features/sample_shop/data/sample_shop_data.dart';
@@ -32,6 +37,29 @@ void main() {
     expect(normaliseRupiah('-1000'), isNull);
   });
   if (!indonesiaOnly) return;
+  test('Grid minimal dua kolom, ambang tablet 490 dan 650 dp', () {
+    for (final width in [260, 280, 309, 310, 360, 412, 489]) {
+      expect(catalogColumns(width.toDouble()), 2);
+    }
+    expect(catalogColumns(490), 3);
+    expect(catalogColumns(649), 3);
+    expect(catalogColumns(650), 4);
+    expect(catalogColumns(1800), 4);
+  });
+  test('Mode daftar bertahan saat kasir dibuka kembali, pencarian tidak',
+      () async {
+    final box = await openTempSettingsBox();
+    final n = PosFilterNotifier(box)..setSearch('mie');
+    expect(n.state.isGrid, isTrue);
+    await n.toggleView();
+    n.dispose();
+    final back = PosFilterNotifier(box);
+    expect(back.state.isGrid, isFalse);
+    expect(back.state.search, isEmpty);
+    await back.toggleView();
+    expect(PosFilterNotifier(box).state.isGrid, isTrue);
+    back.dispose();
+  });
   test('Semua jenis usaha memakai kas harian dan tidak memungut pajak otomatis',
       () {
     expect(kasirLocales, const [Locale('id')]);
@@ -42,7 +70,20 @@ void main() {
       expect(options[Feature.taxes], isFalse);
       expect(options[Feature.tips], isFalse);
       expect(options[Feature.tables], type == BusinessType.restaurant);
-      expect(options[Feature.stockTracking], type == BusinessType.retail);
+      final withStock = {
+        BusinessType.foodTruck,
+        BusinessType.cafe,
+        BusinessType.restaurant,
+        BusinessType.retail
+      }.contains(type);
+      for (final f in [
+        Feature.stockTracking,
+        Feature.units,
+        Feature.costProfit
+      ]) {
+        expect(options[f], withStock, reason: '$type $f');
+      }
+      expect(options[Feature.csvImportExport], type == BusinessType.retail);
     }
     for (final f in [
       Feature.reviewReminder,
@@ -110,23 +151,42 @@ void main() {
         }
         // The till header shows the shop's own name, not the brand.
         final appBarTitle = find.descendant(
-            of: find.byType(AppBar), matching: find.text('Warung Musi • Latihan'));
+            of: find.byType(AppBar),
+            matching: find.text('Warung Musi • Latihan'));
         expect(appBarTitle, findsOneWidget);
         expect(
-            find.descendant(of: find.byType(AppBar), matching: find.text(kasirName)),
+            find.descendant(
+                of: find.byType(AppBar), matching: find.text(kasirName)),
             findsNothing);
-        for (final width in [360.0, 412.0]) {
+        for (final width in [300.0, 360.0, 412.0]) {
           tester.view.physicalSize = Size(width, 760);
           for (final scale in [1.0, 1.36, 1.5, 2.0]) {
             tester.platformDispatcher.textScaleFactorTestValue = scale;
             await tester.pumpAndSettle();
             final grid = tester.widget<GridView>(find.byType(GridView).first);
-            final layout = grid.gridDelegate as SliverGridDelegateWithFixedCrossAxisCount;
+            final layout =
+                grid.gridDelegate as SliverGridDelegateWithFixedCrossAxisCount;
             expect(layout.crossAxisCount, 2, reason: '$width dp at $scale');
+            final tiles = find.byType(GridProductTile);
+            final a = tester.getRect(tiles.first);
+            final b = tester.getRect(tiles.at(1));
+            expect(a.top, b.top);
+            expect(a.right, lessThan(b.left));
+            expect(a.height, lessThanOrEqualTo(310));
+            final photo = tester.getSize(find.byType(ProductPhoto).first);
+            expect(photo.aspectRatio, closeTo(4 / 3, 0.01));
             expect(tester.takeException(), isNull);
           }
         }
-        tester.view.physicalSize = const Size(360,760);
+        final mode = find.byKey(const ValueKey('catalog-view'));
+        expect(find.text('Tampilan: grid'), findsOneWidget);
+        await tap(mode);
+        expect(find.text('Tampilan: daftar'), findsOneWidget);
+        expect(find.byType(PosProductTile), findsWidgets);
+        expect(find.byIcon(Icons.view_list_rounded), findsOneWidget);
+        await tap(mode);
+        expect(find.byIcon(Icons.grid_view_rounded), findsOneWidget);
+        tester.view.physicalSize = const Size(360, 760);
         tester.platformDispatcher.textScaleFactorTestValue = 1;
         await tester.pumpAndSettle();
         await tap(find.text('Mi ayam').first);
@@ -178,6 +238,8 @@ void main() {
         await tap(find.byKey(const ValueKey('mulai-usaha')));
         expect(c.read(settingsProvider).businessName, 'Warung Uji');
         expect(c.read(featureFlagsProvider).tables, isTrue);
+        expect(c.read(featureFlagsProvider).stockTracking, isTrue);
+        expect(box.get(kStockHintHandled), isTrue);
         expect(find.text('Kas harian'), findsOneWidget);
         await tap(find.byKey(const ValueKey('open-till')));
         await tap(find.byKey(const ValueKey('ke-kasir')));
