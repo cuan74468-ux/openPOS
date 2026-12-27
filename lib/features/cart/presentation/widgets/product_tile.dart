@@ -1,4 +1,5 @@
 import 'package:pos_app/features/products/presentation/product_photo.dart';
+import 'package:pos_app/shared/widgets/step_button.dart';
 import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -110,12 +111,24 @@ class PosProductTile extends ConsumerWidget {
                         ? Icons.star_rounded
                         : Icons.star_border_rounded)),
                 if (inCart)
-                  _Stepper(
-                      qty: qtyInCart,
-                      onIncrement: atCap || outOfStock ? null : onIncrement,
-                      onDecrement: onDecrement,
-                      cs: cs,
-                      tt: tt)
+                  Row(mainAxisSize: MainAxisSize.min, children: [
+                    StepButton(
+                        size: 48,
+                        icon: qtyInCart == 1
+                            ? Icons.delete_outline_rounded
+                            : Icons.remove_rounded,
+                        isDestructive: qtyInCart == 1,
+                        onTap: onDecrement),
+                    SizedBox(
+                        width: 30,
+                        child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text('$qtyInCart', style: tt.titleMedium))),
+                    StepButton(
+                        size: 48,
+                        icon: Icons.add_rounded,
+                        onTap: atCap || outOfStock ? null : onIncrement),
+                  ])
                 else
                   IconButton(
                       tooltip: 'Tambah ${product.name}',

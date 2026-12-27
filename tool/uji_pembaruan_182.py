@@ -159,17 +159,17 @@ def catalog():
     screenshot("05-keranjang")
     shop_features("Warung Musi")
     screenshot("06-fitur-latihan")
-    for i,(menu,check) in enumerate([
-            ("Varian & toping","Pilih produk"),
-            ("Foto produk","dari galeri"),
-            ("Voucher belanja","Tambah potongan"),
-            ("Riwayat cetak","Pilih transaksi"),
-            ("Catat produksi","punya resep"),
-            ("Catat susut","rusak atau terbuang"),
-            ("Bahan & resep","Tambah bahan")]):
+    for i,menu,check in [
+            (7,"Bahan & resep","Tambah bahan"),
+            (1,"Varian & toping","Pilih produk"),
+            (2,"Foto produk","dari galeri"),
+            (3,"Voucher belanja","Tambah potongan"),
+            (4,"Riwayat cetak","Pilih transaksi"),
+            (5,"Catat produksi","punya resep"),
+            (6,"Catat susut","rusak atau terbuang")]:
         locate(menu,tap=True,scroll=True)
         locate(check)
-        screenshot(f"07-menu-{i+1}")
+        screenshot(f"07-menu-{i}")
         shell("input","keyevent","KEYCODE_BACK")
         time.sleep(1)
     print("PASS upgrade, sample shop, 4 grids, persistent list, cart, shortcuts")
@@ -178,20 +178,27 @@ def catalog():
 def setup(name, business):
     launch()
     locate("Siapkan usaha")
-    items=views()
-    label, (x,y,r,b)=next(v for v in items if "Nama usaha" in v[0] and "tampil" not in v[0])
-    shell("input","tap",str((x+r)//2),str((y+b)//2))
+    # Android reports an empty text field without a label on API 33.
+    # It sits between the receipt note and the business type selector.
+    _,_,_,note_bottom=locate("Nama usaha akan tampil")
+    left,selector_top,right,_=locate("Jenis usaha")
+    assert selector_top>note_bottom
+    shell("input","tap",str((left+right)//2),str((note_bottom+selector_top)//2))
     time.sleep(1)
     shell("input","text",name)
+    time.sleep(1)
+    shell("input","keyevent","KEYCODE_ENTER")
+    time.sleep(1)
     if "mInputShown=true" in shell("dumpsys","input_method"):
         shell("input","keyevent","KEYCODE_BACK")
     time.sleep(1)
     if business:
         locate("Warung makan",tap=True)
         locate(business,tap=True)
-    locate(name)
+    locate(business or "Warung makan")
     screenshot(name+"-1-pilihan")
     locate("Lanjut ke kas awal",tap=True,scroll=True)
+    locate("Kas harian")
     locate("Buka",tap=True,scroll=True,exact=True)
     locate("Ke kasir",tap=True,scroll=True)
     locate(name)

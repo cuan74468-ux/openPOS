@@ -194,9 +194,17 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                         controller: _searchCtrl,
                         focusNode: _searchFocus,
                         decoration: InputDecoration(
-                          hintText: posStrings.searchProducts,
-                          prefixIcon:
-                              const Icon(Icons.search_rounded, size: 20),
+                          hintText: indonesiaOnly
+                              ? 'Cari'
+                              : posStrings.searchProducts,
+                          prefixIcon: indonesiaOnly &&
+                                  (filter.search.isNotEmpty ||
+                                      MediaQuery.sizeOf(context).width < 350 ||
+                                      MediaQuery.textScalerOf(context)
+                                              .scale(16) >
+                                          22)
+                              ? null
+                              : const Icon(Icons.search_rounded, size: 20),
                           suffixIcon: filter.search.isNotEmpty
                               ? IconButton(
                                   icon:
@@ -596,31 +604,31 @@ class _PosProductGrid extends ConsumerWidget {
     // Scale the row height with text, keep two tiles on phone screens.
     final scaler = MediaQuery.textScalerOf(context);
     final scale = (scaler.scale(14) / 14).clamp(1.0, 2.0);
-    return LayoutBuilder(builder: (context, box) {
-      final width = box.maxWidth;
-      final columns = catalogColumns(width);
-      // Outside margin and gaps 10 dp, inside padding 7 dp on both sides.
-      final photoHeight = ((width - 10) / columns - 10 - 14) * 3 / 4;
-      return GridView.builder(
-        padding: const EdgeInsets.fromLTRB(10, 6, 10, 10),
-        gridDelegate: indonesiaOnly
-            ? SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: columns,
-                mainAxisExtent: photoHeight + 70 + 52 * scale,
-                mainAxisSpacing: 10,
-                crossAxisSpacing: 10,
-              )
-            : const SliverGridDelegateWithMaxCrossAxisExtent(
-                maxCrossAxisExtent: 160,
-                crossAxisSpacing: 10,
-                mainAxisSpacing: 10,
-                childAspectRatio: 0.9,
-              ),
-        itemCount: products.length,
-        itemBuilder: (_, i) => _firstForGuide(i,
-            GridProductTile(product: products[i], units: units, stock: stock)),
-      );
-    });
+    // The checkout bar changes the available height on a first sale.
+    // Only the width affects the columns. Never rebuild the grid on that tap.
+    final width = MediaQuery.sizeOf(context).width;
+    final columns = catalogColumns(width);
+    // Outside margin and gaps 10 dp, inside padding 7 dp on both sides.
+    final photoHeight = ((width - 10) / columns - 10 - 14) * 3 / 4;
+    return GridView.builder(
+      padding: const EdgeInsets.fromLTRB(10, 6, 10, 10),
+      gridDelegate: indonesiaOnly
+          ? SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: columns,
+              mainAxisExtent: photoHeight + 70 + 52 * scale,
+              mainAxisSpacing: 10,
+              crossAxisSpacing: 10,
+            )
+          : const SliverGridDelegateWithMaxCrossAxisExtent(
+              maxCrossAxisExtent: 160,
+              crossAxisSpacing: 10,
+              mainAxisSpacing: 10,
+              childAspectRatio: 0.9,
+            ),
+      itemCount: products.length,
+      itemBuilder: (_, i) => _firstForGuide(
+          i, GridProductTile(product: products[i], units: units, stock: stock)),
+    );
   }
 }
 

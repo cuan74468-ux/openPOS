@@ -45,6 +45,14 @@ void main() {
     await t.runAsync(() => File('assets/latihan/ID-001.webp').copy(file.path));
     await display(name);
     expect(find.byType(Image), findsOneWidget);
+    for (int i = 0;
+        i < 50 && t.widget<RawImage>(find.byType(RawImage)).image == null;
+        i++) {
+      await t.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 10)));
+      await t.pump();
+    }
+    expect(t.widget<RawImage>(find.byType(RawImage)).image, isNotNull);
     expect(fallback, findsNothing);
     await t.runAsync(() => file.delete());
     await display(name);

@@ -1,3 +1,5 @@
+import 'package:drift/drift.dart' show Value;
+import 'package:pos_app/core/database/app_database.dart';
 import 'package:pos_app/features/onboarding/domain/country_default.dart';
 import 'package:pos_app/shared/widgets/step_button.dart';
 import 'package:flutter/material.dart';
@@ -94,7 +96,7 @@ void main() {
       expect(Feature.shown, isNot(contains(f)));
     }
   });
-  for (final flow in ['warung', 'latihan', 'teks besar']) {
+  for (final flow in ['warung', 'latihan', 'teks besar', 'pintasan']) {
     testWidgets('Kasir Indonesia dari pemasangan baru hingga $flow',
         (tester) async {
       useScreen(tester,
@@ -132,7 +134,7 @@ void main() {
       expect(find.text('Negara'), findsNothing);
       expect(find.text('Warung makan atau gerobak'), findsOneWidget);
       expect(tester.takeException(), isNull);
-      if (flow == 'latihan') {
+      if (flow == 'latihan' || flow == 'pintasan') {
         await tap(find.byKey(const ValueKey('setup-sample')));
         expect(find.text('Warung Musi'), findsOneWidget);
         expect(find.byKey(const ValueKey('sample-country-US')), findsNothing);
@@ -148,6 +150,70 @@ void main() {
         expect(orders!.map((o) => o.paymentMethod).toSet(), {'cash', 'qris'});
         if (find.text('Nanti saja').evaluate().isNotEmpty) {
           await tap(find.text('Nanti saja'));
+        }
+        if (flow == 'pintasan') {
+          final mie = products.firstWhere((p) => p.name == 'Mi ayam');
+          await tester.runAsync(() async {
+            final ing = await db.ingredientsDao.insertIngredient(
+                IngredientsCompanion.insert(
+                    name: 'Ayam',
+                    unit: const Value('gram'),
+                    stockQuantity: const Value(1000)));
+            await db.ingredientsDao.setRecipe(mie.id, [
+              RecipeItemsCompanion.insert(
+                  productId: mie.id, ingredientId: ing, quantity: 50)
+            ]);
+          });
+          final router = c.read(routerProvider);
+          Future<void> back() async {
+            await tester.binding.handlePopRoute();
+            await settle();
+          }
+
+          Future<void> feature(String id) async {
+            await tap(find.byKey(ValueKey('settings-$id')));
+            expect(tester.takeException(), isNull, reason: id);
+          }
+
+          await tap(find.byType(DrawerButton));
+          await tap(find.byKey(const ValueKey('nav-shop-features')));
+          await feature('options');
+          await tap(find.text('Mi ayam'));
+          expect(find.text('Tambah kelompok varian'), findsOneWidget);
+          await back();
+          await back();
+          await feature('voucher');
+          expect(find.text('Tambah potongan rupiah'), findsOneWidget);
+          await back();
+          await feature('production');
+          await tap(find.text('Mi ayam'));
+          expect(find.text('Gunakan bahan'), findsOneWidget);
+          await back();
+          await back();
+          await feature('waste');
+          await tap(find.text('Ayam'));
+          expect(find.text('Alasan susut'), findsWidgets);
+          await back();
+          await back();
+          await feature('prints');
+          await tap(find.byTooltip('Riwayat cetak').first);
+          expect(find.text('Riwayat cetak struk'), findsOneWidget);
+          await back();
+          await back();
+          await feature('photo');
+          await tap(find.text('Mi ayam'));
+          expect(find.text('Tambah foto produk'), findsOneWidget);
+          await back();
+          router.go('/products');
+          await settle();
+          expect(find.byTooltip('Bahan & resep'), findsOneWidget);
+          expect(find.text('Catat produksi'), findsOneWidget);
+          await tap(find.text('Catat produksi'));
+          expect(find.text('Gunakan bahan'), findsOneWidget);
+          expect(tester.takeException(), isNull);
+          await tester.pumpWidget(const SizedBox.shrink());
+          await tester.pump();
+          return;
         }
         // The till header shows the shop's own name, not the brand.
         final appBarTitle = find.descendant(
@@ -194,6 +260,15 @@ void main() {
         expect(tester.getSize(add).shortestSide, greaterThanOrEqualTo(48));
         await tap(add);
         expect(find.text('x2'), findsWidgets);
+        await tap(mode);
+        expect(find.widgetWithIcon(StepButton, Icons.remove_rounded),
+            findsOneWidget);
+        expect(
+            tester
+                .getSize(find.widgetWithIcon(StepButton, Icons.add_rounded))
+                .shortestSide,
+            48);
+        await tap(mode);
         expect(find.text('Keranjang (2)'), findsOneWidget);
         final cartButton = find.widgetWithText(FilledButton, 'Keranjang (2)');
         expect(tester.getSize(cartButton).width, greaterThanOrEqualTo(136));

@@ -45,6 +45,19 @@ class _ShopFeaturesState extends ConsumerState<ShopFeatures>
 
   Future<void> _open(Widget page) =>
       Navigator.push(context, MaterialPageRoute<void>(builder: (_) => page));
+  Future<void> _feature(Feature flag) async {
+    if (ref.read(featureFlagsProvider).isOn(flag)) {
+      await context.push('/features');
+      return;
+    }
+    if (!await authorizeSettings(context, ref.read(databaseProvider),
+            initialSetup: true) ||
+        !mounted) {
+      return;
+    }
+    await ref.read(settingsProvider.notifier).setFeature(flag, true);
+  }
+
   Future<void> _vouchers() async {
     if (!await authorizeSettings(context, ref.read(databaseProvider),
             initialSetup: true) ||
@@ -81,11 +94,16 @@ class _ShopFeaturesState extends ConsumerState<ShopFeatures>
         key: ValueKey('settings-$id'),
         leading: Icon(icon, color: enabled ? cs.primary : cs.onSurfaceVariant),
         title: Text(title, style: tt.titleSmall),
-        subtitle: Text(detail ?? (enabled ? 'Aktif' : 'Mati · Aktifkan'),
-            style: tt.bodySmall?.copyWith(
-                color: enabled ? cs.onSurfaceVariant : cs.primary,
-                fontWeight: enabled ? null : FontWeight.bold)),
-        trailing: const Icon(Icons.chevron_right_rounded),
+        subtitle: Text(detail ?? (enabled ? 'Aktif' : 'Mati'),
+            style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+        trailing: enabled
+            ? const Icon(Icons.chevron_right_rounded)
+            : ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 112),
+                child: TextButton(
+                    onPressed: tap,
+                    child: const FittedBox(
+                        fit: BoxFit.scaleDown, child: Text('Aktifkan')))),
         onTap: tap,
       );
     }
@@ -164,7 +182,7 @@ class _ShopFeaturesState extends ConsumerState<ShopFeatures>
                       ? Icons.straighten
                       : Icons.calculate_outlined,
                   f.label,
-                  () => context.push('/features'),
+                  () => _feature(f),
                   enabled: flags.isOn(f)),
             ListTile(
                 leading: const Icon(Icons.toggle_on_outlined),
