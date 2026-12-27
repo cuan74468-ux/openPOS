@@ -11,8 +11,6 @@ name: Kandidat APK bertanda tangan
 #
 on:
   workflow_dispatch:
-  push:
-    branches: [blp/perbaikan-182]
 
 permissions:
   contents: read
@@ -25,9 +23,7 @@ jobs:
   apk:
     if: >-
       github.repository == 'cuan74468-ux/openPOS' &&
-      ((github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch') ||
-       (github.event_name == 'push' && github.ref == 'refs/heads/blp/perbaikan-182' &&
-        startsWith(github.event.head_commit.message, 'Kandidat BAKSO LEN POS 1.8.2+21')))
+      github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
