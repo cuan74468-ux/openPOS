@@ -17,7 +17,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [lib/core/app_version.dart]
+    paths: [lib/core/app_version.dart, .github/workflows/rilis-bertanda-tangan.yml]
 
 permissions:
   contents: read
@@ -118,7 +118,14 @@ jobs:
           "$zipalign" -c -P 16 4 "$apk"
           certs=$("$bt" verify --print-certs "$apk")
           signer=ceca1412427ea566b9837c03e60f7314a8a41b211f795636ea14b39f0db70aa4
-          grep -Fxi "Signer #1 certificate SHA-256 digest: $signer" <<< "$certs"
+          # Build Tools can print either "Signer #1" or "V2 Signer:".
+          # Compare every distinct certificate fingerprint, not the label.
+          actual=$(awk '/certificate SHA-256 digest: / {print tolower($NF)}' <<< "$certs" | sort -u)
+          if [ "$actual" != "$signer" ]; then
+            echo "::error::Sertifikat APK berbeda atau tidak terbaca. Publikasi dihentikan."
+            exit 1
+          fi
+          echo "Sertifikat APK cocok dengan versi 1.8.0 (SHA-256 $actual)."
           unzip -tq "$apk"
           unzip -Z1 "$apk" > "$RUNNER_TEMP/entries"
           for part in AndroidManifest.xml classes.dex resources.arsc; do
