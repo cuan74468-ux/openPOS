@@ -1,8 +1,10 @@
 # BAKSO LEN POS · Build dan penandatanganan lokal
 
-Panduan internal 1.8.1+20 (skema 30). Pilih revisi yang telah ditinjau. Jangan memuat data operasional, kunci atau sandi di GitHub. Penandatanganan dilakukan oleh pemilik pada komputer tepercaya.
+Panduan internal 1.8.2+21 (skema 30). Pilih revisi yang telah ditinjau. Jangan memuat data operasional, kunci atau sandi di GitHub. Penandatanganan dilakukan oleh pemilik pada komputer tepercaya.
 
-Untuk 1.8.1, penggabungan dengan judul yang diawali `Rilis BAKSO LEN POS v1.8.1+20` dan perubahan versi di `main` mengaktifkan penandatanganan. Publikasi menunggu CI pada commit yang sama. Job publikasi terpisah mengunduh artefak, memeriksa SHA-256, membuat draf dengan APK saja, mencocokkan unduhan draf, lalu memeriksa ulang unduhan publik. Pemicu manual hanya membuat artefak. Jangan ganti nama arsip ZIP dari Actions menjadi APK.
+Untuk 1.8.2, gunakan APK yang sudah diuji dalam [alur 52122914134](https://github.com/cuan74468-ux/openPOS/actions/runs/52122914134), dari commit `519f4d9da7c7abc4aa59fab5a8046122d0ddd5b0`. Isi pohon Git identik dengan hasil penggabungan PR #23 di `b8898a773896e838ebe06a3c57ec9ac9982cf59b`. Lihat [ukuran, SHA-256 dan sertifikat](rilis-1.8.2.md). Jangan mengganti nama arsip ZIP Actions menjadi APK.
+
+Sesudah CI pada commit utama lulus, verifikasi APK hasil ekstraksi sebelum membuat draf. Unggah hanya APK. Cocokkan ulang isi unduhan draf dan unduhan publik dengan berkas yang telah diuji. Perbarui halaman unduhan setelah tautan rilis terbukti benar. Penerbitan versi berikutnya perlu persetujuan baru dari Ferry.
 
 ## Verifikasi kode
 
@@ -30,13 +32,13 @@ Workflow `.github/workflows/rilis-bertanda-tangan.yml` (`workflow_dispatch`, han
 | `KEY_ALIAS` | alias kunci di dalam keystore |
 | `KEY_PASSWORD` | sandi kunci |
 
-Workflow menulis `android/key.properties` dan keystore sementara di `$RUNNER_TEMP` (izin 600), membangun APK, lalu memeriksa: `zipalign -c -P 16 4`, `apksigner verify` dan cetak sertifikat (menolak sertifikat debug), izin hanya Bluetooth (menolak INTERNET/ACCESS_NETWORK_STATE), label `BAKSO LEN POS`, `id.linggauai.kasirumkm` versi `1.8.1` (versionCode 20), minSdk 26, `LICENSE` + ikon + struk di dalam APK. Hasilnya artifact `BAKSO-LEN-POS-apk` berisi `BAKSO-LEN-POS.apk` + `SHA256SUMS`; berkas rahasia dihapus di langkah akhir. Lampirkan `BAKSO-LEN-POS.apk` ke GitHub Release `v1.8.1`; build gratis di Releases tetap ada.
+Workflow menulis `android/key.properties` dan keystore sementara di `$RUNNER_TEMP` (izin 600), membangun APK, lalu memeriksa: `zipalign -c -P 16 4`, `apksigner verify` dan cetak sertifikat (menolak sertifikat debug), izin (menolak INTERNET/ACCESS_NETWORK_STATE), label `BAKSO LEN POS`, `id.linggauai.kasirumkm` versi `1.8.2` (versionCode 21), minSdk 26, `LICENSE` + ikon + struk di dalam APK. Hasilnya artifact `BAKSO-LEN-POS-apk` berisi `BAKSO-LEN-POS.apk` + `SHA256SUMS`; berkas rahasia dihapus di langkah akhir. Lampirkan `BAKSO-LEN-POS.apk` ke GitHub Release `v1.8.2`; build gratis di Releases tetap ada.
 
 Workflow `tangkapan-layar.yml` (manual) menjalankan aplikasi di emulator Android dan mengambil tangkapan layar asli untuk landing.
 
 ## Tangkapan layar landing
 
-Enam PNG di `landing/tangkapan/` diambil dari aplikasi yang berjalan di emulator Android lewat workflow `tangkapan-layar.yml` + `integration_test/tangkapan_layar_test.dart` (`adb exec-out screencap`), bukan mockup. Halaman landing diperiksa `tool/check_landing.cjs` (tata letak 360/768/1366, gambar termuat, satu tautan APK, klaim teks, kredit MIT) di job `landing` pada PR.
+Enam PNG di `landing/tangkapan/` diambil dari aplikasi yang berjalan di emulator Android lewat workflow `tangkapan-layar.yml` + `integration_test/tangkapan_layar_test.dart` (`adb exec-out screencap`), bukan mockup. Halaman landing diperiksa `tool/check_landing.cjs` (tata letak 360/412/768/1366, gambar termuat, tombol Beli nonaktif, klaim teks dan satu tautan APK di halaman pembaruan) di job `landing` pada PR.
 
 ## APK lokal tanpa tanda tangan di Windows
 

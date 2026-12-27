@@ -88,7 +88,7 @@ async function periksaUkuran(browser, width, height, harga) {
   assert.deepEqual(hasil.galeri, tangkapan)
   assert.deepEqual(hasil.caption, tangkapan.map(() => true), 'enam keterangan gambar satu baris')
   assert.equal(hasil.luar, 0)
-  assert.deepEqual(hasil.tautan, [...tangkapan, WA], 'hanya gambar lokal dan kontak WhatsApp')
+  assert.deepEqual(hasil.tautan, [...tangkapan, 'pembaruan/', WA], 'gambar, halaman pembaruan lokal dan kontak WhatsApp')
   assert.deepEqual(hasil.paket, ['early-bird'])
   assert.equal(hasil.jumlahIsi, 4)
   assert.equal(hasil.harga, harga)
@@ -102,7 +102,7 @@ async function periksaUkuran(browser, width, height, harga) {
   for (const pola of klaimTerlarang) assert.doesNotMatch(hasil.teks, pola)
   assert.deepEqual(hasil.pertanyaan, ['Butuh internet?', 'Bayar bulanan?', 'Data saya di mana?',
     'Bisa untuk dua warung?', 'HP-nya harus Android berapa?'])
-  assert.match(hasil.kontak, /^Linggau AI Studio WhatsApp 0831-6069-7880$/)
+  assert.match(hasil.kontak, /^Linggau AI Studio Pembaruan Android 1\.8\.2 WhatsApp 0831-6069-7880$/)
   await page.screenshot({ path: 'bukti-landing/' + width + '.png', fullPage: true })
 
   for (const [i, gambar] of tangkapan.entries()) {
@@ -127,6 +127,29 @@ async function periksaUkuran(browser, width, height, harga) {
   await page.close()
 }
 
+async function periksaPembaruan(browser, width, height) {
+  const page = await browser.newPage({ viewport: {width, height}, offline: true })
+  const sumberLuar = []
+  page.on('request', req => {
+    if (!req.url().startsWith('file:')) sumberLuar.push(req.url())
+  })
+  await page.goto(pathToFileURL(resolve('landing/pembaruan/index.html')).href)
+  const rilis = 'https://github.com/cuan74468-ux/openPOS/releases/'
+  assert.deepEqual(await page.locator('a').evaluateAll(links => links.map(a => a.getAttribute('href'))),
+    ['../', rilis + 'download/v1.8.2/BAKSO-LEN-POS.apk', rilis + 'tag/v1.8.2', '../'])
+  assert.equal(await page.locator('script, form, iframe, button, [data-checkout]').count(), 0)
+  assert.match(await page.locator('body').innerText(), /Jangan hapus aplikasi lama/)
+  assert.ok(await page.locator('#berkas').isVisible())
+  await page.locator('summary').click()
+  assert.equal(await page.locator('code').innerText(), 'b8698c877108957054dd366fd064be88f00bbf1cbb185647a76a765f370ce793')
+  assert.ok((await page.locator('details').innerText()).includes('93.231.257 byte'))
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width)
+  assert.deepEqual(sumberLuar, [])
+  await page.screenshot({path: 'bukti-landing/pembaruan-' + width + '.png', fullPage: true})
+  await page.close()
+  console.log(width, 'Pembaruan Android 1.8.2 OK')
+}
+
 async function periksa() {
   const html = readFileSync(halaman, 'utf8')
   const nominal = html.match(/Rp[\d.]+/g) || []
@@ -138,8 +161,9 @@ async function periksa() {
     : { channel: 'chrome' })
   try {
     mkdirSync('bukti-landing', { recursive: true })
-    for (const [width, height] of [[360, 800], [768, 1024], [1366, 900]]) {
+    for (const [width, height] of [[360, 800], [412, 892], [768, 1024], [1366, 900]]) {
       await periksaUkuran(browser, width, height, nominal[0])
+      await periksaPembaruan(browser, width, height)
     }
   } finally {
     await browser.close()
