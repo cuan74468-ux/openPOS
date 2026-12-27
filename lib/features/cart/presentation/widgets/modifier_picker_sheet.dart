@@ -17,7 +17,26 @@ class ModifierGroupChoice {
 Future<List<ModifierGroupChoice>> loadModifierChoices(
     AppDatabase db, int productId) async {
   final groups = await db.productsDao.getModifiersForProduct(productId);
+  final variants = await db.productsDao.getVariantsForProduct(productId);
+  // Variant ids are local to their tables. Negative ids keep the two
+  // namespaces distinct in cart, held ticket and receipt snapshots.
   return [
+    for (final v in variants)
+      ModifierGroupChoice(
+          group: ProductModifierGroup(
+              id: -v.group.id,
+              productId: productId,
+              name: v.group.name,
+              isActive: true),
+          options: [
+            for (final o in v.options)
+              ProductModifierOption(
+                  id: -o.id,
+                  groupId: -o.groupId,
+                  name: o.name,
+                  priceDelta: o.priceDelta,
+                  isActive: true)
+          ]),
     for (final g in groups)
       ModifierGroupChoice(
         group: g.group,
@@ -88,7 +107,10 @@ class _ModifierPickerSheetState extends State<ModifierPickerSheet> {
                 for (final group in widget.groups) ...[
                   Padding(
                     padding: const EdgeInsets.fromLTRB(8, 10, 8, 4),
-                    child: Text(group.group.name,
+                    child: Text(
+                        group.group.id < 0
+                            ? '${group.group.name} · pilih satu'
+                            : group.group.name,
                         style: tt.labelLarge
                             ?.copyWith(color: cs.onSurfaceVariant)),
                   ),
@@ -97,6 +119,9 @@ class _ModifierPickerSheetState extends State<ModifierPickerSheet> {
                       value: _selected.contains(option.id),
                       onChanged: (on) => setState(() {
                         if (on == true) {
+                          if (group.group.id < 0) {
+                            _selected.removeAll(group.options.map((o) => o.id));
+                          }
                           _selected.add(option.id);
                         } else {
                           _selected.remove(option.id);
@@ -121,7 +146,12 @@ class _ModifierPickerSheetState extends State<ModifierPickerSheet> {
             child: SizedBox(
               width: double.infinity,
               child: FilledButton(
-                onPressed: () => Navigator.pop(context, _chosen),
+                onPressed: total < 0 ||
+                        widget.groups.any((g) =>
+                            g.group.id < 0 &&
+                            !g.options.any((o) => _selected.contains(o.id)))
+                    ? null
+                    : () => Navigator.pop(context, _chosen),
                 child: Text(
                     '${posStrings.add} · ${widget.fmt.formatPlain(total)}'),
               ),

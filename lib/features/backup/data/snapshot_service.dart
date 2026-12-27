@@ -1,3 +1,4 @@
+import 'package:pos_app/features/expenses/data/receipt_photos.dart';
 import 'package:pos_app/l10n/pos_locale.dart';
 import 'dart:convert';
 import 'dart:io';
@@ -194,12 +195,19 @@ class SnapshotService {
     final db = _openReadOnly(dbFile);
     final List<String> stored;
     try {
-      if (!_hasColumn(db, 'expenses', _receiptColumn)) return const [];
-      stored = db
+      stored = !_hasColumn(db,'expenses',_receiptColumn) ? <String>[] : db
           .select('SELECT $_receiptColumn FROM expenses '
               "WHERE $_receiptColumn IS NOT NULL AND $_receiptColumn != ''")
           .map((r) => r.columnAt(0) as String)
           .toList();
+      if(receiptsDir!=null && _hasColumn(db,'products','image_path')){
+        for(final row in db.select('SELECT image_path FROM products WHERE image_path IS NOT NULL')){
+          final name=row.columnAt(0);
+          if(name is! String || !isProductPhotoName(name))continue;
+          final path=resolveReceiptPhoto(p.join(receiptsDir.path,name),receiptsDir);
+          if(path!=null) stored.add(path);
+        }
+      }
     } finally {
       db.dispose();
     }

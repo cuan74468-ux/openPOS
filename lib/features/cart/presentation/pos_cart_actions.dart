@@ -1,3 +1,4 @@
+import 'package:pos_app/core/providers/database_provider.dart';
 import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -69,11 +70,12 @@ class PosCartActions {
 
   /// Shows the modifier sheet for [p] and adds the chosen options. Products
   /// without active groups use the normal one-tap path.
-  Future<void> pickModifiers(
+  Future<bool> pickModifiers(
       BuildContext context, Product p, List<ModifierGroupChoice> groups) async {
     if (groups.isEmpty) {
-      add(p);
-      return;
+      if (!_allowQty(p, _committed(p) + 1)) return false;
+      _cart.addProduct(p);
+      return true;
     }
     final picked = await showAppSheet<List<CartModifier>>(
       context: context,
@@ -85,8 +87,10 @@ class PosCartActions {
         fmt: _container.read(currencyFormatterProvider),
       ),
     );
-    if (picked == null) return;
-    addWithModifiers(p, picked);
+    if (picked == null || !context.mounted) return false;
+    if (!_allowQty(p, _committed(p) + 1)) return false;
+    _cart.addProduct(p, modifiers: picked);
+    return true;
   }
 
   /// Moves [p]'s main-unit line by [delta] (the tile stepper: +1 / -1).
@@ -94,17 +98,27 @@ class PosCartActions {
   /// a line already above it (stock sold since, a resumed ticket) can always
   /// be lowered.
   void step(Product p, int delta) {
-    final current = _container.read(cartMainUnitQtyProvider)[p.id] ?? 0;
-    final qty = current + delta;
-    if (delta > 0) {
-      final otherLines = _committed(p) - current;
-      if (!_allowQty(p, otherLines + qty)) return;
-    }
-    _cart.setQuantity(p.id, qty);
+    final lines = _container
+        .read(cartProvider)
+        .where((i) => i.productId == p.id && !i.isSecondaryUnit);
+    if (lines.isEmpty) return;
+    final target = lines.last;
+    if (delta > 0 && !_allowQty(p, _committed(p) + delta)) return;
+    _cart.setQuantity(p.id, target.quantity + delta,
+        unitLabel: target.unitLabel,
+        modifiers: target.modifiers,
+        itemNote: target.itemNote);
   }
 
   /// Long-press on a product with a second unit: ask which unit, then add.
   Future<void> pickUnit(BuildContext context, Product p) async {
+    final groups =
+        await loadModifierChoices(_container.read(databaseProvider), p.id);
+    if (!context.mounted) return;
+    if (groups.isNotEmpty) {
+      await pickModifiers(context, p, groups);
+      return;
+    }
     final unit = await showAppSheet<String>(
       context: context,
       builder: (_) => UnitPickerSheet(

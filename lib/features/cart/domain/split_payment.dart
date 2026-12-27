@@ -19,6 +19,9 @@ const kPaymentMethods = {'cash', 'qris', 'transfer', 'card'};
 /// allowed here: the cashier gives change from cash lines only, so the
 /// screen never sends more than the total.
 String? checkPaymentLines(List<PaymentLine> lines, double total) {
+  if (!total.isFinite || lines.any((l) => !l.amount.isFinite)) {
+    return 'Periksa nominal pembayaran.';
+  }
   if (lines.isEmpty) return 'Tambahkan minimal satu pembayaran.';
   for (final line in lines) {
     if (!kPaymentMethods.contains(line.method)) {
@@ -37,7 +40,8 @@ String? checkPaymentLines(List<PaymentLine> lines, double total) {
   if (lines.length == 1 && lines.single.amount < 0) {
     return 'Nominal pembayaran tidak boleh negatif.';
   }
-  final paid = roundMoney(lines.fold<double>(0, (s, l) => s + l.amount));
+  final paid =
+      roundMoney(lines.fold<double>(0, (s, l) => s + roundMoney(l.amount)));
   if ((paid - roundMoney(total)).abs() > 0.005) {
     return 'Total pembayaran harus sama dengan total transaksi.';
   }

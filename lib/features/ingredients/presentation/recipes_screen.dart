@@ -1,3 +1,7 @@
+import 'package:pos_app/core/utils/rupiah_input.dart';
+import 'package:pos_app/core/services/audit_service.dart';
+import 'package:pos_app/features/production/domain/production_service.dart';
+import 'package:pos_app/shared/widgets/shop_input.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,9 +14,7 @@ import 'package:pos_app/shared/widgets/app_dialog.dart';
 
 /// Raw materials and product recipes (BLP-18a, /recipes).
 ///
-/// The screen follows the anti-typing rule (R13): an ingredient is picked
-/// from the list of ingredients already saved, never typed again; the only
-/// typing is the name of a brand-new ingredient. Quantities are a stepper.
+/// Select saved ingredients, then enter the amount per serving.
 class RecipesScreen extends ConsumerStatefulWidget {
   const RecipesScreen({super.key});
 
@@ -33,14 +35,18 @@ class _RecipesScreenState extends ConsumerState<RecipesScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          _IngredientsCard(db: db, onChanged: () => setState(() {})),
+          _IngredientsCard(
+              db: db,
+              onChanged: () {
+                if (mounted) setState(() {});
+              }),
           const SizedBox(height: 20),
           Text(posStrings.recipe, style: tt.titleMedium),
           const SizedBox(height: 8),
           Builder(
             builder: (ctx) {
-              final products =
-                  ref.watch(productsStreamProvider).valueOrNull ?? const <Product>[];
+              final products = ref.watch(productsStreamProvider).valueOrNull ??
+                  const <Product>[];
               if (products.isEmpty) {
                 return Text(posStrings.noProductsYet, style: tt.bodySmall);
               }
@@ -48,7 +54,7 @@ class _RecipesScreenState extends ConsumerState<RecipesScreen> {
                 spacing: 8,
                 runSpacing: 6,
                 children: [
-                  for (final p in products)
+                  for (final p in products.where((p) => !p.isComposite))
                     ChoiceChip(
                       key: ValueKey('recipe-product-${p.id}'),
                       label: Text(p.name),
@@ -61,10 +67,15 @@ class _RecipesScreenState extends ConsumerState<RecipesScreen> {
           ),
           if (_productId != null) ...[
             const SizedBox(height: 16),
-            _RecipeCard(productId: _productId!, onChanged: () => setState(() {})),
+            _RecipeCard(
+                productId: _productId!,
+                onChanged: () {
+                  if (mounted) setState(() {});
+                }),
           ],
           const SizedBox(height: 24),
-          Text(posStrings.ingredientsHint, style: TextStyle(color: cs.onSurfaceVariant)),
+          Text(posStrings.ingredientsHint,
+              style: TextStyle(color: cs.onSurfaceVariant)),
         ],
       ),
     );
@@ -111,7 +122,20 @@ class _IngredientsCard extends StatelessWidget {
                         dense: true,
                         title: Text(i.name),
                         subtitle: Text(
-                            '${i.stockQuantity.toStringAsFixed(0)} ${i.unit}'),
+                            '${shopQty(i.stockQuantity)} ${i.unit} · Rp ${shopQty(i.costPerUnit)}/${i.unit}'),
+                        trailing: PopupMenuButton<String>(
+                            tooltip: 'Kelola ${i.name}',
+                            onSelected: (value) => _adjust(context, i, value),
+                            itemBuilder: (_) => const [
+                                  PopupMenuItem(
+                                      value: 'buy', child: Text('Tambah stok')),
+                                  PopupMenuItem(
+                                      value: 'cost',
+                                      child: Text('Ubah biaya per satuan')),
+                                  PopupMenuItem(
+                                      value: 'waste',
+                                      child: Text('Catat susut')),
+                                ]),
                       ),
                   ],
                 ),
@@ -122,9 +146,57 @@ class _IngredientsCard extends StatelessWidget {
     );
   }
 
+  Future<void> _adjust(
+      BuildContext context, Ingredient i, String action) async {
+    final waste = action == 'waste';
+    final cost = action == 'cost';
+    final input = await shopInput(
+        context,
+        i.name,
+        [
+          (
+            label: cost
+                ? 'Biaya per ${i.unit} (Rp)'
+                : waste
+                    ? 'Susut (${i.unit})'
+                    : 'Stok masuk (${i.unit})',
+            initial: cost ? shopQty(i.costPerUnit) : ''
+          ),
+          if (waste) (label: 'Alasan susut', initial: null),
+        ],
+        rupiah: cost ? const {0} : const {}, validate: (v) {
+      final qty = shopNumber(v.first)!;
+      if (!cost && qty <= 0) return 'Jumlah harus lebih dari nol.';
+      if (waste && qty > i.stockQuantity) return 'Stok tidak cukup.';
+      return null;
+    });
+    if (input == null || !context.mounted) return;
+    final qty = shopNumber(input.first)!;
+    if (waste) {
+      await ProductionService(db, AuditService(db)).wasteIngredient(
+          ingredientId: i.id, quantity: qty, reason: input.last);
+    } else {
+      await db.transaction(() async {
+        if (cost) {
+          await (db.update(db.ingredients)..where((t) => t.id.equals(i.id)))
+              .write(IngredientsCompanion(costPerUnit: Value(qty)));
+        } else {
+          await db.ingredientsDao.returnIngredient(i.id, qty);
+        }
+        await AuditService(db).log(
+            entityType: 'ingredient',
+            entityId: i.id,
+            action: action,
+            newValue: {cost ? 'cost' : 'added': qty});
+      });
+    }
+    onChanged();
+  }
+
   Future<void> _addIngredient(BuildContext context) async {
     final nameCtrl = TextEditingController();
     final stockCtrl = TextEditingController(text: '0');
+    final costCtrl = TextEditingController(text: '0');
     var unit = posStrings.unitPcs;
     final ok = await showDialog<bool>(
       context: context,
@@ -157,11 +229,20 @@ class _IngredientsCard extends StatelessWidget {
               const SizedBox(height: 12),
               TextField(
                 controller: stockCtrl,
-                keyboardType: TextInputType.number,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
                 decoration: InputDecoration(
                     labelText: posStrings.stock,
                     border: const OutlineInputBorder()),
               ),
+              const SizedBox(height: 12),
+              TextField(
+                  controller: costCtrl,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  decoration: InputDecoration(
+                      labelText: 'Biaya per $unit (Rp)',
+                      border: const OutlineInputBorder())),
             ],
           ),
           actions: [
@@ -179,11 +260,19 @@ class _IngredientsCard extends StatelessWidget {
     );
     if (ok != true) return;
     final name = nameCtrl.text.trim();
-    if (name.isEmpty) return;
+    if (!context.mounted) return;
+    final stock = shopNumber(stockCtrl.text);
+    final cost = shopNumber(normaliseRupiah(costCtrl.text) ?? '');
+    if (name.isEmpty || stock == null || cost == null) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Periksa nama, stok, dan biaya bahan.')));
+      return;
+    }
     await db.ingredientsDao.insertIngredient(IngredientsCompanion.insert(
       name: name,
       unit: Value(unit),
-      stockQuantity: Value(double.tryParse(stockCtrl.text.trim()) ?? 0),
+      stockQuantity: Value(stock),
+      costPerUnit: Value(cost),
     ));
     onChanged();
   }
@@ -209,27 +298,52 @@ class _RecipeCard extends StatelessWidget {
               children: [
                 if (lines.isEmpty)
                   Text(posStrings.recipeEmpty, style: tt.bodySmall),
-                for (final l in lines)
-                  Text('${l.ingredientId}: ${l.quantity.toStringAsFixed(0)}',
-                      style: tt.bodySmall),
-                const SizedBox(height: 8),
-                // Ingredient chips pick from what is already saved (R13).
                 FutureBuilder<List<Ingredient>>(
                   future: _dbOf(context).ingredientsDao.activeIngredients(),
                   builder: (ctx, s2) {
                     final ingredients = s2.data ?? const <Ingredient>[];
-                    return Wrap(
-                      spacing: 8,
-                      runSpacing: 6,
-                      children: [
-                        for (final i in ingredients)
-                          ActionChip(
-                            key: ValueKey('recipe-add-${i.id}'),
-                            label: Text(i.name),
-                            onPressed: () => _addLine(context, i),
-                          ),
-                      ],
-                    );
+                    final byId = {for (final i in ingredients) i.id: i};
+                    final cost = lines.fold<double>(
+                        0,
+                        (a, l) =>
+                            a +
+                            l.quantity *
+                                (byId[l.ingredientId]?.costPerUnit ?? 0));
+                    return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (final l in lines)
+                            ListTile(
+                                contentPadding: EdgeInsets.zero,
+                                title: Text(byId[l.ingredientId]?.name ??
+                                    'Bahan ${l.ingredientId}'),
+                                subtitle: Text(
+                                    '${shopQty(l.quantity)} ${byId[l.ingredientId]?.unit ?? ""} per porsi'),
+                                onTap: byId[l.ingredientId] == null
+                                    ? null
+                                    : () => _edit(context,
+                                        byId[l.ingredientId]!, l.quantity),
+                                trailing: IconButton(
+                                    tooltip: 'Hapus bahan dari resep',
+                                    icon: const Icon(Icons.close),
+                                    onPressed: () =>
+                                        _write(context, l.ingredientId, null))),
+                          Wrap(spacing: 8, children: [
+                            for (final i in ingredients.where((i) =>
+                                !lines.any((l) => l.ingredientId == i.id)))
+                              ActionChip(
+                                  key: ValueKey('recipe-add-${i.id}'),
+                                  label: Text('+ ${i.name}'),
+                                  onPressed: () => _edit(context, i, null)),
+                          ]),
+                          if (lines.isNotEmpty) ...[
+                            Text(
+                                'Biaya bahan per porsi Rp ${cost.toStringAsFixed(2).replaceAll(".", ",")}'),
+                            FilledButton(
+                                onPressed: () => _produce(context),
+                                child: const Text('Catat produksi')),
+                          ],
+                        ]);
                   },
                 ),
               ],
@@ -243,20 +357,67 @@ class _RecipeCard extends StatelessWidget {
   AppDatabase _dbOf(BuildContext context) =>
       ProviderScope.containerOf(context, listen: false).read(databaseProvider);
 
-  Future<void> _addLine(BuildContext context, Ingredient i) async {
+  Future<void> _produce(BuildContext context) async {
+    final input = await shopInput(
+        context, 'Catat produksi', [(label: 'Jumlah porsi', initial: '1')],
+        action: 'Gunakan bahan',
+        validate: (v) => (int.tryParse(v.first) ?? 0) > 0
+            ? null
+            : 'Masukkan porsi utuh di atas nol.');
+    if (input == null || !context.mounted) return;
     final db = _dbOf(context);
-    final current = await db.ingredientsDao.recipeFor(productId);
-    final exists = current.where((r) => r.ingredientId == i.id).isNotEmpty;
-    if (exists) return;
-    await db.ingredientsDao.setRecipe(productId, [
-      ...current.map((r) => RecipeItemsCompanion.insert(
-            productId: productId,
-            ingredientId: r.ingredientId,
-            quantity: r.quantity,
-          )),
-      RecipeItemsCompanion.insert(
-          productId: productId, ingredientId: i.id, quantity: 1),
-    ]);
+    try {
+      await ProductionService(db, AuditService(db))
+          .produce(productId: productId, portions: shopNumber(input.first)!);
+      onChanged();
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Stok bertambah ${input.first} porsi.')));
+      }
+    } on StateError catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(e.message)));
+      }
+    }
+  }
+
+  Future<void> _edit(
+      BuildContext context, Ingredient i, double? previous) async {
+    final input = await shopInput(
+        context,
+        i.name,
+        [
+          (
+            label: '${i.unit} per porsi',
+            initial: previous == null ? '' : shopQty(previous)
+          )
+        ],
+        validate: (v) =>
+            shopNumber(v.first)! > 0 ? null : 'Jumlah harus lebih dari nol.');
+    if (input == null || !context.mounted) return;
+    await _write(context, i.id, shopNumber(input.first));
+  }
+
+  Future<void> _write(
+      BuildContext context, int ingredient, double? quantity) async {
+    final db = _dbOf(context);
+    await db.transaction(() async {
+      final current = await db.ingredientsDao.recipeFor(productId);
+      await db.ingredientsDao.setRecipe(productId, [
+        for (final r in current)
+          if (r.ingredientId != ingredient)
+            RecipeItemsCompanion.insert(
+                productId: productId,
+                ingredientId: r.ingredientId,
+                quantity: r.quantity),
+        if (quantity != null)
+          RecipeItemsCompanion.insert(
+              productId: productId,
+              ingredientId: ingredient,
+              quantity: quantity),
+      ]);
+    });
     onChanged();
   }
 }

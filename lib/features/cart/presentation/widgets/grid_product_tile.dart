@@ -1,3 +1,4 @@
+import 'package:pos_app/features/products/presentation/product_photo.dart';
 import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -53,7 +54,7 @@ class GridProductTile extends ConsumerWidget {
       }
     }
 
-    void onIncrement() => PosCartActions.of(context).step(product, 1);
+    Future<void> onIncrement() => onTap();
     void onDecrement() => PosCartActions.of(context).step(product, -1);
     void onToggleFavorite() =>
         ref.read(favoritesProvider.notifier).toggle(product.id);
@@ -74,6 +75,92 @@ class GridProductTile extends ConsumerWidget {
         product.stockQuantity > 0 &&
         qtyInCart >= product.stockQuantity;
 
+    if (indonesiaOnly) {
+      return Material(
+        color:
+            inCart ? cs.primaryContainer.withValues(alpha: 0.35) : cs.surface,
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(
+                color: inCart ? cs.primary : cs.outlineVariant,
+                width: inCart ? 1.5 : 1)),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: outOfStock ? null : onTap,
+          onLongPress: outOfStock ? null : onLongPress,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(7, 7, 7, 5),
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Expanded(
+                  child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                    Expanded(
+                        child: Text(product.name,
+                            style: tt.titleSmall?.copyWith(
+                                height: 1.15,
+                                fontSize: 14,
+                                fontWeight: FontWeight.bold),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis)),
+                    if (product.imagePath != null)
+                      ProductPhoto(name: product.imagePath!),
+                  ])),
+              FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                      outOfStock
+                          ? posStrings.localOutOfStock
+                          : fmt.format(product.price),
+                      maxLines: 1,
+                      style: tt.titleSmall?.copyWith(
+                          fontSize: 15,
+                          height: 1.15,
+                          color: outOfStock ? cs.error : cs.primary,
+                          fontWeight: FontWeight.w800))),
+              Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                if (inCart) ...[
+                  StepButton(
+                      size: 48,
+                      icon: qtyInCart == 1
+                          ? Icons.delete_outline_rounded
+                          : Icons.remove_rounded,
+                      onTap: onDecrement,
+                      isDestructive: qtyInCart == 1),
+                  Expanded(
+                      child: Center(
+                          child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text('x$qtyInCart',
+                                  style: tt.labelLarge?.copyWith(
+                                      fontWeight: FontWeight.bold))))),
+                  StepButton(
+                      size: 48,
+                      icon: Icons.add_rounded,
+                      onTap: outOfStock || atCap ? null : onIncrement),
+                ] else ...[
+                  IconButton(
+                      tooltip:
+                          isFavorite ? 'Hapus dari favorit' : 'Jadikan favorit',
+                      onPressed: onToggleFavorite,
+                      icon: Icon(
+                          isFavorite
+                              ? Icons.star_rounded
+                              : Icons.star_border_rounded,
+                          color:
+                              isFavorite ? cs.tertiary : cs.onSurfaceVariant)),
+                  IconButton.filledTonal(
+                      tooltip: 'Tambah ${product.name}',
+                      onPressed: outOfStock ? null : onTap,
+                      icon: const Icon(Icons.add_rounded)),
+                ],
+              ]),
+            ]),
+          ),
+        ),
+      );
+    }
     return GestureDetector(
       // Root tile stays tappable at cap — PosCartActions surfaces
       // the "Only N in stock" snackbar. The greyed `+` button is the

@@ -240,7 +240,7 @@ class CartNotifier extends Notifier<List<CartItem>> {
     state = [
       for (final item in state)
         if (item.sameLine(productId, unitLabel,
-                modifiers: modifiers, note: itemNote))
+            modifiers: modifiers, note: itemNote))
           item.withQuantity(qty)
         else
           item,
@@ -281,15 +281,25 @@ class CartNotifier extends Notifier<List<CartItem>> {
 
   /// Mengubah catatan baris yang dipilih tanpa menggabungkannya dengan baris lain.
   void setItemNote(int productId, String note,
-      {String unitLabel = '', List<CartModifier> modifiers = const []}) {
-    final trimmed = note.trim();
-    state = [
-      for (final item in state)
-        if (item.sameLine(productId, unitLabel, modifiers: modifiers))
-          item.copyWith(itemNote: trimmed)
-        else
-          item,
-    ];
+      {String unitLabel = '',
+      List<CartModifier> modifiers = const [],
+      String previousNote = ''}) {
+    final index = state.indexWhere((i) => i.sameLine(productId, unitLabel,
+        modifiers: modifiers, note: previousNote));
+    if (index < 0) return;
+    final lines = [...state];
+    final edited = lines[index].copyWith(itemNote: note.trim());
+    final same = lines.indexWhere((i) => i.isSameCartLine(edited));
+    if (same >= 0 && same != index) {
+      final target = lines[same];
+      lines[same] = target.copyWith(
+          quantity: target.quantity + edited.quantity,
+          lineDiscount: target.lineDiscount + edited.lineDiscount);
+      lines.removeAt(index);
+    } else {
+      lines[index] = edited;
+    }
+    state = lines;
   }
 
   /// Sets a line's flat discount, capped at the line's gross amount (unit

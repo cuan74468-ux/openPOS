@@ -1,3 +1,4 @@
+import 'package:pos_app/core/database/payment_allocation.dart';
 import 'package:pos_app/core/utils/payment_icon.dart';
 import 'package:pos_app/core/utils/rupiah_input.dart';
 import 'package:pos_app/l10n/pos_locale.dart';
@@ -73,7 +74,10 @@ String restockedText(RestockResult r, {String? none}) => !r.any
             ? 'Tidak ada stok yang perlu dikembalikan.'
             : 'No stock to put back.'))
     : isIndonesian
-        ? '${r.units} unit dikembalikan ke stok.'
+        ? [
+            if (r.units > 0) '${r.units} unit dikembalikan ke stok.',
+            if (r.ingredients > 0) '${r.ingredients} bahan dikembalikan.'
+          ].join(' ')
         : '${r.units} ${r.units == 1 ? 'unit' : 'units'} put back in stock.';
 
 // ─── Data bundle ──────────────────────────────────────────────────────────────
@@ -154,6 +158,37 @@ class OrderDetailScreen extends ConsumerWidget {
         title: Text(posStrings.order861(
             (detailAsync.valueOrNull?.order.billNo ?? '#$orderId').toString())),
         actions: [
+          if (indonesiaOnly)
+            IconButton(
+                tooltip: 'Riwayat cetak',
+                icon: const Icon(Icons.history),
+                onPressed: () async {
+                  final events = await ref
+                      .read(databaseProvider)
+                      .approvalsDao
+                      .printsForOrder(orderId);
+                  if (!context.mounted) return;
+                  await showModalBottomSheet<void>(
+                      context: context,
+                      showDragHandle: true,
+                      builder: (_) => SafeArea(
+                              child: ListView(shrinkWrap: true, children: [
+                            const ListTile(title: Text('Riwayat cetak struk')),
+                            if (events.isEmpty)
+                              const ListTile(
+                                  title: Text('Belum ada percobaan cetak.')),
+                            for (final e in events)
+                              ListTile(
+                                  leading: Icon(e.result == 'ok'
+                                      ? Icons.print
+                                      : Icons.error_outline),
+                                  title: Text(
+                                      '${e.kind == 'copy' ? 'Salinan' : 'Struk'} · ${e.result == 'ok' ? 'Berhasil dikirim' : 'Gagal'}'),
+                                  subtitle: Text(
+                                      DateFormat('dd/MM/yyyy HH:mm:ss')
+                                          .format(e.attemptedAt.toLocal()))),
+                          ])));
+                }),
           // The Builder gives the PDF share the menu button's own rectangle
           // to anchor to (iPad shows the share sheet as a popover).
           Builder(
@@ -338,6 +373,27 @@ class _DetailBody extends StatelessWidget {
     );
   }
 
+  Widget _breakdown(double value, double tip) {
+    final byMethod = paymentSlice(
+        data.receipt.payments.map((p) => (method: p.method, amount: p.amount)),
+        alreadyReturned: data.order.total - data.refundable,
+        amount: value,
+        tip: tip);
+    return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Text(
+            'Kembalikan sesuai urutan pembayaran\n${byMethod.entries.map((e) => "${paymentText(e.key)}  ${fmt.format(e.value)}").join("\n")}'));
+  }
+
+  void _confirmReason(BuildContext ctx, TextEditingController ctrl) {
+    if (indonesiaOnly && ctrl.text.trim().isEmpty) {
+      ScaffoldMessenger.of(ctx).showSnackBar(
+          const SnackBar(content: Text('Isi alasan untuk melanjutkan.')));
+      return;
+    }
+    Navigator.pop(ctx, true);
+  }
+
   // ── Void ──────────────────────────────────────────────────────────────────
 
   Future<void> _showVoidDialog(BuildContext context) async {
@@ -363,11 +419,15 @@ class _DetailBody extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(text, key: const ValueKey('void-text')),
+            if (data.receipt.payments.length > 1)
+              _breakdown(data.refundable, data.tipLeft),
             const SizedBox(height: 16),
             TextField(
               controller: reasonCtrl,
               decoration: InputDecoration(
-                labelText: posStrings.reasonOptional,
+                labelText: indonesiaOnly
+                    ? 'Alasan (wajib)'
+                    : posStrings.reasonOptional,
                 border: const OutlineInputBorder(),
               ),
             ),
@@ -381,7 +441,7 @@ class _DetailBody extends StatelessWidget {
             style: FilledButton.styleFrom(
                 backgroundColor: Theme.of(ctx).colorScheme.error,
                 foregroundColor: Theme.of(ctx).colorScheme.onError),
-            onPressed: () => Navigator.pop(ctx, true),
+            onPressed: () => _confirmReason(ctx, reasonCtrl),
             child: Text(posStrings.posVoid),
           ),
         ],
@@ -512,11 +572,21 @@ class _DetailBody extends StatelessWidget {
                           : posStrings.localRefundLessThanTheTotalForA,
                     ),
                   ),
+                if (data.receipt.payments.length > 1 && error == null)
+                  _breakdown(
+                      double.tryParse(amountCtrl.text.trim()) ?? 0,
+                      refundTip ||
+                              (double.tryParse(amountCtrl.text.trim()) ?? 0) >=
+                                  refundable
+                          ? tipLeft
+                          : 0),
                 const SizedBox(height: 12),
                 TextField(
                   controller: reasonCtrl,
                   decoration: InputDecoration(
-                    labelText: posStrings.reasonOptional,
+                    labelText: indonesiaOnly
+                        ? 'Alasan (wajib)'
+                        : posStrings.reasonOptional,
                     border: const OutlineInputBorder(),
                   ),
                 ),
@@ -559,8 +629,9 @@ class _DetailBody extends StatelessWidget {
                   onPressed: () => Navigator.pop(ctx, false),
                   child: Text(posStrings.localCancel)),
               FilledButton(
-                onPressed:
-                    error == null ? () => Navigator.pop(ctx, true) : null,
+                onPressed: error == null
+                    ? () => _confirmReason(ctx, reasonCtrl)
+                    : null,
                 child: Text(tipOnlyOrder
                     ? posStrings.localRefundTip92
                     : posStrings.localRefund),
@@ -589,7 +660,7 @@ class _DetailBody extends StatelessWidget {
     String? ownerPin;
     final threshold = await ApprovalThreshold.read(db);
     if (!context.mounted) return;
-    if (needsOwnerApproval(amount, threshold)) {
+    if (needsOwnerApproval(roundMoney(alreadyRefunded + amount), threshold)) {
       ownerPin = await showOwnerPinDialog(
         context,
         title: posStrings.ownerApprovalTitle,
@@ -605,6 +676,9 @@ class _DetailBody extends StatelessWidget {
         audit,
         orderId: orderId,
         amount: amount,
+        // Reject a stale payment breakdown. Single tenders have no allocation to preview.
+        expectedRefundable:
+            data.receipt.payments.length > 1 ? refundable : null,
         restock: restock,
         reason: reason,
         trackStock: trackStock,

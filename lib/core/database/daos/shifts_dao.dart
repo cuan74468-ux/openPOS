@@ -1,7 +1,7 @@
+import 'package:pos_app/core/database/payment_allocation.dart';
 import 'package:drift/drift.dart';
 
 import 'package:pos_app/core/database/app_database.dart';
-import 'package:pos_app/core/database/daos/orders_dao.dart';
 import 'package:pos_app/core/database/tables/order_payments_table.dart';
 import 'package:pos_app/core/database/tables/orders_table.dart';
 import 'package:pos_app/core/database/tables/returns_table.dart';
@@ -450,24 +450,11 @@ class ShiftsDao extends DatabaseAccessor<AppDatabase> with _$ShiftsDaoMixin {
   static const _notImported =
       "NOT (o.invoice_prefix = '$kImportedInvoicePrefix' "
       'AND o.stock_linked IS NULL)';
-  /// Same bucketing as [OrdersDao.methodSql], on alias `o`.
-  static const _method =
-      "COALESCE(NULLIF(LOWER(TRIM(o.payment_method)), ''), 'cash')";
   /// Same bucketing on a payment line (alias `p`): split payments are written
   /// by the app as clean values, but a line backfilled from an older CSV
   /// import may still carry ' Cash ' or ''.
   static const _payMethod =
       "COALESCE(NULLIF(LOWER(TRIM(p.method)), ''), 'cash')";
-
-  static FlowByMethod _flows(List<QueryRow> rows) => FlowByMethod({
-        for (final r in rows)
-          r.read<String>('method'): MethodFlow(
-            count: r.read<int>('c'),
-            amount: roundMoney(r.read<double>('amount')),
-            tips: roundMoney(r.read<double>('tips')),
-            tax: roundMoney(r.read<double>('tax')),
-          ),
-      });
 
   /// Orders rung up in [from, to), gross, by payment method. Money comes
   /// from order_payments, so a split sale counts each part under its own
@@ -516,46 +503,50 @@ class ShiftsDao extends DatabaseAccessor<AppDatabase> with _$ShiftsDaoMixin {
     );
   }
 
-  /// Refunds handed out in [from, to), under the original order's method.
-  /// A range seek on idx_returns_created_at, then each order by primary key.
-  Future<FlowByMethod> refundsInWindow(DateTime from, DateTime to) async =>
-      _flows(await customSelect(
-        'SELECT $_method AS method, COUNT(*) AS c, '
-        '  COALESCE(SUM(r.amount), 0.0) AS amount, '
-        '  COALESCE(SUM(r.tip_amount), 0.0) AS tips, '
-        '  COALESCE(SUM(CASE WHEN o.total > 0 '
-        '    THEN r.amount / o.total * o.tax_total ELSE 0.0 END), 0.0) AS tax '
-        'FROM returns r JOIN orders o ON o.id = r.order_id '
-        'WHERE r.created_at >= ? AND r.created_at < ? AND $_notImported '
-        'GROUP BY 1',
-        variables: [Variable(from), Variable(to)],
-        readsFrom: {returns, orders},
-      ).get());
+  Future<FlowByMethod> refundsInWindow(DateTime from, DateTime to) =>
+      _reversals(from, to, voided: false);
 
-  /// Voids made in [from, to): each hands back total + tip less what its
-  /// earlier refunds returned. A range seek on the partial index
-  /// idx_orders_voided_at (only voided rows are in it), then each void's
-  /// refunds by idx_returns_order_id.
-  Future<FlowByMethod> voidsInWindow(DateTime from, DateTime to) async =>
-      _flows(await customSelect(
-        'SELECT method, COUNT(*) AS c, '
-        '  COALESCE(SUM(amount), 0.0) AS amount, '
-        '  COALESCE(SUM(tips), 0.0) AS tips, '
-        '  COALESCE(SUM(CASE WHEN total > 0 '
-        '    THEN amount / total * tax_total ELSE 0.0 END), 0.0) AS tax '
-        'FROM (SELECT $_method AS method, o.total, o.tax_total, '
-        '    MAX(0.0, o.total - (SELECT COALESCE(SUM(amount), 0.0) '
-        '      FROM returns WHERE order_id = o.id)) AS amount, '
-        '    MAX(0.0, o.tip_amount - (SELECT COALESCE(SUM(tip_amount), 0.0) '
-        '      FROM returns WHERE order_id = o.id)) AS tips '
-        '  FROM orders o '
-        '  WHERE o.voided_at IS NOT NULL '
-        '    AND o.voided_at >= ? AND o.voided_at < ? '
-        "    AND o.status = 'voided' AND $_notImported) "
-        'GROUP BY 1',
-        variables: [Variable(from), Variable(to)],
-        readsFrom: {orders, returns},
-      ).get());
+  Future<FlowByMethod> voidsInWindow(DateTime from, DateTime to) =>
+      _reversals(from, to, voided: true);
+
+  Future<FlowByMethod> _reversals(DateTime from, DateTime to, {required bool voided}) async {
+    final filter = voided
+        ? "o.voided_at IS NOT NULL AND o.voided_at >= ? AND o.voided_at < ? AND o.status='voided'"
+        : 'r.created_at >= ? AND r.created_at < ?';
+    final rows = await customSelect(
+      reversalQuery(voided:voided, filter:'$filter AND $_notImported'),
+      variables:[Variable(from), Variable(to)],
+      readsFrom: {orders, returns, orderPayments},
+    ).get();
+    var count = 0;
+    final methods = <String,MethodFlow>{};
+    for (final event in paymentEvents(rows)) {
+      count++;
+      final r = event.first;
+      final parts = originalParts(event);
+      final amount = r.read<double>('amount');
+      final total = r.read<double>('total');
+      final tips = r.read<double>('tips');
+      final tax = total > 0 ? amount / total * r.read<double>('tax_total') : 0.0;
+      final allocated = paymentSlice(parts,
+          alreadyReturned: r.read<double>('previous'), amount:amount);
+      final tipMethod = paymentSlice(parts,alreadyReturned:0,amount:0).keys.first;
+      if (tips > 0) allocated.putIfAbsent(tipMethod, () => 0);
+      var first = true;
+      for (final e in allocated.entries) {
+        final old = methods[e.key] ?? MethodFlow.zero;
+        methods[e.key] = MethodFlow(count: old.count+1,
+          amount:roundMoney(old.amount+e.value),
+          tips:roundMoney(old.tips+(e.key == tipMethod ? tips : 0)),
+          tax:old.tax+(first ? tax : 0));
+        first = false;
+      }
+    }
+    return FlowByMethod({
+      for (final e in methods.entries) e.key:MethodFlow(count:e.value.count,
+        amount:e.value.amount,tips:e.value.tips,tax:roundMoney(e.value.tax)),
+    },orders:count);
+  }
 
   /// Per-rate tax weights over the orders in [source]: a query of
   /// (order_id, f) rows, f being the share of the order's tax that counts

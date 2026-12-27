@@ -56,6 +56,12 @@ class PaymentScreen extends ConsumerStatefulWidget {
 class _PaymentScreenState extends ConsumerState<PaymentScreen> {
   String _paymentMethod = 'cash';
   double? _verifiedAmount;
+  double _splitChange = 0;
+
+  void _invalidateSplit() {
+    _verifiedAmount = null;
+    _splitChange = 0;
+  }
 
   // Split payment: the rows the cashier is filling in (method + amount).
   // Kept apart from `_paymentMethod`, which stays the one chosen chip.
@@ -66,7 +72,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
     if (_placing || method == _paymentMethod) return;
     setState(() {
       _paymentMethod = method;
-      _verifiedAmount = null;
+      _invalidateSplit();
     });
   }
 
@@ -83,6 +89,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
   void _addSplitRow(String method) {
     if (_placing) return;
     setState(() {
+      _invalidateSplit();
       _splitMethods.add(method);
       _splitCtrls.add(TextEditingController());
     });
@@ -91,6 +98,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
   void _removeSplitRow(int index) {
     if (_placing || _splitMethods.length <= 2) return;
     setState(() {
+      _invalidateSplit();
       _splitMethods.removeAt(index);
       _splitCtrls.removeAt(index).dispose();
     });
@@ -98,32 +106,34 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
 
   void _setSplitMethod(int index, String method) {
     if (_placing) return;
-    setState(() => _splitMethods[index] = method);
+    setState(() {
+      _splitMethods[index] = method;
+      _invalidateSplit();
+    });
   }
 
   /// First row paid in cash, or -1 when no row is cash.
   int get _cashRowIndex => _splitMethods.indexOf('cash');
 
-  /// Sets the cash row to [amount] (a round note the cashier was handed).
-  void _setSplitCash(double amount) {
-    final i = _cashRowIndex;
-    if (_placing || i < 0) return;
-    setState(() => _splitCtrls[i].text = exactAmountText(amount));
+  double _cashDue(double total) {
+    final rows = _splitLines();
+    for (var i = 0; i < rows.length; i++) {
+      if (i != _cashRowIndex) total -= rows[i].amount;
+    }
+    return total.isFinite && total > 0 ? roundMoney(total) : 0;
   }
 
-  /// "Uang Pas" on the split screen: the cash row takes whatever the other
-  /// rows have not covered yet, so the parts add up to [total].
-  void _fillSplitCash(double total) {
+  void _fillSplitCash(double total, {double? received, double tip = 0}) {
     final i = _cashRowIndex;
     if (_placing || i < 0) return;
-    final others = [
-      for (var j = 0; j < _splitMethods.length; j++)
-        if (j != i)
-          double.tryParse(_splitCtrls[j].text.replaceAll(',', '.')) ?? 0.0,
-    ].fold<double>(0, (s, v) => s + v);
-    final rest = total - others;
-    setState(() =>
-        _splitCtrls[i].text = exactAmountText(rest < 0 ? 0 : rest));
+    final allocated = _cashDue(total);
+    setState(() {
+      _invalidateSplit();
+      _splitCtrls[i].text = exactAmountText(allocated);
+      if (received != null) {
+        _splitChange = roundMoney(received - allocated - (i == 0 ? tip : 0));
+      }
+    });
   }
 
   bool _needsCheck(double due) =>
@@ -313,7 +323,8 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
         summary: summary,
         session: session,
         paymentMethod: _paymentMethod,
-        tenderedAmount: _tendered,
+        tenderedAmount:
+            _paymentMethod == 'split' ? due + _splitChange : _tendered,
         payments: _paymentMethod == 'split' ? _splitLines() : null,
         serviceMode: session.serviceMode,
         invoicePrefix: invoicePrefix,
@@ -337,9 +348,11 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
         // tickets are cleaned on resume; this is the second guard).
         messenger.showSnackBar(
           SnackBar(
-              content: Text(e is TipTooLargeException
-                  ? tipTooLargeText(fmt.format(e.max))
-                  : saleFailureMessage(e))),
+              content: Text(e is VoucherChanged
+                  ? e.message
+                  : e is TipTooLargeException
+                      ? tipTooLargeText(fmt.format(e.max))
+                      : saleFailureMessage(e))),
         );
       }
       return;
@@ -389,6 +402,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
     final summary = ref.watch(cartSummaryProvider);
     // Keep the untouched cash field on the amount due when it changes.
     ref.listen(cartSummaryProvider.select((s) => s.total), (prev, next) {
+      _invalidateSplit();
       _followDue();
     });
     final tipsOn = ref.watch(tipsEnabledProvider);
@@ -571,6 +585,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
                     Expanded(
                       child: DropdownButtonFormField<String>(
                         key: ValueKey('split-method-$i'),
+                        isExpanded: true,
                         initialValue: _splitMethods[i],
                         items: [
                           for (final m in kPaymentMethods)
@@ -598,7 +613,8 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
                           border: OutlineInputBorder(),
                           prefixText: 'Rp ',
                         ),
-                        onChanged: (_) => setState(() {}),
+                        inputFormatters: [moneyEntry],
+                        onChanged: (_) => setState(_invalidateSplit),
                       ),
                     ),
                     if (_splitMethods.length > 2)
@@ -615,8 +631,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
               alignment: Alignment.centerLeft,
               child: TextButton.icon(
                 key: const ValueKey('split-add-row'),
-                onPressed:
-                    _placing ? null : () => _addSplitRow('cash'),
+                onPressed: _placing ? null : () => _addSplitRow('cash'),
                 icon: const Icon(Icons.add_rounded),
                 label: const Text('Tambah baris'),
               ),
@@ -629,15 +644,18 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
                 ActionChip(
                   key: const ValueKey('split-cash-exact'),
                   label: Text(posStrings.exactAmount),
-                  onPressed: _placing ? null : () => _fillSplitCash(summary.total),
+                  onPressed:
+                      _placing ? null : () => _fillSplitCash(summary.total),
                 ),
-                for (final amount in quickCashAmounts(summary.total))
+                for (final amount in quickCashAmounts(
+                    _cashDue(summary.total) + (_cashRowIndex == 0 ? tip : 0)))
                   ActionChip(
                     key: ValueKey('split-cash-quick-$amount'),
                     label: Text(fmt.format(amount.toDouble())),
                     onPressed: _placing
                         ? null
-                        : () => _setSplitCash(amount.toDouble()),
+                        : () => _fillSplitCash(summary.total,
+                            received: amount.toDouble(), tip: tip),
                   ),
               ]),
             const SizedBox(height: 6),
@@ -646,6 +664,26 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
               ' dari ${fmt.format(summary.total)}',
               style: tt.bodySmall,
             ),
+            if (_splitChange > 0)
+              Text('Kembalian tunai ${fmt.format(_splitChange)}',
+                  style: tt.titleMedium),
+            if (indonesiaOnly &&
+                checkPaymentLines(_splitLines(), summary.total) == null)
+              CheckboxListTile(
+                key: const ValueKey('konfirmasi-gabungan'),
+                contentPadding: EdgeInsets.zero,
+                controlAffinity: ListTileControlAffinity.leading,
+                title: const Text('Saya sudah cek dan menerima pembayaran ini'),
+                subtitle: Text([
+                  for (final (i, line) in _splitLines().indexed)
+                    '${paymentText(line.method)}  ${fmt.format(line.amount + (i == 0 ? tip : 0))}'
+                ].join('\n')),
+                value: !_needsCheck(due),
+                onChanged: _placing
+                    ? null
+                    : (v) => setState(
+                        () => _verifiedAmount = v == true ? due : null),
+              ),
           ],
           if (_paymentMethod == 'cash') ...[
             const SizedBox(height: 20),
@@ -680,9 +718,8 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
                   ActionChip(
                     key: ValueKey('cash-quick-$amount'),
                     label: Text(fmt.format(amount.toDouble())),
-                    onPressed: _placing
-                        ? null
-                        : () => _receive(amount.toDouble()),
+                    onPressed:
+                        _placing ? null : () => _receive(amount.toDouble()),
                   ),
               ]),
             if (_tendered >= due - 0.005 && due > 0) ...[
@@ -1010,9 +1047,14 @@ class _VoucherPicker extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final vouchers = ref.watch(vouchersProvider).valueOrNull ?? const [];
-    final active = [for (final v in vouchers) if (v.isActive) v];
-    if (active.isEmpty) return const SizedBox.shrink();
+    final active = [
+      for (final v in vouchers)
+        if (v.isActive) v
+    ];
     final session = ref.watch(cartSessionProvider);
+    if (active.isEmpty && session.voucherCode == null) {
+      return const SizedBox.shrink();
+    }
     final tt = Theme.of(context).textTheme;
     return Padding(
       padding: const EdgeInsets.only(top: 20),
@@ -1051,7 +1093,7 @@ class _VoucherPicker extends ConsumerWidget {
                   onSelected: (_) async {
                     final db = ref.read(databaseProvider);
                     final result = await VoucherService(db)
-                        .discountFor(v.code, summary.subtotal + summary.orderDiscount);
+                        .discountFor(v.code, summary.subtotal);
                     if (!context.mounted) return;
                     if (result.problem != null) {
                       ScaffoldMessenger.of(context).showSnackBar(

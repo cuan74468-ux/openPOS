@@ -42,7 +42,9 @@ class CartLineItem extends ConsumerWidget {
       ProviderScope.containerOf(context, listen: false)
           .read(cartProvider.notifier)
           .setItemNote(item.productId, note,
-              unitLabel: item.unitLabel, modifiers: item.modifiers);
+              unitLabel: item.unitLabel,
+              modifiers: item.modifiers,
+              previousNote: item.itemNote);
     }
   }
 

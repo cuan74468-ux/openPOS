@@ -1,3 +1,4 @@
+import 'package:pos_app/features/backup/data/csv_text.dart';
 import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
@@ -38,7 +39,8 @@ void main() {
     List<(String, double)>? payments,
     String status = 'completed',
   }) async {
-    final productId = await seedProduct(db, sku: 'P-$total-$method', price: total);
+    final productId =
+        await seedProduct(db, sku: 'P-$total-$method', price: total);
     final id = await db.ordersDao.insertOrder(OrdersCompanion.insert(
       subtotal: total - tax,
       taxTotal: Value(tax),
@@ -82,7 +84,8 @@ void main() {
   });
 
   test('a split sale writes one debit per payment method', () async {
-    await sale(total: 200, method: 'split', payments: [('cash', 150), ('qris', 50)]);
+    await sale(
+        total: 200, method: 'split', payments: [('cash', 150), ('qris', 50)]);
     final csv = await journal();
     expect(csv, contains('Kas / Bank (cash)'));
     expect(csv, contains('Kas / Bank (qris)'));
@@ -97,5 +100,25 @@ void main() {
     final csv = await journal();
     expect(csv, isNot(contains('Penjualan')));
     expect(csv, isNot(contains('Kas / Bank')));
+  });
+
+  test('split journal round-trips with eight columns and refund credits',
+      () async {
+    final id = await sale(
+        total: 50000,
+        method: 'split',
+        tax: 5000,
+        payments: [('cash', 20000), ('qris', 30000)]);
+    await db.ordersDao
+        .insertReturn(ReturnsCompanion.insert(orderId: id, amount: 25000));
+    final rows = parseCsvText(await journal());
+    expect(rows, hasLength(9));
+    expect(rows.every((r) => r.length == 8), isTrue);
+    double sum(int index) =>
+        rows.skip(1).fold(0.0, (n, r) => n + double.parse(r[index]));
+    expect(sum(4), 75000);
+    expect(sum(5), 75000);
+    expect(rows.where((r) => r[3] == 'Kas / Bank (cash)').last[5], '20000.0');
+    expect(rows.where((r) => r[3] == 'Kas / Bank (qris)').last[5], '5000.0');
   });
 }

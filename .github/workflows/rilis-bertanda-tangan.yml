@@ -1,7 +1,7 @@
 name: Rilis APK bertanda tangan
 
-# Merakit APK rilis BAKSO LEN POS 1.8.0+19 yang DITANDATANGANI dengan kunci
-# rilis pemilik. Dijalankan manual di main setelah PR cut digabung.
+# Merakit APK rilis BAKSO LEN POS 1.8.1+20 yang DITANDATANGANI dengan kunci
+# rilis pemilik. Manual di main, atau saat merge khusus 1.8.1+20.
 #
 # Rahasia yang wajib sudah diisi di Settings -> Secrets and variables -> Actions
 # (hanya pemilik yang mengisi; nilainya tidak pernah dicetak atau ditulis ke
@@ -12,9 +12,12 @@ name: Rilis APK bertanda tangan
 #   KEY_PASSWORD        sandi kunci
 #
 # Hasil: artifact "BAKSO-LEN-POS-apk" berisi BAKSO-LEN-POS.apk (siap dilampirkan
-# ke GitHub Release v1.8.0) + SHA256SUMS. APK tidak menerima izin INTERNET.
+# ke GitHub Release v1.8.1) + SHA256SUMS. APK tidak menerima izin INTERNET.
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [lib/core/app_version.dart]
 
 permissions:
   contents: read
@@ -27,13 +30,17 @@ jobs:
   apk:
     if: >-
       github.repository == 'cuan74468-ux/openPOS' &&
-      github.ref == 'refs/heads/main'
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+       startsWith(github.event.head_commit.message, 'Rilis BAKSO LEN POS v1.8.1+20'))
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Gunakan mirror Maven Central untuk runner Android
+        run: install -Dm644 tool/ci-maven.gradle "$HOME/.gradle/init.d/ci-maven.gradle"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -110,6 +117,14 @@ jobs:
           zipalign="$(dirname "$aapt")/zipalign"
           "$zipalign" -c -P 16 4 "$apk"
           certs=$("$bt" verify --print-certs "$apk")
+          signer=ceca1412427ea566b9837c03e60f7314a8a41b211f795636ea14b39f0db70aa4
+          grep -Fxi "Signer #1 certificate SHA-256 digest: $signer" <<< "$certs"
+          unzip -tq "$apk"
+          unzip -Z1 "$apk" > "$RUNNER_TEMP/entries"
+          for part in AndroidManifest.xml classes.dex resources.arsc; do
+            grep -Fx "$part" "$RUNNER_TEMP/entries"
+          done
+          grep -q '^META-INF/' "$RUNNER_TEMP/entries"
           echo "$certs" | sed -n '1,8p'
           if echo "$certs" | grep -q 'Android Debug'; then
             echo "GAGAL: APK masih bertanda tangan debug."
@@ -125,11 +140,12 @@ jobs:
           fi
           "$aapt" dump badging "$apk" > "$RUNNER_TEMP/apk-info"
           grep -F "application-label:'BAKSO LEN POS'" "$RUNNER_TEMP/apk-info"
-          grep -F "name='id.linggauai.kasirumkm' versionCode='19' versionName='1.8.0'" "$RUNNER_TEMP/apk-info"
+          grep -F "name='id.linggauai.kasirumkm' versionCode='20' versionName='1.8.1'" "$RUNNER_TEMP/apk-info"
           grep -F "sdkVersion:'26'" "$RUNNER_TEMP/apk-info"
           for file in LICENSE assets/images/app_icon_144.png assets/images/struk.png; do
             unzip -p "$apk" "assets/flutter_assets/$file" | cmp - "$file"
           done
+          cp docs/rilis-1.8.1.md dist/notes.md
           sha256sum "$apk" | tee dist/SHA256SUMS
           stat -c '%s %n' "$apk" | tee -a dist/SHA256SUMS
           echo "Sidik jari sertifikat (SHA-256):" >> dist/SHA256SUMS
@@ -145,3 +161,59 @@ jobs:
         if: always()
         run: |
           rm -f android/key.properties "$RUNNER_TEMP/upload-keystore.jks" || true
+
+  publish-181:
+    needs: apk
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'cuan74468-ux/openPOS'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: BAKSO-LEN-POS-apk
+          path: dist
+      - name: Periksa CI main dan terbitkan APK asli setelah memeriksa unduhan draf
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          tag=v1.8.1
+          apk=BAKSO-LEN-POS.apk
+          head -1 dist/SHA256SUMS | sha256sum --check -
+          for i in {1..90}; do
+            state=$(gh api "repos/$GH_REPO/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&event=push&branch=main" \
+              --jq '.workflow_runs[0] | .conclusion // .status // "waiting"')
+            case "$state" in
+              success) break ;;
+              queued|in_progress|waiting|pending|requested) sleep 20 ;;
+              *) echo "CI gagal ($state)"; exit 1 ;;
+            esac
+          done
+          test "$state" = success
+          test "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          if gh release view "$tag" >/dev/null 2>&1; then exit 1; fi
+          # Fail closed if the tag already belongs to a different build.
+          tags=$(gh api "repos/$GH_REPO/git/matching-refs/tags/$tag" --jq '.[].ref')
+          if grep -Fxq "refs/tags/$tag" <<< "$tags"; then exit 1; fi
+          {
+            echo
+            echo '## Integritas APK'
+            echo
+            echo "$(stat -c %s "dist/$apk") byte"
+            echo
+            echo "SHA-256 $(sha256sum "dist/$apk" | cut -d " " -f 1)"
+          } >> dist/notes.md
+          gh release create "$tag" "dist/$apk" --draft --target "$GITHUB_SHA" \
+            --title "BAKSO LEN POS 1.8.1 (20)" --notes-file dist/notes.md
+          gh release download "$tag" --pattern "$apk" --dir check
+          cmp "dist/$apk" "check/$apk"
+          test "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          gh release edit "$tag" --draft=false --latest
+          curl --retry 5 --retry-all-errors -fsSL "https://github.com/$GH_REPO/releases/download/$tag/$apk" -o public.apk
+          cmp "dist/$apk" public.apk
+          stat -c '%s %n' public.apk
+          sha256sum public.apk

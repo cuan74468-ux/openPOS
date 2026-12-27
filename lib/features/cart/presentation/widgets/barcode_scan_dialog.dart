@@ -1,3 +1,4 @@
+import 'package:pos_app/features/cart/presentation/widgets/modifier_picker_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -56,7 +57,11 @@ class _BarcodeScanDialogState extends ConsumerState<_BarcodeScanDialog> {
     }
     // Uses the same add path as a tap on the tile: stock cap, modifiers and
     // the cart's own rules all still apply.
-    PosCartActions.of(context).add(product);
+    final groups = await loadModifierChoices(db, product.id);
+    if (!mounted) return;
+    final added = await PosCartActions.of(context)
+        .pickModifiers(context, product, groups);
+    if (!mounted || !added) return;
     setState(() {
       _error = null;
       _lastAdded = product.name;

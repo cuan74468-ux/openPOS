@@ -1,4 +1,6 @@
 import 'package:pos_app/l10n/pos_locale.dart';
+import 'package:pos_app/core/providers/database_provider.dart';
+import 'package:pos_app/features/staff/presentation/owner_pin_dialog.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -54,6 +56,12 @@ class DangerSection extends ConsumerWidget {
   /// Public so "Try a sample shop" on a shop with data can lead into the
   /// very same confirms.
   Future<void> confirmReset(BuildContext context, WidgetRef ref) async {
+    if (indonesiaOnly &&
+        !await authorizeSettings(context, ref.read(databaseProvider),
+            initialSetup: true)) {
+      return;
+    }
+    if (!context.mounted) return;
     DateTime? latest;
     var willBackUp = false;
     try {

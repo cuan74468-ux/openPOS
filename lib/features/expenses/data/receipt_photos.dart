@@ -165,3 +165,6 @@ class ReceiptPhotoDraft {
     }
   }
 }
+
+bool isProductPhotoName(String name) =>
+    RegExp(r'^product-[a-f0-9-]{36}\.jpg$').hasMatch(name);
