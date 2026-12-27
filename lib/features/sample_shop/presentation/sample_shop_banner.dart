@@ -81,10 +81,9 @@ class SampleShopBanner extends ConsumerWidget {
                 )..layout();
                 final buttonWidth = label.width + 24;
                 label.dispose();
-                // Narrow, or large text: when the line would keep under
-                // 120 px beside the button (after the icon), the button
-                // goes under the line rather than squeezing it.
-                if (buttonWidth > box.maxWidth - 26 - 120) {
+                // Reserve more room for the notice as body text grows.
+                final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+                if (buttonWidth > box.maxWidth - 26 - 120 * scale) {
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [

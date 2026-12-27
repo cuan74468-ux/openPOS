@@ -529,7 +529,7 @@ abstract final class AppTheme {
         backgroundColor: dark ? const Color(0xFF3C3D47) : Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         elevation: 0,
-        titleTextStyle: tt.titleLarge,
+        titleTextStyle: tt.titleLarge?.copyWith(color: scheme.onSurface),
         contentTextStyle: tt.bodyMedium,
       ),
 

@@ -42,6 +42,13 @@ void main() {
         'warning': StatusColors.warning(cs),
       };
 
+      test('stock confirmation title contrasts with the dialog', () {
+        final dialog = theme.dialogTheme;
+        final ink = dialog.titleTextStyle?.color;
+        expect(ink, isNotNull);
+        _expectAA('dialog title', ink!, dialog.backgroundColor!);
+      });
+
       test('text inks pass 4.5:1 on page, card and tint', () {
         for (final s in surfaces.entries) {
           for (final t in textInks.entries) {
