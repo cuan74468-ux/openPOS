@@ -1,0 +1,119 @@
+name: Verifikasi dan publikasi APK 1.8.2
+on:
+  push:
+    branches: [blp/terbitkan-182]
+permissions: {}
+concurrency:
+  group: blp-publish-182
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.repository == 'cuan74468-ux/openPOS' && github.ref == 'refs/heads/blp/terbitkan-182'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_REPO: cuan74468-ux/openPOS
+      GH_TOKEN: ${{ github.token }}
+      MAIN: b8898a773896e838ebe06a3c57ec9ac9982cf59b
+      BUILT: 519f4d9da7c7abc4aa59fab5a8046122d0ddd5b0
+      TREE: 037ba90c85fb6f29e8bf892e00c1eac53e1a419a
+      APK_SHA: b8698c877108957054dd366fd064be88f00bbf1cbb185647a76a765f370ce793
+      SIGNER: ceca1412427ea566b9837c03e60f7314a8a41b211f795636ea14b39f0db70aa4
+    steps:
+      - name: Periksa revisi, CI, dan sumber artefak yang telah lulus tiga uji Android
+        run: |
+          set -euo pipefail
+          base="repos/$GH_REPO"
+          test "$(gh api "$base/commits/main" --jq .sha)" = "$MAIN"
+          for commit in "$MAIN" "$BUILT"; do
+            test "$(gh api "$base/git/commits/$commit" --jq .tree.sha)" = "$TREE"
+          done
+          gh api "$base/pulls/23" | jq -e --arg target "$MAIN" --arg source "$BUILT" \
+            '.merged and .merge_commit_sha == $target and .head.sha == $source'
+          gh api "$base/actions/runs/52126695000" | jq -e --arg target "$MAIN" \
+            '.head_sha == $target and .event == "push" and .head_branch == "main" and .conclusion == "success" and .path == ".github/workflows/ci.yml"'
+          for run in 52122918002 52122917966 52122914134; do
+            gh api "$base/actions/runs/$run" | jq -e --arg source "$BUILT" '.head_sha == $source and .conclusion == "success"'
+          done
+          gh api "$base/actions/runs/52122914134/jobs" | jq -e \
+            '([.jobs[] | select(.conclusion == "success") | .name] | sort) == ["apk","update (catalog)","update (existing)","update (new)"]'
+          gh api "$base/actions/runs/52122914134/artifacts" | jq -e \
+            'any(.artifacts[]; .id == 17981916168 and .name == "BAKSO-LEN-POS-apk" and .expired == false)'
+          gh api "$base/contents/docs/rilis-1.8.2.md?ref=15e2eeea2e9970b1a9b4324deb9caa12512fc23a" -H 'Accept: application/vnd.github.raw+json' > notes.md
+          echo "b37b507b2677db57bc5db4bff464b251b88362162e407b3b0d184eb252e7d38e  notes.md" | sha256sum -c -
+          grep -F "$APK_SHA" notes.md
+          grep -F "$SIGNER" notes.md
+          gh api "$base/actions/artifacts/17981916168/zip" > build.zip
+          echo "17ede90da6012328b2f205aa419751e2a1958cd8c303cdca6dadc5d5e9376069  build.zip" | sha256sum -c -
+          test "$(unzip -p build.zip source.txt)" = "$BUILT"
+          unzip -p build.zip BAKSO-LEN-POS.apk > BAKSO-LEN-POS.apk
+      - name: Periksa APK tunggal, versi, izin, sertifikat dan isi arsip
+        run: |
+          set -euo pipefail
+          apk=BAKSO-LEN-POS.apk
+          echo "$APK_SHA  $apk" | sha256sum -c -
+          test "$(stat -c %s "$apk")" = 93231257
+          bt=$(dirname "$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)")
+          "$bt/zipalign" -c -P 16 4 "$apk"
+          "$bt/apksigner" verify --print-certs "$apk" > signer.txt
+          actual=$(awk '/certificate SHA-256 digest: / {print tolower($NF)}' signer.txt | sort -u)
+          test "$actual" = "$SIGNER"
+          echo "SHA-256 sertifikat $actual"
+          "$bt/aapt" dump badging "$apk" > package.txt
+          grep -F "name='id.linggauai.kasirumkm' versionCode='21' versionName='1.8.2'" package.txt
+          grep -F "sdkVersion:'26'" package.txt
+          "$bt/aapt" dump permissions "$apk" > permissions.txt
+          grep -q 'android.permission.BLUETOOTH' permissions.txt
+          if grep -Eq 'android\.permission\.(INTERNET|ACCESS_NETWORK_STATE)' permissions.txt; then exit 1; fi
+          unzip -tq "$apk"
+          unzip -Z1 "$apk" > files.txt
+          for f in AndroidManifest.xml classes.dex resources.arsc; do grep -Fx "$f" files.txt; done
+          grep -m1 '^META-INF/' files.txt
+          if grep -Eiq '\.apk$' files.txt; then exit 1; fi
+      - name: Terbitkan hanya APK yang sama persis setelah uji draf
+        run: |
+          set -euo pipefail
+          base="repos/$GH_REPO"
+          tag=v1.8.2
+          apk=BAKSO-LEN-POS.apk
+          no_tag() {
+            gh api "$base/git/matching-refs/tags/$tag" | jq -e 'all(.[]; .ref != "refs/tags/v1.8.2")'
+          }
+          test "$(gh api "$base/commits/main" --jq .sha)" = "$MAIN"
+          test "$(gh api "$base/releases/latest" --jq .tag_name)" = v1.8.1
+          no_tag
+          gh api "$base/releases?per_page=100" | jq -e 'all(.[]; .tag_name != "v1.8.2")'
+          jq -n --rawfile body notes.md --arg tag "$tag" --arg commit "$MAIN" \
+            '{name:"BAKSO LEN POS 1.8.2 (21)",tag_name:$tag,target_commitish:$commit,body:$body,draft:true,prerelease:false}' > create.json
+          gh api --method POST "$base/releases" --input create.json > draft.json
+          rid=$(jq -er '.id' draft.json)
+          jq -e --arg target "$MAIN" '.draft and .target_commitish == $target and .tag_name == "v1.8.2"' draft.json
+          echo "Draf $rid"
+          gh release upload "$tag" "$apk"
+          gh api "$base/releases/$rid" > check.json
+          jq -e --arg hash "$APK_SHA" --arg target "$MAIN" --rawfile body notes.md \
+            '.draft and .tag_name == "v1.8.2" and .target_commitish == $target and (.body | gsub("\\r";"") | rtrimstr("\n")) == ($body|rtrimstr("\n")) and (.assets|length)==1 and .assets[0].name == "BAKSO-LEN-POS.apk" and .assets[0].size == 93231257 and .assets[0].digest == ("sha256:"+$hash)' check.json
+          id=$(jq -er '.assets[0].id' check.json)
+          gh api "$base/releases/assets/$id" -H "Accept: application/octet-stream" > draft.apk
+          cmp "$apk" draft.apk
+          echo "Draf identik dengan APK kandidat"
+          no_tag
+          test "$(gh api "$base/commits/main" --jq .sha)" = "$MAIN"
+          gh api --method PATCH "$base/releases/$rid" -F draft=false -f make_latest=true --jq .html_url
+          test "$(gh api "$base/git/ref/tags/$tag" --jq .object.sha)" = "$MAIN"
+          test "$(gh api "$base/releases/latest" --jq .id)" = "$rid"
+      - name: Unduh ulang tanpa login dan bandingkan byte per byte
+        run: |
+          set -euo pipefail
+          for ref in download/v1.8.2 latest/download; do
+            url="https://github.com/$GH_REPO/releases/$ref/BAKSO-LEN-POS.apk"
+            echo "$url"
+            curl --proto '=https' --proto-redir '=https' -fsSL --retry 6 --retry-all-errors --max-time 120 "$url" -o public.apk
+            cmp BAKSO-LEN-POS.apk public.apk
+            stat -c '%s byte' public.apk
+            sha256sum public.apk
+          done
+          echo "PASS kedua unduhan publik identik dengan APK yang diuji di Android 13"
