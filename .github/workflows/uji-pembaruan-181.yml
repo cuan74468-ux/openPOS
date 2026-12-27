@@ -1,0 +1,54 @@
+name: Uji pembaruan APK publik 1.8.0 ke 1.8.1
+on:
+  push:
+    branches: [blp/uji-pembaruan-181]
+    paths: ['.github/workflows/uji-pembaruan-181.yml', 'tool/uji_pembaruan_181.py']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  update:
+    if: github.repository == 'cuan74468-ux/openPOS'
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Ambil APK resmi, cocokkan dua SHA-256 serta sertifikat
+        run: |
+          set -euo pipefail
+          root="https://github.com/$GITHUB_REPOSITORY/releases/download"
+          curl -fsSL --retry 4 --retry-all-errors "$root/v1.8.0/BAKSO-LEN-POS.apk" -o old.apk
+          curl -fsSL --retry 4 --retry-all-errors "$root/v1.8.1/BAKSO-LEN-POS.apk" -o new.apk
+          echo "bee3391e78ee260a0fbd986caa9ddcca0d06b11b8dcbbd51137caef3fa30c6c1  old.apk" | sha256sum -c -
+          echo "f957691ea390ccb226a2f2b58d4e1f8070839b0d1d05b347faa67e306c7611f5  new.apk" | sha256sum -c -
+          signer=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)
+          for file in old.apk new.apk; do
+            certs=$("$signer" verify --print-certs "$file")
+            actual=$(awk '/certificate SHA-256 digest: / {print tolower($NF)}' <<< "$certs" | sort -u)
+            test "$actual" = ceca1412427ea566b9837c03e60f7314a8a41b211f795636ea14b39f0db70aa4
+          done
+      - name: KVM untuk emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          arch: x86_64
+          target: google_apis
+          profile: pixel_5
+          disable-animations: true
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: python3 -u tool/uji_pembaruan_181.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bukti-pembaruan-181
+          path: evidence/*.png
+          if-no-files-found: warn
+          retention-days: 30
