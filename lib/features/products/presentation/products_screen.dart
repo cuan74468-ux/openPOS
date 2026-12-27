@@ -1,3 +1,6 @@
+import 'package:pos_app/features/staff/presentation/owner_pin_dialog.dart';
+import 'package:pos_app/features/ingredients/presentation/recipes_screen.dart';
+import 'package:pos_app/core/providers/database_provider.dart';
 import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -41,6 +44,9 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
     final fmt = ref.watch(currencyFormatterProvider);
     // Stock tracking off: no stock badges and no out-of-stock filter.
     final stock = ref.watch(featureOnProvider(Feature.stockTracking));
+    final recipes = indonesiaOnly && stock
+        ? ref.watch(recipeIdsProvider).valueOrNull
+        : null;
     final taxes = ref.watch(featureOnProvider(Feature.taxes));
     final lowStockThreshold = stock ? ref.watch(lowStockThresholdProvider) : 0;
     final watched = ref.watch(productsFilterProvider);
@@ -63,6 +69,11 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
               )
             : Text(posStrings.products),
         actions: [
+          if (indonesiaOnly)
+            IconButton(
+                tooltip: 'Bahan & resep',
+                icon: const Icon(Icons.restaurant_menu_rounded),
+                onPressed: () => openStockPage(context, ref)),
           IconButton(
             icon: Icon(
               _showSearch ? Icons.search_off_rounded : Icons.search_rounded,
@@ -232,6 +243,18 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                       const Divider(height: 1, indent: 72),
                   itemBuilder: (_, i) => _ProductTile(
                     product: filtered[i],
+                    onProduce: !filtered[i].isComposite &&
+                            recipes?.contains(filtered[i].id) == true
+                        ? () async {
+                            final db = ref.read(databaseProvider);
+                            if (await authorizeSettings(context, db,
+                                    initialSetup: true) &&
+                                context.mounted) {
+                              await recordProduction(
+                                  context, db, filtered[i].id, () {});
+                            }
+                          }
+                        : null,
                     categoryName: catMap[filtered[i].categoryId],
                     fmt: fmt,
                     lowStockThreshold: lowStockThreshold,
@@ -329,11 +352,13 @@ class _ProductTile extends StatelessWidget {
     required this.onTap,
     required this.lowStockThreshold,
     required this.showStock,
+    this.onProduce,
     this.categoryName,
   });
 
   /// Stock tracking is on: show the stock badge.
   final bool showStock;
+  final VoidCallback? onProduce;
   final Product product;
 
   /// The shop's own setting — the same one the inventory screen uses.
@@ -350,6 +375,40 @@ class _ProductTile extends StatelessWidget {
     final outOfStock = product.isOutOfStock || product.stockQuantity < 0;
     final lowStock = isLowStock(product, lowStockThreshold);
 
+    if (indonesiaOnly) {
+      return ListTile(
+        onTap: onTap,
+        title: Text(product.name, style: tt.titleMedium),
+        subtitle:
+            Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(
+              [if (categoryName != null) categoryName!, product.sku]
+                  .join(' · '),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis),
+          Wrap(
+              spacing: 10,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(fmt.format(product.price),
+                    style: tt.titleSmall?.copyWith(color: cs.primary)),
+                if (showStock)
+                  _StockBadge(
+                      qty: product.stockQuantity,
+                      lowStock: lowStock,
+                      outOfStock: outOfStock,
+                      cs: cs,
+                      tt: tt),
+              ]),
+          if (onProduce != null)
+            TextButton.icon(
+                onPressed: onProduce,
+                icon: const Icon(Icons.soup_kitchen_outlined),
+                label: const Text('Catat produksi')),
+        ]),
+        trailing: const Icon(Icons.chevron_right_rounded),
+      );
+    }
     return ListTile(
       onTap: onTap,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),

@@ -85,8 +85,8 @@ class _CartScreenState extends ConsumerState<CartScreen> {
             ? FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
-                    ref.watch(settingsProvider.select(
-                        (s) => s.businessNameOrDefault)),
+                    ref.watch(settingsProvider
+                        .select((s) => s.businessNameOrDefault)),
                     maxLines: 1,
                     style: const TextStyle(
                         fontWeight: FontWeight.w900, letterSpacing: -0.5)),
@@ -194,9 +194,17 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                         controller: _searchCtrl,
                         focusNode: _searchFocus,
                         decoration: InputDecoration(
-                          hintText: posStrings.searchProducts,
-                          prefixIcon:
-                              const Icon(Icons.search_rounded, size: 20),
+                          hintText: indonesiaOnly
+                              ? 'Cari'
+                              : posStrings.searchProducts,
+                          prefixIcon: indonesiaOnly &&
+                                  (filter.search.isNotEmpty ||
+                                      MediaQuery.sizeOf(context).width < 350 ||
+                                      MediaQuery.textScalerOf(context)
+                                              .scale(16) >
+                                          22)
+                              ? null
+                              : const Icon(Icons.search_rounded, size: 20),
                           suffixIcon: filter.search.isNotEmpty
                               ? IconButton(
                                   icon:
@@ -289,15 +297,48 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                         ),
                       ],
                     ),
-                    IconButton(
-                      icon: Icon(filter.isGrid
-                          ? Icons.view_list_rounded
-                          : Icons.grid_view_rounded),
-                      tooltip: filter.isGrid
-                          ? posStrings.listView
-                          : posStrings.gridView,
-                      onPressed: filterN.toggleView,
-                    ),
+                    if (indonesiaOnly)
+                      Tooltip(
+                        message:
+                            filter.isGrid ? 'Ubah ke daftar' : 'Ubah ke grid',
+                        child: InkWell(
+                          key: const ValueKey('catalog-view'),
+                          borderRadius: BorderRadius.circular(12),
+                          onTap: filterN.toggleView,
+                          child: SizedBox(
+                              width: 96,
+                              height: 52,
+                              child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                        filter.isGrid
+                                            ? Icons.grid_view_rounded
+                                            : Icons.view_list_rounded,
+                                        color: cs.primary),
+                                    FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: Text(
+                                            filter.isGrid
+                                                ? 'Tampilan: grid'
+                                                : 'Tampilan: daftar',
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .labelMedium
+                                                ?.copyWith(color: cs.primary))),
+                                  ])),
+                        ),
+                      )
+                    else
+                      IconButton(
+                        icon: Icon(filter.isGrid
+                            ? Icons.view_list_rounded
+                            : Icons.grid_view_rounded),
+                        tooltip: filter.isGrid
+                            ? posStrings.listView
+                            : posStrings.gridView,
+                        onPressed: filterN.toggleView,
+                      ),
                   ],
                 ),
               ),
@@ -549,6 +590,8 @@ Widget _firstForGuide(int i, Widget tile) =>
 
 // ─── POS product grid ─────────────────────────────────────────────────────────
 
+int catalogColumns(double width) => ((width - 10) / 160).floor().clamp(2, 4);
+
 class _PosProductGrid extends ConsumerWidget {
   const _PosProductGrid({required this.products});
   final List<Product> products;
@@ -559,15 +602,20 @@ class _PosProductGrid extends ConsumerWidget {
     final units = ref.watch(featureOnProvider(Feature.units));
     final stock = ref.watch(featureOnProvider(Feature.stockTracking));
     // Scale the row height with text, keep two tiles on phone screens.
-    final scale = MediaQuery.textScalerOf(context).scale(15) / 15;
+    final scaler = MediaQuery.textScalerOf(context);
+    final scale = (scaler.scale(14) / 14).clamp(1.0, 2.0);
+    // The checkout bar changes the available height on a first sale.
+    // Only the width affects the columns. Never rebuild the grid on that tap.
     final width = MediaQuery.sizeOf(context).width;
-    final columns = width < 310 ? 1 : ((width - 10) / 160).floor().clamp(2, 4);
+    final columns = catalogColumns(width);
+    // Outside margin and gaps 10 dp, inside padding 7 dp on both sides.
+    final photoHeight = ((width - 10) / columns - 10 - 14) * 3 / 4;
     return GridView.builder(
       padding: const EdgeInsets.fromLTRB(10, 6, 10, 10),
       gridDelegate: indonesiaOnly
           ? SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: columns,
-              mainAxisExtent: 68 + 52 * scale,
+              mainAxisExtent: photoHeight + 70 + 52 * scale,
               mainAxisSpacing: 10,
               crossAxisSpacing: 10,
             )

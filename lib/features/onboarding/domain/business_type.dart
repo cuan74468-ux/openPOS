@@ -124,12 +124,18 @@ Set<Feature> _localPreset(BusinessType type) => {
         BusinessType.services
       }.contains(type))
         Feature.heldTickets,
-      if (type == BusinessType.retail) ...{
+      // Warung makan dan gerobak berbagi pilihan foodTruck.
+      if (const {
+        BusinessType.foodTruck,
+        BusinessType.restaurant,
+        BusinessType.cafe,
+        BusinessType.retail,
+      }.contains(type)) ...{
         Feature.stockTracking,
         Feature.units,
         Feature.costProfit,
-        Feature.csvImportExport
       },
+      if (type == BusinessType.retail) Feature.csvImportExport,
       if (type == BusinessType.services) Feature.customers,
     };
 

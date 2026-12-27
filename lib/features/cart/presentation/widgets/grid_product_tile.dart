@@ -92,21 +92,20 @@ class GridProductTile extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(7, 7, 7, 5),
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              AspectRatio(
+                  aspectRatio: 4 / 3,
+                  child: ProductPhoto.of(product, cacheWidth: 480)),
+              const SizedBox(height: 6),
               Expanded(
-                  child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                    Expanded(
-                        child: Text(product.name,
-                            style: tt.titleSmall?.copyWith(
-                                height: 1.15,
-                                fontSize: 14,
-                                fontWeight: FontWeight.bold),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis)),
-                    if (product.imagePath != null)
-                      ProductPhoto(name: product.imagePath!),
-                  ])),
+                  child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(product.name,
+                          style: tt.titleSmall?.copyWith(
+                              height: 1.15,
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis))),
               FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(

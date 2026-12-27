@@ -59,6 +59,12 @@ class VouchersScreen extends ConsumerWidget {
     return Scaffold(
         appBar: AppBar(title: const Text('Voucher belanja')),
         body: ListView(padding: const EdgeInsets.all(16), children: [
+          const Text(
+              'Buat potongan belanja agar bisa dipilih saat pembayaran.'),
+          if (ref.watch(vouchersProvider).valueOrNull?.isEmpty == true)
+            const Padding(
+                padding: EdgeInsets.symmetric(vertical: 12),
+                child: Text('Belum ada voucher')),
           FilledButton(
               onPressed: () => _add(context, svc, false),
               child: const Text('Tambah potongan rupiah')),

@@ -1,3 +1,5 @@
+import 'package:pos_app/features/products/presentation/product_photo.dart';
+import 'package:pos_app/shared/widgets/step_button.dart';
 import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -71,6 +73,71 @@ class PosProductTile extends ConsumerWidget {
         !outOfStock &&
         product.stockQuantity > 0 &&
         qtyInCart >= product.stockQuantity;
+
+    if (indonesiaOnly) {
+      return Material(
+        color: inCart ? cs.primaryContainer : cs.surface,
+        child: InkWell(
+          onTap: outOfStock ? null : onTap,
+          onLongPress: outOfStock ? null : onLongPress,
+          child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+              child: Row(children: [
+                SizedBox.square(dimension: 52, child: ProductPhoto.of(product)),
+                const SizedBox(width: 8),
+                Expanded(
+                    child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                      Text(product.name,
+                          style: tt.titleSmall,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis),
+                      FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                              outOfStock
+                                  ? posStrings.localOutOfStock
+                                  : fmt.format(product.price),
+                              maxLines: 1,
+                              style: tt.titleSmall?.copyWith(
+                                  color: outOfStock ? cs.error : cs.primary))),
+                    ])),
+                IconButton(
+                    tooltip:
+                        isFavorite ? 'Hapus dari favorit' : 'Jadikan favorit',
+                    onPressed: onToggleFavorite,
+                    icon: Icon(isFavorite
+                        ? Icons.star_rounded
+                        : Icons.star_border_rounded)),
+                if (inCart)
+                  Row(mainAxisSize: MainAxisSize.min, children: [
+                    StepButton(
+                        size: 48,
+                        icon: qtyInCart == 1
+                            ? Icons.delete_outline_rounded
+                            : Icons.remove_rounded,
+                        isDestructive: qtyInCart == 1,
+                        onTap: onDecrement),
+                    SizedBox(
+                        width: 30,
+                        child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text('$qtyInCart', style: tt.titleMedium))),
+                    StepButton(
+                        size: 48,
+                        icon: Icons.add_rounded,
+                        onTap: atCap || outOfStock ? null : onIncrement),
+                  ])
+                else
+                  IconButton(
+                      tooltip: 'Tambah ${product.name}',
+                      onPressed: outOfStock ? null : onTap,
+                      icon: const Icon(Icons.add_rounded)),
+              ])),
+        ),
+      );
+    }
 
     return GestureDetector(
       // Root tile stays tappable at cap — PosCartActions surfaces

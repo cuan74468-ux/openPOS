@@ -48,6 +48,9 @@ const kStockOffSince = 'stock_off_since';
 /// (or setup showed the suggested features).
 const kFeaturesIntroSeen = 'features_intro_seen';
 
+/// Local UI marker only. Never used to recalculate a shop's switches.
+const kStockHintHandled = 'stock_hint_182_handled';
+
 /// Setup was skipped before its suggestions step (a fresh install): the
 /// drawer line is the neutral one, not "New: …".
 const kFeaturesIntroFresh = 'features_intro_fresh';
@@ -422,6 +425,9 @@ class SettingsNotifier extends Notifier<AppSettings> {
     // and the What's new check treats a missing value as an upgrade.
     if (v && _box.get(kWhatsNewSeenKey) == null) {
       await _box.put(kWhatsNewSeenKey, kAppVersion);
+    }
+    if (indonesiaOnly && v && !state.onboardingComplete) {
+      await _box.put(kStockHintHandled, true);
     }
     // The first guide is offered once, after setup (never on an upgrade).
     if (v && offerGuide && _box.get(kGuideOfferKey) == null) {

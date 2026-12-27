@@ -1,7 +1,7 @@
 name: pos_app
 description: BAKSO LEN POS — kasir luring untuk UMKM Indonesia dari Linggau AI Studio.
 publish_to: "none"
-version: 1.8.1+20
+version: 1.8.2+21
 
 environment:
   sdk: ">=3.3.0 <4.0.0"
@@ -121,6 +121,7 @@ flutter:
     - assets/locales/
     - assets/images/app_icon_144.png
     - assets/images/struk.png
+    - assets/latihan/
     - assets/fonts/
 
   fonts:

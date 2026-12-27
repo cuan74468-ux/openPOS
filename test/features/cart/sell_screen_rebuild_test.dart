@@ -179,7 +179,7 @@ void main() {
   });
 
   testWidgets('list: a tap rebuilds the tapped row only', (tester) async {
-    c.read(posFilterProvider.notifier).toggleView();
+    await c.read(posFilterProvider.notifier).toggleView();
     await pumpSellScreen(tester);
     expect(
         tester.widgetList(find.byType(PosProductTile)).length, greaterThan(8));
@@ -224,10 +224,10 @@ void main() {
     expect(identical(view(), initial), isTrue);
 
     // Grid/list toggle is not a filter input either.
-    c.read(posFilterProvider.notifier).toggleView();
+    await c.read(posFilterProvider.notifier).toggleView();
     await tester.pump();
     expect(identical(view(), initial), isTrue);
-    c.read(posFilterProvider.notifier).toggleView();
+    await c.read(posFilterProvider.notifier).toggleView();
     await tester.pump();
 
     // Starring a product only matters while "favourites only" is on.

@@ -1,3 +1,6 @@
+import 'package:go_router/go_router.dart';
+import 'package:pos_app/core/providers/hive_provider.dart';
+import 'package:pos_app/features/staff/presentation/owner_pin_dialog.dart';
 import 'package:pos_app/core/utils/rupiah_input.dart';
 import 'package:pos_app/core/services/audit_service.dart';
 import 'package:pos_app/features/production/domain/production_service.dart';
@@ -12,11 +15,61 @@ import 'package:pos_app/features/products/domain/products_provider.dart';
 import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:pos_app/shared/widgets/app_dialog.dart';
 
+/// One subscription for the catalogue, not a query for every product.
+final recipeIdsProvider = StreamProvider.autoDispose<Set<int>>((ref) {
+  final db = ref.watch(databaseProvider);
+  final items = db.recipeItems;
+  return (db.selectOnly(items, distinct: true)..addColumns([items.productId]))
+      .watch()
+      .map((rows) => {for (final row in rows) row.read(items.productId)!});
+});
+
+Future<void> openStockPage(BuildContext context, WidgetRef ref,
+    {String route = '/recipes', Widget? page}) async {
+  final off = !ref.read(featureFlagsProvider).stockTracking;
+  if (off) {
+    final yes = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AppDialog(
+                title: const Text('Aktifkan pencatatan stok?'),
+                content: const Text(
+                    'Penjualan akan mengurangi stok yang tercatat. Cek jumlah stok sebelum mulai berjualan.'),
+                actions: [
+                  TextButton(
+                      onPressed: () => Navigator.pop(ctx, false),
+                      child: const Text('Batal')),
+                  FilledButton(
+                      onPressed: () => Navigator.pop(ctx, true),
+                      child: const Text('Aktifkan')),
+                ]));
+    if (yes != true || !context.mounted) return;
+  }
+  if ((off || route != '/inventory') &&
+      !await authorizeSettings(context, ref.read(databaseProvider),
+          initialSetup: true)) {
+    return;
+  }
+  if (!context.mounted) return;
+  if (off) {
+    await ref
+        .read(settingsProvider.notifier)
+        .setFeature(Feature.stockTracking, true);
+    if (!context.mounted) return;
+  }
+  if (page == null) {
+    await context.push(route);
+  } else {
+    await Navigator.push(
+        context, MaterialPageRoute<void>(builder: (_) => page));
+  }
+}
+
 /// Raw materials and product recipes (BLP-18a, /recipes).
 ///
 /// Select saved ingredients, then enter the amount per serving.
 class RecipesScreen extends ConsumerStatefulWidget {
-  const RecipesScreen({super.key});
+  const RecipesScreen({super.key, this.wasteOnly = false});
+  final bool wasteOnly;
 
   @override
   ConsumerState<RecipesScreen> createState() => _RecipesScreenState();
@@ -31,51 +84,62 @@ class _RecipesScreenState extends ConsumerState<RecipesScreen> {
     final tt = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(title: Text(posStrings.recipes)),
+      appBar: AppBar(
+          title: Text(widget.wasteOnly ? 'Catat susut' : posStrings.recipes)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          if (indonesiaOnly)
+            Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Text(widget.wasteOnly
+                    ? 'Pilih bahan yang rusak atau terbuang.'
+                    : 'Atur takaran per porsi. Ketuk ⋮ pada bahan untuk mencatat susut.')),
           _IngredientsCard(
+              wasteOnly: widget.wasteOnly,
               db: db,
               onChanged: () {
                 if (mounted) setState(() {});
               }),
-          const SizedBox(height: 20),
-          Text(posStrings.recipe, style: tt.titleMedium),
-          const SizedBox(height: 8),
-          Builder(
-            builder: (ctx) {
-              final products = ref.watch(productsStreamProvider).valueOrNull ??
-                  const <Product>[];
-              if (products.isEmpty) {
-                return Text(posStrings.noProductsYet, style: tt.bodySmall);
-              }
-              return Wrap(
-                spacing: 8,
-                runSpacing: 6,
-                children: [
-                  for (final p in products.where((p) => !p.isComposite))
-                    ChoiceChip(
-                      key: ValueKey('recipe-product-${p.id}'),
-                      label: Text(p.name),
-                      selected: _productId == p.id,
-                      onSelected: (_) => setState(() => _productId = p.id),
-                    ),
-                ],
-              );
-            },
-          ),
-          if (_productId != null) ...[
-            const SizedBox(height: 16),
-            _RecipeCard(
-                productId: _productId!,
-                onChanged: () {
-                  if (mounted) setState(() {});
-                }),
+          if (!widget.wasteOnly) ...[
+            const SizedBox(height: 20),
+            Text(posStrings.recipe, style: tt.titleMedium),
+            const SizedBox(height: 8),
+            Builder(
+              builder: (ctx) {
+                final products =
+                    ref.watch(productsStreamProvider).valueOrNull ??
+                        const <Product>[];
+                if (products.isEmpty) {
+                  return Text(posStrings.noProductsYet, style: tt.bodySmall);
+                }
+                return Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    for (final p in products.where((p) => !p.isComposite))
+                      ChoiceChip(
+                        key: ValueKey('recipe-product-${p.id}'),
+                        label: Text(p.name),
+                        selected: _productId == p.id,
+                        onSelected: (_) => setState(() => _productId = p.id),
+                      ),
+                  ],
+                );
+              },
+            ),
+            if (_productId != null) ...[
+              const SizedBox(height: 16),
+              _RecipeCard(
+                  productId: _productId!,
+                  onChanged: () {
+                    if (mounted) setState(() {});
+                  }),
+            ],
+            const SizedBox(height: 24),
+            Text(posStrings.ingredientsHint,
+                style: TextStyle(color: cs.onSurfaceVariant)),
           ],
-          const SizedBox(height: 24),
-          Text(posStrings.ingredientsHint,
-              style: TextStyle(color: cs.onSurfaceVariant)),
         ],
       ),
     );
@@ -83,7 +147,9 @@ class _RecipesScreenState extends ConsumerState<RecipesScreen> {
 }
 
 class _IngredientsCard extends StatelessWidget {
-  const _IngredientsCard({required this.db, required this.onChanged});
+  const _IngredientsCard(
+      {required this.db, required this.onChanged, required this.wasteOnly});
+  final bool wasteOnly;
   final AppDatabase db;
   final VoidCallback onChanged;
 
@@ -97,10 +163,12 @@ class _IngredientsCard extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 12,
               children: [
-                Expanded(
-                    child: Text(posStrings.ingredients, style: tt.titleMedium)),
+                Text(posStrings.ingredients, style: tt.titleMedium),
                 // The one place a name is typed: a brand-new ingredient.
                 FilledButton.icon(
                   key: const ValueKey('ingredient-add'),
@@ -120,6 +188,9 @@ class _IngredientsCard extends StatelessWidget {
                     for (final i in list)
                       ListTile(
                         dense: true,
+                        onTap: wasteOnly
+                            ? () => _adjust(context, i, 'waste')
+                            : null,
                         title: Text(i.name),
                         subtitle: Text(
                             '${shopQty(i.stockQuantity)} ${i.unit} · Rp ${shopQty(i.costPerUnit)}/${i.unit}'),
@@ -340,7 +411,8 @@ class _RecipeCard extends StatelessWidget {
                             Text(
                                 'Biaya bahan per porsi Rp ${cost.toStringAsFixed(2).replaceAll(".", ",")}'),
                             FilledButton(
-                                onPressed: () => _produce(context),
+                                onPressed: () => recordProduction(context,
+                                    _dbOf(context), productId, onChanged),
                                 child: const Text('Catat produksi')),
                           ],
                         ]);
@@ -356,31 +428,6 @@ class _RecipeCard extends StatelessWidget {
 
   AppDatabase _dbOf(BuildContext context) =>
       ProviderScope.containerOf(context, listen: false).read(databaseProvider);
-
-  Future<void> _produce(BuildContext context) async {
-    final input = await shopInput(
-        context, 'Catat produksi', [(label: 'Jumlah porsi', initial: '1')],
-        action: 'Gunakan bahan',
-        validate: (v) => (int.tryParse(v.first) ?? 0) > 0
-            ? null
-            : 'Masukkan porsi utuh di atas nol.');
-    if (input == null || !context.mounted) return;
-    final db = _dbOf(context);
-    try {
-      await ProductionService(db, AuditService(db))
-          .produce(productId: productId, portions: shopNumber(input.first)!);
-      onChanged();
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Stok bertambah ${input.first} porsi.')));
-      }
-    } on StateError catch (e) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(e.message)));
-      }
-    }
-  }
 
   Future<void> _edit(
       BuildContext context, Ingredient i, double? previous) async {
@@ -419,5 +466,30 @@ class _RecipeCard extends StatelessWidget {
       ]);
     });
     onChanged();
+  }
+}
+
+Future<void> recordProduction(BuildContext context, AppDatabase db,
+    int productId, VoidCallback onChanged) async {
+  final input = await shopInput(
+      context, 'Catat produksi', [(label: 'Jumlah porsi', initial: '1')],
+      action: 'Gunakan bahan',
+      validate: (v) => (int.tryParse(v.first) ?? 0) > 0
+          ? null
+          : 'Masukkan porsi utuh di atas nol.');
+  if (input == null || !context.mounted) return;
+  try {
+    await ProductionService(db, AuditService(db))
+        .produce(productId: productId, portions: shopNumber(input.first)!);
+    onChanged();
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Stok bertambah ${input.first} porsi.')));
+    }
+  } on StateError catch (e) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(e.message)));
+    }
   }
 }

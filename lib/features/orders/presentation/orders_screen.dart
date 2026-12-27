@@ -1,3 +1,4 @@
+import 'package:pos_app/features/orders/presentation/print_history.dart';
 import 'package:pos_app/core/utils/payment_icon.dart';
 import 'package:pos_app/l10n/pos_locale.dart';
 import 'dart:async';
@@ -22,7 +23,8 @@ import 'package:pos_app/features/orders/domain/order_number.dart';
 // ─── Orders screen ────────────────────────────────────────────────────────────
 
 class OrdersScreen extends ConsumerStatefulWidget {
-  const OrdersScreen({super.key});
+  const OrdersScreen({super.key, this.prints = false});
+  final bool prints;
 
   @override
   ConsumerState<OrdersScreen> createState() => _OrdersScreenState();
@@ -102,33 +104,41 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
           : {..._nameCache, ...fresh};
     }
 
-    return Scaffold(
-      drawer: const PosDrawer(),
-      appBar: AppBar(
-        title: Text(posStrings.orders),
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(56),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            child: SearchBar(
-              controller: _searchController,
-              hintText: posStrings.searchByBillNoCustomerOrAmount,
-              leading: const Icon(Icons.search_rounded, size: 20),
-              trailing: _query.isNotEmpty
-                  ? [
-                      IconButton(
-                        icon: const Icon(Icons.close_rounded, size: 18),
-                        onPressed: _clearQuery,
-                      )
-                    ]
-                  : null,
-              onChanged: _onQueryChanged,
-              elevation: const WidgetStatePropertyAll(0),
-            ),
-          ),
+    final search = PreferredSize(
+      preferredSize: const Size.fromHeight(56),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+        child: SearchBar(
+          controller: _searchController,
+          hintText: posStrings.searchByBillNoCustomerOrAmount,
+          leading: const Icon(Icons.search_rounded, size: 20),
+          trailing: _query.isNotEmpty
+              ? [
+                  IconButton(
+                    icon: const Icon(Icons.close_rounded, size: 18),
+                    onPressed: _clearQuery,
+                  )
+                ]
+              : null,
+          onChanged: _onQueryChanged,
+          elevation: const WidgetStatePropertyAll(0),
         ),
       ),
-      body: _body(context, history, fmt, customerNames),
+    );
+    return Scaffold(
+      drawer: widget.prints ? null : const PosDrawer(),
+      appBar: widget.prints
+          ? AppBar(title: const Text('Riwayat cetak'), bottom: search)
+          : AppBar(title: Text(posStrings.orders), bottom: search),
+      body: widget.prints
+          ? Column(children: [
+              const Padding(
+                  padding: EdgeInsets.all(12),
+                  child: Text(
+                      'Pilih transaksi untuk melihat hasil cetak struknya.')),
+              Expanded(child: _body(context, history, fmt, customerNames)),
+            ])
+          : _body(context, history, fmt, customerNames),
     );
   }
 
@@ -198,6 +208,7 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
               separatorBuilder: (_, __) => const SizedBox(height: 8),
               itemBuilder: (_, i) => _OrderCard(
                 order: entry.value[i],
+                prints: widget.prints,
                 fmt: fmt,
                 customerName: entry.value[i].customerId != null
                     ? customerNames[entry.value[i].customerId]
@@ -355,10 +366,12 @@ class _StatCell extends StatelessWidget {
 class _OrderCard extends StatelessWidget {
   const _OrderCard({
     required this.order,
+    required this.prints,
     required this.fmt,
     this.customerName,
   });
   final Order order;
+  final bool prints;
   final CurrencyFormatter fmt;
   final String? customerName;
 
@@ -372,7 +385,9 @@ class _OrderCard extends StatelessWidget {
       return Card(
           margin: EdgeInsets.zero,
           child: InkWell(
-              onTap: () => context.push('/orders/${order.id}'),
+              onTap: prints
+                  ? () => showPrintHistory(context, order.id)
+                  : () => context.push('/orders/${order.id}'),
               child: Padding(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -387,6 +402,11 @@ class _OrderCard extends StatelessWidget {
                           children: [
                             Text(posStrings.order861(order.billNo.toString()),
                                 style: tt.titleSmall),
+                            IconButton(
+                                tooltip: 'Riwayat cetak',
+                                icon: const Icon(Icons.history),
+                                onPressed: () =>
+                                    showPrintHistory(context, order.id)),
                             if (order.status != 'completed')
                               _StatusDot(status: order.status),
                           ]),

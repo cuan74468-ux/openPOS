@@ -1,8 +1,6 @@
-name: Rilis APK bertanda tangan
+name: Kandidat APK bertanda tangan
 
-# Merakit APK rilis BAKSO LEN POS 1.8.1+20 yang DITANDATANGANI dengan kunci
-# rilis pemilik. Manual di main, atau saat merge khusus 1.8.1+20.
-#
+# Verifikasi 1.8.2+21. Tidak membuat tag atau menerbitkan rilis.
 # Rahasia yang wajib sudah diisi di Settings -> Secrets and variables -> Actions
 # (hanya pemilik yang mengisi; nilainya tidak pernah dicetak atau ditulis ke
 # repo/laporan):
@@ -11,13 +9,10 @@ name: Rilis APK bertanda tangan
 #   KEY_ALIAS           nama alias kunci di dalam keystore
 #   KEY_PASSWORD        sandi kunci
 #
-# Hasil: artifact "BAKSO-LEN-POS-apk" berisi BAKSO-LEN-POS.apk (siap dilampirkan
-# ke GitHub Release v1.8.1) + SHA256SUMS. APK tidak menerima izin INTERNET.
 on:
   workflow_dispatch:
   push:
-    branches: [main]
-    paths: [lib/core/app_version.dart, .github/workflows/rilis-bertanda-tangan.yml]
+    branches: [blp/perbaikan-182]
 
 permissions:
   contents: read
@@ -30,9 +25,9 @@ jobs:
   apk:
     if: >-
       github.repository == 'cuan74468-ux/openPOS' &&
-      github.ref == 'refs/heads/main' &&
-      (github.event_name == 'workflow_dispatch' ||
-       startsWith(github.event.head_commit.message, 'Rilis BAKSO LEN POS v1.8.1+20'))
+      ((github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch') ||
+       (github.event_name == 'push' && github.ref == 'refs/heads/blp/perbaikan-182' &&
+        startsWith(github.event.head_commit.message, 'Kandidat BAKSO LEN POS 1.8.2+21')))
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
@@ -147,12 +142,15 @@ jobs:
           fi
           "$aapt" dump badging "$apk" > "$RUNNER_TEMP/apk-info"
           grep -F "application-label:'BAKSO LEN POS'" "$RUNNER_TEMP/apk-info"
-          grep -F "name='id.linggauai.kasirumkm' versionCode='20' versionName='1.8.1'" "$RUNNER_TEMP/apk-info"
+          grep -F "name='id.linggauai.kasirumkm' versionCode='21' versionName='1.8.2'" "$RUNNER_TEMP/apk-info"
           grep -F "sdkVersion:'26'" "$RUNNER_TEMP/apk-info"
           for file in LICENSE assets/images/app_icon_144.png assets/images/struk.png; do
             unzip -p "$apk" "assets/flutter_assets/$file" | cmp - "$file"
           done
-          cp docs/rilis-1.8.1.md dist/notes.md
+          for file in assets/latihan/*.webp; do
+            unzip -p "$apk" "assets/flutter_assets/$file" | cmp - "$file"
+          done
+          echo "$GITHUB_SHA" > dist/source.txt
           sha256sum "$apk" | tee dist/SHA256SUMS
           stat -c '%s %n' "$apk" | tee -a dist/SHA256SUMS
           echo "Sidik jari sertifikat (SHA-256):" >> dist/SHA256SUMS
@@ -169,14 +167,70 @@ jobs:
         run: |
           rm -f android/key.properties "$RUNNER_TEMP/upload-keystore.jks" || true
 
+  update:
+    needs: apk
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [catalog, existing, new]
+
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: BAKSO-LEN-POS-apk
+          path: dist
+      - name: Ambil APK resmi, cocokkan dua SHA-256 serta sertifikat
+        run: |
+          set -euo pipefail
+          root="https://github.com/$GITHUB_REPOSITORY/releases/download"
+          curl -fsSL --retry 4 --retry-all-errors "$root/v1.8.1/BAKSO-LEN-POS.apk" -o old.apk
+          echo "f957691ea390ccb226a2f2b58d4e1f8070839b0d1d05b347faa67e306c7611f5  old.apk" | sha256sum -c -
+          test "$(stat -c %s old.apk)" = 92950625
+          test "$(cat dist/source.txt)" = "$GITHUB_SHA"
+          head -1 dist/SHA256SUMS | sha256sum --check -
+          cp dist/BAKSO-LEN-POS.apk new.apk
+          signer=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)
+          for file in old.apk new.apk; do
+            certs=$("$signer" verify --print-certs "$file")
+            actual=$(awk '/certificate SHA-256 digest: / {print tolower($NF)}' <<< "$certs" | sort -u)
+            test "$actual" = ceca1412427ea566b9837c03e60f7314a8a41b211f795636ea14b39f0db70aa4
+          done
+      - name: KVM untuk emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          arch: x86_64
+          target: google_apis
+          profile: pixel_5
+          disable-animations: true
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: python3 -u tool/uji_pembaruan_182.py ${{ matrix.case }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bukti-182-${{ matrix.case }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 30
+
   publish-181:
     needs: apk
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'cuan74468-ux/openPOS'
+    # Rilis 1.8.1 selesai. Publikasi otomatis dinonaktifkan.
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 40
     permissions:
       actions: read
-      contents: write
+      contents: read
     steps:
       - uses: actions/download-artifact@v4
         with:
