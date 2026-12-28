@@ -19,6 +19,6 @@ Simpan cadangan ZIP lewat Pengaturan, unduh `BAKSO-LEN-POS.apk` di HP yang sama 
 - `id.linggauai.kasirumkm` · versi 1.8.5 (24) · skema 30
 - SHA-256 APK · `1bee0a3c537bfc44dee3023270bcdfc50c7f1bcfa9825dc4551beaff20926415`
 - SHA-256 sertifikat · `ceca1412427ea566b9837c03e60f7314a8a41b211f795636ea14b39f0db70aa4`
-- [Kode](https://github.com/cuan74468-ux/openPOS/commit/f4905c205dc49540eaf41d16ecad1d4203e4880e) · [Uji APK resmi dari 1.8.4](https://github.com/cuan74468-ux/openPOS/actions/runs/52408340417) · [Simulasi pembaruan dalam aplikasi dengan dua APK debug](https://github.com/cuan74468-ux/openPOS/actions/runs/52409725876)
+- [Kode](https://github.com/cuan74468-ux/openPOS/commit/f4905c205dc49540eaf41d16ecad1d4203e4880e) · [Uji APK resmi dari 1.8.4](https://github.com/cuan74468-ux/openPOS/actions/runs/52408340417) · [Simulasi pembaruan dalam aplikasi dengan dua APK debug](https://github.com/cuan74468-ux/openPOS/actions/runs/52411516767)
 
 Pengujian menggunakan emulator Android 13. Uji perangkat fisik dan printer masih diperlukan. Penjualan komersial belum dibuka.

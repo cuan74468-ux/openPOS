@@ -4,7 +4,7 @@ Panduan internal 1.8.5+24 (skema 30). Pilih revisi yang telah ditinjau. Jangan m
 
 Untuk uji pembaruan dari 1.8.4 gunakan [APK resmi v1.8.4](https://github.com/cuan74468-ux/openPOS/releases/tag/v1.8.4). Ekstrak APK dari artefak build dan cocokkan ukuran, hash dan sertifikat. Jangan mengganti nama ZIP menjadi APK.
 
-Untuk 1.8.5+24 lihat [build dan uji pembaruan](https://github.com/cuan74468-ux/openPOS/actions/runs/52408340417), [uji tombol dengan dua APK debug](https://github.com/cuan74468-ux/openPOS/actions/runs/52409725876) dan [identitas APK](rilis-1.8.5.md).
+Untuk 1.8.5+24 lihat [build dan uji pembaruan](https://github.com/cuan74468-ux/openPOS/actions/runs/52408340417), [uji tombol dengan dua APK debug](https://github.com/cuan74468-ux/openPOS/actions/runs/52411516767) dan [identitas APK](rilis-1.8.5.md).
 
 Sesudah CI pada commit utama lulus, verifikasi APK hasil ekstraksi sebelum membuat draf. Unggah hanya APK. Cocokkan ulang isi unduhan draf dan unduhan publik dengan berkas yang telah diuji. Perbarui halaman unduhan setelah tautan rilis terbukti benar. Penerbitan versi berikutnya perlu persetujuan baru dari Ferry.
 
