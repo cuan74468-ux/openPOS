@@ -1,10 +1,13 @@
-name: Uji perekam Flutter untuk galeri 1.8.3
+name: Terbitkan dan verifikasi halaman pembaruan 1.8.3
 on:
   push:
     branches: [blp/terbitkan-183]
 permissions: {}
+concurrency:
+  group: blp-pages-183
+  cancel-in-progress: false
 jobs:
-  check:
+  dispatch:
     if: github.repository == 'cuan74468-ux/openPOS' && github.ref == 'refs/heads/blp/terbitkan-183'
     runs-on: ubuntu-latest
     timeout-minutes: 3
@@ -12,15 +15,87 @@ jobs:
       contents: read
       actions: write
     steps:
-      - name: Uji alur pengambilan gambar di revisi halaman
+      - name: Jalankan alur Pages resmi pada revisi yang sudah diperiksa
         env:
           GH_TOKEN: ${{ github.token }}
-          REF: blp/halaman-pembaruan-183
-          EXPECTED: b90b8874da5422190e74b39a1697e86a70f3c984
+          TARGET: 069083cb084fa9d183c616827596c720a6943e94
         run: |
           set -euo pipefail
           base="repos/$GITHUB_REPOSITORY"
-          test "$(gh api "$base/git/ref/heads/$REF" --jq .object.sha)" = "$EXPECTED"
-          test "$(gh api "$base/git/commits/$EXPECTED" --jq .tree.sha)" = 9c40f3b49ce934197a20e822ef1c897d642d31c4
-          test "$(gh api "$base/releases/latest" --jq .tag_name)" = v1.8.3
-          gh api -X POST "$base/actions/workflows/tangkapan-layar.yml/dispatches" -f ref="$REF"
+          test "$(gh api "$base/commits/main" --jq .sha)" = "$TARGET"
+          test "$(gh api "$base/git/commits/$TARGET" --jq .tree.sha)" = 9c40f3b49ce934197a20e822ef1c897d642d31c4
+          test "$(gh api "$base/git/ref/tags/v1.8.3" --jq .object.sha)" = 01b9b1e6c013eaa1ea1d189074196bfc8f4577cd
+          gh api "$base/releases/latest" | jq -e '.tag_name=="v1.8.3" and .draft==false and (.assets|length)==1 and .assets[0].size==93362329 and .assets[0].name=="BAKSO-LEN-POS.apk" and .assets[0].digest=="sha256:aad360452989c947c4c06a89f62cacb64d832badc31196faad2e3104c1b66123"'
+          for run in 52258630848 52258630895 52258742856; do
+            test "$(gh api "$base/actions/runs/$run" --jq .conclusion)" = success
+          done
+          gh api -X POST "$base/actions/workflows/landing-pages.yml/dispatches" -f ref=main
+  verify:
+    needs: dispatch
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions: {}
+    steps:
+      - name: Periksa situs publik dan berkas dari tombol pembaruan
+        run: |
+          set -euo pipefail
+          root='https://cuan74468-ux.github.io/openPOS/'
+          fetch() {
+            curl -fsSL --proto '=https' --proto-redir '=https' --max-time 100 --retry 3 --retry-all-errors "$1" -o "$2"
+          }
+          for attempt in {1..40}; do
+            if fetch "${root}?cek=183-$attempt" home.html &&
+               grep -Fq 'Pembaruan Android 1.8.3' home.html &&
+               fetch "${root}pembaruan/?cek=183-$attempt" update.html &&
+               grep -Fq 'Pembaruan 1.8.3' update.html; then break; fi
+            sleep 10
+          done
+          echo "9c8d19699bc1484d69107cab4348d6d0690d3b54bcd20dd8255770fe2891837e  home.html" | sha256sum -c -
+          echo "ade3b3ff52dacada73693de0385a93a55b5d520adaf74aeb53386a91ca5b6eea  update.html" | sha256sum -c -
+          test "$(grep -c 'class="beli" type="button" disabled' home.html)" = 3
+          grep -F 'Pembaruan Android 1.8.3' home.html
+          grep -F 'Penjualan belum dibuka' update.html
+          url=$(sed -n 's|.*<a id="berkas" href="\([^"]*\)".*|\1|p' update.html)
+          test "$url" = 'https://github.com/cuan74468-ux/openPOS/releases/download/v1.8.3/BAKSO-LEN-POS.apk'
+          echo "$url"
+          fetch "$url" from-page.apk
+          echo 'aad360452989c947c4c06a89f62cacb64d832badc31196faad2e3104c1b66123  from-page.apk' | sha256sum -c -
+          test "$(stat -c %s from-page.apk)" = 93362329
+          stat -c '%s byte' from-page.apk
+          sha256sum from-page.apk
+          bt=$(dirname "$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)")
+          "$bt/apksigner" verify --print-certs from-page.apk > certs.txt
+          grep -Fi 'certificate SHA-256 digest: ceca1412427ea566b9837c03e60f7314a8a41b211f795636ea14b39f0db70aa4' certs.txt
+          "$bt/aapt" dump badging from-page.apk > package.txt
+          grep -F "name='id.linggauai.kasirumkm' versionCode='22' versionName='1.8.3'" package.txt
+          "$bt/aapt" dump permissions from-page.apk > permissions.txt
+          if grep -Eq 'android\.permission\.(INTERNET|ACCESS_NETWORK_STATE)' permissions.txt; then exit 1; fi
+          unzip -tq from-page.apk
+          unzip -Z1 from-page.apk > files.txt
+          for f in AndroidManifest.xml classes.dex resources.arsc; do grep -Fx "$f" files.txt; done
+          grep -m1 '^META-INF/' files.txt
+          for attempt in {1..30}; do
+            fetch "${root}pembaruan/" plain-update.html
+            if cmp -s update.html plain-update.html; then break; fi
+            sleep 10
+          done
+          cmp update.html plain-update.html
+          for attempt in {1..30}; do
+            fetch "$root" plain-home.html
+            if cmp -s home.html plain-home.html; then break; fi
+            sleep 12
+          done
+          cmp home.html plain-home.html
+          fetch "${root}tangkapan/01-kasir.png?cek=183" 01-kasir.png
+          echo "3046ecbb79f86cd23ee1abe87ef584e531f23d758713ecbdf5db0f1184c35598  01-kasir.png" | sha256sum -c -
+          fetch "${root}tangkapan/02-keranjang.png?cek=183" 02-keranjang.png
+          echo "181b7cc95ba2d38d637adcb0cac922e0f247a173e4c699d28c9a7905e49e9315  02-keranjang.png" | sha256sum -c -
+          fetch "${root}tangkapan/03-pembayaran.png?cek=183" 03-pembayaran.png
+          echo "88110a1d9d8d38ab4a6286a7aaf54a52dec7f1f014d436ff05ebc7fc0edb4346  03-pembayaran.png" | sha256sum -c -
+          fetch "${root}tangkapan/03b-uang-pas.png?cek=183" 03b-uang-pas.png
+          echo "079c21ebb5c53349dcf2cce07560f1f0b40c0a49f5fa6446e0705c8bc8c23c21  03b-uang-pas.png" | sha256sum -c -
+          fetch "${root}tangkapan/04-struk.png?cek=183" 04-struk.png
+          echo "2bb05197831e2442856b0b584dd00931607fb2e1a95b07e090f574f692138995  04-struk.png" | sha256sum -c -
+          fetch "${root}tangkapan/05-laporan.png?cek=183" 05-laporan.png
+          echo "1df11c296c6e00d6088355d22dc4def4ce000a93417b53ade1b2b356375d408f  05-laporan.png" | sha256sum -c -
+          echo "PASS Pages tanpa parameter, tiga tombol Beli nonaktif dan unduhan APK publik identik"
