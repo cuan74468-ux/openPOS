@@ -8,6 +8,9 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:path/path.dart' as p;
+import 'package:image/image.dart' as img;
+import 'package:pos_app/core/providers/hive_provider.dart';
+import 'package:pos_app/core/utils/store_logo.dart';
 import 'package:sqlite3/sqlite3.dart' as sql;
 
 import 'package:pos_app/core/database/app_database.dart';
@@ -236,6 +239,34 @@ void main() {
       expect(SnapshotManifest.fromJson(j('x' * 200)).deviceName, hasLength(60));
       expect(SnapshotManifest.fromJson(j('ok')).createdAtUtc, isNull);
     });
+  });
+
+  test('the shop name and its logo survive a ZIP restore without photos',
+      () async {
+    await seedLive();
+    final logo = StoreLogo.prepare(img.encodePng(img.Image(width: 36, height: 20)));
+    Hive.init(live.path);
+    final box = await Hive.openBox<dynamic>('settings');
+    await box.put(kStoreLogo, logo.png);
+    await Hive.close();
+    final zip = await svc.create(
+      dbFile: dbFileIn(live),
+      hiveBoxFiles: {'settings': hivePathIn(live, 'settings')},
+      outDir: tmp,
+      includePhotos: false,
+      schemaVersion: schema,
+    );
+    await svc.restore(
+      zip: zip,
+      dbFile: dbFileIn(restored),
+      hiveBoxFiles: {'settings': hivePathIn(restored, 'settings')},
+      currentSchemaVersion: schema,
+    );
+    Hive.init(restored.path);
+    final profile = AppSettings.fromBox(await Hive.openBox<dynamic>('settings'));
+    expect(profile.businessName, 'Test Shop');
+    expect(profile.storeLogo!.png, logo.png);
+    await Hive.close();
   });
 
   test('VACUUM INTO on an open DB (as the app snapshots) round-trips',

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart' show ThemeMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
+import 'package:pos_app/core/utils/store_logo.dart';
 import 'package:pos_app/core/app_version.dart';
 import 'package:pos_app/core/providers/feature_flags.dart';
 import 'package:pos_app/core/utils/invoice_prefix.dart' show invoicePrefixError;
@@ -69,6 +70,7 @@ const kAutoBackupEnabled = 'auto_backup_enabled';
 const kAutoBackupLastAt = 'auto_backup_last_at'; // ISO-8601
 
 // Store profile keys
+const kStoreLogo = 'store_logo_png';
 const kBusinessName = 'business_name';
 const kBusinessTagline = 'business_tagline';
 const kBusinessPhone = 'business_phone';
@@ -137,6 +139,7 @@ class AppSettings {
     this.printerDeviceName,
     this.printerPaperWidth = 80,
     this.printerDriver = 'escpos',
+    this.storeLogo,
     this.businessName = '',
     this.businessTagline = '',
     this.businessPhone = '',
@@ -177,6 +180,7 @@ class AppSettings {
   /// Which driver owns the saved printer: 'escpos' (generic Bluetooth
   /// thermal) or 'star' (Star TSP100III over classic Bluetooth).
   final String printerDriver;
+  final StoreLogo? storeLogo;
   final String businessName;
   final String businessTagline;
   final String businessPhone;
@@ -214,7 +218,7 @@ class AppSettings {
 
   /// Business name for receipts/print — never blank.
   String get businessNameOrDefault =>
-      businessName.isEmpty ? posStrings.myStore : businessName;
+      businessName.trim().isEmpty ? posStrings.myStore : businessName.trim();
 
   /// Reads every key from the box, tolerating the loose types older builds
   /// wrote (paper width as String, loyalty rates as int, …).
@@ -251,6 +255,7 @@ class AppSettings {
       printerDeviceName: box.get(kPrinterDeviceName) as String?,
       printerPaperWidth: width,
       printerDriver: get(kPrinterDriver, 'escpos'),
+      storeLogo: StoreLogo.restore(box.get(kStoreLogo)),
       businessName: get(kBusinessName, ''),
       businessTagline: get(kBusinessTagline, ''),
       businessPhone: get(kBusinessPhone, ''),
@@ -306,6 +311,8 @@ class AppSettings {
     bool clearPrinterDevice = false,
     int? printerPaperWidth,
     String? printerDriver,
+    StoreLogo? storeLogo,
+    bool clearLogo = false,
     String? businessName,
     String? businessTagline,
     String? businessPhone,
@@ -343,6 +350,7 @@ class AppSettings {
             : (printerDeviceName ?? this.printerDeviceName),
         printerPaperWidth: printerPaperWidth ?? this.printerPaperWidth,
         printerDriver: printerDriver ?? this.printerDriver,
+        storeLogo: clearLogo ? null : storeLogo ?? this.storeLogo,
         businessName: businessName ?? this.businessName,
         businessTagline: businessTagline ?? this.businessTagline,
         businessPhone: businessPhone ?? this.businessPhone,
@@ -518,23 +526,35 @@ class SettingsNotifier extends Notifier<AppSettings> {
     String? phone,
     String? address,
     String? pan,
-  }) =>
-      _write(
-        state.copyWith(
-          businessName: name,
-          businessTagline: tagline,
-          businessPhone: phone,
-          businessAddress: address,
-          businessPan: pan,
-        ),
-        {
-          if (name != null) kBusinessName: name,
-          if (tagline != null) kBusinessTagline: tagline,
-          if (phone != null) kBusinessPhone: phone,
-          if (address != null) kBusinessAddress: address,
-          if (pan != null) kBusinessPan: pan,
-        },
-      );
+    StoreLogo? storeLogo,
+    bool clearLogo = false,
+  }) async {
+    // Keep synchronous selectors and persist the identity as one Hive batch.
+    state = state.copyWith(
+      businessName: name,
+      businessTagline: tagline,
+      businessPhone: phone,
+      businessAddress: address,
+      businessPan: pan,
+      storeLogo: storeLogo,
+      clearLogo: clearLogo,
+    );
+    try {
+      await _box.putAll({
+        if (name != null) kBusinessName: name,
+        if (tagline != null) kBusinessTagline: tagline,
+        if (phone != null) kBusinessPhone: phone,
+        if (address != null) kBusinessAddress: address,
+        if (pan != null) kBusinessPan: pan,
+        if (clearLogo || storeLogo != null)
+          kStoreLogo: clearLogo ? null : storeLogo!.png,
+      });
+    } catch (_) {
+      reload();
+      rethrow;
+    }
+  }
+
   Future<void> setCurrency({required String symbol, required String code}) =>
       _write(
         state.copyWith(currencySymbol: symbol, currencyCode: code),

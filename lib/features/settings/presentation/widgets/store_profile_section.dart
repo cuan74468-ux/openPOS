@@ -40,6 +40,10 @@ class StoreProfileSection extends ConsumerWidget {
                         fontStyle: name.isEmpty ? FontStyle.italic : null,
                       ),
                     ),
+                    if (indonesiaOnly) ...[
+                      const SizedBox(height: 4),
+                      Text('Atur nama dan logo struk', style: tt.bodySmall?.copyWith(color: cs.primary)),
+                    ],
                     if (tagline.isNotEmpty) ...[
                       const SizedBox(height: 2),
                       Text(tagline,

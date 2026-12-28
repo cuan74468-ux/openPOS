@@ -1,6 +1,6 @@
 name: Kandidat APK bertanda tangan
 
-# Verifikasi 1.8.3+22. Tidak membuat tag atau menerbitkan rilis.
+# Verifikasi 1.8.4+23. Tidak membuat tag atau menerbitkan rilis.
 # Rahasia yang wajib sudah diisi di Settings -> Secrets and variables -> Actions
 # (hanya pemilik yang mengisi; nilainya tidak pernah dicetak atau ditulis ke
 # repo/laporan):
@@ -138,7 +138,7 @@ jobs:
           fi
           "$aapt" dump badging "$apk" > "$RUNNER_TEMP/apk-info"
           grep -F "application-label:'BAKSO LEN POS'" "$RUNNER_TEMP/apk-info"
-          grep -F "name='id.linggauai.kasirumkm' versionCode='22' versionName='1.8.3'" "$RUNNER_TEMP/apk-info"
+          grep -F "name='id.linggauai.kasirumkm' versionCode='23' versionName='1.8.4'" "$RUNNER_TEMP/apk-info"
           grep -F "sdkVersion:'26'" "$RUNNER_TEMP/apk-info"
           for file in LICENSE assets/images/app_icon_144.png assets/images/struk.png; do
             unzip -p "$apk" "assets/flutter_assets/$file" | cmp - "$file"
@@ -184,9 +184,9 @@ jobs:
         run: |
           set -euo pipefail
           root="https://github.com/$GITHUB_REPOSITORY/releases/download"
-          curl -fsSL --retry 4 --retry-all-errors "$root/v1.8.2/BAKSO-LEN-POS.apk" -o old.apk
-          echo "b8698c877108957054dd366fd064be88f00bbf1cbb185647a76a765f370ce793  old.apk" | sha256sum -c -
-          test "$(stat -c %s old.apk)" = 93231257
+          curl -fsSL --retry 4 --retry-all-errors "$root/v1.8.3/BAKSO-LEN-POS.apk" -o old.apk
+          echo "aad360452989c947c4c06a89f62cacb64d832badc31196faad2e3104c1b66123  old.apk" | sha256sum -c -
+          test "$(stat -c %s old.apk)" = 93362329
           test "$(cat dist/source.txt)" = "$GITHUB_SHA"
           head -1 dist/SHA256SUMS | sha256sum --check -
           cp dist/BAKSO-LEN-POS.apk new.apk
@@ -209,11 +209,11 @@ jobs:
           profile: pixel_5
           disable-animations: true
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: python3 -u tool/uji_pembaruan_183.py ${{ matrix.case }}
+          script: python3 -u tool/uji_pembaruan_184.py ${{ matrix.case }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: bukti-183-${{ matrix.case }}
+          name: bukti-184-${{ matrix.case }}
           path: evidence/
           if-no-files-found: error
           retention-days: 30

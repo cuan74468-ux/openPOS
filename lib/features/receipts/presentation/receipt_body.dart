@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:pos_app/features/cart/domain/service_mode.dart';
 import 'package:pos_app/features/receipts/domain/receipt_labels.dart';
 import 'package:pos_app/core/database/app_database.dart';
+import 'package:pos_app/core/utils/store_logo.dart';
 import 'package:pos_app/core/theme/tokens.dart';
 import 'package:pos_app/core/utils/currency_formatter.dart';
 import 'package:pos_app/features/orders/domain/order_number.dart';
@@ -16,6 +17,7 @@ class ReceiptBodyData {
     required this.items,
     required this.taxes,
     required this.businessName,
+    this.storeLogo,
     this.customer,
     this.table,
     this.payments = const [],
@@ -24,6 +26,7 @@ class ReceiptBodyData {
   final List<OrderItem> items;
   final List<OrderTaxe> taxes;
   final String businessName;
+  final StoreLogo? storeLogo;
   final Customer? customer;
   final PosTable? table;
 
@@ -88,11 +91,16 @@ class ReceiptBody extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 // ── Business name ─────────────────────────────────────────
-                Text(
-                  posStrings.businessName1052((data.businessName).toString()),
-                  textAlign: TextAlign.center,
-                  style: boldStyle.copyWith(fontSize: 16, color: cs.onSurface),
-                ),
+                if (indonesiaOnly)
+                  StoreReceiptHeader(
+                      name: data.businessName, logo: data.storeLogo)
+                else
+                  Text(
+                    posStrings.businessName1052(data.businessName),
+                    textAlign: TextAlign.center,
+                    style:
+                        boldStyle.copyWith(fontSize: 16, color: cs.onSurface),
+                  ),
                 const SizedBox(height: 14),
                 divider,
 
@@ -155,7 +163,8 @@ class ReceiptBody extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(item.productName,
-                                    style: bodyStyle.copyWith(color: cs.onSurface)),
+                                    style: bodyStyle.copyWith(
+                                        color: cs.onSurface)),
                                 if (item.itemNote.isNotEmpty)
                                   Text(item.itemNote,
                                       style: labelStyle,
@@ -313,15 +322,6 @@ class ReceiptBody extends StatelessWidget {
                         fontStyle: FontStyle.italic),
                   ),
                 ),
-                if (indonesiaOnly) ...[
-                  const SizedBox(height: 8),
-                  Center(
-                      child: Image.asset('assets/images/app_icon_144.png',
-                          width: 32, height: 32, excludeFromSemantics: true)),
-                  Center(
-                      child: Text(kasirName,
-                          style: Theme.of(context).textTheme.labelSmall)),
-                ],
                 const SizedBox(height: 8),
               ],
             ),
@@ -432,4 +432,42 @@ class _SpreadRow extends StatelessWidget {
           ],
         ),
       );
+}
+
+/// Shared with the live preview in the shop profile.
+class StoreReceiptHeader extends StatelessWidget {
+  const StoreReceiptHeader({super.key, required this.name, this.logo});
+  final String name;
+  final StoreLogo? logo;
+  @override
+  Widget build(BuildContext context) {
+    return Column(children: [
+      if (logo case final mark?)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+                color: Colors.white, borderRadius: BorderRadius.circular(6)),
+            child: Padding(
+              padding: const EdgeInsets.all(5),
+              child: Image.memory(mark.png,
+                  width: 144,
+                  height: 72,
+                  fit: BoxFit.contain,
+                  excludeFromSemantics: true,
+                  gaplessPlayback: true),
+            ),
+          ),
+        ),
+      Text(name.trim().isEmpty ? posStrings.myStore : name.trim(),
+          textAlign: TextAlign.center,
+          style: TextStyle(
+              fontFamily: AppFonts.mono,
+              fontFamilyFallback: AppFonts.monoFallback,
+              fontSize: 19,
+              fontWeight: FontWeight.w700,
+              height: 1.25,
+              color: Theme.of(context).colorScheme.onSurface)),
+    ]);
+  }
 }

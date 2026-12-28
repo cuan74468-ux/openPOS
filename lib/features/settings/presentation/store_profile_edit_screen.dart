@@ -1,3 +1,10 @@
+import 'package:flutter/foundation.dart' show compute;
+import 'package:image_picker/image_picker.dart';
+
+import 'package:pos_app/core/providers/database_provider.dart';
+import 'package:pos_app/core/utils/store_logo.dart';
+import 'package:pos_app/features/receipts/presentation/receipt_body.dart';
+import 'package:pos_app/features/staff/presentation/owner_pin_dialog.dart';
 import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -6,6 +13,21 @@ import 'package:go_router/go_router.dart';
 
 import 'package:pos_app/core/providers/hive_provider.dart';
 import 'package:pos_app/core/theme/app_theme.dart';
+
+final pickStoreLogoProvider =
+    Provider<Future<StoreLogo?> Function()>((ref) => () async {
+          final file = await ImagePicker().pickImage(
+            source: ImageSource.gallery,
+            maxWidth: 768,
+            maxHeight: 768,
+            requestFullMetadata: false,
+          );
+          if (file == null) return null;
+          if (await file.length() > StoreLogo.maxFileBytes) {
+            throw const FormatException();
+          }
+          return compute(StoreLogo.prepare, await file.readAsBytes());
+        });
 
 class StoreProfileEditScreen extends ConsumerStatefulWidget {
   const StoreProfileEditScreen({super.key});
@@ -24,6 +46,8 @@ class _StoreProfileEditScreenState
   final _panCtrl = TextEditingController();
   bool _initialised = false;
   bool _loading = false;
+  bool _picking = false;
+  StoreLogo? _logo;
 
   @override
   void didChangeDependencies() {
@@ -31,6 +55,7 @@ class _StoreProfileEditScreenState
     if (!_initialised) {
       _initialised = true;
       _nameCtrl.text = ref.read(businessNameProvider);
+      _logo = ref.read(settingsProvider).storeLogo;
       _taglineCtrl.text = ref.read(businessTaglineProvider);
       _phoneCtrl.text = ref.read(businessPhoneProvider);
       _addressCtrl.text = ref.read(businessAddressProvider);
@@ -48,19 +73,103 @@ class _StoreProfileEditScreenState
     super.dispose();
   }
 
-  Future<void> _save() async {
-    setState(() => _loading = true);
-    await ref.read(settingsProvider.notifier).setStoreProfile(
-          name: _nameCtrl.text.trim(),
-          tagline: _taglineCtrl.text.trim(),
-          phone: _phoneCtrl.text.trim(),
-          address: _addressCtrl.text.trim(),
-          pan: _panCtrl.text.trim(),
-        );
-    if (mounted) {
-      setState(() => _loading = false);
-      context.pop();
+  Future<void> _pickLogo() async {
+    if (_picking || _loading) return;
+    setState(() => _picking = true);
+    try {
+      final logo = await ref.read(pickStoreLogoProvider)();
+      if (mounted && logo != null) setState(() => _logo = logo);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text(
+                'Logo belum bisa dibaca. Pilih PNG, JPG atau WebP dengan gambar gelap di latar terang.')));
+      }
+    } finally {
+      if (mounted) setState(() => _picking = false);
     }
+  }
+
+  Future<void> _save() async {
+    if (_picking || _loading) return;
+    final old = ref.read(settingsProvider);
+    final name = _nameCtrl.text.trim();
+    final logoChanged = indonesiaOnly && _logo != old.storeLogo;
+    setState(() => _loading = true);
+    try {
+      if (indonesiaOnly && (name != old.businessName || logoChanged)) {
+        if (!await authorizeSettings(context, ref.read(databaseProvider),
+                initialSetup: true) ||
+            !mounted) {
+          return;
+        }
+      }
+      await ref.read(settingsProvider.notifier).setStoreProfile(
+            name: name,
+            tagline: _taglineCtrl.text.trim(),
+            phone: _phoneCtrl.text.trim(),
+            address: _addressCtrl.text.trim(),
+            pan: _panCtrl.text.trim(),
+            storeLogo: logoChanged ? _logo : null,
+            clearLogo: logoChanged && _logo == null,
+          );
+      if (mounted) context.pop();
+    } catch (e) {
+      if (!indonesiaOnly) rethrow;
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text(
+                'Profil belum tersimpan. Periksa ruang penyimpanan dan coba lagi.')));
+      }
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Widget _receiptPreview(TextTheme tt) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      const SizedBox(height: 16),
+      Text('Tampilan di struk', style: tt.titleSmall),
+      const SizedBox(height: 10),
+      DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+          border:
+              Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: ValueListenableBuilder<TextEditingValue>(
+            valueListenable: _nameCtrl,
+            builder: (_, value, __) =>
+                StoreReceiptHeader(name: value.text, logo: _logo),
+          ),
+        ),
+      ),
+      const SizedBox(height: 6),
+      Wrap(alignment: WrapAlignment.center, spacing: 8, children: [
+        TextButton.icon(
+          key: const ValueKey('pick-store-logo'),
+          onPressed: _loading || _picking ? null : _pickLogo,
+          icon: const Icon(Icons.photo_library_outlined),
+          label: Text(_picking
+              ? 'Memuat…'
+              : _logo == null
+                  ? 'Pilih logo'
+                  : 'Ganti logo'),
+        ),
+        if (_logo != null)
+          TextButton(
+            onPressed: _loading || _picking
+                ? null
+                : () => setState(() => _logo = null),
+            child: const Text('Hapus logo'),
+          ),
+      ]),
+      Text(
+          'Logo opsional. Pilih gambar yang jelas saat dicetak hitam putih. Nama dan logo ini juga dipakai saat mencetak ulang.',
+          style: tt.bodySmall),
+    ]);
   }
 
   @override
@@ -82,6 +191,7 @@ class _StoreProfileEditScreenState
                 children: [
                   TextFormField(
                     controller: _nameCtrl,
+                    enabled: !_loading,
                     textCapitalization: TextCapitalization.words,
                     decoration: InputDecoration(
                       labelText: posStrings.businessName1183,
@@ -89,6 +199,7 @@ class _StoreProfileEditScreenState
                       border: const OutlineInputBorder(),
                     ),
                   ),
+                  if (indonesiaOnly) _receiptPreview(tt),
                   const SizedBox(height: 14),
                   TextFormField(
                     controller: _taglineCtrl,
@@ -165,7 +276,7 @@ class _StoreProfileEditScreenState
             constraints:
                 const BoxConstraints(minHeight: 56, minWidth: double.infinity),
             child: FilledButton(
-              onPressed: _loading ? null : _save,
+              onPressed: _loading || _picking ? null : _save,
               style: AppTheme.ctaButtonStyle(cs),
               child: _loading
                   ? const SizedBox(

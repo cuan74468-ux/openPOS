@@ -1,3 +1,4 @@
+import 'package:pos_app/core/utils/store_logo.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,7 +24,9 @@ class _NoopPrinter implements ReceiptPrinter {
   Future<void> printReceipt(PrinterTarget target, ReceiptPrintJob job) async {}
   @override
   Future<void> printTestPage(PrinterTarget target,
-      {required String storeName, required int paperMm}) async {}
+      {required String storeName,
+      StoreLogo? storeLogo,
+      required int paperMm}) async {}
   @override
   Future<void> printTextSlip(PrinterTarget target, List<String> lines,
       {required int paperMm}) async {}

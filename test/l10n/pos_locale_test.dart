@@ -287,7 +287,7 @@ void main() {
       if (indonesiaOnly) {
         expect(kasirName, 'BAKSO LEN POS');
         expect(buildReceiptText(receipt, fmt), startsWith('Kedai Uji'));
-        expect(buildReceiptText(receipt, fmt), endsWith(kasirName));
+        expect(buildReceiptText(receipt, fmt), isNot(contains(kasirName)));
       }
       expect(buildReceiptText(receipt, fmt),
           contains(tr('Paid: cash', 'Dibayar: Tunai')));
@@ -299,7 +299,7 @@ void main() {
         if (id) expect(text, contains(receiptTime.format(order.createdAt)));
         if (indonesiaOnly) {
           expect(text, contains('Kedai Uji'));
-          expect(text, contains(kasirName));
+          expect(text, isNot(contains(kasirName)));
         }
         expect(text, contains(total));
         expect(text, contains(change));

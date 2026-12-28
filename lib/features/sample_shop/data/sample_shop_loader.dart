@@ -361,7 +361,7 @@ Future<void> finishSampleShopSetup({
   final rates = await db.taxDao.getActive();
   final taxId = rates.isEmpty ? null : rates.first.id;
   final (currency, symbol) = sampleCurrency(shop, country);
-  await settings.setStoreProfile(name: shop.shopName);
+  await settings.setStoreProfile(name: shop.shopName, clearLogo: true);
   await settings.setCurrency(symbol: symbol, code: currency);
   if (shop.code == 'ID') {
     await settings.setPrinterPaperWidth(58);

@@ -39,7 +39,7 @@ class AutoPrintService {
       final items = await db.ordersDao.getItems(orderId);
       final taxes = await db.ordersDao.getTaxBreakdown(orderId);
       final payments = await db.ordersDao.getPayments(orderId);
-      final businessName = _ref.read(settingsProvider).businessNameOrDefault;
+      final profile = _ref.read(settingsProvider);
       final customer = order.customerId == null
           ? null
           : await db.customersDao.getById(order.customerId!);
@@ -51,7 +51,8 @@ class AutoPrintService {
         order: order,
         items: items,
         taxes: taxes,
-        businessName: businessName,
+        businessName: profile.businessNameOrDefault,
+        storeLogo: profile.storeLogo,
         customer: customer,
         table: table,
         payments: payments,
