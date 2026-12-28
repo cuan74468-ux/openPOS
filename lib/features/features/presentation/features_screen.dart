@@ -1,3 +1,6 @@
+import 'package:go_router/go_router.dart';
+import 'package:pos_app/features/settings/presentation/widgets/shop_features.dart';
+import 'package:pos_app/features/staff/presentation/owner_pin_dialog.dart';
 import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -56,7 +59,7 @@ String stockRecountText(DateTime since) =>
         (DateFormat(isIndonesian ? 'dd/MM/yyyy' : 'd MMM yyyy').format(since))
             .toString());
 
-/// Text-only list: a name, one line on what it does, and a switch.
+/// Indonesian shops share one destination for tools and their switches.
 class FeaturesScreen extends ConsumerStatefulWidget {
   const FeaturesScreen({super.key});
 
@@ -141,6 +144,13 @@ class _FeaturesScreenState extends ConsumerState<FeaturesScreen> {
       );
       if (ok != true) return;
     }
+    if (!mounted) return;
+    if (indonesiaOnly &&
+        !await authorizeSettings(context, ref.read(databaseProvider),
+            initialSetup: true)) {
+      return;
+    }
+    if (!mounted) return;
     await ref.read(settingsProvider.notifier).setFeature(f, on);
   }
 
@@ -150,23 +160,59 @@ class _FeaturesScreenState extends ConsumerState<FeaturesScreen> {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
 
-    return Scaffold(
-      drawer: const PosDrawer(),
-      appBar: AppBar(title: Text(posStrings.features)),
-      body: ListView(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-            child: Text(kFeaturesScreenIntro,
-                style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
-          ),
-          for (final f in Feature.shown) ...[
-            _FeatureRow(feature: f, flags: flags, onChanged: _set),
-            if (f == Feature.stockTracking && flags.stockTracking)
-              const StockRecountLine(indent: 32),
-          ],
+    const groups = {
+      Feature.customers: 'Pelanggan dan pesanan',
+      Feature.discounts: 'Pembayaran dan kas',
+      Feature.stockTracking: 'Produk dan stok',
+      Feature.costProfit: 'Keuangan dan laporan',
+      Feature.csvImportExport: 'Data, perangkat dan tampilan',
+    };
+    final switches = ListView(
+      key: const PageStorageKey('shop-switches'),
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+          child: Text(
+              indonesiaOnly
+                  ? 'Pilih fitur yang dipakai toko. Data tetap tersimpan saat fitur dimatikan.'
+                  : kFeaturesScreenIntro,
+              style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
+        ),
+        for (final f in Feature.shown) ...[
+          if (indonesiaOnly && groups.containsKey(f))
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+              child: Text(groups[f]!,
+                  style: tt.titleSmall?.copyWith(color: cs.primary)),
+            ),
+          _FeatureRow(feature: f, flags: flags, onChanged: _set),
+          if (f == Feature.stockTracking && flags.stockTracking)
+            const StockRecountLine(indent: 32),
         ],
+      ],
+    );
+    if (!indonesiaOnly) {
+      return Scaffold(
+          drawer: const PosDrawer(),
+          appBar: AppBar(title: Text(posStrings.features)),
+          body: switches);
+    }
+    return DefaultTabController(
+      length: 2,
+      child: Scaffold(
+        drawer: context.canPop() ? null : const PosDrawer(),
+        appBar: AppBar(
+          title: const Text('Fitur usaha'),
+          bottom: const TabBar(
+            tabs: [Tab(text: 'Pintasan'), Tab(text: 'Atur fitur')],
+          ),
+        ),
+        body: TabBarView(children: [
+          const SingleChildScrollView(
+              key: PageStorageKey('shop-tools'), child: ShopFeatures()),
+          switches,
+        ]),
       ),
     );
   }

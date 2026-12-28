@@ -32,31 +32,38 @@ class SummaryRow extends StatelessWidget {
           tt.titleMedium?.copyWith(
               fontWeight: FontWeight.bold,
               color: cs.primary,
-              fontFamily: AppFonts.mono, fontFamilyFallback: AppFonts.monoFallback),
+              fontFamily: AppFonts.mono,
+              fontFamilyFallback: AppFonts.monoFallback),
         ),
       SummaryEmphasis.muted => (
           tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
           tt.bodyMedium?.copyWith(
-              color: cs.onSurfaceVariant, fontFamily: AppFonts.mono, fontFamilyFallback: AppFonts.monoFallback),
+              color: cs.onSurfaceVariant,
+              fontFamily: AppFonts.mono,
+              fontFamilyFallback: AppFonts.monoFallback),
         ),
       SummaryEmphasis.normal => (
           tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
           tt.bodyMedium?.copyWith(
-              fontWeight: FontWeight.w600, fontFamily: AppFonts.mono, fontFamilyFallback: AppFonts.monoFallback),
+              fontWeight: FontWeight.w600,
+              fontFamily: AppFonts.mono,
+              fontFamilyFallback: AppFonts.monoFallback),
         ),
     };
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           if (icon != null) ...[
             Icon(icon, size: 20, color: cs.primary),
             const SizedBox(width: Spacing.md),
           ],
-          Text(label, style: labelStyle),
-          const Spacer(),
-          Text(value, style: valueStyle),
+          Expanded(child: Text(label, style: labelStyle)),
+          Flexible(
+              flex: 2,
+              child: Text(value, style: valueStyle, textAlign: TextAlign.end)),
         ],
       ),
     );

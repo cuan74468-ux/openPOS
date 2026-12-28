@@ -45,17 +45,13 @@ class _ShopFeaturesState extends ConsumerState<ShopFeatures>
 
   Future<void> _open(Widget page) =>
       Navigator.push(context, MaterialPageRoute<void>(builder: (_) => page));
-  Future<void> _feature(Feature flag) async {
-    if (ref.read(featureFlagsProvider).isOn(flag)) {
-      await context.push('/features');
-      return;
-    }
+  Future<void> _manage(_Purpose purpose) async {
     if (!await authorizeSettings(context, ref.read(databaseProvider),
             initialSetup: true) ||
         !mounted) {
       return;
     }
-    await ref.read(settingsProvider.notifier).setFeature(flag, true);
+    await _open(_ChooseProduct(purpose));
   }
 
   Future<void> _vouchers() async {
@@ -109,14 +105,10 @@ class _ShopFeaturesState extends ConsumerState<ShopFeatures>
     }
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-          child:
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Fitur usaha',
-                style: tt.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
-            const Text('Ketuk fitur untuk membuka atau mengaktifkannya.'),
-          ])),
+      const Padding(
+        padding: EdgeInsets.fromLTRB(16, 12, 16, 8),
+        child: Text('Ketuk fitur untuk membuka atau mengaktifkannya.'),
+      ),
       if (_hint && !stock)
         Card(
             color: cs.secondaryContainer,
@@ -137,14 +129,14 @@ class _ShopFeaturesState extends ConsumerState<ShopFeatures>
                 () => openStockPage(context, ref),
                 enabled: stock),
             row('options', Icons.tune, 'Varian & toping',
-                () => _open(const _ChooseProduct(_Purpose.options))),
+                () => _manage(_Purpose.options)),
             row('voucher', Icons.local_offer_outlined, 'Voucher belanja',
                 _vouchers,
                 detail: voucherState),
             row('prints', Icons.history, 'Riwayat cetak',
                 () => _open(const OrdersScreen(prints: true))),
             row('photo', Icons.add_photo_alternate_outlined, 'Foto produk',
-                () => _open(const _ChooseProduct(_Purpose.photo))),
+                () => _manage(_Purpose.photo)),
             row(
                 'production',
                 Icons.soup_kitchen_outlined,
@@ -175,19 +167,6 @@ class _ShopFeaturesState extends ConsumerState<ShopFeatures>
                     data: (yes) => yes ? 'Aktif' : 'Belum ada PIN pemilik',
                     error: (_, __) => 'Gagal membaca staf',
                     loading: () => 'Memuat…')),
-            for (final f in [Feature.units, Feature.costProfit])
-              row(
-                  f.name,
-                  f == Feature.units
-                      ? Icons.straighten
-                      : Icons.calculate_outlined,
-                  f.label,
-                  () => _feature(f),
-                  enabled: flags.isOn(f)),
-            ListTile(
-                leading: const Icon(Icons.toggle_on_outlined),
-                title: const Text('Atur semua fitur'),
-                onTap: () => context.push('/features')),
           ])),
     ]);
   }

@@ -434,6 +434,7 @@ abstract final class AppTheme {
           ),
         ),
         labelStyle: TextStyle(
+          fontFamily: indonesiaOnly ? _fontFamily : null,
           fontWeight: FontWeight.w500,
           color: scheme.onSurface,
           fontSize: 13,
@@ -450,6 +451,7 @@ abstract final class AppTheme {
           backgroundColor: brandRed,
           foregroundColor: onBrandRed,
           textStyle: const TextStyle(
+            fontFamily: indonesiaOnly ? _fontFamily : null,
             fontWeight: FontWeight.w700,
             fontSize: 15,
             letterSpacing: 0.1,

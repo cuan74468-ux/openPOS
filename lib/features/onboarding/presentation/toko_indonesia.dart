@@ -146,7 +146,7 @@ class _TokoIndonesiaState extends ConsumerState<TokoIndonesia> {
                     style: theme.textTheme.titleSmall),
                 const SizedBox(height: 6),
                 Text(
-                    'Pajak dan tip belum aktif. Pengaturan bisa diubah di menu Fitur.',
+                    'Pajak dan tip belum aktif. Pengaturan bisa diubah di Fitur usaha → Atur fitur.',
                     style: theme.textTheme.bodyMedium
                         ?.copyWith(color: cs.onSurfaceVariant)),
                 const SizedBox(height: 18),

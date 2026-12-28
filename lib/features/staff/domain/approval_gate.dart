@@ -40,7 +40,7 @@ Future<String?> approvalProblem(
   final staff = StaffService(db);
   if (!await staff.hasOwner()) {
     return 'Belum ada pemilik yang terdaftar. Tambahkan pemilik di '
-        'Pengaturan → Staf dan PIN terlebih dahulu.';
+        'Fitur usaha → Staf & PIN terlebih dahulu.';
   }
   final owner = await staff.findByPin(pin, role: kRoleOwner);
   if (owner == null) return 'PIN pemilik tidak cocok.';

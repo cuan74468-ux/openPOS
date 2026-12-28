@@ -66,7 +66,8 @@ class _DiscountSheetState extends State<DiscountSheet> {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
 
-    return Padding(
+    return SingleChildScrollView(
+        child: Padding(
       padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -114,11 +115,13 @@ class _DiscountSheetState extends State<DiscountSheet> {
                 color: cs.errorContainer.withValues(alpha: 0.4),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: Row(
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                spacing: 8,
+                runSpacing: 4,
                 children: [
                   Text(posStrings.discountApplied,
                       style: TextStyle(color: cs.onSurfaceVariant)),
-                  const Spacer(),
                   Text(
                     '− ${indonesiaOnly ? _local.formatPlain(_preview) : _preview.toStringAsFixed(2)}',
                     style:
@@ -158,6 +161,6 @@ class _DiscountSheetState extends State<DiscountSheet> {
           ),
         ],
       ),
-    );
+    ));
   }
 }

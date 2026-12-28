@@ -23,6 +23,31 @@ import 'package:pos_app/shared/widgets/app_empty_state.dart';
 class CartDetailScreen extends ConsumerWidget {
   const CartDetailScreen({super.key});
 
+  void _details(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (sheet) => SafeArea(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+        ListTile(
+            title: const Text('Rincian pembayaran'),
+            trailing: IconButton(
+                tooltip: 'Tutup rincian',
+                icon: const Icon(Icons.close),
+                onPressed: () => Navigator.pop(sheet))),
+        Flexible(
+            child: SingleChildScrollView(
+          child: Consumer(
+              builder: (_, ref, __) => OrderSummary(
+                    summary: ref.watch(cartSummaryProvider),
+                    fmt: ref.watch(currencyFormatterProvider),
+                  )),
+        )),
+      ])),
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final cart = ref.watch(cartProvider);
@@ -34,6 +59,98 @@ class CartDetailScreen extends ConsumerWidget {
     final noProducts = cart.isEmpty &&
         (ref.watch(productsStreamProvider).valueOrNull?.isEmpty ?? false);
 
+    if (indonesiaOnly && cart.isNotEmpty) {
+      final count = cart.fold<int>(0, (sum, item) => sum + item.quantity);
+      final largeText = MediaQuery.textScalerOf(context).scale(14) > 20;
+      return Scaffold(
+        appBar: AppBar(
+          title: Text('Keranjang ($count)',
+              style: Theme.of(context).textTheme.titleMedium),
+          actions: [
+            IconButton(
+              tooltip: 'Kosongkan keranjang',
+              icon: const Icon(Icons.remove_shopping_cart_outlined),
+              onPressed: () => clearCartWithUndo(context, ref),
+            ),
+          ],
+        ),
+        body: SafeArea(
+          bottom: false,
+          child: ListView.separated(
+            key: const ValueKey('order-lines'),
+            itemCount: cart.length + 1,
+            separatorBuilder: (_, __) => const Divider(height: 1),
+            itemBuilder: (_, i) {
+              if (i == 0) {
+                return Column(children: [
+                  if (summary.taxNotices.isNotEmpty)
+                    ListTile(
+                      leading:
+                          Icon(Icons.warning_amber_rounded, color: cs.error),
+                      title: const Text('Periksa pajak'),
+                      subtitle: Text(summary.taxNotices.join('\n')),
+                      onTap: () => _details(context),
+                    ),
+                  ExpansionTile(
+                    key: PageStorageKey('ticket-${session.ticketNumber}'),
+                    title: const Text('Info pesanan'),
+                    dense: true,
+                    minTileHeight: 48,
+                    children: [TicketHeader(session: session)],
+                  )
+                ]);
+              }
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                child: CartLineItem(item: cart[i - 1], fmt: fmt),
+              );
+            },
+          ),
+        ),
+        bottomNavigationBar: SafeArea(
+          child: DecoratedBox(
+            decoration: AppTheme.frostedBar(cs),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+              child: Row(children: [
+                if (largeText)
+                  IconButton(
+                      tooltip: 'Rincian',
+                      onPressed: () => _details(context),
+                      icon: const Icon(Icons.receipt_long_outlined))
+                else
+                  TextButton(
+                      onPressed: () => _details(context),
+                      child: const Text('Rincian')),
+                const SizedBox(width: 6),
+                Expanded(
+                    child: GuideTarget(
+                  id: kTargetCheckout,
+                  child: FilledButton(
+                    key: const ValueKey('order-pay'),
+                    style: AppTheme.ctaButtonStyle(cs).copyWith(
+                      minimumSize: const WidgetStatePropertyAll(Size(0, 56)),
+                      padding: const WidgetStatePropertyAll(
+                          EdgeInsets.symmetric(horizontal: 14, vertical: 8)),
+                    ),
+                    onPressed: () => context.push('/payment'),
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 8,
+                      children: [
+                        const Text('Bayar'),
+                        Text(fmt.format(summary.total))
+                      ],
+                    ),
+                  ),
+                )),
+              ]),
+            ),
+          ),
+        ),
+      );
+    }
     return Scaffold(
       appBar: AppBar(
         title: Text(cart.isEmpty

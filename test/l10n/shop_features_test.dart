@@ -80,7 +80,7 @@ void main() {
       expect(hint, type == null ? findsOneWidget : findsNothing);
       final stock = type != null && type != BusinessType.services;
       expect(c.read(featureFlagsProvider).stockTracking, stock);
-      expect(find.text('Mati'), stock ? findsNothing : findsNWidgets(6));
+      expect(find.text('Mati'), stock ? findsNothing : findsNWidgets(4));
       expect(t.takeException(), isNull);
       await t.pumpWidget(const SizedBox());
       await t.pump();
