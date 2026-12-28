@@ -126,7 +126,7 @@ class _CloseDayScreenState extends ConsumerState<CloseDayScreen> {
   CurrencyFormatter get _fmt => ref.read(currencyFormatterProvider);
 
   double? _parse(String raw) =>
-      parseMoneyField(raw, decimalDigits: _fmt.decimalDigits);
+      parseMoneyField(indonesiaOnly ? (moneyEntryError(raw) == null ? normaliseRupiah(raw) ?? '' : '') : raw, decimalDigits: _fmt.decimalDigits);
 
   Future<void> _open() async {
     final cash = _parse(_opening.text.isEmpty ? '0' : _opening.text);

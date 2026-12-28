@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:pos_app/features/cart/domain/cart_calculator.dart';
 import 'package:pos_app/features/vouchers/domain/voucher_service.dart';
 import 'package:pos_app/features/production/domain/batch_stock.dart';
@@ -10,6 +11,10 @@ import 'package:pos_app/core/utils/money.dart';
 import 'package:pos_app/features/cart/domain/cart_item.dart';
 import 'package:pos_app/features/cart/presentation/providers/cart_notifier.dart';
 import 'package:pos_app/features/tips/tip_math.dart';
+
+class SaleChanged extends StateError {
+  SaleChanged(super.message);
+}
 
 class VoucherChanged extends StateError {
   VoucherChanged(super.message);
@@ -71,7 +76,23 @@ Future<int> placeOrder(
   }
   // The order's own method: the one method, or 'split' when several paid it.
   final orderMethod = summaryMethod(lines);
+  if (indonesiaOnly &&
+      (cart.isEmpty ||
+          (lines.any((l) => l.method == 'cash') &&
+              (!tenderedAmount.isFinite ||
+                  roundMoney(tenderedAmount) <
+                      roundMoney(summary.total + tip))))) {
+    return Future.error(
+        SaleChanged('Periksa jumlah barang dan uang yang diterima.'));
+  }
   return db.transaction(() async {
+    if (indonesiaOnly &&
+        saleKey != null &&
+        await db.auditDao
+            .hasSaleKey(saleKey, DateTime.fromMillisecondsSinceEpoch(0))) {
+      throw SaleChanged(
+          'Pesanan ini sudah dibayar. Periksa riwayat penjualan.');
+    }
     final code = session.voucherCode;
     if (session.voucherDiscount > 0) {
       if (code == null) throw VoucherChanged('Pilih ulang voucher.');
@@ -91,12 +112,60 @@ Future<int> placeOrder(
     // Read once: needed for the cost snapshot and again for stock below.
     final products = <int, Product?>{};
     for (final item in cart) {
-      products[item.productId] ??= await db.productsDao.getById(item.productId);
+      final current = products[item.productId] ??=
+          await db.productsDao.getById(item.productId);
+      if (indonesiaOnly &&
+          (current == null ||
+              !current.isActive ||
+              current.isHiddenInPos ||
+              item.quantity <= 0 ||
+              item.mainUnitQty <= 0)) {
+        throw SaleChanged(
+            '${item.name} tidak tersedia. Periksa isi keranjang.');
+      }
     }
-    final unitCosts = <int, double?>{
-      for (final entry in products.entries)
-        entry.key: await _unitCostNow(db, entry.value),
-    };
+    // Reserve prepared portions in the same order as the deductions.
+    // Different notes, units and bundles may draw on the same stock.
+    final remaining = <int, int>{};
+    Future<double?> costFor(Product? product, int units) async {
+      if (product == null || units <= 0) return null;
+      if (!indonesiaOnly || !trackStock) return _unitCostNow(db, product);
+      if (product.isComposite) {
+        final components = await db.productsDao.getComponents(product.id);
+        var total = 0.0;
+        var known = components.isNotEmpty;
+        for (final component in components) {
+          final part =
+              await db.productsDao.getById(component.componentProductId);
+          if (part == null || part.isComposite) {
+            throw SaleChanged('Periksa komponen paket.');
+          }
+          final cost = await costFor(part, component.quantity * units);
+          if (cost == null) {
+            known = false;
+          } else {
+            total += component.quantity * cost;
+          }
+        }
+        return known ? total : null;
+      }
+      final n = remaining[product.id] ??= (await preparedUnits(db, product.id))
+          .clamp(0, product.stockQuantity < 0 ? 0 : product.stockQuantity);
+      if (n == 0) return _unitCostNow(db, product);
+      final consumed = n.clamp(0, units);
+      remaining[product.id] = n - consumed;
+      final made = await preparedCost(db, product.id);
+      if (made == null || consumed == units) return made;
+      final fresh = await _unitCostNow(db, product);
+      return fresh == null
+          ? null
+          : (made * consumed + fresh * (units - consumed)) / units;
+    }
+
+    final unitCosts = <double?>[
+      for (final item in cart)
+        await costFor(products[item.productId], item.mainUnitQty)
+    ];
     // Tax is an invoice-level figure, so a line has no tax of its own —
     // each taxable line stores its share, and the shares sum to the total.
     // The calculator splits each rate over the lines that carry it; a
@@ -203,7 +272,7 @@ Future<int> placeOrder(
           lineTotal: item.lineSubtotal,
           // What a main unit cost today — the product's price may change
           // tomorrow, the profit on this sale must not.
-          unitCost: Value(unitCosts[item.productId]),
+          unitCost: Value(unitCosts[index]),
           modifierSnapshot: Value(encodeCartModifiers(item.modifiers)),
           itemNote: Value(item.itemNote),
         ),
@@ -228,6 +297,18 @@ Future<int> placeOrder(
     // The adjustment log records what actually left the shelf: nothing for
     // untracked products, and never more than was in stock.
     Future<void> deduct(int productId, int units, String note) async {
+      if (indonesiaOnly) {
+        // Read again after earlier lines, including units shared by bundles.
+        final live = await db.productsDao.getById(productId);
+        if (live == null ||
+            !live.isActive ||
+            units <= 0 ||
+            live.isOutOfStock ||
+            (live.stockQuantity != 0 && live.stockQuantity < units)) {
+          throw SaleChanged(
+              'Stok ${live?.name ?? "produk"} tidak cukup. Periksa jumlah pesanan.');
+        }
+      }
       final taken = await db.productsDao.deductStock(productId, units);
       if (taken == 0) return;
       await db.inventoryDao.logAdjustment(
@@ -252,6 +333,11 @@ Future<int> placeOrder(
         final need = line.quantity * (mainUnits - prepared);
         final took =
             await db.ingredientsDao.takeIngredient(line.ingredientId, need);
+        if (indonesiaOnly &&
+            (need - took > 1e-9 || !need.isFinite || need < 0)) {
+          throw SaleChanged(
+              'Bahan untuk $label tidak cukup. Periksa bahan dan resep.');
+        }
         if (took > 0) {
           await audit.log(
               entityType: 'ingredient',
@@ -271,8 +357,15 @@ Future<int> placeOrder(
       final mainUnits = item.mainUnitQty;
       if (product != null && product.isComposite) {
         final components = await db.productsDao.getComponents(item.productId);
+        if (indonesiaOnly && (components.isEmpty || product.isOutOfStock)) {
+          throw SaleChanged('Periksa ketersediaan paket ${item.name}.');
+        }
         for (final comp in components) {
           final part = await db.productsDao.getById(comp.componentProductId);
+          if (indonesiaOnly &&
+              (part == null || !part.isActive || part.isComposite)) {
+            throw SaleChanged('Komponen paket ${item.name} tidak tersedia.');
+          }
           if (part != null && !part.isComposite) {
             await consume(part, comp.quantity * mainUnits, item.name);
           }

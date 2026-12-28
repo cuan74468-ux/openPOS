@@ -477,7 +477,11 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                       () => repo.exportOrders(shareOrigin: origin)),
               isLoading: _isExporting,
             ),
-            _BackupTile(
+            if (indonesiaOnly)
+              const ListTile(leading: Icon(Icons.info_outline),
+                title: Text('Pindah toko dengan cadangan ZIP'),
+                subtitle: Text('CSV pesanan hanya untuk dibaca. Pulihkan berkas ZIP untuk menjaga retur, metode pembayaran, dan biaya.'))
+            else _BackupTile(
               title: posStrings.importOrderHistory,
               subtitle: posStrings.reconstructOrdersFromCsv,
               icon: Icons.upload_file_rounded,

@@ -543,6 +543,7 @@ class _CategoryRow extends StatelessWidget {
           children: [
             _Chip(
               label: '★',
+              favorite: true,
               selected: favoritesOnly,
               onTap: onToggleFavoritesOnly,
             ),
@@ -565,7 +566,8 @@ class _CategoryRow extends StatelessWidget {
 
 class _Chip extends StatelessWidget {
   const _Chip(
-      {required this.label, required this.selected, required this.onTap});
+      {required this.label, required this.selected, required this.onTap, this.favorite = false});
+  final bool favorite;
   final String label;
   final bool selected;
   final VoidCallback onTap;
@@ -574,7 +576,10 @@ class _Chip extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(right: 8),
         child: FilterChip(
-          label: Text(label),
+          label: indonesiaOnly && favorite
+              ? Icon(selected ? Icons.star_rounded : Icons.star_outline_rounded,
+                  semanticLabel: 'Favorit', size: 19)
+              : Text(label),
           selected: selected,
           onSelected: (_) => onTap(),
           showCheckmark: false,

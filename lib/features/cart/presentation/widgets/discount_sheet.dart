@@ -52,7 +52,7 @@ class _DiscountSheetState extends State<DiscountSheet> {
     super.dispose();
   }
 
-  double get _parsed => double.tryParse(_ctrl.text) ?? 0.0;
+  double get _parsed => (_isPercent ? double.tryParse(_ctrl.text) : readMoney(_ctrl.text)) ?? 0.0;
 
   /// Exactly what the cart will take off: same rounding, same clamp.
   double get _preview => CartCalculator.orderDiscountFor(
@@ -103,6 +103,7 @@ class _DiscountSheetState extends State<DiscountSheet> {
               labelText:
                   _isPercent ? posStrings.discount : posStrings.discountAmount,
               suffixText: _isPercent ? '%' : null,
+              errorText: _isPercent ? null : moneyEntryError(_ctrl.text),
               border: const OutlineInputBorder(),
             ),
             onChanged: (_) => setState(() {}),

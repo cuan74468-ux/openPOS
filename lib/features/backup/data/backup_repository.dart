@@ -246,6 +246,12 @@ class BackupRepository {
         final isHidden = row.boolOf('is hidden');
         final isComposite = row.boolOf('is composite');
 
+        final existing = await _matchProduct(row, sku: sku, name: name);
+        if (indonesiaOnly && (await _db.productsDao.codeTaken(sku,except:existing?.id) ||
+            (existing != null && !existing.isActive))) {
+          rejectedRows.add('Kode $sku sudah dipakai atau produknya nonaktif.');
+          continue;
+        }
         // 1. Category. 'Uncategorized' is how the export writes "none".
         final catName = row.text('category');
         final noCategory = catName == 'Uncategorized';
@@ -262,7 +268,6 @@ class BackupRepository {
         }
 
         // 2. Product: update the match, or add.
-        final existing = await _matchProduct(row, sku: sku, name: name);
         final int productId;
         if (existing != null) {
           productId = existing.id;
@@ -274,7 +279,7 @@ class BackupRepository {
               categoryId: catId != null
                   ? Value(catId)
                   : (noCategory ? const Value(null) : const Value.absent()),
-              stockQuantity: Value.absentIfNull(stock),
+
               isTaxable: Value.absentIfNull(isTaxable),
               isHiddenInPos: Value.absentIfNull(isHidden),
               isComposite: Value.absentIfNull(isComposite),
@@ -283,6 +288,8 @@ class BackupRepository {
             ),
           );
           if (stock != null && stock != existing.stockQuantity) {
+            await _db.productsDao.setStockState(existing.id, stockQuantity: stock,
+              isOutOfStock: stock < 0 || (stock == 0 && (existing.stockQuantity > 0 || existing.isOutOfStock)));
             await _db.inventoryDao.logAdjustment(
               StockAdjustmentsCompanion.insert(
                 productId: existing.id,
@@ -372,7 +379,7 @@ class BackupRepository {
   Future<String> _newSku() async {
     while (true) {
       final sku = const Uuid().v4().substring(0, 8).toUpperCase();
-      if (await _db.productsDao.getBySku(sku) == null) return sku;
+      if (!await _db.productsDao.codeTaken(sku)) return sku;
     }
   }
 
@@ -748,6 +755,11 @@ class BackupRepository {
   /// at a product — and the order's notes say which, since its total still
   /// includes it. Stock, loyalty points and tax lines are not touched.
   Future<CsvImportReport> importOrdersReport(String csvContent) async {
+    if (indonesiaOnly) {
+      return const CsvImportReport(rejectedRows: [
+        'Riwayat CSV hanya untuk dibaca. Pulihkan cadangan ZIP agar retur, pembayaran dan biaya tetap lengkap.'
+      ]);
+    }
     final table = CsvTable.parse(csvContent);
     if (table.rows.isEmpty) return const CsvImportReport();
     table.require(['Order ID', 'Created At', 'Item Name', 'Total']);

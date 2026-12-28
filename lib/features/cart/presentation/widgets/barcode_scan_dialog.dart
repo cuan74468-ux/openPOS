@@ -12,8 +12,7 @@ import 'package:pos_app/shared/widgets/app_dialog.dart';
 ///
 /// A handheld barcode scanner types the code and presses Enter, so the field
 /// takes the keyboard focus at once: scan, and the product goes into the
-/// cart. Typing the code by hand works the same way. The code is looked up
-/// by the product's own barcode first, then its SKU.
+/// cart. Both SKU and barcode must identify a single sellable product.
 Future<void> showBarcodeScanDialog(BuildContext context) {
   return showDialog<void>(
     context: context,
@@ -43,11 +42,14 @@ class _BarcodeScanDialogState extends ConsumerState<_BarcodeScanDialog> {
     final trimmed = code.trim();
     if (trimmed.isEmpty) return;
     final db = ref.read(databaseProvider);
-    final Product? product = await db.productsDao.findByScan(trimmed);
+    final matches = await db.productsDao.scanMatches(trimmed);
+    final Product? product = matches.length == 1 ? matches.single : null;
     if (!mounted) return;
     if (product == null) {
       setState(() {
-        _error = posStrings.barcodeNotFound(trimmed);
+        _error = indonesiaOnly && matches.length > 1
+            ? 'Kode dipakai beberapa produk. Perbaiki SKU atau barcode di Katalog.'
+            : posStrings.barcodeNotFound(trimmed);
         _lastAdded = null;
       });
       _ctrl

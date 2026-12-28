@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:pos_app/core/database/payment_allocation.dart';
 import 'package:drift/drift.dart';
 
@@ -108,10 +109,8 @@ class OrdersDao extends DatabaseAccessor<AppDatabase> with _$OrdersDaoMixin {
     return [for (final r in rows) orders.map(r.data)];
   }
 
-  static String _escapeLike(String s) => s
-      .replaceAll(r'\', r'\\')
-      .replaceAll('%', r'\%')
-      .replaceAll('_', r'\_');
+  static String _escapeLike(String s) =>
+      s.replaceAll(r'\', r'\\').replaceAll('%', r'\%').replaceAll('_', r'\_');
 
   /// How many orders of any status (voided, refunded and held included)
   /// were created in the period. A size figure for the usage summary, not a
@@ -160,11 +159,10 @@ class OrdersDao extends DatabaseAccessor<AppDatabase> with _$OrdersDaoMixin {
 
   /// The order's tax rows in the order they were written (side by side
   /// first, then compound), so every receipt lists them the same way.
-  Future<List<OrderTaxe>> getTaxBreakdown(int orderId) =>
-      (select(orderTaxes)
-            ..where((t) => t.orderId.equals(orderId))
-            ..orderBy([(t) => OrderingTerm.asc(t.id)]))
-          .get();
+  Future<List<OrderTaxe>> getTaxBreakdown(int orderId) => (select(orderTaxes)
+        ..where((t) => t.orderId.equals(orderId))
+        ..orderBy([(t) => OrderingTerm.asc(t.id)]))
+      .get();
 
   // ── Write ──────────────────────────────────────────────────────────────
 
@@ -187,7 +185,8 @@ class OrdersDao extends DatabaseAccessor<AppDatabase> with _$OrdersDaoMixin {
   /// Replaces the payment lines of one sale with [lines]: the default line
   /// written by [insertOrder] is removed first, so a split sale has exactly
   /// the lines it was paid with.
-  Future<void> replacePayments(int orderId, List<OrderPaymentsCompanion> lines) =>
+  Future<void> replacePayments(
+          int orderId, List<OrderPaymentsCompanion> lines) =>
       transaction(() async {
         await (delete(orderPayments)..where((p) => p.orderId.equals(orderId)))
             .go();
@@ -205,11 +204,10 @@ class OrdersDao extends DatabaseAccessor<AppDatabase> with _$OrdersDaoMixin {
       batch((b) => b.insertAll(orderPayments, lines));
 
   /// The payment lines of one sale, in the order they were taken.
-  Future<List<OrderPayment>> getPayments(int orderId) =>
-      (select(orderPayments)
-            ..where((p) => p.orderId.equals(orderId))
-            ..orderBy([(p) => OrderingTerm.asc(p.id)]))
-          .get();
+  Future<List<OrderPayment>> getPayments(int orderId) => (select(orderPayments)
+        ..where((p) => p.orderId.equals(orderId))
+        ..orderBy([(p) => OrderingTerm.asc(p.id)]))
+      .get();
 
   /// Marks [id] voided and stamps `voided_at` ([at], default now). The
   /// drawer close finds voids by `voided_at` (idx_orders_voided_at); the
@@ -309,8 +307,7 @@ class OrdersDao extends DatabaseAccessor<AppDatabase> with _$OrdersDaoMixin {
   /// treated as handing back that share of the whole sale: every figure
   /// derived from the order — revenue, VAT, cost of goods, each product's
   /// sales — is multiplied by `kept`. Voided orders are not in here at all.
-  static const _netOrders =
-      '(SELECT n.*, '
+  static const _netOrders = '(SELECT n.*, '
       '  CASE WHEN n.total > 0 THEN n.net / n.total ELSE 1.0 END AS kept '
       'FROM (SELECT o.id, o.created_at, o.payment_method, o.service_mode, '
       '    o.total, o.subtotal, o.discount_total, o.loyalty_discount, '
@@ -471,6 +468,18 @@ class OrdersDao extends DatabaseAccessor<AppDatabase> with _$OrdersDaoMixin {
   /// caller can show that the figure is incomplete.
   Future<({double cost, int lines, int uncostedLines})> costOfGoodsForPeriod(
       DateTime from, DateTime to) async {
+    // A monetary correction does not undo the cost of food already used.
+    // Only a physical return reverses cost. Legacy imported refunded rows
+    // have no refund trail and must not invent costs.
+    const costOrders = indonesiaOnly
+        ? '''
+      (SELECT o.id, o.created_at, 1.0 AS kept FROM orders o
+       WHERE (o.status = 'completed' OR
+         (o.status = 'refunded' AND EXISTS
+          (SELECT 1 FROM returns r WHERE r.order_id=o.id AND r.amount>0)))
+       AND NOT EXISTS (SELECT 1 FROM returns r WHERE r.order_id=o.id AND r.restock=1))
+    '''
+        : _netOrders;
     final row = await customSelect(
       'SELECT '
       '  COALESCE(SUM(n.kept * oi.quantity * oi.units_per_qty * '
@@ -478,7 +487,7 @@ class OrdersDao extends DatabaseAccessor<AppDatabase> with _$OrdersDaoMixin {
       '  COUNT(oi.id) AS lines, '
       '  COALESCE(SUM(oi.unit_cost IS NULL), 0) AS uncosted '
       'FROM order_items oi '
-      'JOIN $_netOrders n ON n.id = oi.order_id '
+      'JOIN $costOrders n ON n.id = oi.order_id '
       'WHERE n.created_at >= ? AND n.created_at <= ?',
       variables: [Variable(from), Variable(to)],
       readsFrom: {orderItems, orders, returns},
@@ -597,19 +606,21 @@ class OrdersDao extends DatabaseAccessor<AppDatabase> with _$OrdersDaoMixin {
       variables: [Variable(from), Variable(to)],
       readsFrom: {orders, returns, orderPayments},
     ).get();
-    final counts = <String,int>{};
-    final totals = <String,double>{};
+    final counts = <String, int>{};
+    final totals = <String, double>{};
     for (final e in paymentEvents(rows)) {
       final net = e.first.read<double>('net');
       final kept = paymentSlice(originalParts(e),
-        alreadyReturned:e.first.read<double>('total') - net, amount:net);
+          alreadyReturned: e.first.read<double>('total') - net, amount: net);
       for (final part in kept.entries) {
-        counts[part.key]=(counts[part.key]??0)+1;
-        totals[part.key]=roundMoney((totals[part.key]??0)+part.value);
+        counts[part.key] = (counts[part.key] ?? 0) + 1;
+        totals[part.key] = roundMoney((totals[part.key] ?? 0) + part.value);
       }
     }
-    return [for(final k in totals.keys.toList()..sort())
-      {'method':k, 'count':counts[k], 'total':totals[k]}];
+    return [
+      for (final k in totals.keys.toList()..sort())
+        {'method': k, 'count': counts[k], 'total': totals[k]}
+    ];
   }
 
   /// Sales of the period grouped by the service mode the cashier picked

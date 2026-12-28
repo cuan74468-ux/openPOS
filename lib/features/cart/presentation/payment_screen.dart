@@ -81,7 +81,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
         for (var i = 0; i < _splitMethods.length; i++)
           PaymentLine(
             method: _splitMethods[i],
-            amount: double.tryParse(_splitCtrls[i].text.replaceAll(',', '.')) ??
+            amount: readMoney(_splitCtrls[i].text) ??
                 0.0,
           ),
       ];
@@ -136,8 +136,11 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
     });
   }
 
-  bool _needsCheck(double due) =>
-      indonesiaOnly && _paymentMethod != 'cash' && _verifiedAmount != due;
+  bool _needsCheck(double due) => indonesiaOnly && (
+      (_customTip && moneyEntryError(_customTipCtrl.text) != null) ||
+      (_paymentMethod == 'cash' && moneyEntryError(_tenderedCtrl.text) != null) ||
+      (_paymentMethod == 'split' && _splitCtrls.any((c) => moneyEntryError(c.text) != null)) ||
+      (_paymentMethod != 'cash' && _verifiedAmount != due));
 
   void _receive(double amount, {bool exact = false}) {
     if (_placing) return;
@@ -197,7 +200,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
     if (!ref.read(tipsEnabledProvider)) return 0;
     final tips = ref.read(tipsSettingsProvider);
     if (_customTip) {
-      final v = double.tryParse(_customTipCtrl.text) ?? 0.0;
+      final v = readMoney(_customTipCtrl.text) ?? 0.0;
       return roundMoney(v.clamp(0.0, kMaxMoneyAmount));
     }
     final pct = _tipPercent;
@@ -213,7 +216,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
     _tenderedCtrl.text = exactAmountText(paidWithTip(summary.total, tip));
   }
 
-  double get _tendered => double.tryParse(_tenderedCtrl.text) ?? 0.0;
+  double get _tendered => readMoney(_tenderedCtrl.text) ?? 0.0;
 
   Future<void> _placeOrder() async {
     // Checked synchronously: a second tap can arrive before the frame that
@@ -348,7 +351,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
         // tickets are cleaned on resume; this is the second guard).
         messenger.showSnackBar(
           SnackBar(
-              content: Text(e is VoucherChanged
+              content: Text(e is SaleChanged ? e.message : e is VoucherChanged
                   ? e.message
                   : e is TipTooLargeException
                       ? tipTooLargeText(fmt.format(e.max))
@@ -495,6 +498,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
                 ],
                 decoration: InputDecoration(
                   labelText: posStrings.tipAmount,
+                  errorText: moneyEntryError(_customTipCtrl.text),
                   prefixText: '$symbol ',
                   border: const OutlineInputBorder(),
                 ),
@@ -609,8 +613,9 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
                         enabled: !_placing,
                         keyboardType: const TextInputType.numberWithOptions(
                             decimal: true),
-                        decoration: const InputDecoration(
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          errorText: moneyEntryError(_splitCtrls[i].text),
+                          border: const OutlineInputBorder(),
                           prefixText: 'Rp ',
                         ),
                         inputFormatters: [moneyEntry],
@@ -698,6 +703,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
               ],
               decoration: InputDecoration(
                 labelText: posStrings.amountReceivedFromCustomer,
+                errorText: moneyEntryError(_tenderedCtrl.text),
                 prefixText: '$symbol ',
                 border: const OutlineInputBorder(),
               ),

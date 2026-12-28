@@ -1,3 +1,4 @@
+import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:drift/drift.dart' show Value;
 
 import 'package:pos_app/core/database/app_database.dart';
@@ -120,6 +121,15 @@ Future<RefundResult> processReturn(
     }
     // Read inside the transaction: a concurrent void or refund can't
     // restock twice. A tip-only refund never restocks.
+    // Nominal partial refunds have no per-line quantity. Never put the
+    // entire ticket back, including on the last of several partial refunds.
+    if (indonesiaOnly &&
+        restock &&
+        !tipOnly &&
+        (refund != roundMoney(order.total) || refundable != refund)) {
+      throw StateError(
+          'Retur sebagian tidak dapat mengembalikan seluruh stok.');
+    }
     final restocked = restock && !tipOnly
         ? await applyRestock(
             db, order, await readRestockPlan(db, order, trackStock: trackStock),

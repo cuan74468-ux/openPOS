@@ -621,7 +621,7 @@ class _ExpenseFormState extends ConsumerState<_ExpenseForm> {
     final usage = ref.read(usageCounterProvider);
     final entry = ExpensesCompanion(
       id: _isEdit ? Value(widget.expense!.id) : const Value.absent(),
-      amount: Value(double.parse(_amountCtrl.text)),
+      amount: Value(readMoney(_amountCtrl.text)!),
       date: Value(_date),
       categoryId: Value(_categoryId!),
       notes:
