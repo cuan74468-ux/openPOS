@@ -1,5 +1,5 @@
 import 'package:pos_app/l10n/pos_locale.dart';
-import 'package:flutter/services.dart' show rootBundle;
+import 'package:pos_app/core/utils/store_logo.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
@@ -68,10 +68,6 @@ Future<pw.Document> buildReceiptRollPdf(
       );
 
   final doc = pw.Document(theme: fonts.theme);
-  final mark = indonesiaOnly
-      ? pw.MemoryImage(
-          (await rootBundle.load(receiptMark)).buffer.asUint8List())
-      : null;
   doc.addPage(
     pw.Page(
       pageFormat: PdfPageFormat(
@@ -83,7 +79,7 @@ Future<pw.Document> buildReceiptRollPdf(
         crossAxisAlignment: pw.CrossAxisAlignment.stretch,
         children: [
           // ── Business name ──────────────────────────────────────────────
-          pw.Center(child: pw.Text(data.businessName, style: title)),
+          ..._header(data.businessName, data.storeLogo, title, width),
           rule(),
           if (isCopy) ...[
             pw.Center(child: pw.Text(posStrings.copyOfOriginal, style: bold)),
@@ -209,11 +205,6 @@ Future<pw.Document> buildReceiptRollPdf(
           // ── Footer ─────────────────────────────────────────────────────
           pw.SizedBox(height: 8),
           pw.Center(child: pw.Text(posStrings.thankYou, style: bold)),
-          if (mark != null) ...[
-            pw.SizedBox(height: 5),
-            pw.Center(child: pw.Image(mark, width: 26, height: 26)),
-            pw.Center(child: pw.Text(kasirName, style: body)),
-          ],
           // Blank tail so the cutter doesn't bite into the last line.
           pw.SizedBox(height: 16),
         ],
@@ -227,6 +218,7 @@ Future<pw.Document> buildReceiptRollPdf(
 /// A short "this printer works" slip, roll-shaped like [buildReceiptRollPdf].
 Future<pw.Document> buildTestPageRollPdf({
   required String storeName,
+  StoreLogo? storeLogo,
   required int paperMm,
   required int widthDots,
 }) async {
@@ -242,24 +234,16 @@ Future<pw.Document> buildTestPageRollPdf({
       fontFallback: fonts.boldFallback);
 
   final doc = pw.Document(theme: fonts.theme);
-  final mark = indonesiaOnly
-      ? pw.MemoryImage(
-          (await rootBundle.load(receiptMark)).buffer.asUint8List())
-      : null;
   doc.addPage(
     pw.Page(
       pageFormat: PdfPageFormat(width, double.infinity, marginAll: 0),
       build: (context) => pw.Column(
         crossAxisAlignment: pw.CrossAxisAlignment.stretch,
         children: [
-          pw.Center(child: pw.Text(storeName, style: title)),
+          ..._header(storeName, storeLogo, title, width),
           pw.SizedBox(height: 4),
           pw.Container(height: 0.5, color: PdfColors.black),
           pw.SizedBox(height: 4),
-          if (mark != null) ...[
-            pw.Center(child: pw.Image(mark, width: 26, height: 26)),
-            pw.Center(child: pw.Text(kasirName, style: body)),
-          ],
           pw.Center(child: pw.Text(posStrings.printerTest, style: body)),
           pw.Center(
               child: pw.Text(printerTestTime(DateTime.now()), style: body)),
@@ -319,3 +303,18 @@ Future<pw.Document> buildTextSlipRollPdf({
 
 /// Dots to millimetres at the 203 dpi (8 dots/mm) every receipt head uses.
 double rollWidthMm(int widthDots) => widthDots / 8;
+
+List<pw.Widget> _header(
+        String name, StoreLogo? logo, pw.TextStyle title, double width) =>
+    [
+      if (logo != null) ...[
+        pw.Center(
+            child: pw.Image(pw.MemoryImage(logo.thermalPng),
+                width: width * .62,
+                height: width * .31,
+                fit: pw.BoxFit.contain)),
+        pw.SizedBox(height: 3),
+      ],
+      pw.Center(
+          child: pw.Text(name, style: title, textAlign: pw.TextAlign.center)),
+    ];

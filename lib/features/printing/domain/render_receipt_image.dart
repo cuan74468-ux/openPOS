@@ -1,3 +1,4 @@
+import 'package:pos_app/core/utils/store_logo.dart';
 import 'package:pos_app/l10n/pos_locale.dart';
 import 'dart:typed_data';
 
@@ -46,11 +47,13 @@ Future<List<Uint8List>> renderReceiptImages(
 /// Renders the printer-setup test slip as PNG pages.
 Future<List<Uint8List>> renderTestPageImages({
   required String storeName,
+  StoreLogo? storeLogo,
   required int paperMm,
   required int widthDots,
 }) async {
   final doc = await buildTestPageRollPdf(
     storeName: storeName,
+    storeLogo: storeLogo,
     paperMm: paperMm,
     widthDots: widthDots,
   );

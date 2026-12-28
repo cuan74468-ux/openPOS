@@ -1,3 +1,4 @@
+import 'package:pos_app/core/utils/store_logo.dart';
 import 'dart:async';
 
 import 'package:flutter/foundation.dart'
@@ -92,11 +93,13 @@ class StarBluetoothPrinter implements ReceiptPrinter {
   Future<void> printTestPage(
     PrinterTarget target, {
     required String storeName,
+    StoreLogo? storeLogo,
     required int paperMm,
   }) async {
     _requireSupportedPlatform();
     final images = await renderTestPageImages(
       storeName: storeName,
+      storeLogo: storeLogo,
       paperMm: paperMm,
       widthDots: starPrintWidthDots(paperMm),
     );
@@ -136,7 +139,8 @@ class StarBluetoothPrinter implements ReceiptPrinter {
   }
 
   /// The Star channel exists only in the Android build.
-  static bool get isSupported => defaultTargetPlatform == TargetPlatform.android;
+  static bool get isSupported =>
+      defaultTargetPlatform == TargetPlatform.android;
 
   bool get _isSupported => isSupported;
 

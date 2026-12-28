@@ -4,7 +4,6 @@ import 'dart:ui' show Rect;
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/material.dart' show BuildContext;
-import 'package:flutter/services.dart' show rootBundle;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
@@ -25,10 +24,7 @@ Future<pw.Document> buildReceiptPdf(
   // A typed symbol the fonts can't draw prints as its currency code.
   final fmt = await receiptCurrencyFormatter(shopFmt);
   final doc = pw.Document(theme: fonts.theme);
-  final mark = indonesiaOnly
-      ? pw.MemoryImage(
-          (await rootBundle.load(receiptMark)).buffer.asUint8List())
-      : null;
+  final logo = data.storeLogo;
   final dateFmt = receiptTimeSeconds;
   final symbolLabel = fmt.symbol.trim();
 
@@ -75,15 +71,17 @@ Future<pw.Document> buildReceiptPdf(
       );
 
   doc.addPage(
-    pw.Page(
+    pw.MultiPage(
       pageFormat: PdfPageFormat.a4,
       margin: const pw.EdgeInsets.symmetric(horizontal: 40, vertical: 36),
-      build: (ctx) => pw.Column(
-        crossAxisAlignment: pw.CrossAxisAlignment.stretch,
-        children: [
+      build: (ctx) => [
           // ── Business name ───────────────────────────────────────────────
+          if (logo != null) ...[
+            pw.Center(child: pw.Image(pw.MemoryImage(logo.png),width: 120, height: 60, fit: pw.BoxFit.contain)),
+            pw.SizedBox(height: 8),
+          ],
           pw.Center(
-            child: pw.Text(data.businessName, style: titleStyle),
+            child: pw.Text(data.businessName, style: titleStyle, textAlign: pw.TextAlign.center),
           ),
           pw.SizedBox(height: 10),
           divider(),
@@ -237,13 +235,7 @@ Future<pw.Document> buildReceiptPdf(
                   color: PdfColors.grey600),
             ),
           ),
-          if (mark != null) ...[
-            pw.SizedBox(height: 5),
-            pw.Center(child: pw.Image(mark, width: 26, height: 26)),
-            pw.Center(child: pw.Text(kasirName, style: baseStyle)),
-          ],
-        ],
-      ),
+      ],
     ),
   );
 

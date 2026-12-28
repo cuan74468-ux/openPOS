@@ -1,3 +1,4 @@
+import 'package:pos_app/core/utils/store_logo.dart';
 import 'dart:io';
 
 import 'package:drift/drift.dart' hide isNull, isNotNull;
@@ -39,7 +40,9 @@ class _FakePrinter implements ReceiptPrinter {
   Future<void> printReceipt(PrinterTarget target, ReceiptPrintJob job) async {}
   @override
   Future<void> printTestPage(PrinterTarget target,
-      {required String storeName, required int paperMm}) async {}
+      {required String storeName,
+      StoreLogo? storeLogo,
+      required int paperMm}) async {}
   @override
   Future<void> printTextSlip(PrinterTarget target, List<String> lines,
       {required int paperMm}) async {

@@ -108,6 +108,8 @@ class _DetailData {
 
 final _orderDetailProvider =
     FutureProvider.family<_DetailData, int>((ref, orderId) async {
+  final (businessName, storeLogo) = ref.watch(settingsProvider.select(
+      (s) => (s.businessNameOrDefault, s.storeLogo)));
   final db = ref.read(databaseProvider);
   final order = await db.ordersDao.getById(orderId);
   if (order == null) {
@@ -116,7 +118,6 @@ final _orderDetailProvider =
   final items = await db.ordersDao.getItems(orderId);
   final taxes = await db.ordersDao.getTaxBreakdown(orderId);
   final payments = await db.ordersDao.getPayments(orderId);
-  final businessName = ref.read(settingsProvider).businessNameOrDefault;
   Customer? customer;
   if (order.customerId != null) {
     customer = await db.customersDao.getById(order.customerId!);
@@ -131,6 +132,7 @@ final _orderDetailProvider =
       items: items,
       taxes: taxes,
       businessName: businessName,
+    storeLogo: storeLogo,
       customer: customer,
       table: table,
       payments: payments,

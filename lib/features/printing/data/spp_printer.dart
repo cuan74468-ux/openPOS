@@ -1,3 +1,4 @@
+import 'package:pos_app/core/utils/store_logo.dart';
 import 'package:pos_app/l10n/pos_locale.dart';
 import 'dart:async';
 
@@ -81,11 +82,13 @@ class SppPrinter implements ReceiptPrinter {
   Future<void> printTestPage(
     PrinterTarget target, {
     required String storeName,
+    StoreLogo? storeLogo,
     required int paperMm,
   }) async {
     _requireAndroid();
     final pages = await renderTestPageImages(
       storeName: storeName,
+      storeLogo: storeLogo,
       paperMm: paperMm,
       widthDots: escPosPrintWidthDots(paperMm),
     );

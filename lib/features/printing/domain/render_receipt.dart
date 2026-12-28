@@ -1,4 +1,6 @@
 import 'package:pos_app/l10n/pos_locale.dart';
+import 'package:pos_app/core/utils/store_logo.dart';
+import 'package:image/image.dart' as img;
 import 'package:esc_pos_utils_plus/esc_pos_utils_plus.dart';
 
 import 'package:pos_app/features/cart/domain/service_mode.dart';
@@ -28,6 +30,7 @@ Future<List<int>> renderReceiptBytes(
   final bytes = <int>[];
 
   bytes.addAll(g.reset());
+  _logo(bytes, g, data.storeLogo, paperMm);
 
   // ── Business name (centered, big) ──────────────────────────────────────
   bytes.addAll(g.text(
@@ -106,7 +109,8 @@ Future<List<int>> renderReceiptBytes(
       ),
     ]));
     if (item.itemNote.isNotEmpty) {
-      bytes.addAll(g.text(item.itemNote, styles: const PosStyles(align: PosAlign.left)));
+      bytes.addAll(
+          g.text(item.itemNote, styles: const PosStyles(align: PosAlign.left)));
     }
   }
 
@@ -148,8 +152,8 @@ Future<List<int>> renderReceiptBytes(
   // check the cash and the QRIS amounts against what they handed over.
   if (data.isSplit) {
     for (final p in data.payments) {
-      bytes.addAll(
-          _kv(g, '  ${paymentText(p.method, capitalize: true)}', fmt.format(p.amount)));
+      bytes.addAll(_kv(g, '  ${paymentText(p.method, capitalize: true)}',
+          fmt.format(p.amount)));
     }
   }
   if (data.order.tenderedAmount != null) {
@@ -190,10 +194,6 @@ Future<List<int>> renderReceiptBytes(
     posStrings.thankYou,
     styles: const PosStyles(align: PosAlign.center, bold: true),
   ));
-  if (indonesiaOnly) {
-    bytes.addAll(
-        g.text(kasirName, styles: const PosStyles(align: PosAlign.center)));
-  }
   bytes.addAll(g.feed(2));
   bytes.addAll(g.cut());
 
@@ -204,6 +204,7 @@ Future<List<int>> renderReceiptBytes(
 /// setup screen to confirm a connection works without printing a real sale.
 Future<List<int>> renderTestPageBytes({
   required String storeName,
+  StoreLogo? storeLogo,
   required int paperMm,
 }) async {
   final size = paperMm == 58 ? PaperSize.mm58 : PaperSize.mm80;
@@ -212,6 +213,7 @@ Future<List<int>> renderTestPageBytes({
   final bytes = <int>[];
 
   bytes.addAll(g.reset());
+  _logo(bytes, g, storeLogo, paperMm);
   bytes.addAll(g.text(
     storeName,
     styles: const PosStyles(
@@ -239,10 +241,6 @@ Future<List<int>> renderTestPageBytes({
     posStrings.ifYouCanReadThisClearlyYour,
     styles: const PosStyles(align: PosAlign.center),
   ));
-  if (indonesiaOnly) {
-    bytes.addAll(
-        g.text(kasirName, styles: const PosStyles(align: PosAlign.center)));
-  }
   bytes.addAll(g.feed(2));
   bytes.addAll(g.cut());
 
@@ -258,4 +256,14 @@ List<int> _kv(Generator g, String label, String value, {bool bold = false}) {
       styles: PosStyles(bold: bold, align: PosAlign.right),
     ),
   ]);
+}
+
+void _logo(List<int> bytes, Generator g, StoreLogo? logo, int paperMm) {
+  if (logo == null) return;
+  final image = img.decodePng(logo.thermalPng);
+  if (image == null) return;
+  final width = paperMm == 58 ? 240 : 352;
+  bytes.addAll(g.imageRaster(
+      image.width <= width ? image : img.copyResize(image, width: width)));
+  bytes.addAll(g.feed(1));
 }

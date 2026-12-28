@@ -43,7 +43,6 @@ String buildReceiptText(ReceiptBodyData data, CurrencyFormatter fmt) {
       for (final p in data.payments)
         '  ${paymentText(p.method, capitalize: true)}: ${fmt.format(p.amount)}',
     if (serviceModeLabel(o.serviceMode) case final mode?) mode,
-    if (indonesiaOnly) kasirName,
   ];
   return lines.join('\n');
 }

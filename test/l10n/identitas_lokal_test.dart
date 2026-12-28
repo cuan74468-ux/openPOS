@@ -5,16 +5,18 @@ import 'package:image/image.dart' as img;
 import 'package:pos_app/core/utils/currency_formatter.dart';
 import 'package:pos_app/features/cart/presentation/widgets/discount_sheet.dart';
 import 'package:pos_app/features/onboarding/domain/country_default.dart';
-import 'package:pos_app/features/receipts/domain/receipt_labels.dart';
+import 'package:pos_app/core/utils/store_logo.dart';
 import 'package:pos_app/l10n/pos_locale.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  test('Logo struk memakai tinta hitam dan putih saja', () async {
-    final logo = img
-        .decodePng((await rootBundle.load(receiptMark)).buffer.asUint8List())!;
-    expect(logo.width, 96);
-    expect(logo.height, 96);
+  test('Logo toko untuk printer memakai tinta hitam dan putih saja', () {
+    final image = img.Image(width: 48, height: 24);
+    image.setPixelRgb(0, 0, 255, 255, 255);
+    final logo =
+        img.decodePng(StoreLogo.prepare(img.encodePng(image)).thermalPng)!;
+    expect(logo.width, 48);
+    expect(logo.height, 24);
     expect(logo.map((p) => p.rNormalized).toSet(), {0, 1});
     expect(logo.numChannels, 1);
   });

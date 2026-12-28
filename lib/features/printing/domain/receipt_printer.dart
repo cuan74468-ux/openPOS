@@ -1,3 +1,4 @@
+import 'package:pos_app/core/utils/store_logo.dart';
 import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform;
@@ -130,6 +131,7 @@ abstract interface class ReceiptPrinter {
   Future<void> printTestPage(
     PrinterTarget target, {
     required String storeName,
+    StoreLogo? storeLogo,
     required int paperMm,
   });
 

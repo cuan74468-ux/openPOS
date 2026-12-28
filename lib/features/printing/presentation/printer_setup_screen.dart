@@ -189,7 +189,7 @@ class _PrinterSetupScreenState extends ConsumerState<PrinterSetupScreen> {
     final address = ref.read(printerDeviceAddressProvider);
     final name = ref.read(printerDeviceNameProvider);
     final paper = ref.read(printerPaperWidthProvider);
-    final storeName = ref.read(settingsProvider).businessNameOrDefault;
+    final profile = ref.read(settingsProvider);
     if (address == null || name == null) return;
 
     setState(() => _testing = true);
@@ -200,7 +200,8 @@ class _PrinterSetupScreenState extends ConsumerState<PrinterSetupScreen> {
         // scan list happens to be showing.
         await ref.read(receiptPrinterProvider).printTestPage(
               PrinterTarget(address: address, name: name),
-              storeName: storeName,
+              storeName: profile.businessNameOrDefault,
+              storeLogo: profile.storeLogo,
               paperMm: paper,
             );
         return true;

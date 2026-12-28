@@ -1,4 +1,6 @@
+import 'package:pos_app/core/utils/store_logo.dart';
 import 'dart:io';
+import 'package:image/image.dart' as img;
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -39,6 +41,7 @@ class FakeReceiptPrinter implements ReceiptPrinter {
   Future<void> printTestPage(
     PrinterTarget target, {
     required String storeName,
+    StoreLogo? storeLogo,
     required int paperMm,
   }) async {
     if (failWith != null) throw failWith!;
@@ -151,8 +154,16 @@ void main() {
     expect(await svc.printOrder(orderId), isNull);
     expect(printer.printed[0].job.isCopy, isFalse,
         reason: 'first print is the original');
+    expect(printer.printed.first.job.data.storeLogo, isNull);
+    final logo =
+        StoreLogo.prepare(img.encodePng(img.Image(width: 24, height: 12)));
+    await c
+        .read(settingsProvider.notifier)
+        .setStoreProfile(name: 'Nama baru', storeLogo: logo);
 
     expect(await svc.printOrder(orderId), isNull);
+    expect(printer.printed[1].job.data.businessName, 'Nama baru');
+    expect(printer.printed[1].job.data.storeLogo, logo);
     expect(printer.printed[1].job.isCopy, isTrue,
         reason: 'every print after the first is a marked copy');
 

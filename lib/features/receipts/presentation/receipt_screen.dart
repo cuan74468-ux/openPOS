@@ -14,6 +14,7 @@ import 'package:pos_app/core/utils/link_uris.dart';
 import 'package:pos_app/core/utils/currency_formatter.dart';
 import 'package:pos_app/features/products/domain/products_provider.dart';
 import 'package:pos_app/features/receipts/domain/receipt_text.dart';
+import 'package:pos_app/features/receipts/presentation/receipt_pdf_service.dart';
 import 'package:pos_app/features/receipts/presentation/receipt_body.dart';
 import 'package:pos_app/features/orders/domain/order_number.dart';
 import 'package:pos_app/features/review/application/review_controller.dart';
@@ -24,6 +25,8 @@ import 'package:pos_app/shared/widgets/app_dialog.dart';
 
 final _receiptProvider =
     FutureProvider.family<ReceiptBodyData, int>((ref, orderId) async {
+  final (businessName, storeLogo) = ref.watch(settingsProvider.select(
+      (s) => (s.businessNameOrDefault, s.storeLogo)));
   final db = ref.read(databaseProvider);
   final order = await db.ordersDao.getById(orderId);
   if (order == null) {
@@ -32,7 +35,6 @@ final _receiptProvider =
   final items = await db.ordersDao.getItems(orderId);
   final taxes = await db.ordersDao.getTaxBreakdown(orderId);
   final payments = await db.ordersDao.getPayments(orderId);
-  final businessName = ref.read(settingsProvider).businessNameOrDefault;
   Customer? customer;
   if (order.customerId != null) {
     customer = await db.customersDao.getById(order.customerId!);
@@ -46,6 +48,7 @@ final _receiptProvider =
     items: items,
     taxes: taxes,
     businessName: businessName,
+    storeLogo: storeLogo,
     customer: customer,
     table: table,
     payments: payments,
@@ -118,7 +121,7 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
 
 // ─── Share menu ───────────────────────────────────────────────────────────────
 
-enum _ShareAction { share, sms, email, copy }
+enum _ShareAction { share, pdf, sms, email, copy }
 
 class _ShareMenu extends StatelessWidget {
   const _ShareMenu(
@@ -141,6 +144,15 @@ class _ShareMenu extends StatelessWidget {
             ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
                 content: Text(
                     'Struk belum dibagikan. Pilih Salin struk lalu tempel di WhatsApp.')));
+          }
+        }
+      case _ShareAction.pdf:
+        try {
+          await downloadReceiptPdf(context,data,fmt);
+        } catch (_) {
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+              content: Text('PDF belum bisa dibagikan. Coba lagi atau pilih Salin struk.')));
           }
         }
       case _ShareAction.copy:
@@ -243,6 +255,14 @@ class _ShareMenu extends StatelessWidget {
       tooltip: posStrings.sendReceipt,
       onSelected: (a) => _handle(context, a),
       itemBuilder: (_) => [
+        if (indonesiaOnly)
+          const PopupMenuItem(
+            value: _ShareAction.pdf,
+            child: ListTile(
+              leading: Icon(Icons.picture_as_pdf_outlined),
+              title: Text('Bagikan PDF'),
+              contentPadding: EdgeInsets.zero),
+          ),
         if (indonesiaOnly)
           const PopupMenuItem(
             value: _ShareAction.share,
