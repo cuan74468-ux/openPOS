@@ -15,13 +15,22 @@ String? normaliseRupiah(String input) {
   return value.replaceFirst(',', '.');
 }
 
+// Keep the full editing value, including the cursor and composing region.
+// Rewriting 1.250 into 1250 midway makes the next .000 look like cents.
 final moneyEntry = indonesiaOnly
-    ? TextInputFormatter.withFunction((previous, next) {
-        final value = normaliseRupiah(next.text);
-        if (value == null) return previous;
-        if (value == next.text) return next;
-        return TextEditingValue(
-            text: value,
-            selection: TextSelection.collapsed(offset: value.length));
-      })
+    ? TextInputFormatter.withFunction((previous, next) => next)
     : FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}'));
+
+double? readMoney(String raw) {
+  final text = indonesiaOnly ? normaliseRupiah(raw) : raw.replaceAll(',', '.');
+  if (text == null || (indonesiaOnly && RegExp(r'[.,]$').hasMatch(raw.trim()))) {
+    return null;
+  }
+  final value = double.tryParse(text);
+  return value != null && value.isFinite ? value : null;
+}
+
+String? moneyEntryError(String raw) =>
+    indonesiaOnly && raw.trim().isNotEmpty && readMoney(raw) == null
+        ? 'Periksa angka. Contoh 1250000 atau 1.250.000.'
+        : null;

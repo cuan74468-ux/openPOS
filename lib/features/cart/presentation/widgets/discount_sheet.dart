@@ -52,7 +52,7 @@ class _DiscountSheetState extends State<DiscountSheet> {
     super.dispose();
   }
 
-  double get _parsed => double.tryParse(_ctrl.text) ?? 0.0;
+  double get _parsed => (_isPercent ? double.tryParse(_ctrl.text) : readMoney(_ctrl.text)) ?? 0.0;
 
   /// Exactly what the cart will take off: same rounding, same clamp.
   double get _preview => CartCalculator.orderDiscountFor(
@@ -66,7 +66,8 @@ class _DiscountSheetState extends State<DiscountSheet> {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
 
-    return Padding(
+    return SingleChildScrollView(
+        child: Padding(
       padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -102,6 +103,7 @@ class _DiscountSheetState extends State<DiscountSheet> {
               labelText:
                   _isPercent ? posStrings.discount : posStrings.discountAmount,
               suffixText: _isPercent ? '%' : null,
+              errorText: _isPercent ? null : moneyEntryError(_ctrl.text),
               border: const OutlineInputBorder(),
             ),
             onChanged: (_) => setState(() {}),
@@ -114,11 +116,13 @@ class _DiscountSheetState extends State<DiscountSheet> {
                 color: cs.errorContainer.withValues(alpha: 0.4),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: Row(
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                spacing: 8,
+                runSpacing: 4,
                 children: [
                   Text(posStrings.discountApplied,
                       style: TextStyle(color: cs.onSurfaceVariant)),
-                  const Spacer(),
                   Text(
                     '− ${indonesiaOnly ? _local.formatPlain(_preview) : _preview.toStringAsFixed(2)}',
                     style:
@@ -158,6 +162,6 @@ class _DiscountSheetState extends State<DiscountSheet> {
           ),
         ],
       ),
-    );
+    ));
   }
 }

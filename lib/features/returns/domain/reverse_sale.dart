@@ -135,8 +135,9 @@ Future<RestockResult> applyRestock(
   required String note,
 }) async {
   final restocked = <int>{};
+  final costs = <int, double?>{};
   final batches = (plan.owed?.isNotEmpty ?? false)
-      ? await ingredientUsage(db, order, prepared: true)
+      ? await ingredientUsage(db, order, prepared: true, costs: costs)
       : const <int, double>{};
   final audit = AuditService(db);
   for (final e in plan.ingredients.entries) {
@@ -157,8 +158,8 @@ Future<RestockResult> applyRestock(
     if (added == 0) return;
     final prepared = (batches[productId] ?? 0).toInt().clamp(0, added);
     if (prepared > 0) {
-      await setPreparedUnits(
-          db, productId, await preparedUnits(db, productId) + prepared);
+      await addPrepared(db, productId, await preparedUnits(db, productId),
+          prepared, costs[productId]);
     }
     restocked.add(productId);
     total += added;

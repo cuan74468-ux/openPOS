@@ -4,7 +4,7 @@
 
 Kasir Android untuk warung dan UMKM Indonesia, dikembangkan oleh **Linggau AI Studio** di Lubuklinggau. Mencatat penjualan, stok, bahan dan resep, laporan harian, sampai ekspor akuntansi — tanpa akun dan tanpa izin internet; data toko tersimpan di perangkat. Harga memakai Rupiah, jam mengikuti perangkat, dan struk dapat dicetak ke printer thermal 58 mm ESC/POS melalui Bluetooth. Transaksi, stok, dan laporan memakai SQLite/Drift di perangkat; pengaturan lokal memakai Hive. QRIS dan transfer dicatat setelah kasir memeriksa dana masuk.
 
-**Versi aplikasi 1.8.2+21 (skema basis data 30).** Halaman resmi: [BAKSO LEN POS · Linggau AI Studio](https://cuan74468-ux.github.io/openPOS/). Rilis memakai paket `id.linggauai.kasirumkm` dan minimum Android 8.0 (minSdk 26). APK tersedia di [GitHub Releases](https://github.com/cuan74468-ux/openPOS/releases/latest). Printer thermal 58 mm, mati paksa saat transaksi berjalan, dan pemulihan antarperangkat belum diuji pada perangkat fisik, jadi uji dahulu di perangkat warung sebelum dipakai untuk penjualan nyata.
+**Versi kode 1.8.3+22 (skema basis data 30).** Halaman resmi: [BAKSO LEN POS · Linggau AI Studio](https://cuan74468-ux.github.io/openPOS/). Rilis memakai paket `id.linggauai.kasirumkm` dan minimum Android 8.0 (minSdk 26). APK tersedia di [GitHub Releases](https://github.com/cuan74468-ux/openPOS/releases/latest). Printer thermal 58 mm, mati paksa saat transaksi berjalan, dan pemulihan antarperangkat belum diuji pada perangkat fisik, jadi uji dahulu di perangkat warung sebelum dipakai untuk penjualan nyata.
 
 ## Status & Distribusi
 

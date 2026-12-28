@@ -14,13 +14,14 @@ class CartLineItem extends ConsumerWidget {
   final CurrencyFormatter fmt;
 
   Future<void> _editNote(BuildContext context) async {
-    final controller = TextEditingController(text: item.itemNote);
+    var draft = item.itemNote;
     final note = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AppDialog(
         title: const Text('Catatan item'),
-        content: TextField(
-          controller: controller,
+        content: TextFormField(
+          initialValue: draft,
+          onChanged: (value) => draft = value,
           autofocus: true,
           maxLength: 80,
           decoration: const InputDecoration(hintText: 'mis. tanpa mie'),
@@ -31,13 +32,12 @@ class CartLineItem extends ConsumerWidget {
             child: const Text('Batal'),
           ),
           FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, controller.text),
+            onPressed: () => Navigator.pop(dialogContext, draft),
             child: const Text('Simpan'),
           ),
         ],
       ),
     );
-    controller.dispose();
     if (note != null && context.mounted) {
       ProviderScope.containerOf(context, listen: false)
           .read(cartProvider.notifier)
@@ -54,6 +54,85 @@ class CartLineItem extends ConsumerWidget {
     final tt = Theme.of(context).textTheme;
     final notifier = ref.read(cartProvider.notifier);
 
+    if (indonesiaOnly) {
+      void change(int delta) {
+        final changed = notifier.setQuantity(
+            item.productId, item.quantity + delta,
+            unitLabel: item.unitLabel,
+            modifiers: item.modifiers,
+            itemNote: item.itemNote);
+        if (!changed && delta > 0) {
+          ScaffoldMessenger.of(context)
+            ..clearSnackBars()
+            ..showSnackBar(SnackBar(
+                content: Text(posStrings.localNoMoreInStock(item.name))));
+        }
+      }
+
+      final title =
+          item.isSecondaryUnit ? '${item.name} (${item.unitLabel})' : item.name;
+      final meta = <String>[
+        if (item.quantity > 1)
+          '${item.quantity} × ${fmt.format(item.unitPrice)}',
+        if (item.lineDiscount > 0) 'Diskon ${fmt.format(item.lineDiscount)}',
+      ];
+      Widget action(String label, IconData icon, VoidCallback tap,
+              {Color? color}) =>
+          SizedBox.square(
+              dimension: 48,
+              child: IconButton(
+                tooltip: '$label $title',
+                icon: Icon(icon, color: color, size: 22),
+                onPressed: tap,
+              ));
+      return Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child:
+            Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              children: [
+                Text(title,
+                    style:
+                        tt.titleSmall?.copyWith(fontWeight: FontWeight.bold)),
+                Text(fmt.format(item.lineSubtotal),
+                    style:
+                        tt.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+              ]),
+          if (meta.isNotEmpty) Text(meta.join(' · '), style: tt.bodySmall),
+          if (item.modifiers.isNotEmpty)
+            Text(item.modifiers.map((m) => m.name).join(', '),
+                style: tt.bodyMedium),
+          if (item.itemNote.isNotEmpty)
+            Text(item.itemNote,
+                style: tt.bodyMedium?.copyWith(color: cs.primary)),
+          Row(children: [
+            action('Kurangi', Icons.remove_circle_outline_rounded,
+                () => change(-1)),
+            Flexible(
+                child: ConstrainedBox(
+                    constraints: const BoxConstraints(minWidth: 32),
+                    child: Text('${item.quantity}',
+                        textAlign: TextAlign.center, style: tt.titleMedium))),
+            action('Tambah', Icons.add_circle_outline_rounded, () => change(1),
+                color: cs.primary),
+            const Spacer(),
+            action(
+                'Catatan', Icons.edit_note_rounded, () => _editNote(context)),
+            action(
+                'Hapus',
+                Icons.delete_outline_rounded,
+                () => notifier.remove(item.productId,
+                    unitLabel: item.unitLabel,
+                    modifiers: item.modifiers,
+                    itemNote: item.itemNote),
+                color: cs.error),
+          ]),
+        ]),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 10),
       child: Row(

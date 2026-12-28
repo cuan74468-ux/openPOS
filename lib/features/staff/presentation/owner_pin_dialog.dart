@@ -67,7 +67,7 @@ Future<bool> authorizeSettings(BuildContext context, AppDatabase db,
     if (initialSetup) return true;
     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
         content:
-            Text('Tambahkan pemilik dan PIN lebih dulu di Pengaturan staf.')));
+            Text('Tambahkan pemilik dan PIN lebih dulu di Fitur usaha → Staf & PIN.')));
     return false;
   }
   final pin = await showOwnerPinDialog(context,

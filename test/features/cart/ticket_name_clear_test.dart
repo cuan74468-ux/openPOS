@@ -48,6 +48,7 @@ void main() {
     settingsBox = await Hive.openBox<dynamic>('settings', bytes: Uint8List(0));
     final products = [fakeProduct(id: 1, name: 'Tea')];
     c = ProviderContainer(overrides: [
+      cartTaxesProvider.overrideWithValue(null),
       settingsBoxProvider.overrideWithValue(settingsBox),
       heldOrdersBoxProvider.overrideWithValue(heldBox),
       productsStreamProvider.overrideWith((ref) => Stream.value(products)),

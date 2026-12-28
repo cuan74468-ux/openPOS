@@ -1,5 +1,4 @@
 import 'package:pos_app/features/staff/presentation/owner_pin_dialog.dart';
-import 'package:pos_app/features/settings/presentation/widgets/shop_features.dart';
 import 'package:pos_app/core/providers/database_provider.dart';
 import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:pos_app/core/app_version.dart';
@@ -37,7 +36,14 @@ class SettingsScreen extends ConsumerWidget {
       appBar: AppBar(title: Text(posStrings.settings)),
       body: ListView(
         children: [
-          if (indonesiaOnly) const ShopFeatures(),
+          if (indonesiaOnly)
+            ListTile(
+              leading: const Icon(Icons.tune_rounded),
+              title: const Text('Fitur usaha'),
+              subtitle: const Text('Pintasan dan pengaturan fitur'),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => context.push('/features'),
+            ),
           SettingsSectionHeader(posStrings.storeProfile),
           const StoreProfileSection(),
           SettingsSectionHeader(posStrings.currency),

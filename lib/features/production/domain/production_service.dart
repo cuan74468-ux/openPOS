@@ -39,33 +39,46 @@ class ProductionService {
     if (problem != null) throw ArgumentError(problem);
     await db.transaction(() async {
       final product = await db.productsDao.getById(productId);
-      if (product == null) throw StateError('Produk #$productId tidak ada.');
+      if (product == null || !product.isActive) {
+        throw StateError('Produk #$productId tidak ada.');
+      }
       final recipe = await db.ingredientsDao.recipeFor(productId);
       if (product.isComposite || recipe.isEmpty) {
         throw StateError('Pilih produk biasa dengan resep.');
       }
       final prior = await preparedUnits(db, productId);
+      var unitCost = 0.0;
+      var costKnown = true;
       // Check first, then take: an ingredient short for the batch refuses the
       // whole batch before anything is written.
       for (final line in recipe) {
         final ing = await db.ingredientsDao.getIngredient(line.ingredientId);
         final need = line.quantity * portions;
-        if (ing == null || ing.stockQuantity + 1e-9 < need) {
+        if (ing == null ||
+            !need.isFinite ||
+            need <= 0 ||
+            ing.stockQuantity + 1e-9 < need) {
           throw StateError(
               'Bahan kurang: ${ing?.name ?? 'tidak dikenal'} (perlu $need).');
         }
+        unitCost += ing.costPerUnit * line.quantity;
+        if (ing.costPerUnit <= 0) costKnown = false;
       }
       for (final line in recipe) {
-        await db.ingredientsDao
-            .takeIngredient(line.ingredientId, line.quantity * portions);
+        final need = line.quantity * portions;
+        final taken =
+            await db.ingredientsDao.takeIngredient(line.ingredientId, need);
+        if (need - taken > 1e-9) {
+          throw StateError('Bahan tidak cukup untuk produksi.');
+        }
       }
       await db.productsDao.addStock(productId, portions.round());
-      await setPreparedUnits(
+      await addPrepared(
           db,
           productId,
-          prior.clamp(
-                  0, product.stockQuantity < 0 ? 0 : product.stockQuantity) +
-              portions.round());
+          prior.clamp(0, product.stockQuantity < 0 ? 0 : product.stockQuantity),
+          portions.round(),
+          costKnown ? unitCost : null);
       await db
           .into(db.productionEntries)
           .insert(ProductionEntriesCompanion.insert(

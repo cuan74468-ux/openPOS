@@ -488,14 +488,15 @@ class _DetailBody extends StatelessWidget {
     // On by default for a full refund (the amount starts at the full
     // refundable), off once a partial amount is typed: it puts the whole
     // order's stock back. The cashier can still change it.
-    bool restock = canRestock && !tipOnlyOrder;
+    bool restock = canRestock && !tipOnlyOrder && !indonesiaOnly;
     var restockTouched = false;
     if (tipOnlyOrder) amountCtrl.text = '0';
 
     // Mirrors processReturn's rules so the cashier sees the problem before
     // confirming rather than as a failure afterwards.
     String? amountError(String raw) {
-      final value = double.tryParse(raw.trim());
+      final value = readMoney(raw.trim());
+      if (moneyEntryError(raw) case final error?) return error;
       if (value == null) return posStrings.localEnterTheAmountToRefund;
       if (value < 0 || (value == 0 && !(refundTip && tipLeft > 0))) {
         return posStrings.localAmountMustBeGreaterThanZero;
@@ -512,6 +513,8 @@ class _DetailBody extends StatelessWidget {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setState) {
           final error = tipOnlyOrder ? null : amountError(amountCtrl.text);
+          final whole = !indonesiaOnly || (alreadyRefunded.abs() < 0.005 &&
+            error == null && roundMoney(readMoney(amountCtrl.text) ?? 0) == roundMoney(data.order.total));
           return AppDialog(
             title: Text(tipOnlyOrder
                 ? posStrings.localRefundTip
@@ -531,9 +534,11 @@ class _DetailBody extends StatelessWidget {
                       moneyEntry,
                     ],
                     onChanged: (_) => setState(() {
-                      if (!restockTouched) {
+                      if (indonesiaOnly) {
+                        restock = false;
+                      } else if (!restockTouched) {
                         restock =
-                            (double.tryParse(amountCtrl.text.trim()) ?? 0) >=
+                            (readMoney(amountCtrl.text.trim()) ?? 0) >=
                                 refundable - 0.005;
                       }
                     }),
@@ -549,9 +554,9 @@ class _DetailBody extends StatelessWidget {
                   ),
                 if (data.receipt.payments.length > 1 && error == null)
                   _breakdown(
-                      double.tryParse(amountCtrl.text.trim()) ?? 0,
+                      readMoney(amountCtrl.text.trim()) ?? 0,
                       refundTip ||
-                              (double.tryParse(amountCtrl.text.trim()) ?? 0) >=
+                              (readMoney(amountCtrl.text.trim()) ?? 0) >=
                                   refundable
                           ? tipLeft
                           : 0),
@@ -567,7 +572,7 @@ class _DetailBody extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 if (tipLeft > 0 && !tipOnlyOrder)
-                  if ((double.tryParse(amountCtrl.text.trim()) ?? 0) <
+                  if ((readMoney(amountCtrl.text.trim()) ?? 0) <
                       refundable - 0.005)
                     CheckboxListTile(
                       title: Text(posStrings.localAlsoRefundTip),
@@ -589,9 +594,9 @@ class _DetailBody extends StatelessWidget {
                     key: const ValueKey('refund-restock'),
                     title: Text(posStrings.localRestockItems),
                     subtitle:
-                        Text(posStrings.localPutsEveryItemOfThisOrderBack),
-                    value: restock,
-                    onChanged: (v) => setState(() {
+                        Text(!whole ? 'Retur sebagian hanya mengembalikan uang. Catat barang yang kembali lewat penyesuaian stok.' : posStrings.localPutsEveryItemOfThisOrderBack),
+                    value: whole && restock,
+                    onChanged: !whole ? null : (v) => setState(() {
                       restock = v;
                       restockTouched = true;
                     }),
@@ -618,7 +623,7 @@ class _DetailBody extends StatelessWidget {
     );
     if (confirm != true || !context.mounted) return;
 
-    final amount = double.tryParse(amountCtrl.text.trim());
+    final amount = readMoney(amountCtrl.text.trim());
     if (amount == null) return;
     // A refund always carries a reason, as a void does (Ketentuan 1.7): an
     // empty box is recorded as "(tanpa alasan)" rather than nothing, so the

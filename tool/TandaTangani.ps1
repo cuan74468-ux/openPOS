@@ -21,7 +21,7 @@ $expected = ((Get-Content -LiteralPath (Join-Path $PSScriptRoot 'SHA256SUMS') -F
 if ((Get-FileHash -Algorithm SHA256 -LiteralPath $apk).Hash -ne $expected) { throw 'Checksum APK tidak cocok.' }
 function Test-KasirOffline([string]$Path) {
   $info = & $aapt dump badging $Path
-  if ($LASTEXITCODE -ne 0 -or !($info -match "^package: name='id\.linggauai\.kasirumkm' versionCode='21' versionName='1\.8\.2'") -or
+  if ($LASTEXITCODE -ne 0 -or !($info -match "^package: name='id\.linggauai\.kasirumkm' versionCode='22' versionName='1\.8\.3'") -or
       !($info -match "^application-label:'BAKSO LEN POS'$")) { throw 'Identitas atau versi APK salah.' }
   $permissions = & $aapt dump permissions $Path
   if ($LASTEXITCODE -ne 0 -or !($permissions -match 'android\.permission\.BLUETOOTH') -or

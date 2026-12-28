@@ -24,6 +24,8 @@ class NavEntry {
 /// hidden item can never shift a tap onto the wrong route.
 const kNavEntries = <NavEntry>[
   NavEntry(kNavPinned, '/pos', 'POS', Icons.grid_view_rounded),
+  if (indonesiaOnly)
+    NavEntry(kNavPinned, '/features', 'Features', Icons.tune_rounded),
   NavEntry('Sales', '/orders', 'Orders', Icons.receipt_long_rounded),
   NavEntry('Sales', '/tables', 'Tables', Icons.table_restaurant_rounded,
       Feature.tables),
@@ -44,7 +46,8 @@ const kNavEntries = <NavEntry>[
   NavEntry(
       'Money', '/tips', 'Tips', Icons.volunteer_activism_rounded, Feature.tips),
   NavEntry('Shop', '/settings', 'Settings', Icons.settings_rounded),
-  NavEntry('Shop', '/features', 'Features', Icons.toggle_on_outlined),
+  if (!indonesiaOnly)
+    NavEntry('Shop', '/features', 'Features', Icons.toggle_on_outlined),
   NavEntry('Shop', '/audit', 'Audit Log', Icons.policy_rounded),
   NavEntry('Help', '/help/support', 'Support', Icons.headset_mic_outlined),
   NavEntry('Help', '/help/learn', 'Learn', Icons.school_outlined),
@@ -146,7 +149,9 @@ class _PosDrawerState extends ConsumerState<PosDrawer> {
     final selected = selectedNavIndex(entries, location);
     final current = selected == null ? null : entries[selected].group;
     Widget tile(NavEntry e, {bool indent = false}) => _NavTile(
-          key: ValueKey('nav-${e.route}'),
+          key: indonesiaOnly && e.route == '/features'
+              ? const ValueKey('nav-shop-features')
+              : ValueKey('nav-${e.route}'),
           entry: e,
           selected: selected != null && entries[selected] == e,
           indent: indent,
@@ -201,18 +206,7 @@ class _PosDrawerState extends ConsumerState<PosDrawer> {
           ],
         ),
       ),
-      if (indonesiaOnly)
-        ListTile(
-          key: const ValueKey('nav-shop-features'),
-          leading: const Icon(Icons.tune_rounded),
-          title: const Text('Fitur usaha'),
-          trailing: const Icon(Icons.chevron_right_rounded),
-          onTap: () {
-            Navigator.of(context).pop();
-            context.go('/settings');
-          },
-        ),
-      if (!introSeen) const _FeaturesIntroLine(),
+      if (!indonesiaOnly && !introSeen) const _FeaturesIntroLine(),
       const Divider(indent: 20, endIndent: 20, height: 8),
       const SizedBox(height: 4),
       for (final e in entries)
@@ -415,6 +409,7 @@ class _NavTile extends StatelessWidget {
                               '/tax' => posStrings.tax,
                               '/tips' => posStrings.tips,
                               '/settings' => posStrings.settings,
+                              '/features' when indonesiaOnly => 'Fitur usaha',
                               '/features' => posStrings.features,
                               '/audit' => posStrings.auditLog,
                               '/help/support' => posStrings.support,

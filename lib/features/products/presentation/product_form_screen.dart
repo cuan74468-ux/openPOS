@@ -61,6 +61,9 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
   final _conversionCtrl = TextEditingController(); // main units per secondary
   final _stockCtrl = TextEditingController(); // empty = unlimited (saves as 0)
   bool _trackStock = false;
+  bool _stockEdited = false;
+  int _stockAtOpen = 0;
+  bool _outAtOpen = false;
 
   int? _categoryId;
   bool _isTaxable = true;
@@ -168,9 +171,11 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
         _secondaryUnitCtrl.text = p.secondaryUnit ?? '';
         _conversionCtrl.text =
             p.secondaryUnit == null ? '' : _fmtRate(p.conversionRate);
-        // Show empty when 0 (= unlimited); show actual value when > 0
-        _trackStock = p.stockQuantity > 0;
-        _stockCtrl.text = p.stockQuantity > 0 ? p.stockQuantity.toString() : '';
+        // Zero can also mean a tracked product that has sold out.
+        _stockAtOpen = p.stockQuantity;
+        _outAtOpen = p.isOutOfStock;
+        _trackStock = p.stockQuantity > 0 || (indonesiaOnly && p.isOutOfStock);
+        _stockCtrl.text = _trackStock ? p.stockQuantity.toString() : '';
         _categoryId = p.categoryId;
         _isTaxable = p.isTaxable;
         _isComposite = p.isComposite;
@@ -247,7 +252,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
       final stockQty = (_isComposite || !_trackStock)
           ? 0
           : (int.tryParse(_stockCtrl.text) ?? 0);
-      final purchasePrice = double.tryParse(_purchasePriceCtrl.text) ?? 0.0;
+      final purchasePrice = readMoney(_purchasePriceCtrl.text) ?? 0.0;
       final unit = _unitCtrl.text.trim().isEmpty
           ? (indonesiaOnly ? 'buah' : 'pcs')
           : _unitCtrl.text.trim();
@@ -258,6 +263,13 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
           ? (parseConversionRate(_conversionCtrl.text) ?? 1).toDouble()
           : 1.0;
 
+      final taxesOn = ref.read(featureOnProvider(Feature.taxes));
+      final tracking = ref.read(featureOnProvider(Feature.stockTracking));
+      await db.transaction(() async {
+      if (indonesiaOnly && (await db.productsDao.codeTaken(sku,except: widget.productId) ||
+          await db.productsDao.codeTaken(_barcodeCtrl.text,except: widget.productId))) {
+        throw StateError('SKU atau barcode sudah digunakan. Gunakan kode lain.');
+      }
       int compositeId;
       if (_isEdit) {
         // Targeted update — doesn't touch isActive or createdAt
@@ -268,7 +280,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
             sku: Value(sku),
             barcode: Value(_barcodeCtrl.text.trim()),
             imagePath: Value(_image),
-            price: Value(double.parse(_priceCtrl.text)),
+            price: Value(readMoney(_priceCtrl.text)!),
             purchasePrice: Value(purchasePrice),
             unit: Value(unit),
             secondaryUnit: Value(hasSecondary ? secondaryUnit : null),
@@ -279,9 +291,19 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
             isHiddenInPos: Value(_isHiddenInPos),
           ),
         );
-        // Set stock via direct SQL to guarantee it's written
-        if (!_isComposite) {
-          await db.productsDao.setStock(widget.productId!, stockQty);
+        if (!_isComposite && tracking && _stockEdited) {
+          final current = await db.productsDao.getById(widget.productId!);
+          if (current == null || current.stockQuantity != _stockAtOpen ||
+              current.isOutOfStock != _outAtOpen) {
+            throw StateError('Stok berubah. Buka ulang produk sebelum menyesuaikan stok.');
+          }
+          await db.productsDao.setStockState(current.id, stockQuantity: stockQty,
+            isOutOfStock: _trackStock && stockQty == 0);
+          if (stockQty != current.stockQuantity || current.isOutOfStock != (_trackStock && stockQty == 0)) {
+            await db.inventoryDao.logAdjustment(StockAdjustmentsCompanion.insert(
+              productId: current.id, delta: stockQty - current.stockQuantity,
+              reasonCode: 'count', notes: const Value('Edit produk')));
+          }
         }
         compositeId = widget.productId!;
       } else {
@@ -291,12 +313,13 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
             sku: sku,
             barcode: Value(_barcodeCtrl.text.trim()),
             imagePath: Value(_image),
-            price: double.parse(_priceCtrl.text),
+            price: readMoney(_priceCtrl.text)!,
             purchasePrice: Value(purchasePrice),
             unit: Value(unit),
             secondaryUnit: Value(hasSecondary ? secondaryUnit : null),
             conversionRate: Value(conversionRate),
             stockQuantity: Value(stockQty),
+            isOutOfStock: Value(indonesiaOnly && !_isComposite && _trackStock && stockQty == 0),
             categoryId: Value(_categoryId),
             isTaxable: Value(_isTaxable),
             isComposite: Value(_isComposite),
@@ -308,7 +331,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
 
       // The product's own rates: written only while Taxes is on (with it
       // off they are hidden, and kept as they were).
-      if (ref.read(featureOnProvider(Feature.taxes))) {
+      if (taxesOn) {
         final active = {
           for (final r in await db.taxDao.getActive()) r.id,
         };
@@ -333,6 +356,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
         await db.productsDao.replaceComponents(compositeId, []);
       }
 
+      });
       _unsavedPhotos.removeWhere((path)=>_image!=null && path.endsWith(_image!));
       if (mounted) {
         setState(() => _loading = false);
@@ -342,7 +366,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
       if (mounted) {
         setState(() => _loading = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(posStrings.saveFailed987((e).toString()))),
+          SnackBar(content: Text(e is StateError && indonesiaOnly ? e.message : posStrings.saveFailed987((e).toString()))),
         );
       }
     }
@@ -812,6 +836,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                       onChanged: _isComposite
                           ? null
                           : (v) => setState(() {
+                                _stockEdited = true;
                                 _trackStock = v;
                                 if (!v) _stockCtrl.clear();
                               }),
@@ -827,6 +852,9 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                         padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                         child: TextFormField(
                           controller: _stockCtrl,
+                          onChanged: (_) => _stockEdited = true,
+                          validator: (value) => indonesiaOnly && _trackStock && !_isComposite &&
+                              (value == null || int.tryParse(value) == null) ? 'Isi jumlah stok. Isi 0 bila habis.' : null,
                           keyboardType: TextInputType.number,
                           inputFormatters: [
                             FilteringTextInputFormatter.digitsOnly

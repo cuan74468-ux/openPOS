@@ -85,6 +85,7 @@ class OrderSummary extends ConsumerWidget {
             return Padding(
               padding: const EdgeInsets.only(bottom: 4),
               child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Expanded(
                     child: Text(
@@ -96,7 +97,8 @@ class OrderSummary extends ConsumerWidget {
                       ),
                     ),
                   ),
-                  Text(
+                  Flexible(
+                      child: Text(
                     fmt.format(line.amount),
                     style: tt.bodyMedium?.copyWith(
                       color: session.taxEnabled
@@ -108,7 +110,7 @@ class OrderSummary extends ConsumerWidget {
                       fontFamily: AppFonts.mono,
                       fontFamilyFallback: AppFonts.monoFallback,
                     ),
-                  ),
+                  )),
                   const SizedBox(width: 4),
                   if (removable)
                     GestureDetector(
@@ -368,21 +370,22 @@ class _TappableRow extends StatelessWidget {
       borderRadius: BorderRadius.circular(6),
       child: Row(
         children: [
-          Text(
+          Expanded(
+              child: Text(
             label,
             style: tt.bodyMedium?.copyWith(
               color: isAdd ? (addColor ?? cs.primary) : cs.onSurfaceVariant,
             ),
-          ),
-          const Spacer(),
+          )),
           if (value != null)
-            Text(
+            Flexible(
+                child: Text(
               value!,
               style: tt.bodyMedium?.copyWith(
                 color: valueColor ?? cs.onSurfaceVariant,
                 fontWeight: FontWeight.w600,
               ),
-            ),
+            )),
           const SizedBox(width: 4),
           Icon(Icons.edit_rounded,
               size: 14, color: isAdd ? addColor : cs.onSurfaceVariant),

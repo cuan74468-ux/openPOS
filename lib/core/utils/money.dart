@@ -5,6 +5,7 @@
 library;
 
 import 'package:pos_app/l10n/pos_locale.dart';
+import 'package:pos_app/core/utils/rupiah_input.dart';
 
 enum RoundingMode { halfUp, halfEven, truncate }
 
@@ -54,8 +55,7 @@ List<double> prorateMoney(double amount, List<double> weights) {
   // one short (6.999999… → 7).
   final parts = [for (final e in exact) (e + 1e-9).floor()];
   var left = cents - parts.fold(0, (s, p) => s + p);
-  final byLoss = [for (var i = 0; i < parts.length; i++) i]
-    ..sort((a, b) {
+  final byLoss = [for (var i = 0; i < parts.length; i++) i]..sort((a, b) {
       final c = (exact[b] - parts[b]).compareTo(exact[a] - parts[a]);
       return c != 0 ? c : a.compareTo(b);
     });
@@ -98,14 +98,16 @@ String? validateMoneyAmount(
   final text = raw?.trim() ?? '';
   if (text.isEmpty) return isRequired ? posStrings.moneyRequired(noun) : null;
 
-  final value = double.tryParse(text);
+  final error = moneyEntryError(text);
+  if (error != null) return error;
+  final value = indonesiaOnly ? readMoney(text) : double.tryParse(text);
   if (value == null || value.isNaN || value.isInfinite) {
     return posStrings.moneyInvalid(noun.toLowerCase());
   }
   if (value < 0) return posStrings.moneyNegative(noun);
   if (value == 0 && !allowZero) return posStrings.moneyPositive(noun);
   if (value > kMaxMoneyAmount) {
-    return posStrings.moneyLimit(noun,kMaxMoneyAmountLabel);
+    return posStrings.moneyLimit(noun, kMaxMoneyAmountLabel);
   }
   return null;
 }

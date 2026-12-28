@@ -34,15 +34,13 @@ class ProductsDao extends DatabaseAccessor<AppDatabase>
       (select(products)..where((p) => p.isActive.equals(true))).watch();
 
   /// POS-facing stream: excludes soft-deleted AND hidden-in-pos products.
-  Stream<List<Product>> watchAllForPos() =>
-      (select(products)
-            ..where((p) =>
-                p.isActive.equals(true) & p.isHiddenInPos.equals(false)))
-          .watch();
+  Stream<List<Product>> watchAllForPos() => (select(products)
+        ..where((p) => p.isActive.equals(true) & p.isHiddenInPos.equals(false)))
+      .watch();
 
   Stream<List<Product>> watchByCategory(int categoryId) => (select(products)
-        ..where((p) =>
-            p.categoryId.equals(categoryId) & p.isActive.equals(true)))
+        ..where(
+            (p) => p.categoryId.equals(categoryId) & p.isActive.equals(true)))
       .watch();
 
   // ── Read ───────────────────────────────────────────────────────────────
@@ -53,17 +51,33 @@ class ProductsDao extends DatabaseAccessor<AppDatabase>
   Future<Product?> getById(int id) =>
       (select(products)..where((p) => p.id.equals(id))).getSingleOrNull();
 
-  /// Finds the product a scanned or typed code points at (BLP-24): the
-  /// product's own barcode first, then its SKU. A shop label printed from a
-  /// SKU still finds its product when no barcode was set.
+  // SKU and barcode share one namespace at the till. Never guess if
+  // multiple sellable products point at the same label.
+  Future<List<Product>> scanMatches(String code) async {
+    final key = code.trim();
+    if (key.isEmpty) return [];
+    return (select(products)
+          ..where((p) =>
+              p.isActive.equals(true) &
+              p.isHiddenInPos.equals(false) &
+              (p.barcode.trim().equals(key) | p.sku.trim().equals(key)))
+          ..limit(2))
+        .get();
+  }
+
   Future<Product?> findByScan(String code) async {
-    final trimmed = code.trim();
-    if (trimmed.isEmpty) return null;
-    final byBarcode = await (select(products)
-          ..where((p) => p.barcode.equals(trimmed)))
-        .getSingleOrNull();
-    if (byBarcode != null) return byBarcode;
-    return getBySku(trimmed);
+    final found = await scanMatches(code);
+    return found.length == 1 ? found.first : null;
+  }
+
+  Future<bool> codeTaken(String code, {int? except}) async {
+    final key = code.trim();
+    if (key.isEmpty) return false;
+    final q = select(products)
+      ..where((p) => p.barcode.trim().equals(key) | p.sku.trim().equals(key))
+      ..limit(1);
+    if (except != null) q.where((p) => p.id.equals(except).not());
+    return await q.getSingleOrNull() != null;
   }
 
   Future<int> upsert(ProductsCompanion entry) =>
@@ -143,26 +157,31 @@ class ProductsDao extends DatabaseAccessor<AppDatabase>
     return quantity;
   }
 
-  /// Set stock to an absolute value.
-  Future<void> setStock(int productId, int quantity) => customUpdate(
-        'UPDATE products SET stock_quantity = ? WHERE id = ?',
-        variables: [Variable(quantity), Variable(productId)],
-        updates: {products},
-      );
+  /// A stock correction is different from a sale. Never retain prepared
+  /// portions that were removed in a recount, even after a later refill.
+  Future<void> setStock(int productId, int quantity) => setStockState(productId,
+      stockQuantity: quantity, isOutOfStock: quantity <= 0);
 
-  /// Combined qty + out-of-stock write — single UPDATE, single stream emission.
-  /// Use for stepper transitions that change both at once.
   Future<void> setStockState(
     int productId, {
     required int stockQuantity,
     required bool isOutOfStock,
   }) =>
-      (update(products)..where((p) => p.id.equals(productId))).write(
-        ProductsCompanion(
-          stockQuantity: Value(stockQuantity),
-          isOutOfStock: Value(isOutOfStock),
-        ),
-      );
+      transaction(() async {
+        final key = 'prepared_units:$productId';
+        final previous = await getById(productId);
+        final prepared =
+            int.tryParse(await attachedDatabase.settingsByKey(key) ?? '') ?? 0;
+        final bound = (previous?.stockQuantity ?? 0)
+            .clamp(0, stockQuantity < 0 ? 0 : stockQuantity);
+        if (prepared > bound) {
+          await attachedDatabase.setSetting(key, bound.toString());
+        }
+        await (update(products)..where((p) => p.id.equals(productId))).write(
+            ProductsCompanion(
+                stockQuantity: Value(stockQuantity),
+                isOutOfStock: Value(isOutOfStock)));
+      });
 
   // ── Composite components ────────────────────────────────────────────────
 
@@ -186,7 +205,8 @@ class ProductsDao extends DatabaseAccessor<AppDatabase>
   /// Active variant groups of one product, with their active options.
   Future<List<ProductVariantGroup>> getVariantGroups(int productId) =>
       (select(productVariantGroups)
-            ..where((g) => g.productId.equals(productId) & g.isActive.equals(true))
+            ..where(
+                (g) => g.productId.equals(productId) & g.isActive.equals(true))
             ..orderBy([(g) => OrderingTerm(expression: g.id)]))
           .get();
 
@@ -198,10 +218,15 @@ class ProductsDao extends DatabaseAccessor<AppDatabase>
 
   /// Every active group of [productId] paired with its active options.
   /// A group with no active option is left out: nothing to pick there.
-  Future<List<({ProductVariantGroup group, List<ProductVariantOption> options})>>
-      getVariantsForProduct(int productId) async {
+  Future<
+      List<
+          ({
+            ProductVariantGroup group,
+            List<ProductVariantOption> options
+          })>> getVariantsForProduct(int productId) async {
     final groups = await getVariantGroups(productId);
-    final result = <({ProductVariantGroup group, List<ProductVariantOption> options})>[];
+    final result =
+        <({ProductVariantGroup group, List<ProductVariantOption> options})>[];
     for (final g in groups) {
       final options = await getVariantOptions(g.id);
       if (options.isNotEmpty) result.add((group: g, options: options));
@@ -212,10 +237,12 @@ class ProductsDao extends DatabaseAccessor<AppDatabase>
   /// Replaces a product's variant groups and options with [groups].
   Future<void> replaceVariants(
       int productId,
-      List<({
-        String name,
-        List<({String name, double priceDelta})> options,
-      })> groups) async {
+      List<
+              ({
+                String name,
+                List<({String name, double priceDelta})> options,
+              })>
+          groups) async {
     final old = await (select(productVariantGroups)
           ..where((g) => g.productId.equals(productId)))
         .get();
@@ -246,8 +273,8 @@ class ProductsDao extends DatabaseAccessor<AppDatabase>
   /// Active modifier groups of one product, with their active options.
   Future<List<ProductModifierGroup>> getModifierGroups(int productId) =>
       (select(productModifierGroups)
-            ..where((g) =>
-                g.productId.equals(productId) & g.isActive.equals(true))
+            ..where(
+                (g) => g.productId.equals(productId) & g.isActive.equals(true))
             ..orderBy([(g) => OrderingTerm(expression: g.id)]))
           .get();
 
@@ -267,10 +294,8 @@ class ProductsDao extends DatabaseAccessor<AppDatabase>
             List<ProductModifierOption> options
           })>> getModifiersForProduct(int productId) async {
     final groups = await getModifierGroups(productId);
-    final result = <({
-      ProductModifierGroup group,
-      List<ProductModifierOption> options
-    })>[];
+    final result =
+        <({ProductModifierGroup group, List<ProductModifierOption> options})>[];
     for (final g in groups) {
       final options = await getModifierOptions(g.id);
       if (options.isNotEmpty) result.add((group: g, options: options));
@@ -281,15 +306,18 @@ class ProductsDao extends DatabaseAccessor<AppDatabase>
   /// Replaces a product's modifier groups and options with [groups].
   Future<void> replaceModifiers(
       int productId,
-      List<({
-        String name,
-        List<({String name, double priceDelta})> options,
-      })> groups) async {
+      List<
+              ({
+                String name,
+                List<({String name, double priceDelta})> options,
+              })>
+          groups) async {
     final old = await (select(productModifierGroups)
           ..where((g) => g.productId.equals(productId)))
         .get();
     for (final g in old) {
-      await (delete(productModifierOptions)..where((o) => o.groupId.equals(g.id)))
+      await (delete(productModifierOptions)
+            ..where((o) => o.groupId.equals(g.id)))
           .go();
     }
     await (delete(productModifierGroups)
@@ -311,13 +339,12 @@ class ProductsDao extends DatabaseAccessor<AppDatabase>
 
   // ── Categories ──────────────────────────────────────────────────────────
 
-  Stream<List<Category>> watchAllCategories() =>
-      (select(categories)
-            ..orderBy([
-              (c) => OrderingTerm(expression: c.sortOrder),
-              (c) => OrderingTerm(expression: c.name),
-            ]))
-          .watch();
+  Stream<List<Category>> watchAllCategories() => (select(categories)
+        ..orderBy([
+          (c) => OrderingTerm(expression: c.sortOrder),
+          (c) => OrderingTerm(expression: c.name),
+        ]))
+      .watch();
 
   Future<List<Category>> getAllCategories() => select(categories).get();
 

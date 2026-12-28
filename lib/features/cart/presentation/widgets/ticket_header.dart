@@ -40,7 +40,11 @@ class TicketHeader extends ConsumerWidget {
       child: Column(
         children: [
           // ── Ticket number + date ──────────────────────────────────────
-          Row(
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 4,
             children: [
               Container(
                 padding:
@@ -58,14 +62,16 @@ class TicketHeader extends ConsumerWidget {
                   ),
                 ),
               ),
-              const Spacer(),
-              Icon(Icons.access_time_rounded,
-                  size: 14, color: cs.onSurfaceVariant),
-              const SizedBox(width: 4),
-              Text(
-                dateFmt.format(session.openedAt),
-                style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),
-              ),
+              Row(mainAxisSize: MainAxisSize.min, children: [
+                Icon(Icons.access_time_rounded,
+                    size: 14, color: cs.onSurfaceVariant),
+                const SizedBox(width: 4),
+                Flexible(
+                    child: Text(
+                  dateFmt.format(session.openedAt),
+                  style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),
+                )),
+              ]),
             ],
           ),
           if (customersOn) ...[
