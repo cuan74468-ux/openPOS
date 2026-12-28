@@ -16,9 +16,11 @@ Kasir Android untuk warung dan UMKM Indonesia, dikembangkan oleh **Linggau AI St
 
 ## Distribusi
 
-[Panduan dan unduhan Android 1.8.2](https://cuan74468-ux.github.io/openPOS/pembaruan/) · [Catatan rilis](docs/rilis-1.8.2.md) · [Berkas APK di GitHub Releases](https://github.com/cuan74468-ux/openPOS/releases/download/v1.8.2/BAKSO-LEN-POS.apk).
+[Panduan dan unduhan Android 1.8.3](https://cuan74468-ux.github.io/openPOS/pembaruan/) · [Catatan rilis](docs/rilis-1.8.3.md) · [Berkas APK di GitHub Releases](https://github.com/cuan74468-ux/openPOS/releases/download/v1.8.3/BAKSO-LEN-POS.apk).
 
-Simpan cadangan di Pengaturan dan pasang pembaruan tanpa mencopot aplikasi lama. Arsip artefak GitHub Actions berisi APK dan laporan pemeriksaan, sehingga tidak bisa langsung dipasang.
+Ketuk **Keranjang** untuk mengubah jumlah dan catatan per produk sambil melihat total. Di menu samping, pilih **Fitur usaha**. **Pintasan** membuka alat toko dan **Atur fitur** mengatur apa yang dipakai toko.
+
+Simpan cadangan ZIP di Pengaturan dan pasang pembaruan tanpa mencopot aplikasi lama. Arsip artefak GitHub Actions berisi APK dan laporan pemeriksaan, sehingga tidak bisa langsung dipasang.
 
 Halaman resmi menampilkan Rp49.000 sekali bayar. Pembelian masih nonaktif sambil menunggu verifikasi Mayar dan uji pembayaran Rp1.000.
 
