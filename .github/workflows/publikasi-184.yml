@@ -1,128 +1,101 @@
-name: Verifikasi dan publikasi APK 1.8.4
+name: Terbitkan dan verifikasi halaman pembaruan 1.8.4
 on:
   push:
     branches: [blp/terbitkan-184]
 permissions: {}
 concurrency:
-  group: blp-publish-184
+  group: blp-pages-184
   cancel-in-progress: false
 jobs:
-  release:
+  dispatch:
     if: github.repository == 'cuan74468-ux/openPOS' && github.ref == 'refs/heads/blp/terbitkan-184'
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 3
     permissions:
-      contents: write
-      actions: read
-      pull-requests: read
-    env:
-      GH_REPO: cuan74468-ux/openPOS
-      GH_TOKEN: ${{ github.token }}
-      MAIN: d66af90c2cd852ecab48fdf16af72e6e2ec05b7e
-      BUILT: d66af90c2cd852ecab48fdf16af72e6e2ec05b7e
-      CANDIDATE: 1551e9bcb153f792aba9cb440aade60aca249c89
-      TREE: 756e0e750bf8031a1898663d8fb537891dfb8773
-      APK_SHA: 184e67288c0e38bed49e0717b42c64a932c0a98cc713503e0b94821f29c388c7
-      SIGNER: ceca1412427ea566b9837c03e60f7314a8a41b211f795636ea14b39f0db70aa4
+      contents: read
+      actions: write
     steps:
-      - name: Periksa revisi, CI, dan sumber artefak yang telah lulus tiga uji Android
+      - name: Jalankan alur Pages resmi pada revisi yang sudah diperiksa
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET: 4133f29ce50bd11cd00edeb39788809835be06bc
         run: |
           set -euo pipefail
-          base="repos/$GH_REPO"
-          test "$(gh api "$base/commits/main" --jq .sha)" = "$MAIN"
-          for commit in "$MAIN" "$CANDIDATE"; do
-            test "$(gh api "$base/git/commits/$commit" --jq .tree.sha)" = "$TREE"
+          base="repos/$GITHUB_REPOSITORY"
+          test "$(gh api "$base/commits/main" --jq .sha)" = "$TARGET"
+          test "$(gh api "$base/git/commits/$TARGET" --jq .tree.sha)" = f83631e49ffed4782d24f16a1d17ec0a7fffb86a
+          test "$(gh api "$base/git/ref/tags/v1.8.4" --jq .object.sha)" = d66af90c2cd852ecab48fdf16af72e6e2ec05b7e
+          gh api "$base/releases/latest" | jq -e '.tag_name=="v1.8.4" and .draft==false and (.assets|length)==1 and .assets[0].size==93624477 and .assets[0].name=="BAKSO-LEN-POS.apk" and .assets[0].digest=="sha256:184e67288c0e38bed49e0717b42c64a932c0a98cc713503e0b94821f29c388c7"'
+          for run in 52282122563 52282122576 52283778801; do
+            test "$(gh api "$base/actions/runs/$run" --jq .conclusion)" = success
           done
-          gh api "$base/pulls/27" | jq -e --arg target "$MAIN" --arg source "$CANDIDATE" \
-            '.merged and .merge_commit_sha == $target and .head.sha == $source'
-          gh api "$base/actions/runs/52279767959" | jq -e --arg target "$MAIN" \
-            '.head_sha == $target and .event == "push" and .head_branch == "main" and .conclusion == "success" and .path == ".github/workflows/ci.yml"'
-          for run in 52278357444 52278357385; do
-            gh api "$base/actions/runs/$run" | jq -e --arg source "$CANDIDATE" '.head_sha == $source and .conclusion == "success"'
-          done
-          gh api "$base/actions/runs/52279825310" | jq -e --arg m "$MAIN" '.head_sha==$m and .event=="workflow_dispatch" and .head_branch=="main" and .path==".github/workflows/rilis-bertanda-tangan.yml" and .conclusion=="success"'
-          gh api "$base/actions/runs/52279825310/jobs" | jq -e \
-            '([.jobs[] | select(.conclusion == "success") | .name] | sort) == ["apk","update (catalog)","update (existing)","update (new)"]'
-          gh api "$base/actions/runs/52280961121" | jq -e --arg m "03799e91b580706e081debca0d6a1d7a2e4b612b" '.head_sha==$m and .conclusion=="success"'
-          gh api "$base/actions/runs/52279828998" | jq -e --arg h "$MAIN" '.head_sha==$h and .event=="workflow_dispatch" and .path==".github/workflows/tangkapan-layar.yml" and .conclusion=="success"'
-          gh api "$base/git/commits/e6b4ee5e55de4c730886c05fedef21f0eb003cb0" | jq -e '.tree.sha=="f83631e49ffed4782d24f16a1d17ec0a7fffb86a"'
-          for id in 52282122563 52282122576; do
-            gh api "$base/actions/runs/$id" | jq -e '.head_sha=="e6b4ee5e55de4c730886c05fedef21f0eb003cb0" and .event=="pull_request" and .conclusion=="success"'
-          done
-          gh api "$base/actions/runs/52279825310/artifacts" | jq -e \
-            'any(.artifacts[]; .id == 18042209485 and .name == "BAKSO-LEN-POS-apk" and .expired == false)'
-          gh api "$base/contents/docs/rilis-1.8.4.md?ref=e6b4ee5e55de4c730886c05fedef21f0eb003cb0" -H 'Accept: application/vnd.github.raw+json' > notes.md
-          echo "cb6a3f6e3064d8f32d5bc4e936216ede37919966c769ab7f9d7c93922c180170  notes.md" | sha256sum -c -
-          grep -F "$APK_SHA" notes.md
-          grep -F "$SIGNER" notes.md
-          gh api "$base/actions/artifacts/18042209485/zip" > build.zip
-          echo "cea4c125c99e673c85d22fa359fa2817c76e9833cd53c66078f8e379066c8f45  build.zip" | sha256sum -c -
-          test "$(unzip -p build.zip source.txt)" = "$BUILT"
-          unzip -p build.zip BAKSO-LEN-POS.apk > BAKSO-LEN-POS.apk
-      - name: Periksa APK tunggal, versi, izin, sertifikat dan isi arsip
+          gh api -X POST "$base/actions/workflows/landing-pages.yml/dispatches" -f ref=main
+  verify:
+    needs: dispatch
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions: {}
+    steps:
+      - name: Periksa situs publik dan berkas dari tombol pembaruan
         run: |
           set -euo pipefail
-          apk=BAKSO-LEN-POS.apk
-          echo "$APK_SHA  $apk" | sha256sum -c -
-          test "$(stat -c %s "$apk")" = 93624477
+          root='https://cuan74468-ux.github.io/openPOS/'
+          fetch() {
+            curl -fsSL --proto '=https' --proto-redir '=https' --max-time 100 --retry 3 --retry-all-errors "$1" -o "$2"
+          }
+          for attempt in {1..40}; do
+            if fetch "${root}?cek=184-$attempt" home.html &&
+               grep -Fq 'Pembaruan Android 1.8.4' home.html &&
+               fetch "${root}pembaruan/?cek=184-$attempt" update.html &&
+               grep -Fq 'Pembaruan 1.8.4' update.html; then break; fi
+            sleep 10
+          done
+          echo "4f93736e8c1067b5cfd1eb35e7d9e6c875ed92df398445812891b63cdf37df38  home.html" | sha256sum -c -
+          echo "794cddcc2a04e53bc0775969e6b27123ae02f55c7ceec0b59a277f5eab03e878  update.html" | sha256sum -c -
+          test "$(grep -c 'class="beli" type="button" disabled' home.html)" = 3
+          grep -F 'Pembaruan Android 1.8.4' home.html
+          grep -F 'Penjualan belum dibuka' update.html
+          url=$(sed -n 's|.*<a id="berkas" href="\([^"]*\)".*|\1|p' update.html)
+          test "$url" = 'https://github.com/cuan74468-ux/openPOS/releases/download/v1.8.4/BAKSO-LEN-POS.apk'
+          echo "$url"
+          fetch "$url" from-page.apk
+          echo '184e67288c0e38bed49e0717b42c64a932c0a98cc713503e0b94821f29c388c7  from-page.apk' | sha256sum -c -
+          test "$(stat -c %s from-page.apk)" = 93624477
+          stat -c '%s byte' from-page.apk
+          sha256sum from-page.apk
           bt=$(dirname "$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)")
-          "$bt/zipalign" -c -P 16 4 "$apk"
-          "$bt/apksigner" verify --print-certs "$apk" > signer.txt
-          actual=$(awk '/certificate SHA-256 digest: / {print tolower($NF)}' signer.txt | sort -u)
-          test "$actual" = "$SIGNER"
-          echo "SHA-256 sertifikat $actual"
-          "$bt/aapt" dump badging "$apk" > package.txt
+          "$bt/apksigner" verify --print-certs from-page.apk > certs.txt
+          grep -Fi 'certificate SHA-256 digest: ceca1412427ea566b9837c03e60f7314a8a41b211f795636ea14b39f0db70aa4' certs.txt
+          "$bt/aapt" dump badging from-page.apk > package.txt
           grep -F "name='id.linggauai.kasirumkm' versionCode='23' versionName='1.8.4'" package.txt
-          grep -F "sdkVersion:'26'" package.txt
-          "$bt/aapt" dump permissions "$apk" > permissions.txt
-          grep -q 'android.permission.BLUETOOTH' permissions.txt
+          "$bt/aapt" dump permissions from-page.apk > permissions.txt
           if grep -Eq 'android\.permission\.(INTERNET|ACCESS_NETWORK_STATE)' permissions.txt; then exit 1; fi
-          unzip -tq "$apk"
-          unzip -Z1 "$apk" > files.txt
+          unzip -tq from-page.apk
+          unzip -Z1 from-page.apk > files.txt
           for f in AndroidManifest.xml classes.dex resources.arsc; do grep -Fx "$f" files.txt; done
           grep -m1 '^META-INF/' files.txt
-          if grep -Eiq '\.apk$' files.txt; then exit 1; fi
-      - name: Terbitkan hanya APK yang sama persis setelah uji draf
-        run: |
-          set -euo pipefail
-          base="repos/$GH_REPO"
-          tag=v1.8.4
-          apk=BAKSO-LEN-POS.apk
-          no_tag() {
-            gh api "$base/git/matching-refs/tags/$tag" | jq -e 'all(.[]; .ref != "refs/tags/v1.8.4")'
-          }
-          test "$(gh api "$base/commits/main" --jq .sha)" = "$MAIN"
-          test "$(gh api "$base/releases/latest" --jq .tag_name)" = v1.8.3
-          no_tag
-          gh api "$base/releases?per_page=100" | jq -e 'all(.[]; .tag_name != "v1.8.4")'
-          jq -n --rawfile body notes.md --arg tag "$tag" --arg commit "$MAIN" \
-            '{name:"BAKSO LEN POS 1.8.4 (23)",tag_name:$tag,target_commitish:$commit,body:$body,draft:true,prerelease:false}' > create.json
-          gh api --method POST "$base/releases" --input create.json > draft.json
-          rid=$(jq -er '.id' draft.json)
-          jq -e --arg target "$MAIN" '.draft and .target_commitish == $target and .tag_name == "v1.8.4"' draft.json
-          echo "Draf $rid"
-          gh release upload "$tag" "$apk"
-          gh api "$base/releases/$rid" > check.json
-          jq -e --arg hash "$APK_SHA" --arg target "$MAIN" --rawfile body notes.md \
-            '.draft and .tag_name == "v1.8.4" and .target_commitish == $target and (.body | gsub("\\r";"") | rtrimstr("\n")) == ($body|rtrimstr("\n")) and (.assets|length)==1 and .assets[0].name == "BAKSO-LEN-POS.apk" and .assets[0].size == 93624477 and .assets[0].digest == ("sha256:"+$hash)' check.json
-          id=$(jq -er '.assets[0].id' check.json)
-          gh api "$base/releases/assets/$id" -H "Accept: application/octet-stream" > draft.apk
-          cmp "$apk" draft.apk
-          echo "Draf identik dengan APK kandidat"
-          no_tag
-          test "$(gh api "$base/commits/main" --jq .sha)" = "$MAIN"
-          gh api --method PATCH "$base/releases/$rid" -F draft=false -f make_latest=true --jq .html_url
-          test "$(gh api "$base/git/ref/tags/$tag" --jq .object.sha)" = "$MAIN"
-          test "$(gh api "$base/releases/latest" --jq .id)" = "$rid"
-      - name: Unduh ulang tanpa login dan bandingkan byte per byte
-        run: |
-          set -euo pipefail
-          for ref in download/v1.8.4 latest/download; do
-            url="https://github.com/$GH_REPO/releases/$ref/BAKSO-LEN-POS.apk"
-            echo "$url"
-            curl --proto '=https' --proto-redir '=https' -fsSL --retry 6 --retry-all-errors --max-time 120 "$url" -o public.apk
-            cmp BAKSO-LEN-POS.apk public.apk
-            stat -c '%s byte' public.apk
-            sha256sum public.apk
+          for attempt in {1..30}; do
+            fetch "${root}pembaruan/" plain-update.html
+            if cmp -s update.html plain-update.html; then break; fi
+            sleep 10
           done
-          echo "PASS kedua unduhan publik identik dengan APK yang diuji di Android 13"
+          cmp update.html plain-update.html
+          for attempt in {1..30}; do
+            fetch "$root" plain-home.html
+            if cmp -s home.html plain-home.html; then break; fi
+            sleep 12
+          done
+          cmp home.html plain-home.html
+          fetch "${root}tangkapan/01-kasir.png?cek=184" 01-kasir.png
+          echo "b382836cd931f9cb02d42d01b73c893cbdee07314052cb5a5ea80fe994799cf0  01-kasir.png" | sha256sum -c -
+          fetch "${root}tangkapan/02-keranjang.png?cek=184" 02-keranjang.png
+          echo "f99254ed2eda6d615e3d53ce19e8ff736234ab890cc15908deaec83d0a58a32d  02-keranjang.png" | sha256sum -c -
+          fetch "${root}tangkapan/03-pembayaran.png?cek=184" 03-pembayaran.png
+          echo "648a748e0f6cf63bd3909d76f1d4ea05368dc92e4c716cb78e76e71c57af57f7  03-pembayaran.png" | sha256sum -c -
+          fetch "${root}tangkapan/03b-uang-pas.png?cek=184" 03b-uang-pas.png
+          echo "e4d579a9a6dfc39fdf67d1a38275c858ca0ae0f14b06b8878b7378b8abb138d9  03b-uang-pas.png" | sha256sum -c -
+          fetch "${root}tangkapan/04-struk.png?cek=184" 04-struk.png
+          echo "2335e9bbdc844789bba16fdf93194160c092c9800b89c948049dd0f634560716  04-struk.png" | sha256sum -c -
+          fetch "${root}tangkapan/05-laporan.png?cek=184" 05-laporan.png
+          echo "e94bb0dd9ba49ae7a9beb29e54be250024ef35b3f3b2ae2b441e58d09b106231  05-laporan.png" | sha256sum -c -
+          echo "PASS Pages tanpa parameter, tiga tombol Beli nonaktif dan unduhan APK publik identik"
