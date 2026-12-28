@@ -1,0 +1,44 @@
+name: Mulai pemeriksaan Android 1.8.4
+on:
+  push:
+    branches: [blp/terbitkan-184]
+permissions: {}
+concurrency:
+  group: blp-dispatch-184
+  cancel-in-progress: false
+jobs:
+  launch:
+    if: github.repository == 'cuan74468-ux/openPOS' && github.ref == 'refs/heads/blp/terbitkan-184'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      actions: write
+      pull-requests: read
+    steps:
+      - name: Periksa penggabungan dan jalankan uji resmi pada main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET: d66af90c2cd852ecab48fdf16af72e6e2ec05b7e
+          HEAD_PR: 1551e9bcb153f792aba9cb440aade60aca249c89
+        run: |
+          set -euo pipefail
+          base="repos/$GITHUB_REPOSITORY"
+          test "$(gh api "$base/commits/main" --jq .sha)" = "$TARGET"
+          test "$(gh api "$base/git/commits/$TARGET" --jq .tree.sha)" = 756e0e750bf8031a1898663d8fb537891dfb8773
+          gh api "$base/pulls/27" | jq -e --arg m "$TARGET" --arg h "$HEAD_PR" '.merged and .head.sha==$h and .merge_commit_sha==$m'
+          test "$(gh api "$base/releases/latest" --jq .tag_name)" = v1.8.3
+          for id in 52278357444 52278357385; do
+            gh api "$base/actions/runs/$id" | jq -e --arg h "$HEAD_PR" '.head_sha==$h and .event=="pull_request" and .conclusion=="success"'
+          done
+          gh api "$base/actions/workflows/rilis-bertanda-tangan.yml/runs?head_sha=$TARGET" | jq -e '.total_count==0'
+          gh api -X POST "$base/actions/workflows/rilis-bertanda-tangan.yml/dispatches" -f ref=main
+      - name: Ambil enam tangkapan layar dengan toko latihan di emulator terpisah
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET: d66af90c2cd852ecab48fdf16af72e6e2ec05b7e
+        run: |
+          set -euo pipefail
+          base="repos/$GITHUB_REPOSITORY"
+          test "$(gh api "$base/commits/main" --jq .sha)" = "$TARGET"
+          gh api -X POST "$base/actions/workflows/tangkapan-layar.yml/dispatches" -f ref=main
