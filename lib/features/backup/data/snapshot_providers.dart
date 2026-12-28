@@ -290,6 +290,28 @@ class SnapshotCoordinator {
     }
   }
 
+  /// Independent of the optional daily schedule. Publish into the normal
+  /// restore list only after validation, with a unique name even if another
+  /// backup occurred in the same second. Practice never prunes a real shop.
+  Future<void> beforeUpdate() async {
+    final dir = await autoBackupDir();
+    await dir.create(recursive: true);
+    final work = await dir.createTemp('.update-');
+    try {
+      final zip = await create(work);
+      final path = zip.path;
+      await Isolate.run(() => SnapshotService.verifyUpdateCopy(
+          path, AppDatabase.currentSchemaVersion, kStartupHiveBoxes));
+      final saved = await zip.rename(p.join(dir.path,
+          '${p.basenameWithoutExtension(path)}_${p.basename(work.path)}.zip'));
+      if (_ref.read(settingsProvider).sampleShop == null) {
+        await pruneAutoBackups(dir, protect: saved);
+      }
+    } finally {
+      await work.delete(recursive: true);
+    }
+  }
+
   /// User-initiated "Back up everything": zip to the share folder in temp
   /// ([shareTempDir]) and hand the file to the OS share sheet (Files /
   /// Drive / AirDrop / mail…). The zip is deleted once the share returns

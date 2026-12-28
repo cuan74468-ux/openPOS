@@ -1,6 +1,6 @@
 name: Kandidat APK bertanda tangan
 
-# Verifikasi 1.8.4+23. Tidak membuat tag atau menerbitkan rilis.
+# Verifikasi 1.8.5+24. Tidak membuat tag atau menerbitkan rilis.
 # Rahasia yang wajib sudah diisi di Settings -> Secrets and variables -> Actions
 # (hanya pemilik yang mengisi; nilainya tidak pernah dicetak atau ditulis ke
 # repo/laporan):
@@ -87,18 +87,19 @@ jobs:
         run: bash tool/check_offline_manifest.sh
       - name: Pastikan gradlew tersedia
         run: test -x android/gradlew
-      - name: Bangun APK offline bertanda tangan
+      - name: Bangun APK pembaruan bertanda tangan
         working-directory: android
         run: |
           set -euo pipefail
           lang=$(printf 'OPENPOS_LANGUAGE=id' | base64)
           cloud=$(printf 'OPENPOS_CLOUD=false' | base64)
-          ./gradlew :app:assembleOfflineRelease "-Pdart-defines=$lang,$cloud"
+          updates=$(printf 'BLP_UPDATES=true' | base64)
+          ./gradlew :app:assembleUpdatesRelease "-Pdart-defines=$lang,$cloud,$updates"
       - name: Periksa tanda tangan, izin, versi, dan berkas di dalam APK
         run: |
           set -euo pipefail
           mkdir -p dist
-          src=build/app/outputs/apk/offline/release/app-offline-release.apk
+          src=build/app/outputs/apk/updates/release/app-updates-release.apk
           test -f "$src"
           apk=dist/BAKSO-LEN-POS.apk
           cp "$src" "$apk"
@@ -132,13 +133,10 @@ jobs:
           "$aapt" dump permissions "$apk" > dist/permissions.txt
           cat dist/permissions.txt
           grep -q 'android.permission.BLUETOOTH' dist/permissions.txt
-          if grep -Eq 'android.permission.(INTERNET|ACCESS_NETWORK_STATE)' dist/permissions.txt; then
-            echo "GAGAL: APK rilis offline memuat izin jaringan."
-            exit 1
-          fi
+          bash tool/cek_izin_pembaruan.sh "$apk" "$aapt"
           "$aapt" dump badging "$apk" > "$RUNNER_TEMP/apk-info"
           grep -F "application-label:'BAKSO LEN POS'" "$RUNNER_TEMP/apk-info"
-          grep -F "name='id.linggauai.kasirumkm' versionCode='23' versionName='1.8.4'" "$RUNNER_TEMP/apk-info"
+          grep -F "name='id.linggauai.kasirumkm' versionCode='24' versionName='1.8.5'" "$RUNNER_TEMP/apk-info"
           grep -F "sdkVersion:'26'" "$RUNNER_TEMP/apk-info"
           for file in LICENSE assets/images/app_icon_144.png assets/images/struk.png; do
             unzip -p "$apk" "assets/flutter_assets/$file" | cmp - "$file"
@@ -184,9 +182,9 @@ jobs:
         run: |
           set -euo pipefail
           root="https://github.com/$GITHUB_REPOSITORY/releases/download"
-          curl -fsSL --retry 4 --retry-all-errors "$root/v1.8.3/BAKSO-LEN-POS.apk" -o old.apk
-          echo "aad360452989c947c4c06a89f62cacb64d832badc31196faad2e3104c1b66123  old.apk" | sha256sum -c -
-          test "$(stat -c %s old.apk)" = 93362329
+          curl -fsSL --retry 4 --retry-all-errors "$root/v1.8.4/BAKSO-LEN-POS.apk" -o old.apk
+          echo "184e67288c0e38bed49e0717b42c64a932c0a98cc713503e0b94821f29c388c7  old.apk" | sha256sum -c -
+          test "$(stat -c %s old.apk)" = 93624477
           test "$(cat dist/source.txt)" = "$GITHUB_SHA"
           head -1 dist/SHA256SUMS | sha256sum --check -
           cp dist/BAKSO-LEN-POS.apk new.apk
@@ -209,11 +207,11 @@ jobs:
           profile: pixel_5
           disable-animations: true
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: python3 -u tool/uji_pembaruan_184.py ${{ matrix.case }}
+          script: python3 -u tool/uji_pembaruan_185.py ${{ matrix.case }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: bukti-184-${{ matrix.case }}
+          name: bukti-185-${{ matrix.case }}
           path: evidence/
           if-no-files-found: error
           retention-days: 30

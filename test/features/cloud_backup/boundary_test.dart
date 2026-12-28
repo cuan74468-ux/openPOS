@@ -32,7 +32,8 @@ void main() {
     expect(bad, isEmpty);
   });
 
-  test('network, hash and store packages are imported only in the module', () {
+  test('network, hash and store packages stay scoped to their guarded modules', () {
+    const updates = 'lib/features/updates/release.dart';
     const cloudOnly = [
       'package:http/',
       'package:crypto/',
@@ -44,12 +45,20 @@ void main() {
     for (final f in dartFiles) {
       if (f.path.startsWith(module)) continue;
       for (final i in imports(f)) {
+        if (f.path == updates && i == 'package:crypto/crypto.dart') continue;
         if (cloudOnly.any(i.startsWith)) bad.add('${f.path}: $i');
       }
     }
     expect(bad, isEmpty);
     for (final f in dartFiles) {
       if (f.path.startsWith(module)) continue;
+      if (f.path == updates) {
+        final src = f.readAsStringSync();
+        expect(RegExp(r'\bHttpClient\(').allMatches(src), hasLength(1));
+        expect(src, contains(RegExp(r'if \(!kPosUpdates\) throw [^;]+;\s*final client = HttpClient\(')));
+        expect(src, isNot(contains('badCertificateCallback')));
+        continue;
+      }
       expect(RegExp(r'\bHttpClient\(').hasMatch(f.readAsStringSync()), isFalse,
           reason: '${f.path} must not open its own HttpClient');
     }

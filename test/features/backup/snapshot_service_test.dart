@@ -137,6 +137,24 @@ void main() {
     await expectLiveUntouched();
   }
 
+  test('update backup checks the actual DB and required boxes in isolation', () async {
+    await seedLive();
+    final zip = await svc.create(
+      dbFile: dbFileIn(live),
+      hiveBoxFiles: {'settings': hivePathIn(live, 'settings')},
+      outDir: Directory(p.join(tmp.path, 'out')),
+      schemaVersion: schema,
+    );
+    SnapshotService.verifyUpdateCopy(zip.path, schema, ['settings']);
+    expect(() => SnapshotService.verifyUpdateCopy(
+        zip.path, schema, ['settings','held_orders']), throwsFormatException);
+    expect(() => SnapshotService.verifyUpdateCopy(
+        craftZip([0,1,2,3]).path, schema, []), throwsA(anything));
+    expect(await productName(live, 'SNAP'), 'Snapshot Widget');
+    expect(await shopName(live), 'Test Shop');
+    expect(zip.parent.listSync(), hasLength(1));
+  });
+
   test('create → inspect: zip carries db, hive box and a valid manifest',
       () async {
     await seedLive();

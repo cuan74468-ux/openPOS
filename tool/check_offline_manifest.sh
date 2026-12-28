@@ -14,8 +14,9 @@ check() { # flavor Capitalised, expect present|absent
   local f="$1" expect="$2" lower
   lower="$(echo "${f:0:1}" | tr A-Z a-z)${f:1}"
   ./gradlew -q ":app:process${f}ReleaseMainManifest" >/dev/null
-  local m="../build/app/intermediates/merged_manifest/${lower}Release/process${f}ReleaseMainManifest/AndroidManifest.xml"
+  m="../build/app/intermediates/merged_manifest/${lower}Release/process${f}ReleaseMainManifest/AndroidManifest.xml"
   [ -f "$m" ] || m="$(find ../build/app/intermediates -path "*${lower}Release*" -name AndroidManifest.xml | head -1)"
+  if [ "$lower" != updates ] && grep -q 'android.permission.REQUEST_INSTALL_PACKAGES' "$m"; then fail=1; fi
   if grep -q 'android.permission.INTERNET' "$m"; then has=present; else has=absent; fi
   if [ "$has" = "$expect" ]; then echo "OK   $lower release: INTERNET $has"
   else echo "FAIL $lower release: INTERNET $has (expected $expect)"; fail=1; fi
@@ -26,4 +27,7 @@ check() { # flavor Capitalised, expect present|absent
 }
 check Offline absent
 check Cloud present
+check Updates present
+grep -q 'android.permission.REQUEST_INSTALL_PACKAGES' "$m" || fail=1
+if grep -q 'android.permission.ACCESS_NETWORK_STATE' "$m"; then fail=1; fi
 exit $fail

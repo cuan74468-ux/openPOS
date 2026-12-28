@@ -2,19 +2,23 @@
 
 <img src="assets/images/app_icon_144.png" alt="Logo BAKSO LEN POS" width="84">
 
-Kasir Android untuk warung dan UMKM Indonesia, dikembangkan oleh **Linggau AI Studio** di Lubuklinggau. Mencatat penjualan, stok, bahan dan resep, laporan harian, sampai ekspor akuntansi — tanpa akun dan tanpa izin internet; data toko tersimpan di perangkat. Harga memakai Rupiah, jam mengikuti perangkat, dan struk dapat dicetak ke printer thermal 58 mm ESC/POS melalui Bluetooth. Transaksi, stok, dan laporan memakai SQLite/Drift di perangkat; pengaturan lokal memakai Hive. QRIS dan transfer dicatat setelah kasir memeriksa dana masuk.
+Kasir Android untuk warung dan UMKM Indonesia, dikembangkan oleh **Linggau AI Studio** di Lubuklinggau. Mencatat penjualan, stok, bahan dan resep, laporan harian, sampai ekspor akuntansi — tanpa akun. Data toko tersimpan di perangkat. Akses internet pada varian pembaruan hanya untuk memeriksa versi dan mengunduh APK resmi. Harga memakai Rupiah, jam mengikuti perangkat, dan struk dapat dicetak ke printer thermal 58 mm ESC/POS melalui Bluetooth. Transaksi, stok, dan laporan memakai SQLite/Drift di perangkat; pengaturan lokal memakai Hive. QRIS dan transfer dicatat setelah kasir memeriksa dana masuk.
 
-**Versi kode 1.8.4+23 (skema basis data 30).** Halaman resmi: [BAKSO LEN POS · Linggau AI Studio](https://cuan74468-ux.github.io/openPOS/). Rilis memakai paket `id.linggauai.kasirumkm` dan minimum Android 8.0 (minSdk 26). APK tersedia di [GitHub Releases](https://github.com/cuan74468-ux/openPOS/releases/latest). Printer thermal 58 mm, mati paksa saat transaksi berjalan, dan pemulihan antarperangkat belum diuji pada perangkat fisik, jadi uji dahulu di perangkat warung sebelum dipakai untuk penjualan nyata.
+**Versi kode 1.8.5+24 (skema basis data 30).** Halaman resmi: [BAKSO LEN POS · Linggau AI Studio](https://cuan74468-ux.github.io/openPOS/). Rilis memakai paket `id.linggauai.kasirumkm` dan minimum Android 8.0 (minSdk 26). APK tersedia di [GitHub Releases](https://github.com/cuan74468-ux/openPOS/releases/latest). Printer thermal 58 mm, mati paksa saat transaksi berjalan, dan pemulihan antarperangkat belum diuji pada perangkat fisik, jadi uji dahulu di perangkat warung sebelum dipakai untuk penjualan nyata.
 
 ## Status & Distribusi
 
-- **Untuk siapa:** warung, kedai bakso, dan UMKM yang butuh kasir luring sederhana. Tanpa akun, tanpa iklan, dan tanpa izin jaringan.
+- **Untuk siapa:** warung, kedai bakso, dan UMKM yang butuh kasir luring sederhana. Tanpa akun, tanpa iklan, dan transaksi tetap bisa berjalan tanpa internet.
 - **Fungsi kasir** mode layanan (dine-in/bungkus/delivery), split payment, catatan per item, voucher, bahan & resep (stok bahan terpotong per porsi), produksi & susut, barcode produk + cetak label Code128 (tanpa pemindai kamera), tombol Uang Pas di pembayaran tunai, persetujuan PIN pemilik untuk void/refund di atas Rp 100.000, laporan, ekspor akuntansi CSV, backup ZIP.
-- **Yang sudah diperiksa CI:** label aplikasi, ID paket, versi, izin (tanpa INTERNET/ACCESS_NETWORK_STATE), keselarasan 16 KB, berkas `LICENSE` di dalam APK, serta build offline tanpa kode cloud. Kunci penandatanganan tidak pernah masuk repo; APK rilis ditandatangani lewat GitHub Actions dengan secrets pemilik (`rilis-bertanda-tangan.yml`).
+- **Yang sudah diperiksa CI:** label aplikasi, ID paket, versi, izin per varian (offline tanpa jaringan, updates dengan INTERNET dan REQUEST_INSTALL_PACKAGES), keselarasan 16 KB, berkas `LICENSE` di dalam APK, serta build offline tanpa kode cloud. Kunci penandatanganan tidak pernah masuk repo; APK rilis ditandatangani lewat GitHub Actions dengan secrets pemilik (`rilis-bertanda-tangan.yml`).
 - **Belum diuji pada perangkat fisik:** printer thermal 58 mm ESC/POS melalui Bluetooth, mati paksa saat transaksi, pemulihan data antarperangkat, dan pemasangan di berbagai merek HP serta tablet.
 - **Asal kode:** fork [Open POS](https://github.com/onepiece92/openPOS) (MIT) yang dimodifikasi dan dilokalkan oleh Linggau AI Studio. Tidak ada pernyataan afiliasi atau dukungan resmi dari proyek asal. Tautan/ajakan ke pihak lain sudah dihapus dari UI; teks lisensi MIT dan pemberitahuan hak cipta tetap ada.
 
 ## Distribusi
+
+Pada varian Android `updates`, buka **Pengaturan → Pembaruan aplikasi**. Pemeriksaan versi otomatis aktif secara default, paling sering sekali dalam 24 jam saat kasir aktif. Matikan **Cek otomatis** bila ingin memeriksa sendiri. Pemberitahuan hanya di aplikasi dan tidak menutupi pembayaran. Tidak ada unduhan APK atau pemasangan otomatis.
+
+Perangkat dengan 1.8.4 atau versi sebelumnya perlu satu pembaruan manual. Simpan ZIP sebelum memasang dan jangan mencopot aplikasi lama. Setelah itu POS memeriksa rilis stabil berikutnya. Lihat [cara kerja dan pengujian](docs/pembaruan-aplikasi.md).
 
 [Panduan dan unduhan Android 1.8.4](https://cuan74468-ux.github.io/openPOS/pembaruan/) · [Catatan rilis](docs/rilis-1.8.4.md) · [Berkas APK di GitHub Releases](https://github.com/cuan74468-ux/openPOS/releases/download/v1.8.4/BAKSO-LEN-POS.apk).
 
