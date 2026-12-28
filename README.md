@@ -16,7 +16,9 @@ Kasir Android untuk warung dan UMKM Indonesia, dikembangkan oleh **Linggau AI St
 
 ## Distribusi
 
-[Panduan dan unduhan Android 1.8.3](https://cuan74468-ux.github.io/openPOS/pembaruan/) · [Catatan rilis](docs/rilis-1.8.3.md) · [Berkas APK di GitHub Releases](https://github.com/cuan74468-ux/openPOS/releases/download/v1.8.3/BAKSO-LEN-POS.apk).
+[Panduan dan unduhan Android 1.8.4](https://cuan74468-ux.github.io/openPOS/pembaruan/) · [Catatan rilis](docs/rilis-1.8.4.md) · [Berkas APK di GitHub Releases](https://github.com/cuan74468-ux/openPOS/releases/download/v1.8.4/BAKSO-LEN-POS.apk).
+
+Di **Pengaturan → Profil toko**, isi nama usaha dan pilih logo bila ada. Logo muncul pada struk layar, PDF dan hasil cetak. Teks memakai nama toko saja. Cetak ulang memakai profil terbaru.
 
 Ketuk **Keranjang** untuk mengubah jumlah dan catatan per produk sambil melihat total. Di menu samping, pilih **Fitur usaha**. **Pintasan** membuka alat toko dan **Atur fitur** mengatur apa yang dipakai toko.
 

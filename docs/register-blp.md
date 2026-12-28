@@ -1,6 +1,6 @@
 # Register BLP kanonik
 
-Diperbarui 28 Desember 2026 untuk [1.8.3+22](rilis-1.8.3.md). Skema 30 dipertahankan. Bukti pengujian perangkat fisik tetap terpisah dari CI.
+Diperbarui 28 Desember 2026 untuk [1.8.4+23](rilis-1.8.4.md). Skema 30 dipertahankan. Bukti pengujian perangkat fisik tetap terpisah dari CI.
 
 | BLP | Pekerjaan | Status di main | Bukti |
 | --- | --- | --- | --- |
@@ -22,7 +22,7 @@ Diperbarui 28 Desember 2026 untuk [1.8.3+22](rilis-1.8.3.md). Skema 30 dipertaha
 | BLP-16 | Keamanan staf dan persetujuan | Selesai di kode, ikut 1.6+ | PR #15: skema 23 `settings` + `staff` (PIN ber-salt, peran), skema 24 `approvals`; ambang default 100000 di tabel settings, bisa diubah pemilik; setiap void/refund wajib alasan + penyetuju + audit log |
 | BLP-17 | Ekspor akuntansi | Koreksi CSV | Jurnal delapan kolom, alokasi per metode serta retur, diuji melalui accounting_journal_export_test. |
 | BLP-18 | Produksi dan resep | Editor dan pencatatan | Takaran, biaya bahan, produksi, susut, dan pemulihan stok. Uji recipe_stock_test. |
-| BLP-19 | Build, signing, rilis | 1.8.3+22 | [PR #25](https://github.com/cuan74468-ux/openPOS/pull/25) dan [uji Android 13](https://github.com/cuan74468-ux/openPOS/actions/runs/52209239706) mencakup sertifikat, struktur APK, toko latihan, toko lama dan pemasangan di atas v1.8.2. |
+| BLP-19 | Build, signing, rilis | 1.8.4+23 | [PR #27](https://github.com/cuan74468-ux/openPOS/pull/27), [uji Android 13](https://github.com/cuan74468-ux/openPOS/actions/runs/52279825310) dan [uji logo toko](https://github.com/cuan74468-ux/openPOS/actions/runs/52280961121). |
 | BLP-20 | Pilot lapangan | Belum mulai | Tidak ada bukti uji |
 | BLP-21 | Handover dan layanan | Sebagian | Rp49.000. Beli nonaktif hingga verifikasi Mayar dan uji Rp1.000. |
 | BLP-22 | Dokumentasi kanonik | Sebagian | Dokumen ini; bukti uji dan register Drive belum terisi |
@@ -37,5 +37,6 @@ Diperbarui 28 Desember 2026 untuk [1.8.3+22](rilis-1.8.3.md). Skema 30 dipertaha
 - **Publikasi (R17, 25 Des 2026):** diskopkan satu rilis `v1.8.0` (1.8.0+19, skema 30), satu tag, satu Release dengan aset `BAKSO-LEN-POS.apk`, GitHub Pages aktif, build gratis GitHub Releases tetap ada. Tombol beli landing nonaktif sampai uji Rp1.000 lulus.
 - **Distribusi 1.8.2 (27 Desember 2026)** sesuai GO Ferry untuk pembaruan dan uji lapangan. Tautan pembaruan terpisah dari pembelian. Penjualan tetap ditahan hingga uji OPPO fisik, printer Bluetooth 58 mm, pemulihan antar-HP, verifikasi Mayar dan pilot warung 30 hari selesai.
 - **Distribusi 1.8.3 (28 Desember 2026)** mencakup Fitur usaha, keranjang ponsel dan perlindungan transaksi. Pemulihan riwayat pesanan memakai ZIP. Penjualan masih ditahan.
+- **Distribusi 1.8.4 (28 Desember 2026)** menampilkan identitas toko pada struk. Logo opsional, lokal dan dapat dihapus. Penjualan masih ditahan.
 - **Copy landing (R18, R19):** bahasa warung tanpa jargon teknis di teks utama; istilah teknis hanya di catatan kecil paling bawah; tanpa overclaim dan tanpa mengklaim fitur yang ditunda atau varian/modifier.
 - **Drive:** folder `02 Register pekerjaan` dan `04 Bukti pengujian` masih kosong; register ini menjadi draf sumber sebelum diunggah atau diisi manual.

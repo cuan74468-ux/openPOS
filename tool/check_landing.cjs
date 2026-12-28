@@ -102,7 +102,7 @@ async function periksaUkuran(browser, width, height, harga) {
   for (const pola of klaimTerlarang) assert.doesNotMatch(hasil.teks, pola)
   assert.deepEqual(hasil.pertanyaan, ['Butuh internet?', 'Bayar bulanan?', 'Data saya di mana?',
     'Bisa untuk dua warung?', 'HP-nya harus Android berapa?'])
-  assert.match(hasil.kontak, /^Linggau AI Studio Pembaruan Android 1\.8\.3 WhatsApp 0831-6069-7880$/)
+  assert.match(hasil.kontak, /^Linggau AI Studio Pembaruan Android 1\.8\.4 WhatsApp 0831-6069-7880$/)
   await page.screenshot({ path: 'bukti-landing/' + width + '.png', fullPage: true })
 
   for (const [i, gambar] of tangkapan.entries()) {
@@ -136,22 +136,22 @@ async function periksaPembaruan(browser, width, height) {
   await page.goto(pathToFileURL(resolve('landing/pembaruan/index.html')).href)
   const rilis = 'https://github.com/cuan74468-ux/openPOS/releases/'
   assert.deepEqual(await page.locator('a').evaluateAll(links => links.map(a => a.getAttribute('href'))),
-    ['../', rilis + 'download/v1.8.3/BAKSO-LEN-POS.apk', rilis + 'tag/v1.8.3', '../'])
+    ['../', rilis + 'download/v1.8.4/BAKSO-LEN-POS.apk', rilis + 'tag/v1.8.4', '../'])
   assert.equal(await page.locator('script, form, iframe, button, [data-checkout]').count(), 0)
   assert.match(await page.locator('body').innerText(), /Jangan hapus aplikasi lama/)
   const isi = await page.locator('body').innerText()
-  for (const teks of ['Fitur usaha', 'Pintasan', 'Atur fitur', 'Keranjang', 'Bayar', 'cadangan ZIP', 'Penjualan belum dibuka']) {
+  for (const teks of ['Profil toko', 'Atur nama dan logo struk', 'Pilih logo', 'Simpan profil', 'Bagikan PDF', 'Fitur usaha', 'Pintasan', 'Atur fitur', 'Keranjang', 'Bayar', 'cadangan ZIP', 'Penjualan belum dibuka']) {
     assert.ok(isi.includes(teks), teks)
   }
   assert.ok(await page.locator('#berkas').isVisible())
   await page.locator('summary').click()
-  assert.equal(await page.locator('code').innerText(), 'aad360452989c947c4c06a89f62cacb64d832badc31196faad2e3104c1b66123')
-  assert.ok((await page.locator('details').innerText()).includes('93.362.329 byte'))
+  assert.equal(await page.locator('code').innerText(), '184e67288c0e38bed49e0717b42c64a932c0a98cc713503e0b94821f29c388c7')
+  assert.ok((await page.locator('details').innerText()).includes('93.624.477 byte'))
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width)
   assert.deepEqual(sumberLuar, [])
   await page.screenshot({path: 'bukti-landing/pembaruan-' + width + '.png', fullPage: true})
   await page.close()
-  console.log(width, 'Pembaruan Android 1.8.3 OK')
+  console.log(width, 'Pembaruan Android 1.8.4 OK')
 }
 
 async function periksa() {

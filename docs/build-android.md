@@ -1,10 +1,10 @@
 # BAKSO LEN POS · Build dan penandatanganan lokal
 
-Panduan internal 1.8.3+22 (skema 30). Pilih revisi yang telah ditinjau. Jangan memuat data operasional, kunci atau sandi di GitHub. Penandatanganan dilakukan oleh pemilik pada komputer tepercaya.
+Panduan internal 1.8.4+23 (skema 30). Pilih revisi yang telah ditinjau. Jangan memuat data operasional, kunci atau sandi di GitHub. Penandatanganan dilakukan oleh pemilik pada komputer tepercaya.
 
-Untuk uji pembaruan dari 1.8.2, gunakan APK yang sudah diuji dalam [alur 52122914134](https://github.com/cuan74468-ux/openPOS/actions/runs/52122914134), dari commit `519f4d9da7c7abc4aa59fab5a8046122d0ddd5b0`. Isi pohon Git identik dengan hasil penggabungan PR #23 di `b8898a773896e838ebe06a3c57ec9ac9982cf59b`. Lihat [ukuran, SHA-256 dan sertifikat](rilis-1.8.2.md). Jangan mengganti nama arsip ZIP Actions menjadi APK.
+Untuk uji pembaruan dari 1.8.3 gunakan [APK resmi v1.8.3](https://github.com/cuan74468-ux/openPOS/releases/tag/v1.8.3). Ekstrak APK dari artefak build dan cocokkan ukuran, hash dan sertifikat. Jangan mengganti nama ZIP menjadi APK.
 
-Untuk 1.8.3+22, lihat [hasil build dan uji pembaruan](https://github.com/cuan74468-ux/openPOS/actions/runs/52209239706) serta [identitas APK](rilis-1.8.3.md).
+Untuk 1.8.4+23 lihat [build dan uji pembaruan](https://github.com/cuan74468-ux/openPOS/actions/runs/52279825310), [uji logo pada emulator](https://github.com/cuan74468-ux/openPOS/actions/runs/52280961121) dan [identitas APK](rilis-1.8.4.md).
 
 Sesudah CI pada commit utama lulus, verifikasi APK hasil ekstraksi sebelum membuat draf. Unggah hanya APK. Cocokkan ulang isi unduhan draf dan unduhan publik dengan berkas yang telah diuji. Perbarui halaman unduhan setelah tautan rilis terbukti benar. Penerbitan versi berikutnya perlu persetujuan baru dari Ferry.
 
@@ -34,13 +34,13 @@ Workflow `.github/workflows/rilis-bertanda-tangan.yml` (`workflow_dispatch`, han
 | `KEY_ALIAS` | alias kunci di dalam keystore |
 | `KEY_PASSWORD` | sandi kunci |
 
-Workflow menulis `android/key.properties` dan keystore sementara di `$RUNNER_TEMP` (izin 600), membangun APK, lalu memeriksa: `zipalign -c -P 16 4`, `apksigner verify` dan cetak sertifikat (menolak sertifikat debug), izin (menolak INTERNET/ACCESS_NETWORK_STATE), label `BAKSO LEN POS`, `id.linggauai.kasirumkm` versi `1.8.3` (versionCode 22), minSdk 26, `LICENSE` + ikon + struk di dalam APK. Hasilnya artifact `BAKSO-LEN-POS-apk` berisi `BAKSO-LEN-POS.apk`, `SHA256SUMS`, `source.txt` dan `permissions.txt`. Berkas rahasia dihapus di langkah akhir. Lampirkan `BAKSO-LEN-POS.apk` ke GitHub Release `v1.8.3`; build gratis di Releases tetap ada.
+Workflow menulis `android/key.properties` dan keystore sementara di `$RUNNER_TEMP` (izin 600), membangun APK, lalu memeriksa: `zipalign -c -P 16 4`, `apksigner verify` dan cetak sertifikat (menolak sertifikat debug), izin (menolak INTERNET/ACCESS_NETWORK_STATE), label `BAKSO LEN POS`, `id.linggauai.kasirumkm` versi `1.8.4` (versionCode 23), minSdk 26, `LICENSE` + ikon + struk di dalam APK. Hasilnya artifact `BAKSO-LEN-POS-apk` berisi `BAKSO-LEN-POS.apk`, `SHA256SUMS`, `source.txt` dan `permissions.txt`. Berkas rahasia dihapus di langkah akhir. Lampirkan `BAKSO-LEN-POS.apk` ke GitHub Release `v1.8.4`; build gratis di Releases tetap ada.
 
 Workflow `tangkapan-layar.yml` (manual) menjalankan aplikasi di emulator Android dan mengambil tangkapan layar asli untuk landing.
 
 ## Tangkapan layar landing
 
-Untuk 1.8.3, enam PNG di `landing/tangkapan/` direkam langsung dari APK bertanda tangan pada [emulator Android 13](https://github.com/cuan74468-ux/openPOS/actions/runs/52210643842) dengan toko latihan dan `adb exec-out screencap`. Perekam uji Flutter terpisah memakai Mi ayam dan Pempek lenjer yang terlihat di awal katalog. Halaman landing diperiksa `tool/check_landing.cjs` (tata letak 360/412/768/1366, gambar termuat, tombol Beli nonaktif, klaim teks dan satu tautan APK di halaman pembaruan) di job `landing` pada PR.
+Enam gambar di `landing/tangkapan/` direkam oleh [perekam Flutter di emulator](https://github.com/cuan74468-ux/openPOS/actions/runs/52279828998) dari revisi 1.8.4 dengan toko latihan. Gambar struk menunjukkan nama toko tanpa logo bawaan. Jalankan `node tool/check_landing.cjs` untuk menguji tata letak 360/412/768/1366, galeri, tombol Beli nonaktif, klaim teks dan tautan APK.
 
 ## APK lokal tanpa tanda tangan di Windows
 
