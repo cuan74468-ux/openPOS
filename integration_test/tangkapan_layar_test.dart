@@ -1,9 +1,9 @@
-// Mengambil titik-titik tangkapan layar ASLI BAKSO LEN POS 1.8.0 untuk
+// Mengambil titik-titik tangkapan layar ASLI BAKSO LEN POS untuk
 // halaman landing. Dijalankan .github/workflows/tangkapan-layar.yml di
 // emulator Android: aplikasi mencetak "SHOT <nama>" lalu berhenti sebentar,
 // dan skrip workflow mengambil gambar layar dengan `adb exec-out screencap`.
 //
-// Alur: toko latihan Indonesia (Warung Musi • Latihan) -> tiga pesanan ->
+// Alur: toko latihan Indonesia (Warung Musi • Latihan) -> tiga porsi ->
 // kasir, keranjang, pembayaran (Uang Pas), struk, laporan.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -35,30 +35,28 @@ void main() {
     await waitFor(t, key('guide-offer-no'),
         timeout: const Duration(seconds: 90));
     await tap(t, key('guide-offer-no'));
-    await waitFor(t, find.text('Bakso urat'));
+    await waitFor(t, find.text('Mi ayam'));
     await settle(t, 1500);
 
-    // ── 01: layar kasir, keranjang berisi 3 pesanan ────────────────────
-    await tap(t, find.text('Bakso urat'));
+    // ── 01: layar kasir, dua menu pertama yang terlihat ────────────────────
     await tap(t, find.text('Mi ayam'));
     await tap(t, find.text('Pempek lenjer'));
-    await waitFor(t, find.text('Keranjang (3)'));
+    await waitFor(t, find.text('Keranjang (2)'));
     await settle(t, 800);
     await hold(t, '01-kasir');
 
     // ── 02: keranjang + total ──────────────────────────────────────────
-    await tap(t, find.text('Keranjang (3)'));
-    await waitFor(t, find.textContaining('Bayar'));
+    await tap(t, find.text('Keranjang (2)'));
+    await tap(t, find.byTooltip('Tambah Mi ayam'));
+    await waitFor(t, find.text('Keranjang (3)'));
+    await waitFor(t, key('order-pay'));
     await settle(t, 800);
     await hold(t, '02-keranjang');
 
     // ── 03: pembayaran tunai, tombol Uang Pas ──────────────────────────
-    await tap(t, find.textContaining('Bayar'));
+    await tap(t, key('order-pay'));
     await waitFor(t, find.text('Uang Pas'));
     await settle(t, 800);
-    // Uang dari pelanggan sudah terisi tepat total saat layar dibuka, jadi
-    // tanpa ini 03 dan 03b akan sama persis. Kasir mengetik 50.000 dulu
-    // (kembalian tampil), lalu Uang Pas mengembalikannya ke tepat total.
     // Uang dari pelanggan sudah terisi tepat total saat layar dibuka, jadi
     // tanpa ini 03 dan 03b akan sama persis. Satu ketukan chip Rp 50.000
     // (tanpa mengetik, jadi tanpa keyboard) menampilkan kembalian; lalu
@@ -83,7 +81,7 @@ void main() {
     await hold(t, '04-struk');
 
     await tap(t, find.text('Transaksi baru'));
-    await waitFor(t, find.text('Bakso urat'));
+    await waitFor(t, find.text('Mi ayam'));
 
     // ── 05: laporan ────────────────────────────────────────────────────
     await goTo(t, '/reports');

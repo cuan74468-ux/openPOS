@@ -1,6 +1,6 @@
 name: Tangkapan layar BAKSO LEN POS
 
-# Mengambil tangkapan layar ASLI BAKSO LEN POS 1.8.1 dari aplikasi yang
+# Mengambil tangkapan layar ASLI BAKSO LEN POS dari aplikasi yang
 # berjalan di emulator Android, untuk dipakai di halaman landing.
 # Jalankan sekali saat menyiapkan PR cut; hasilnya diunggah sebagai artifact
 # "tangkapan-layar" (6 PNG) untuk ditinjau lalu di-commit ke landing/tangkapan/.
