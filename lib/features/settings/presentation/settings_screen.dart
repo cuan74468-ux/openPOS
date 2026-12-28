@@ -1,3 +1,5 @@
+import 'package:pos_app/core/build_flags.dart' show kPosUpdates;
+import 'package:pos_app/features/updates/update_screen.dart';
 import 'package:pos_app/features/staff/presentation/owner_pin_dialog.dart';
 import 'package:pos_app/core/providers/database_provider.dart';
 import 'package:pos_app/l10n/pos_locale.dart';
@@ -46,6 +48,7 @@ class SettingsScreen extends ConsumerWidget {
             ),
           SettingsSectionHeader(posStrings.storeProfile),
           const StoreProfileSection(),
+          if (indonesiaOnly && kPosUpdates) const UpdateTile(),
           SettingsSectionHeader(posStrings.currency),
           const CurrencySection(),
           SettingsSectionHeader(posStrings.invoices),

@@ -110,7 +110,7 @@ jobs:
           # match in neither build (the release binary does not keep them),
           # so their absence shows nothing. They stay only to catch a
           # future toolchain that starts keeping them.
-          for p in 'package:sign_in_with_apple' 'SignInWithApple' 'SupabaseLite' \
+          for p in 'api.github.com/repos/cuan74468-ux/openPOS' 'BLP-Android-Updates' 'package:sign_in_with_apple' 'SignInWithApple' 'SupabaseLite' \
                    'features/cloud_backup/presentation/'; do
             if grep -laF -- "$p" $libs; then echo "FAIL: libapp.so contains $p"; fail=1; fi
           done

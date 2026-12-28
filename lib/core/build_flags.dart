@@ -5,9 +5,10 @@ import 'package:flutter/foundation.dart'
 
 /// Compile-time build flags.
 ///
-/// Open POS ships in two distributions (see CLAUDE.md):
+/// Android distribution flags:
 ///  * offline: no network permission, cloud code compiled out
 ///    (`flutter build apk --flavor offline`; F-Droid, GitHub APK).
+///  * updates: GitHub checker/installer only, no cloud code.
 ///  * cloud: the only build that may contain optional Cloud backup
 ///    (`flutter build apk --flavor cloud --dart-define=OPENPOS_CLOUD=true`;
 ///    the iOS App Store build passes just the dart-define, no flavor).
@@ -51,3 +52,6 @@ bool get kCloudPurchasesAvailable =>
 /// no UI, nothing initialised and no network.
 bool get cloudBackupAvailable =>
     !kCloudCodeCompiledOut && isCloudBuild && kCloudPurchasesAvailable;
+
+/// Only for the Android updates flavor. The offline build stays offline.
+const kPosUpdates = bool.fromEnvironment('BLP_UPDATES') && !kCloudBuild;

@@ -256,6 +256,47 @@ class SnapshotService {
     }
   }
 
+  /// Reopen a freshly written pre-update backup. Read each payload back
+  /// through the restore decoder (CRC and size) and run SQLite's integrity
+  /// check on an isolated copy. Never open or replace the live files.
+  static void verifyUpdateCopy(String zipPath, int schema,
+      List<String> requiredBoxes) {
+    final zip = File(zipPath);
+    final scratch = zip.parent.createTempSync('verify-');
+    try {
+      final input = InputFileStream(zipPath);
+      try {
+        final archive = _decodeStream(input);
+        final manifest = _manifestOf(archive);
+        final db = archive.find(dbEntryName);
+        if (db == null ||
+            db.size != manifest.dbBytes ||
+            manifest.schemaVersion != schema ||
+            !manifest.hiveBoxes.toSet().containsAll(requiredBoxes)) {
+          throw const FormatException('Cadangan toko tidak lengkap.');
+        }
+        final budget = _Budget(defaultMaxStagedBytes);
+        final copy = File(p.join(scratch.path, 'shop.db'));
+        _extractTo(db, copy, budget);
+        verifyDatabaseFile(copy, currentSchemaVersion: schema);
+        for (final name in [
+          for (final box in manifest.hiveBoxes) '$hiveDirName/$box.hive',
+          for (final photo in manifest.photos) '$photosDirName/$photo',
+        ]) {
+          final entry = archive.find(name);
+          if (entry == null) {
+            throw const FormatException('Isi cadangan tidak lengkap.');
+          }
+          _extractTo(entry, File(p.join(scratch.path, 'payload')), budget);
+        }
+      } finally {
+        input.closeSync();
+      }
+    } finally {
+      scratch.deleteSync(recursive: true);
+    }
+  }
+
   // ── Restore ───────────────────────────────────────────────────────────────
 
   /// Ceiling on the bytes a restore may stage (and so a backup may hold):

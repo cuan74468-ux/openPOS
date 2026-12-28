@@ -1,3 +1,5 @@
+import 'package:pos_app/core/build_flags.dart' show kPosUpdates;
+import 'package:pos_app/features/updates/update_screen.dart';
 import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -94,6 +96,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
             : const Text(kasirName),
         actions: [
           const _ClearCartButton(),
+          if (indonesiaOnly && kPosUpdates) const UpdateNotice(),
           // Cloud backup status (subscribed, iOS cloud build only).
           cloudBackupStatusButton(),
           // Keep the full title and the 48 dp actions on narrow phones.

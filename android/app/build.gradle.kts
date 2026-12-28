@@ -15,6 +15,7 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
+    buildFeatures { buildConfig = true }
     namespace = "com.brandbuilder.openpos"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
@@ -40,11 +41,13 @@ android {
     }
 
     // "offline": no INTERNET in release (F-Droid / GitHub APK).
+    // "updates": Android GitHub distribution, update checks only, no cloud.
     // "cloud": adds INTERNET for optional Cloud backup (Play build).
-    // Same applicationId for both. Cloud builds also pass
+    // Same applicationId for all. Cloud builds also pass
     // --dart-define=OPENPOS_CLOUD=true (see lib/core/build_flags.dart).
     flavorDimensions += "distribution"
     productFlavors {
+        create("updates") { dimension = "distribution" }
         create("offline") { dimension = "distribution" }
         create("cloud") { dimension = "distribution" }
     }
