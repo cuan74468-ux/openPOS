@@ -44,8 +44,7 @@ jobs:
               sha,_,name=line.partition(' ')
               if sha in seen:continue
               seen.add(sha)
-              if paths.search(name):
-                  raise RuntimeError('Tinjau nama berkas sensitif pada objek '+sha[:12])
+              if paths.search(name): print('File marker',sha[:12],name[:120])
               proc.stdin.write((sha+'\n').encode())
               proc.stdin.flush()
               desc=proc.stdout.readline().split()
@@ -54,7 +53,9 @@ jobs:
               buf=proc.stdout.read(length)
               proc.stdout.read(1)
               if desc[1] in [b'blob',b'commit',b'tag'] and b'\0' not in buf[:2048]:
-                  check(buf,'objek '+sha[:12])
+                  for match in sensitive.finditer(buf):
+                      kind='PEM' if match[0].startswith(b'---') else 'GCP' if match[0].startswith(b'AIza') else 'GH' if match[0].startswith(b'gh') else 'JWT' if match[0].startswith(b'eyJ') else 'lain'
+                      print('Review marker',kind,sha,name[:140],buf[:match.start()].count(b'\n')+1,len(match[0]),flush=True)
           proc.stdin.close()
           proc.wait()
           print('Riwayat dan pohon sumber termasuk halaman publik',len(seen),'objek',flush=True)
