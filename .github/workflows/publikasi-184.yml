@@ -1,44 +1,292 @@
-name: Mulai pemeriksaan Android 1.8.4
+name: Periksa logo profil dan struk APK 1.8.4
 on:
   push:
     branches: [blp/terbitkan-184]
-permissions: {}
-concurrency:
-  group: blp-dispatch-184
-  cancel-in-progress: false
+permissions:
+  actions: read
+  contents: read
 jobs:
-  launch:
+  layar:
     if: github.repository == 'cuan74468-ux/openPOS' && github.ref == 'refs/heads/blp/terbitkan-184'
     runs-on: ubuntu-latest
-    timeout-minutes: 3
-    permissions:
-      contents: read
-      actions: write
-      pull-requests: read
+    timeout-minutes: 14
     steps:
-      - name: Periksa penggabungan dan jalankan uji resmi pada main
+      - name: Gunakan hanya APK resmi yang telah diperiksa
         env:
           GH_TOKEN: ${{ github.token }}
-          TARGET: d66af90c2cd852ecab48fdf16af72e6e2ec05b7e
-          HEAD_PR: 1551e9bcb153f792aba9cb440aade60aca249c89
         run: |
           set -euo pipefail
           base="repos/$GITHUB_REPOSITORY"
-          test "$(gh api "$base/commits/main" --jq .sha)" = "$TARGET"
-          test "$(gh api "$base/git/commits/$TARGET" --jq .tree.sha)" = 756e0e750bf8031a1898663d8fb537891dfb8773
-          gh api "$base/pulls/27" | jq -e --arg m "$TARGET" --arg h "$HEAD_PR" '.merged and .head.sha==$h and .merge_commit_sha==$m'
-          test "$(gh api "$base/releases/latest" --jq .tag_name)" = v1.8.3
-          for id in 52278357444 52278357385; do
-            gh api "$base/actions/runs/$id" | jq -e --arg h "$HEAD_PR" '.head_sha==$h and .event=="pull_request" and .conclusion=="success"'
-          done
-          gh api "$base/actions/workflows/rilis-bertanda-tangan.yml/runs?head_sha=$TARGET" | jq -e '.total_count==0'
-          gh api -X POST "$base/actions/workflows/rilis-bertanda-tangan.yml/dispatches" -f ref=main
-      - name: Ambil enam tangkapan layar dengan toko latihan di emulator terpisah
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TARGET: d66af90c2cd852ecab48fdf16af72e6e2ec05b7e
+          test "$(gh api "$base/commits/main" --jq .sha)" = "d66af90c2cd852ecab48fdf16af72e6e2ec05b7e"
+          gh api "$base/actions/artifacts/18042209485/zip" > build.zip
+          echo "cea4c125c99e673c85d22fa359fa2817c76e9833cd53c66078f8e379066c8f45  build.zip" | sha256sum -c -
+          test "$(unzip -p build.zip source.txt)" = "d66af90c2cd852ecab48fdf16af72e6e2ec05b7e"
+          unzip -p build.zip BAKSO-LEN-POS.apk > new.apk
+          echo "184e67288c0e38bed49e0717b42c64a932c0a98cc713503e0b94821f29c388c7  new.apk" | sha256sum -c -
+          unzip -p new.apk assets/flutter_assets/assets/latihan/ID-001.webp > contoh.webp
+          test -s contoh.webp
+      - name: Siapkan langkah transaksi toko latihan
         run: |
-          set -euo pipefail
-          base="repos/$GITHUB_REPOSITORY"
-          test "$(gh api "$base/commits/main" --jq .sha)" = "$TARGET"
-          gh api -X POST "$base/actions/workflows/tangkapan-layar.yml/dispatches" -f ref=main
+          cat >record.py <<'PYTHON'
+          """Exercise the signed candidate over the public 1.8.3 APK in a disposable Android emulator."""
+          from pathlib import Path
+          import re
+          import sys
+          import subprocess
+          import time
+          from xml.etree import ElementTree
+
+          pkg = "id.linggauai.kasirumkm"
+          activity = f"{pkg}/com.brandbuilder.openpos.MainActivity"
+          out = Path("evidence")
+          out.mkdir(exist_ok=True)
+
+
+          def adb(*args):
+              return subprocess.check_output(["adb", *args], timeout=120).decode().strip()
+
+
+          def shell(*args):
+              return adb("shell", *args)
+
+
+          def screenshot(name):
+              png = subprocess.check_output(["adb", "exec-out", "screencap", "-p"], timeout=30)
+              assert png.startswith(b"\x89PNG")
+              (out / (name+".png")).write_bytes(png)
+              print("Captured", name, flush=True)
+
+
+          def views():
+              path = "/sdcard/openpos-view.xml"
+              lines = []
+              try:
+                  shell("rm", "-f", path)
+                  shell("uiautomator", "dump", path)
+                  data = shell("cat", path)
+                  for node in ElementTree.fromstring(data).iter("node"):
+                      label = " ".join((node.get(k,"") for k in ("text","content-desc"))).strip()
+                      if not label:
+                          continue
+                      bounds = tuple(map(int,re.findall(r"\d+", node.get("bounds",""))))
+                      if len(bounds)==4:
+                          lines.append((label,bounds))
+              except (subprocess.CalledProcessError, ElementTree.ParseError):
+                  pass
+              return lines
+
+
+          def locate(text, tap=False, scroll=False, attempts=7, exact=False):
+              items = []
+              for n in range(attempts):
+                  items = views()
+                  for label,(x,y,r,b) in items:
+                      if (label == text if exact else text.lower() in label.lower()) and r>x and b>y:
+                          if tap:
+                              shell("input","tap",str((x+r)//2),str((y+b)//2))
+                              time.sleep(1.5)
+                          print("Found",text,(x,y,r,b),flush=True)
+                          return (x,y,r,b)
+                  if scroll and n>=1:
+                      shell("input","swipe","510","1710","510","450","500")
+                  time.sleep(1)
+              print("Visible", [s[:65] for s,_ in items][:22],flush=True)
+              raise RuntimeError("Missing " + text)
+
+
+          def version(code,name):
+              details=shell("dumpsys","package",pkg)
+              assert f"versionCode={code} " in details and f"versionName={name}" in details
+              print("Installed",pkg,name,code,flush=True)
+              return re.search(r"firstInstallTime=([^\n]+)",details).group(1)
+
+
+          def launch():
+              status=shell("am","start","-W","-n",activity)
+              assert "Status: ok" in status, status
+              time.sleep(4)
+              assert shell("pidof",pkg)
+
+
+          def install(file, upgrade=False):
+              result=adb("install",*(["-r"] if upgrade else []),file)
+              print(file, result,flush=True)
+              assert "Success" in result
+
+
+          def display(width, percent):
+              shell("am", "force-stop", pkg)
+              height = 2280 if width == 360 else 2676
+              shell("wm", "size", f"{width*3}x{height}")
+              shell("wm", "density", "480")
+              shell("settings", "put", "system", "font_scale", str(percent/100))
+              time.sleep(2)
+              assert f"{width*3}x{height}" in shell("wm", "size")
+              assert "480" in shell("wm", "density")
+              scale = float(shell("settings", "get", "system", "font_scale"))
+              assert scale == percent/100
+              print(f"Display {width} dp, {height} px high, 480 dpi, font_scale={scale}")
+
+
+          def snap(label):
+              screenshot(label)
+              print('Visible', [s[:55] for s,_ in views()][:18])
+
+          def open_profile():
+              _,top,_,bottom=locate("Warung Musi")
+              shell("input","tap","78",str((top+bottom)//2))
+              time.sleep(1)
+              locate("Fitur usaha")
+              print('Drawer', [s[:45] for s,_ in views()][:16])
+              for label,(x,y,r,b) in views():
+                  if label.strip().upper().startswith('TOKO') and 'LATIHAN' not in label.upper():
+                      shell('input','tap',str((x+r)//2),str((y+b)//2))
+                      time.sleep(1)
+                      break
+              locate('Pengaturan',tap=True,scroll=True)
+              locate("Atur nama dan logo struk",tap=True,scroll=True)
+              locate("Tampilan di struk")
+
+          def choose_photo():
+              for attempt in range(7):
+                  dump="/sdcard/blp-picker.xml"
+                  try:
+                      shell("uiautomator","dump",dump)
+                      nodes=list(ElementTree.fromstring(shell("cat",dump)).iter('node'))
+                  except Exception:
+                      continue
+                  actions=[]
+                  for n in nodes:
+                      rid=(n.get('resource-id') or '').split('/')[-1]
+                      bounds=list(map(int,re.findall(r'\d+',n.get('bounds',''))))
+                      if len(bounds)!=4:continue
+                      x,y,r,b=bounds
+                      if r-x<100 or b-y<100:continue
+                      if rid in ('icon_thumbnail','thumbnail','image_thumbnail','photo_thumbnail','icon_thumb','image','preview_image') or (
+                            'ImageView' in n.get('class','') and r-x>220 and b-y>220 and r-x < 640):
+                          actions.append((x,y,r,b))
+                  if actions:
+                      x,y,r,b=actions[0]
+                      shell('input','tap',str((x+r)//2),str((y+b)//2))
+                      time.sleep(2)
+                      return
+                  print([(n.get('resource-id'),n.get('bounds')) for n in nodes if n.get('class','').endswith('ImageView')][:10])
+                  time.sleep(2)
+              raise RuntimeError("No fixture in Android picker")
+
+          def record():
+              assert shell('getprop','ro.build.version.sdk')=='33'
+              assert shell('getprop','ro.kernel.qemu')=='1'
+              shell('input','keyevent','KEYCODE_WAKEUP')
+              shell('wm','dismiss-keyguard')
+              shell('svc','power','stayon','true')
+              display(360,100)
+              shell('wm','size','1080x2340')
+              install('new.apk')
+              version(23,"1.8.4")
+              # Only a sample product image from the APK itself, on an empty emulator.
+              shell('mkdir','-p','/sdcard/Pictures')
+              adb('push','contoh.webp','/sdcard/Pictures/contoh.webp')
+              shell('am','broadcast','-a','android.intent.action.MEDIA_SCANNER_SCAN_FILE','-d','file:///sdcard/Pictures/contoh.webp')
+              launch()
+              locate('Coba toko latihan',tap=True,scroll=True)
+              locate('Buka toko latihan',tap=True,scroll=True)
+              for _ in range(8):
+                  if any('Nanti saja' in label for label,_ in views()):
+                      locate('Nanti saja',tap=True)
+                      break
+                  time.sleep(1)
+              open_profile()
+              locate('Pilih logo')
+              snap("01-nama")
+              locate('Pilih logo',tap=True)
+              choose_photo()
+              locate('Ganti logo')
+              snap("02-logo")
+              locate('Simpan profil',tap=True)
+              locate('Atur nama dan logo struk')
+              shell('am','force-stop',pkg)
+              launch()
+              locate("Warung Musi")
+              locate("Mi ayam",tap=True)
+              locate("Keranjang (1)")
+              locate("Pempek lenjer",tap=True)
+              locate("Keranjang (2)",tap=True)
+              locate("Bayar",tap=True)
+              locate("Uang Pas",tap=True)
+              for _ in range(5):
+                  button=next((bounds for label,bounds in views() if label.strip().startswith("Terima")),None)
+                  if button:
+                      x,y,r,b=button
+                      shell("input","tap",str((x+r)//2),str((y+b)//2))
+                      time.sleep(2)
+                      break
+              locate("Struk")
+              locate("Warung Musi")
+              snap("03-struk-logo")
+              shell('input','swipe','510','1670','510','400','500')
+              time.sleep(2)
+              assert not any('BAKSO LEN POS' in label or 'Nama usaha:' in label for label,_ in views())
+              snap('04-bawah')
+              if any('Kirim struk' in label for label,_ in views()):
+                  locate('Kirim struk',tap=True)
+              else:
+                  _,top,_,bottom=locate("Struk",exact=True)
+                  shell("input","tap","1000",str((top+bottom)//2))
+                  time.sleep(2)
+              locate('Bagikan PDF')
+              snap('05-bagikan')
+              locate('Bagikan PDF',tap=True)
+              for attempt in range(10):
+                  focus=[s for s in shell('dumpsys','window','windows').splitlines() if 'mCurrentFocus' in s or 'mFocusedApp' in s]
+                  chosen=any('ChooserActivity' in f or 'intentresolver' in f for f in focus)
+                  if chosen or any('.pdf' in s.lower() for s,_ in views()):
+                      print('PASS pemilih aplikasi Android untuk PDF terbuka')
+                      screenshot('05-pdf')
+                      break
+                  time.sleep(1)
+              else:
+                  raise RuntimeError('Pemilih aplikasi PDF tidak muncul')
+              shell('input','keyevent','KEYCODE_BACK')
+              time.sleep(1)
+              locate("Transaksi baru",tap=True,scroll=True)
+              open_profile()
+              locate('Ganti logo')
+              locate('Hapus logo',tap=True)
+              locate('Pilih logo')
+              locate('Simpan profil',tap=True)
+              locate('Atur nama dan logo struk')
+              shell('am','force-stop',pkg)
+              launch()
+              open_profile()
+              locate('Pilih logo')
+              assert not any('Hapus logo' in label for label,_ in views())
+              screenshot('06-hapus')
+              print('PASS Android 13 simpan logo, buka ulang, struk, Bagikan PDF, hapus dan buka ulang')
+          try:
+              record()
+          except Exception:
+              snap("error")
+              raise
+          PYTHON
+      - name: KVM untuk emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          arch: x86_64
+          target: google_apis
+          profile: pixel_5
+          disable-animations: true
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: python3 -u record.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: uji-logo-toko
+          path: evidence/*.png
+          if-no-files-found: error
+          retention-days: 14
