@@ -421,7 +421,7 @@ jobs:
                   time.sleep(6)
               raise RuntimeError("Unable to start application")
           def prompt():
-              for _ in range(42):
+              for _ in range(57):
                   items=views()
                   action=next(((x,y,r,b) for l,(x,y,r,b) in items if l.strip().lower() in ('update','perbarui','install','pasang')), None)
                   if action:
@@ -457,7 +457,7 @@ jobs:
               locate('Nanti saja',tap=True,scroll=True)
               locate('KedaiUji')
               locate("Pembaruan 1.8.5 tersedia",tap=True)
-              locate('Perbarui sekarang',tap=True)
+              locate('Perbarui sekarang',tap=True,exact=True)
               locate('Buka izin pemasangan',scroll=True)
               screenshot('03-izin')
               locate("Buka izin pemasangan",tap=True)
@@ -469,17 +469,18 @@ jobs:
               time.sleep(2)
               if any("Buka izin pemasangan" in title for title,_ in views()):
                   raise RuntimeError("Permission not refreshed")
-              locate('Perbarui sekarang',tap=True,scroll=True)
+              locate('Perbarui sekarang',tap=True,exact=True,scroll=True)
               prompt()
               screenshot('04-pemasang')
               def backups():
                   listing=shell('run-as',pkg,'ls','app_flutter/backups/auto')
+                  print('ZIP snapshots',listing,flush=True)
                   return [f for f in listing.splitlines() if '_'+'.update-' in f and f.endswith('.zip')]
               assert len(backups())>=1
               shell('input','keyevent','KEYCODE_BACK')
               time.sleep(2)
               assert version(23,"1.8.4")==started
-              locate('Perbarui sekarang',tap=True,scroll=True)
+              locate('Perbarui sekarang',tap=True,exact=True,scroll=True)
               x,y,r,b=prompt()
               assert len(backups())>=2
               shell('input','tap',str((x+r)//2),str((y+b)//2))
