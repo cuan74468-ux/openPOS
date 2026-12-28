@@ -1,216 +1,122 @@
-name: Rekam galeri kasir memakai APK 1.8.3
+name: Verifikasi dan publikasi APK 1.8.3
 on:
   push:
     branches: [blp/terbitkan-183]
-permissions:
-  actions: read
-  contents: read
+permissions: {}
+concurrency:
+  group: blp-publish-183
+  cancel-in-progress: false
 jobs:
-  layar:
+  release:
     if: github.repository == 'cuan74468-ux/openPOS' && github.ref == 'refs/heads/blp/terbitkan-183'
     runs-on: ubuntu-latest
-    timeout-minutes: 14
+    timeout-minutes: 12
+    permissions:
+      contents: write
+      actions: read
+      pull-requests: read
+    env:
+      GH_REPO: cuan74468-ux/openPOS
+      GH_TOKEN: ${{ github.token }}
+      MAIN: 01b9b1e6c013eaa1ea1d189074196bfc8f4577cd
+      BUILT: 01b9b1e6c013eaa1ea1d189074196bfc8f4577cd
+      CANDIDATE: e47402354dc1e2502ce0eb13daa525fc67e27dd3
+      TREE: aeb0bbff31b86ace10bd9b5299e9711a568f148b
+      APK_SHA: aad360452989c947c4c06a89f62cacb64d832badc31196faad2e3104c1b66123
+      SIGNER: ceca1412427ea566b9837c03e60f7314a8a41b211f795636ea14b39f0db70aa4
     steps:
-      - name: Gunakan hanya APK resmi yang telah diperiksa
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Periksa revisi, CI, dan sumber artefak yang telah lulus tiga uji Android
         run: |
           set -euo pipefail
-          base="repos/$GITHUB_REPOSITORY"
-          test "$(gh api "$base/commits/main" --jq .sha)" = "01b9b1e6c013eaa1ea1d189074196bfc8f4577cd"
+          base="repos/$GH_REPO"
+          test "$(gh api "$base/commits/main" --jq .sha)" = "$MAIN"
+          for commit in "$MAIN" "$CANDIDATE"; do
+            test "$(gh api "$base/git/commits/$commit" --jq .tree.sha)" = "$TREE"
+          done
+          gh api "$base/pulls/25" | jq -e --arg target "$MAIN" --arg source "$CANDIDATE" \
+            '.merged and .merge_commit_sha == $target and .head.sha == $source'
+          gh api "$base/actions/runs/52209189946" | jq -e --arg target "$MAIN" \
+            '.head_sha == $target and .event == "push" and .head_branch == "main" and .conclusion == "success" and .path == ".github/workflows/ci.yml"'
+          for run in 52207977377 52207977372; do
+            gh api "$base/actions/runs/$run" | jq -e --arg source "$CANDIDATE" '.head_sha == $source and .conclusion == "success"'
+          done
+          gh api "$base/actions/runs/52209239706" | jq -e --arg m "$MAIN" '.head_sha==$m and .event=="workflow_dispatch" and .head_branch=="main" and .path==".github/workflows/rilis-bertanda-tangan.yml" and .conclusion=="success"'
+          gh api "$base/actions/runs/52209239706/jobs" | jq -e \
+            '([.jobs[] | select(.conclusion == "success") | .name] | sort) == ["apk","update (catalog)","update (existing)","update (new)"]'
+          gh api "$base/actions/runs/52209239706/artifacts" | jq -e \
+            'any(.artifacts[]; .id == 18016770090 and .name == "BAKSO-LEN-POS-apk" and .expired == false)'
+          gh api "$base/contents/docs/rilis-1.8.3.md?ref=b90b8874da5422190e74b39a1697e86a70f3c984" -H 'Accept: application/vnd.github.raw+json' > notes.md
+          echo "88386a0f09826e5885b640108bb17e42a703b4c2fe0c4b2de3a7055fdb71ca09  notes.md" | sha256sum -c -
+          grep -F "$APK_SHA" notes.md
+          grep -F "$SIGNER" notes.md
           gh api "$base/actions/artifacts/18016770090/zip" > build.zip
           echo "96d2a63030606c133214a1eb122e3b74ab661e300f827904bdaa1d60f57b6bfb  build.zip" | sha256sum -c -
-          test "$(unzip -p build.zip source.txt)" = "01b9b1e6c013eaa1ea1d189074196bfc8f4577cd"
-          unzip -p build.zip BAKSO-LEN-POS.apk > new.apk
-          echo "aad360452989c947c4c06a89f62cacb64d832badc31196faad2e3104c1b66123  new.apk" | sha256sum -c -
-      - name: Siapkan langkah transaksi toko latihan
+          test "$(unzip -p build.zip source.txt)" = "$BUILT"
+          unzip -p build.zip BAKSO-LEN-POS.apk > BAKSO-LEN-POS.apk
+      - name: Periksa APK tunggal, versi, izin, sertifikat dan isi arsip
         run: |
-          cat >record.py <<'PYTHON'
-          """Exercise the signed candidate over the public 1.8.2 APK in a disposable Android emulator."""
-          from pathlib import Path
-          import re
-          import sys
-          import subprocess
-          import time
-          from xml.etree import ElementTree
-
-          pkg = "id.linggauai.kasirumkm"
-          activity = f"{pkg}/com.brandbuilder.openpos.MainActivity"
-          out = Path("evidence")
-          out.mkdir(exist_ok=True)
-
-
-          def adb(*args):
-              return subprocess.check_output(["adb", *args], timeout=120).decode().strip()
-
-
-          def shell(*args):
-              return adb("shell", *args)
-
-
-          def screenshot(name):
-              png = subprocess.check_output(["adb", "exec-out", "screencap", "-p"], timeout=30)
-              assert png.startswith(b"\x89PNG")
-              (out / (name+".png")).write_bytes(png)
-              print("Captured", name, flush=True)
-
-
-          def views():
-              path = "/sdcard/openpos-view.xml"
-              lines = []
-              try:
-                  shell("rm", "-f", path)
-                  shell("uiautomator", "dump", path)
-                  data = shell("cat", path)
-                  for node in ElementTree.fromstring(data).iter("node"):
-                      label = " ".join((node.get(k,"") for k in ("text","content-desc"))).strip()
-                      if not label:
-                          continue
-                      bounds = tuple(map(int,re.findall(r"\d+", node.get("bounds",""))))
-                      if len(bounds)==4:
-                          lines.append((label,bounds))
-              except (subprocess.CalledProcessError, ElementTree.ParseError):
-                  pass
-              return lines
-
-
-          def locate(text, tap=False, scroll=False, attempts=7, exact=False):
-              items = []
-              for n in range(attempts):
-                  items = views()
-                  for label,(x,y,r,b) in items:
-                      if (label == text if exact else text.lower() in label.lower()) and r>x and b>y:
-                          if tap:
-                              shell("input","tap",str((x+r)//2),str((y+b)//2))
-                              time.sleep(1.5)
-                          print("Found",text,(x,y,r,b),flush=True)
-                          return (x,y,r,b)
-                  if scroll and n>=1:
-                      shell("input","swipe","510","1710","510","450","500")
-                  time.sleep(1)
-              print("Visible", [s[:65] for s,_ in items][:22],flush=True)
-              raise RuntimeError("Missing " + text)
-
-
-          def version(code,name):
-              details=shell("dumpsys","package",pkg)
-              assert f"versionCode={code} " in details and f"versionName={name}" in details
-              print("Installed",pkg,name,code,flush=True)
-              return re.search(r"firstInstallTime=([^\n]+)",details).group(1)
-
-
-          def launch():
-              status=shell("am","start","-W","-n",activity)
-              assert "Status: ok" in status, status
-              time.sleep(4)
-              assert shell("pidof",pkg)
-
-
-          def install(file, upgrade=False):
-              result=adb("install",*(["-r"] if upgrade else []),file)
-              print(file, result,flush=True)
-              assert "Success" in result
-
-
-          def display(width, percent):
-              shell("am", "force-stop", pkg)
-              height = 2280 if width == 360 else 2676
-              shell("wm", "size", f"{width*3}x{height}")
-              shell("wm", "density", "480")
-              shell("settings", "put", "system", "font_scale", str(percent/100))
-              time.sleep(2)
-              assert f"{width*3}x{height}" in shell("wm", "size")
-              assert "480" in shell("wm", "density")
-              scale = float(shell("settings", "get", "system", "font_scale"))
-              assert scale == percent/100
-              print(f"Display {width} dp, {height} px high, 480 dpi, font_scale={scale}")
-
-
-          def record():
-              assert shell("getprop","ro.build.version.sdk")=="33"
-              assert shell("getprop","ro.kernel.qemu")=="1"
-              shell("input","keyevent","KEYCODE_WAKEUP")
-              shell("wm","dismiss-keyguard")
-              shell("svc","power","stayon","true")
-              display(360,100)
-              shell("wm","size","1080x2340")
-              install("new.apk")
-              version(22,"1.8.3")
-              launch()
-              locate("Coba toko latihan",tap=True,scroll=True)
-              locate("Buka toko latihan",tap=True,scroll=True)
-              locate("Nanti saja",tap=True,attempts=15)
-              locate("Warung Musi")
-              locate("Mi ayam",tap=True)
-              locate("Keranjang (1)")
-              locate("Pempek lenjer",tap=True)
-              locate("Keranjang (2)")
-              if any("Tekwan" in x and b[3]-b[1]>90 and b[3]<2080 for x,b in views()):
-                  locate("Tekwan",tap=True)
-              else:
-                  locate("Mi ayam",tap=True)
-              locate("Keranjang (3)")
-              screenshot("01-kasir")
-              locate("Keranjang (3)",tap=True)
-              locate("Info pesanan")
-              locate("Mi ayam")
-              locate("Pempek lenjer")
-              locate("Bayar")
-              screenshot("02-keranjang")
-              locate("Bayar",tap=True)
-              locate("Uang Pas",scroll=True)
-              locate("50.000",tap=True,scroll=True)
-              locate("Kembalian")
-              screenshot("03-pembayaran")
-              locate("Uang Pas",tap=True)
-              screenshot("03b-uang-pas")
-              def press_start(word):
-                  for _ in range(5):
-                      for s,(x,y,r,b) in views():
-                          if s.strip().lower().startswith(word.lower()):
-                              shell("input","tap",str((x+r)//2),str((y+b)//2))
-                              time.sleep(2)
-                              return
-                  raise RuntimeError(word)
-              press_start("Terima")
-              locate("Struk")
-              locate("Transaksi baru")
-              screenshot("04-struk")
-              locate("Transaksi baru",tap=True)
-              _,top,_,bottom=locate("Warung Musi")
-              shell("input","tap","78",str((top+bottom)//2))
-              time.sleep(2)
-              locate("Keuangan",tap=True)
-              locate("Laporan",tap=True,scroll=True)
-              locate("Laporan")
-              time.sleep(3)
-              screenshot("05-laporan")
-              print('PASS enam tangkapan layar dari APK bertanda tangan')
-          try:
-              record()
-          except Exception:
-              screenshot("error")
-              print("Visible on emulator",views()[:24])
-              raise
-          PYTHON
-      - name: KVM untuk emulator
+          set -euo pipefail
+          apk=BAKSO-LEN-POS.apk
+          echo "$APK_SHA  $apk" | sha256sum -c -
+          test "$(stat -c %s "$apk")" = 93362329
+          bt=$(dirname "$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)")
+          "$bt/zipalign" -c -P 16 4 "$apk"
+          "$bt/apksigner" verify --print-certs "$apk" > signer.txt
+          actual=$(awk '/certificate SHA-256 digest: / {print tolower($NF)}' signer.txt | sort -u)
+          test "$actual" = "$SIGNER"
+          echo "SHA-256 sertifikat $actual"
+          "$bt/aapt" dump badging "$apk" > package.txt
+          grep -F "name='id.linggauai.kasirumkm' versionCode='22' versionName='1.8.3'" package.txt
+          grep -F "sdkVersion:'26'" package.txt
+          "$bt/aapt" dump permissions "$apk" > permissions.txt
+          grep -q 'android.permission.BLUETOOTH' permissions.txt
+          if grep -Eq 'android\.permission\.(INTERNET|ACCESS_NETWORK_STATE)' permissions.txt; then exit 1; fi
+          unzip -tq "$apk"
+          unzip -Z1 "$apk" > files.txt
+          for f in AndroidManifest.xml classes.dex resources.arsc; do grep -Fx "$f" files.txt; done
+          grep -m1 '^META-INF/' files.txt
+          if grep -Eiq '\.apk$' files.txt; then exit 1; fi
+      - name: Terbitkan hanya APK yang sama persis setelah uji draf
         run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-      - uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 33
-          arch: x86_64
-          target: google_apis
-          profile: pixel_5
-          disable-animations: true
-          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: python3 -u record.py
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: tangkapan-layar
-          path: evidence/*.png
-          if-no-files-found: error
-          retention-days: 14
+          set -euo pipefail
+          base="repos/$GH_REPO"
+          tag=v1.8.3
+          apk=BAKSO-LEN-POS.apk
+          no_tag() {
+            gh api "$base/git/matching-refs/tags/$tag" | jq -e 'all(.[]; .ref != "refs/tags/v1.8.3")'
+          }
+          test "$(gh api "$base/commits/main" --jq .sha)" = "$MAIN"
+          test "$(gh api "$base/releases/latest" --jq .tag_name)" = v1.8.2
+          no_tag
+          gh api "$base/releases?per_page=100" | jq -e 'all(.[]; .tag_name != "v1.8.3")'
+          jq -n --rawfile body notes.md --arg tag "$tag" --arg commit "$MAIN" \
+            '{name:"BAKSO LEN POS 1.8.3 (22)",tag_name:$tag,target_commitish:$commit,body:$body,draft:true,prerelease:false}' > create.json
+          gh api --method POST "$base/releases" --input create.json > draft.json
+          rid=$(jq -er '.id' draft.json)
+          jq -e --arg target "$MAIN" '.draft and .target_commitish == $target and .tag_name == "v1.8.3"' draft.json
+          echo "Draf $rid"
+          gh release upload "$tag" "$apk"
+          gh api "$base/releases/$rid" > check.json
+          jq -e --arg hash "$APK_SHA" --arg target "$MAIN" --rawfile body notes.md \
+            '.draft and .tag_name == "v1.8.3" and .target_commitish == $target and (.body | gsub("\\r";"") | rtrimstr("\n")) == ($body|rtrimstr("\n")) and (.assets|length)==1 and .assets[0].name == "BAKSO-LEN-POS.apk" and .assets[0].size == 93362329 and .assets[0].digest == ("sha256:"+$hash)' check.json
+          id=$(jq -er '.assets[0].id' check.json)
+          gh api "$base/releases/assets/$id" -H "Accept: application/octet-stream" > draft.apk
+          cmp "$apk" draft.apk
+          echo "Draf identik dengan APK kandidat"
+          no_tag
+          test "$(gh api "$base/commits/main" --jq .sha)" = "$MAIN"
+          gh api --method PATCH "$base/releases/$rid" -F draft=false -f make_latest=true --jq .html_url
+          test "$(gh api "$base/git/ref/tags/$tag" --jq .object.sha)" = "$MAIN"
+          test "$(gh api "$base/releases/latest" --jq .id)" = "$rid"
+      - name: Unduh ulang tanpa login dan bandingkan byte per byte
+        run: |
+          set -euo pipefail
+          for ref in download/v1.8.3 latest/download; do
+            url="https://github.com/$GH_REPO/releases/$ref/BAKSO-LEN-POS.apk"
+            echo "$url"
+            curl --proto '=https' --proto-redir '=https' -fsSL --retry 6 --retry-all-errors --max-time 120 "$url" -o public.apk
+            cmp BAKSO-LEN-POS.apk public.apk
+            stat -c '%s byte' public.apk
+            sha256sum public.apk
+          done
+          echo "PASS kedua unduhan publik identik dengan APK yang diuji di Android 13"
