@@ -1,35 +1,74 @@
-name: Mulai pemeriksaan Android 1.8.5
+name: Periksa materi publik terkait pembaruan 1.8.5
 on:
   push:
     branches: [blp/terbitkan-185]
-permissions: {}
-concurrency:
-  group: blp-dispatch-185
-  cancel-in-progress: false
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+  actions: read
 jobs:
-  launch:
+  audit:
     if: github.repository == 'cuan74468-ux/openPOS' && github.ref == 'refs/heads/blp/terbitkan-185'
     runs-on: ubuntu-latest
-    timeout-minutes: 3
-    permissions:
-      contents: read
-      actions: write
-      pull-requests: read
+    timeout-minutes: 8
     steps:
-      - name: Periksa penggabungan dan jalankan uji resmi pada main
+      - uses: actions/checkout@v4
+        with:
+          ref: f4905c205dc49540eaf41d16ecad1d4203e4880e
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Periksa objek, catatan publik dan log pengujian tanpa menyalin isinya
         env:
           GH_TOKEN: ${{ github.token }}
-          TARGET: f4905c205dc49540eaf41d16ecad1d4203e4880e
-          HEAD_PR: d8e24f80a06be8a1561101e73c35d285c479b74b
+          RUNS: '52406187683 52406187662 52407003808'
         run: |
-          set -euo pipefail
-          base="repos/$GITHUB_REPOSITORY"
-          test "$(gh api "$base/commits/main" --jq .sha)" = "$TARGET"
-          test "$(gh api "$base/git/commits/$TARGET" --jq .tree.sha)" = 5abe5f22f602b7a7c3d25e719425c56f4b0bec5a
-          gh api "$base/pulls/29" | jq -e --arg m "$TARGET" --arg h "$HEAD_PR" '.merged and .head.sha==$h and .merge_commit_sha==$m'
-          test "$(gh api "$base/releases/latest" --jq .tag_name)" = v1.8.4
-          for id in 52406187683 52406187662; do
-            gh api "$base/actions/runs/$id" | jq -e --arg h "$HEAD_PR" '.head_sha==$h and .event=="pull_request" and .conclusion=="success"'
-          done
-          gh api "$base/actions/workflows/rilis-bertanda-tangan.yml/runs?head_sha=$TARGET" | jq -e '.total_count==0'
-          gh api -X POST "$base/actions/workflows/rilis-bertanda-tangan.yml/dispatches" -f ref=main
+          python3 - <<'PY'
+          from pathlib import Path
+          import re,subprocess,json,os,zipfile,io
+          def out(*cmd):
+              return subprocess.check_output(cmd)
+          def api(path):
+              return out('gh','api','repos/cuan74468-ux/openPOS/'+path)
+          def json_api(path):
+              return json.loads(api(path))
+          sensitive=re.compile(rb'-----BEGIN (?:RSA |EC |OPENSSH |DSA |ENCRYPTED )?PRIVATE KEY-----|(?<!\w)gh[pors]_[A-Za-z0-9]{36,}\b|github_pat_[A-Za-z0-9_]{68,}|(?<!\w)AIza[0-9A-Za-z_-]{35}\b|(?<!\w)AKIA[A-Z0-9]{16}\b|xox[baprs]-[A-Za-z0-9-]{24,}|eyJhbGciOiJ[^\s]{25,}\.eyJ[A-Za-z0-9_-]{30,}\.[A-Za-z0-9_-]{30,}')
+          paths=re.compile(r'(?i)(?:^|/)(?:key\.properties|\.env(?:\.production|\.local)?|[^/]+\.(?:jks|p12|keystore|sqlite|sqlite3|db)|pos_backup_.*\.zip)$')
+          def check(data,group):
+              if sensitive.search(data):
+                  raise RuntimeError('Tinjau penanda rahasia di '+group+' tanpa menyalin nilainya')
+          seen=set()
+          history=out('git','rev-list','--objects','--all').decode().splitlines()
+          proc=subprocess.Popen(['git','cat-file','--batch'],stdin=subprocess.PIPE,stdout=subprocess.PIPE)
+          for line in history:
+              sha,_,name=line.partition(' ')
+              if sha in seen:continue
+              seen.add(sha)
+              if paths.search(name):
+                  raise RuntimeError('Tinjau nama berkas sensitif pada objek '+sha[:12])
+              proc.stdin.write((sha+'\n').encode())
+              proc.stdin.flush()
+              desc=proc.stdout.readline().split()
+              if len(desc)<3:raise RuntimeError('Objek tidak lengkap')
+              length=int(desc[2])
+              buf=proc.stdout.read(length)
+              proc.stdout.read(1)
+              if desc[1] in [b'blob',b'commit',b'tag'] and b'\0' not in buf[:2048]:
+                  check(buf,'objek '+sha[:12])
+          proc.stdin.close()
+          proc.wait()
+          print('Riwayat dan pohon sumber termasuk halaman publik',len(seen),'objek',flush=True)
+          for field in ['releases','issues','issues/comments','pulls/comments','actions/artifacts']:
+              raw=api(field+'?per_page=100'+('&state=all' if field=='issues' else ''))
+              check(raw,field)
+              data=json.loads(raw)
+              print(field,len(data.get('artifacts',[]) if isinstance(data,dict) else data),flush=True)
+          for id in os.environ['RUNS'].split():
+              items=json_api('actions/runs/'+id+'/jobs')['jobs']
+              for job in items:
+                  if job['conclusion']=='skipped':continue
+                  assert job['conclusion']=='success'
+                  log=api('actions/jobs/'+str(job['id'])+'/logs')
+                  check(log,'log '+str(job['id']))
+          print('Pemeriksaan penanda data privat selesai tanpa mencetak isi berkas')
+          PY
