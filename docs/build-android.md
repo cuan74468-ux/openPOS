@@ -1,8 +1,8 @@
-# BAKSO LEN POS · Build dan penandatanganan lokal
+# Bayo Kasir · Build dan penandatanganan lokal
 
-Panduan internal 1.8.5+24 (skema 30). Pilih revisi yang telah ditinjau. Jangan memuat data operasional, kunci atau sandi di GitHub. Penandatanganan dilakukan oleh pemilik pada komputer tepercaya.
+Panduan internal 1.8.6+25 (skema 30). Pilih revisi yang telah ditinjau. Jangan memuat data operasional, kunci atau sandi di GitHub. Penandatanganan dilakukan oleh pemilik pada komputer tepercaya.
 
-Untuk uji pembaruan dari 1.8.4 gunakan [APK resmi v1.8.4](https://github.com/cuan74468-ux/openPOS/releases/tag/v1.8.4). Ekstrak APK dari artefak build dan cocokkan ukuran, hash dan sertifikat. Jangan mengganti nama ZIP menjadi APK.
+Untuk uji pembaruan dari 1.8.5 gunakan [APK resmi v1.8.5](https://github.com/cuan74468-ux/openPOS/releases/tag/v1.8.5). Ekstrak APK dari artefak build dan cocokkan ukuran, hash dan sertifikat. Jangan mengganti nama ZIP menjadi APK.
 
 Untuk 1.8.5+24 lihat [build dan uji pembaruan](https://github.com/cuan74468-ux/openPOS/actions/runs/52408340417), [uji tombol dengan dua APK debug](https://github.com/cuan74468-ux/openPOS/actions/runs/52413427062) dan [identitas APK](rilis-1.8.5.md).
 
@@ -35,7 +35,7 @@ Workflow `.github/workflows/rilis-bertanda-tangan.yml` (`workflow_dispatch`, han
 | `KEY_ALIAS` | alias kunci di dalam keystore |
 | `KEY_PASSWORD` | sandi kunci |
 
-Workflow menulis `android/key.properties` dan keystore sementara di `$RUNNER_TEMP` (izin 600), membangun APK, lalu memeriksa: `zipalign -c -P 16 4`, `apksigner verify` dan cetak sertifikat (menolak sertifikat debug), izin (INTERNET dan REQUEST_INSTALL_PACKAGES untuk pembaruan, tanpa ACCESS_NETWORK_STATE), label `BAKSO LEN POS`, `id.linggauai.kasirumkm` versi `1.8.5` (versionCode 24), minSdk 26, `LICENSE` + ikon + struk di dalam APK. Hasilnya artifact `BAKSO-LEN-POS-apk` berisi `BAKSO-LEN-POS.apk`, `SHA256SUMS`, `source.txt` dan `permissions.txt`. Berkas rahasia dihapus di langkah akhir. Lampirkan `BAKSO-LEN-POS.apk` ke GitHub Release `v1.8.5`; build gratis di Releases tetap ada.
+Workflow menulis `android/key.properties` dan keystore sementara di `$RUNNER_TEMP` (izin 600), membangun APK, lalu memeriksa: `zipalign -c -P 16 4`, `apksigner verify` dan cetak sertifikat (menolak sertifikat debug), izin (INTERNET dan REQUEST_INSTALL_PACKAGES untuk pembaruan, tanpa ACCESS_NETWORK_STATE), label `Bayo Kasir`, `id.linggauai.kasirumkm` versi `1.8.6` (versionCode 25), minSdk 26, `LICENSE` + ikon + logo lengkap di dalam APK. Hasilnya artifact `Bayo-Kasir-apk` berisi `Bayo-Kasir.apk`, `SHA256SUMS`, `source.txt` dan `permissions.txt`. Berkas rahasia dihapus di langkah akhir. Ikuti [aturan dua nama berkas untuk pembaruan](merek.md).
 
 Workflow `tangkapan-layar.yml` (manual) menjalankan aplikasi di emulator Android dan mengambil tangkapan layar asli untuk landing.
 
@@ -62,7 +62,7 @@ try {
 } finally { Pop-Location }
 $files = @(Get-ChildItem .\build\app\outputs\apk\offline\release\*-unsigned.apk)
 if ($files.Count -ne 1) { throw 'Harus ada satu APK tanpa tanda tangan.' }
-$apk = Join-Path $dir 'BAKSO-LEN-POS-unsigned.apk'
+$apk = Join-Path $dir 'Bayo-Kasir-unsigned.apk'
 Copy-Item -LiteralPath $files[0].FullName -Destination $apk
 Copy-Item .\tool\TandaTangani.ps1, .\LICENSE -Destination $dir
 (Get-FileHash $apk -Algorithm SHA256).Hash | Set-Content (Join-Path $dir 'SHA256SUMS') -Encoding ascii

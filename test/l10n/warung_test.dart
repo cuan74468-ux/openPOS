@@ -327,7 +327,7 @@ void main() {
         expect(find.text('RebuzzPOS'), findsNothing);
         expect(find.textContaining('rebuzzpos'), findsNothing);
         expect(find.byKey(const ValueKey('support-email')), findsNothing);
-        expect(find.text('Beri nilai BAKSO LEN POS'), findsNothing);
+        expect(find.text('Beri nilai Bayo Kasir'), findsNothing);
         c.read(routerProvider).go('/settings');
         await settle();
         expect(find.byKey(const ValueKey('try-sample-shop')), findsNothing);

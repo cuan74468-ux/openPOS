@@ -1,4 +1,4 @@
-// Mengambil titik-titik tangkapan layar ASLI BAKSO LEN POS untuk
+// Mengambil titik-titik tangkapan layar ASLI Bayo Kasir untuk
 // halaman landing. Dijalankan .github/workflows/tangkapan-layar.yml di
 // emulator Android: aplikasi mencetak "SHOT <nama>" lalu berhenti sebentar,
 // dan skrip workflow mengambil gambar layar dengan `adb exec-out screencap`.

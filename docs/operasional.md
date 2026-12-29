@@ -1,4 +1,4 @@
-# BAKSO LEN POS · Uji satu perangkat
+# Bayo Kasir · Uji satu perangkat
 
 Gunakan HP atau tablet uji Android 8 ke atas dengan data latihan. Pertahankan aplikasi lama dan semua datanya. Instal hanya APK yang ditandatangani pemilik serta diverifikasi. Pastikan jam HP benar, khusus Sumatera Selatan gunakan WIB.
 

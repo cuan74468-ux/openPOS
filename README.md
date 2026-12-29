@@ -1,10 +1,12 @@
-# BAKSO LEN POS
+# Bayo Kasir
 
-<img src="assets/images/app_icon_144.png" alt="Logo BAKSO LEN POS" width="84">
+<img src="assets/images/app_icon_144.png" alt="Logo Bayo Kasir" width="84">
 
 Kasir Android untuk warung dan UMKM Indonesia, dikembangkan oleh **Linggau AI Studio** di Lubuklinggau. Mencatat penjualan, stok, bahan dan resep, laporan harian, sampai ekspor akuntansi — tanpa akun. Data toko tersimpan di perangkat. Akses internet pada varian pembaruan hanya untuk memeriksa versi dan mengunduh APK resmi. Harga memakai Rupiah, jam mengikuti perangkat, dan struk dapat dicetak ke printer thermal 58 mm ESC/POS melalui Bluetooth. Transaksi, stok, dan laporan memakai SQLite/Drift di perangkat; pengaturan lokal memakai Hive. QRIS dan transfer dicatat setelah kasir memeriksa dana masuk.
 
-**Versi kode 1.8.5+24 (skema basis data 30).** Halaman resmi: [BAKSO LEN POS · Linggau AI Studio](https://cuan74468-ux.github.io/openPOS/). Rilis memakai paket `id.linggauai.kasirumkm` dan minimum Android 8.0 (minSdk 26). APK tersedia di [GitHub Releases](https://github.com/cuan74468-ux/openPOS/releases/latest). Printer thermal 58 mm, mati paksa saat transaksi berjalan, dan pemulihan antarperangkat belum diuji pada perangkat fisik, jadi uji dahulu di perangkat warung sebelum dipakai untuk penjualan nyata.
+**Kandidat kode 1.8.6+25 (skema basis data 30).** Halaman resmi: [Bayo Kasir · Linggau AI Studio](https://cuan74468-ux.github.io/openPOS/). Rilis memakai paket `id.linggauai.kasirumkm` dan minimum Android 8.0 (minSdk 26). APK tersedia di [GitHub Releases](https://github.com/cuan74468-ux/openPOS/releases/latest). Printer thermal 58 mm, mati paksa saat transaksi berjalan, dan pemulihan antarperangkat belum diuji pada perangkat fisik, jadi uji dahulu di perangkat warung sebelum dipakai untuk penjualan nyata.
+
+Identitas publik memakai [konfigurasi merek](assets/brand/identity.json). Lihat [cara menyiapkan logo dan menjaga pembaruan dari 1.8.5](docs/merek.md).
 
 ## Status & Distribusi
 

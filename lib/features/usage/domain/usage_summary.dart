@@ -253,7 +253,7 @@ String buildUsageSummary({
         p.hasMatch(v) ? v : fallback;
     final os = env.osMajorVersion;
     lines
-        .add('App: Open POS ${safe(env.appVersion, _versionPattern, 'unknown')}'
+        .add('App: $kasirName ${safe(env.appVersion, _versionPattern, 'unknown')}'
             ', ${safe(env.platform, _platformPattern, 'other')}'
             ', OS ${os == null || os < 0 || os > 999 ? 'unknown' : os}'
             ', locale ${safe(env.locale, _localePattern, 'unknown')}'

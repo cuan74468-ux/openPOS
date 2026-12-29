@@ -1,3 +1,4 @@
+import 'package:pos_app/shared/widgets/brand_mark.dart';
 import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:pos_app/features/cloud_backup/cloud_backup_entry.dart'
@@ -53,9 +54,6 @@ const kNavEntries = <NavEntry>[
   NavEntry('Help', '/help/learn', 'Learn', Icons.school_outlined),
   NavEntry('Help', '/help/shortcuts', 'Shortcuts', Icons.keyboard_outlined),
 ];
-
-/// Small bundled copy (144 px) of the app icon for the menu header.
-const kNavLogoAsset = 'assets/images/app_icon_144.png';
 
 /// The group of entries pinned at the top, outside any dropdown.
 const kNavPinned = 'POS';
@@ -181,28 +179,29 @@ class _PosDrawerState extends ConsumerState<PosDrawer> {
                   context.go('/pos');
                 },
                 borderRadius: BorderRadius.circular(12),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: Image.asset(
-                    kNavLogoAsset,
-                    width: 44,
-                    height: 44,
-                    fit: BoxFit.cover,
-                    cacheWidth:
-                        (44 * MediaQuery.devicePixelRatioOf(context)).ceil(),
-                    excludeFromSemantics: true,
+                child: Row(children: [
+                  const BrandMark(size: 44),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(kasirName,
+                            style: tt.titleLarge?.copyWith(
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: -.5)),
+                        Text(
+                            indonesiaOnly
+                                ? kasirPublisher
+                                : posStrings.pointOfSale,
+                            style: tt.bodySmall
+                                ?.copyWith(color: cs.onSurfaceVariant)),
+                      ],
+                    ),
                   ),
-                ),
+                ]),
               ),
             ),
-            const SizedBox(height: 12),
-            // The logo button above already reads "Open POS".
-            ExcludeSemantics(
-              child: Text(kasirName,
-                  style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
-            ),
-            Text(indonesiaOnly ? 'Linggau AI Studio' : posStrings.pointOfSale,
-                style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
           ],
         ),
       ),

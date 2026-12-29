@@ -6,7 +6,9 @@ import 'package:crypto/crypto.dart';
 import 'package:pos_app/core/build_flags.dart' show kPosUpdates;
 
 const _repository = 'cuan74468-ux/openPOS';
-const _apk = 'BAKSO-LEN-POS.apk';
+const _apk = 'Bayo-Kasir.apk';
+// Android 1.8.5 filters the release by this exact name, including case.
+const _legacyApk = 'BAKSO-LEN-POS.apk';
 const _maxBytes = 200 * 1024 * 1024;
 const _latest = 'https://api.github.com/repos/$_repository/releases/latest';
 
@@ -28,12 +30,13 @@ bool newerThan(String candidate, String installed) {
 }
 
 class PosRelease {
-  const PosRelease._(this.version, this.bytes, this.hash);
+  const PosRelease._(this.version, this.bytes, this.hash, this.fileName);
   final String version;
   final int bytes;
   final String hash;
+  final String fileName;
   Uri get url => Uri.https(
-      'github.com', '/$_repository/releases/download/v$version/$_apk');
+      'github.com', '/$_repository/releases/download/v$version/$fileName');
 
   factory PosRelease.parse(Object? data) {
     if (data is! Map ||
@@ -47,11 +50,30 @@ class PosRelease {
     if (!tag.startsWith('v')) throw const FormatException();
     final version = tag.substring(1);
     _parts(version);
-    final files = (data['assets'] as List)
-        .whereType<Map>()
-        .where((a) => a['name'] == _apk);
-    if (files.length != 1) throw const FormatException();
-    final file = files.single;
+    final files = <String, PosRelease>{};
+    for (final file in (data['assets'] as List).whereType<Map>()) {
+      final name = file['name'];
+      if (name is! String || (name != _apk && name != _legacyApk)) continue;
+      if (files.containsKey(name)) throw const FormatException();
+      files[name] = _asset(version, name, file);
+    }
+    final primary = files[_apk];
+    final legacy = files[_legacyApk];
+    if (primary == null) {
+      if (legacy == null || newerThan(version, '1.8.5')) {
+        throw const FormatException();
+      }
+      return legacy;
+    }
+    // A mirror can never offer different bytes to old tills.
+    if (legacy != null &&
+        (primary.hash != legacy.hash || primary.bytes != legacy.bytes)) {
+      throw const FormatException();
+    }
+    return primary;
+  }
+
+  static PosRelease _asset(String version, String name, Map file) {
     final size = file['size'], digest = file['digest'];
     if (file['state'] != 'uploaded' ||
         size is! int ||
@@ -61,7 +83,7 @@ class PosRelease {
         !RegExp(r'^sha256:[a-f0-9]{64}$').hasMatch(digest)) {
       throw const FormatException();
     }
-    final release = PosRelease._(version, size, digest.substring(7));
+    final release = PosRelease._(version, size, digest.substring(7), name);
     if (file['browser_download_url'] != release.url.toString()) {
       throw const FormatException();
     }
