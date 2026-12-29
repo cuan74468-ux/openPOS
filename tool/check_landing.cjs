@@ -25,6 +25,17 @@ const klaimTerlarang = [
   /\b(SHA(?:-?256)?|keystore|skema|basis data|database|repositori|repo|commit|MIT|Flutter|SQLite|Drift|API|APK|tanda tangan|bertanda tangan|ditandatangani|minSdk|JSON|ZIP|backend|server|build|GitHub)\b/i,
 ]
 
+async function periksaMerek(page, src) {
+  const image = page.locator('.merek img')
+  const brand = JSON.parse(readFileSync('assets/brand/identity.json','utf8')).name
+  assert.ok((await page.title()).includes(brand))
+  assert.equal(await image.getAttribute('alt'), brand)
+  assert.equal(await image.getAttribute('src'), src)
+  await image.evaluate(e => e.decode())
+  assert.ok(await image.evaluate(e => e.naturalWidth >= 600 && e.clientWidth >= 105))
+  assert.doesNotMatch(await page.locator('body').innerText(), /BAKSO[ -]LEN[ -]POS/i)
+}
+
 async function periksaUkuran(browser, width, height, harga) {
   const page = await browser.newPage({ viewport: { width, height }, offline: true })
   const galat = []
@@ -39,6 +50,7 @@ async function periksaUkuran(browser, width, height, harga) {
     await Promise.all([...document.images].map(i => i.decode()))
     await document.fonts.ready
   })
+  await periksaMerek(page, 'wordmark.png')
   const hasil = await page.evaluate(() => {
     const semua = s => [...document.querySelectorAll(s)]
     const teks = e => e.textContent.replace(/\s+/g, ' ').trim()
@@ -102,7 +114,7 @@ async function periksaUkuran(browser, width, height, harga) {
   for (const pola of klaimTerlarang) assert.doesNotMatch(hasil.teks, pola)
   assert.deepEqual(hasil.pertanyaan, ['Butuh internet?', 'Bayar bulanan?', 'Data saya di mana?',
     'Bisa untuk dua warung?', 'HP-nya harus Android berapa?'])
-  assert.match(hasil.kontak, /^Linggau AI Studio Pembaruan Android 1\.8\.5 WhatsApp 0831-6069-7880$/)
+  assert.match(hasil.kontak, /^Linggau AI Studio Pembaruan Android 1\.8\.6 WhatsApp 0831-6069-7880$/)
   await page.screenshot({ path: 'bukti-landing/' + width + '.png', fullPage: true })
 
   for (const [i, gambar] of tangkapan.entries()) {
@@ -134,24 +146,26 @@ async function periksaPembaruan(browser, width, height) {
     if (!req.url().startsWith('file:')) sumberLuar.push(req.url())
   })
   await page.goto(pathToFileURL(resolve('landing/pembaruan/index.html')).href)
+  await periksaMerek(page, '../wordmark.png')
   const rilis = 'https://github.com/cuan74468-ux/openPOS/releases/'
   assert.deepEqual(await page.locator('a').evaluateAll(links => links.map(a => a.getAttribute('href'))),
-    ['../', rilis + 'download/v1.8.5/BAKSO-LEN-POS.apk', rilis + 'tag/v1.8.5', '../'])
+    ['../', rilis + 'download/v1.8.6/Bayo-Kasir.apk', rilis + 'tag/v1.8.6', '../'])
   assert.equal(await page.locator('script, form, iframe, button, [data-checkout]').count(), 0)
   assert.match(await page.locator('body').innerText(), /Jangan hapus aplikasi lama/)
   const isi = await page.locator('body').innerText()
   for (const teks of ['Pembaruan aplikasi', 'Cek otomatis', 'Periksa pembaruan', 'Perbarui sekarang', '1.8.4 atau versi sebelumnya', 'Profil toko', 'Atur nama dan logo struk', 'Pilih logo', 'Simpan profil', 'Bagikan PDF', 'Fitur usaha', 'Pintasan', 'Atur fitur', 'Keranjang', 'Bayar', 'cadangan ZIP', 'Penjualan belum dibuka']) {
     assert.ok(isi.includes(teks), teks)
   }
+  assert.ok(isi.includes('Sudah memakai versi 1.8.5?'))
   assert.ok(await page.locator('#berkas').isVisible())
   await page.locator('summary').click()
-  assert.equal(await page.locator('code').innerText(), '1bee0a3c537bfc44dee3023270bcdfc50c7f1bcfa9825dc4551beaff20926415')
-  assert.ok((await page.locator('details').innerText()).includes('94.640.861 byte'))
+  assert.equal(await page.locator('code').innerText(), '8ed68097567d6d885b757b4bdccbf6678190b85be6978179a6f3bd116ad31124')
+  assert.ok((await page.locator('details').innerText()).includes('94.659.300 byte'))
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width)
   assert.deepEqual(sumberLuar, [])
   await page.screenshot({path: 'bukti-landing/pembaruan-' + width + '.png', fullPage: true})
   await page.close()
-  console.log(width, 'Pembaruan Android 1.8.5 OK')
+  console.log(width, 'Pembaruan Android 1.8.6 OK')
 }
 
 async function periksa() {

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BAKSO LEN POS — Kasir warung di HP Android</title>
-<meta name="description" content="Kasir warung di HP Android. Catat jualan, hitung kembalian, cetak struk. Jalan tanpa internet. Sekali bayar, tanpa langganan bulanan.">
+<title>Bayo Kasir — Kasir warung di HP Android</title>
+<meta name="description" content="Bayo Kasir untuk warung di HP Android. Catat jualan, hitung kembalian, cetak struk. Jalan tanpa internet. Sekali bayar, tanpa langganan bulanan.">
 <link rel="icon" href="favicon.png">
 <style>
   :root {
@@ -45,9 +45,10 @@
   }
   .beli svg { width: 1.23em; height: 1.23em }
   header { border-bottom: 1px solid var(--garis) }
-  header .isi { min-height: 68px; gap: 8px }
-  .merek { display: flex; align-items: center; font-size: clamp(.78rem, 2.55vw, 1.15rem); font-weight: 850; letter-spacing: -.04em; gap: 7px }
-  .merek img { width: clamp(29px, 6vw, 40px); border-radius: 26% }
+  header .isi { min-height: 76px; gap: 8px }
+  .merek { display: block; flex: 0 1 auto; min-width: 0 }
+  .merek img { width: clamp(120px, 36vw, 174px); height: auto; filter: brightness(1.04) }
+  header .ringkas, header .beli { flex: none }
   .ringkas { color: var(--abu); font-size: .72rem; line-height: 1.35; text-align: right; margin-left: auto }
   .ringkas strong { display: block; font-size: .875rem; color: var(--tinta) }
   header .beli { min-height: 44px; padding: 0 1.05em; width: auto; font-size: .95rem; border-radius: 11px }
@@ -125,7 +126,7 @@
   footer a { line-height: 3; text-underline-offset: 4px; text-decoration-color: var(--merah) }
 
   @media (min-width: 480px) {
-    header .isi { gap: 20px; min-height: 78px }
+    header .isi { gap: 20px; min-height: 92px }
     .ringkas { font-size: .92rem }
     .ringkas strong { display: inline; font-size: inherit }
     header .beli { padding-inline: 28px }
@@ -166,7 +167,7 @@
 <body>
 <header>
   <div class="isi baris">
-    <strong class="merek"><img src="favicon.png" width="40" height="40" alt="">BAKSO LEN POS</strong>
+    <strong class="merek"><img src="wordmark.png" width="795" height="360" alt="Bayo Kasir" fetchpriority="high"></strong>
     <p class="ringkas"><strong id="nominal">Rp49.000</strong> sekali bayar</p>
     <button class="beli" type="button" disabled>Beli</button>
   </div>
@@ -313,7 +314,7 @@
 <footer>
   <div class="isi baris">
     <strong>Linggau AI Studio</strong>
-    <a href="pembaruan/">Pembaruan Android 1.8.5</a>
+    <a href="pembaruan/">Pembaruan Android 1.8.6</a>
     <a href="https://wa.me/6283160697880">WhatsApp 0831-6069-7880</a>
   </div>
 </footer>
