@@ -1,7 +1,7 @@
 name: pos_app
 description: Bayo Kasir — kasir luring untuk UMKM Indonesia dari Linggau AI Studio.
 publish_to: "none"
-version: 1.8.6+25
+version: 1.8.7+26
 
 environment:
   sdk: ">=3.3.0 <4.0.0"
@@ -66,6 +66,7 @@ dependencies:
   uuid: ^4.4.2
   file_picker: ^8.0.0
   archive: ^4.0.9 # zip snapshots for full backup/restore (pure Dart, offline)
+  xml: ^6.6.1 # baca lembar kerja XLSX secara lokal
 
   # ── Cloud backup (cloud build only) ──────────────────────────────────
   # Imported ONLY by lib/features/cloud_backup/ (test/features/cloud_backup/

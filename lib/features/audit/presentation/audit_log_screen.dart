@@ -133,6 +133,8 @@ class AuditLogScreen extends ConsumerWidget {
       final map = jsonDecode(raw) as Map<String, dynamic>;
       if (indonesiaOnly) {
         return [
+          if (map['operation']=='bulk_price') "Harga massal · ${map['updated']} berubah",
+          if (map['operation']=='bulk_products') "Impor · ${map['added']} baru, ${map['updated']} berubah",
           if (map.containsKey('sale_key')) 'Dari pesanan tersimpan',
           if (map['reason'] case final String reason) 'Alasan: $reason',
           if (map['pin_verified'] == true) 'PIN terverifikasi',
