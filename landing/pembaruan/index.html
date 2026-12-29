@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pembaruan Android 1.8.6 · Bayo Kasir</title>
-<meta name="description" content="Perbarui Bayo Kasir di HP Android tanpa mencopot aplikasi lama. Cadangkan data sebelum memasang.">
+<title>Bayo Kasir 1.8.7 untuk Android · Pemasangan dan panduan impor</title>
+<meta name="description" content="Pasang atau perbarui Bayo Kasir di Android. Ambil templat produk Excel atau CSV untuk menyiapkan katalog di laptop maupun HP.">
 <link rel="icon" href="../favicon.png">
 <style>
   * { box-sizing: border-box }
@@ -25,6 +25,9 @@
   li { padding-left: 4px; margin: 8px 0 }
   li::marker { color: #a40f1f; font-weight: 750 }
   #berkas { display: block; padding: 14px; border-radius: 12px; background: #c3091c; color: white; font-weight: 750; text-align: center; text-decoration: none }
+  .templat { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:1.2rem }
+  .templat a { display:block; color:#a40f1f; font-weight:700; border:1px solid #cba5ab; text-decoration:none; padding:12px 14px; border-radius:12px }
+  .templat a:hover, .templat a:focus { background:#fff2f3 }
   #berkas:hover { background: #a40f1f }
   .info, footer { color: #565052; font-size: .9rem }
   .info { margin-top: 10px; text-align: center }
@@ -38,10 +41,11 @@
 <main>
   <a class="merek" href="../"><img src="../wordmark.png" width="795" height="360" alt="Bayo Kasir"></a>
   <p class="label">Android 8 ke atas · Uji lapangan</p>
-  <h1>Pembaruan 1.8.6</h1>
-  <p>Nama dan ikon aplikasi berubah menjadi <strong>Bayo Kasir</strong>. Nama usaha dan logo di struk tetap mengikuti profil toko Anda.</p>
-  <p>Sudah memakai versi 1.8.5? Buka <strong>Pengaturan → Pembaruan aplikasi → Periksa pembaruan</strong>. Pilih <strong>Perbarui sekarang</strong> saat pesanan selesai.</p>
+  <h1>Bayo Kasir 1.8.7</h1>
+  <p>Impor produk dari Excel atau CSV dan ubah harga jual sekaligus. Periksa pratinjau sebelum menyimpan. Stok produk lama tetap sama kecuali Anda memilih untuk menggantinya.</p>
+  <p>Sudah memakai versi 1.8.5 atau 1.8.6? Buka <strong>Pengaturan → Pembaruan aplikasi → Periksa pembaruan</strong>. Pilih <strong>Perbarui sekarang</strong> saat pesanan selesai.</p>
   <p>Masih memakai 1.8.4 atau versi sebelumnya? Perbarui satu kali secara manual dengan langkah di bawah ini.</p>
+  <p>Baru pertama mencoba? Buka berkas di bawah dan pilih <strong>Instal</strong>. Gunakan <strong>Coba toko latihan</strong> untuk mencoba transaksi tanpa memasukkan data usaha.</p>
   <section class="panduan">
     <h2>Cara memperbarui di HP yang sama</h2>
     <ol>
@@ -49,9 +53,25 @@
       <li>Unduh dan buka berkas di bawah. Pilih <strong>Perbarui</strong>. Jangan hapus aplikasi lama.</li>
       <li>Cek nama usaha, produk, transaksi terakhir dan saldo kas.</li>
     </ol>
-    <a id="berkas" href="https://github.com/cuan74468-ux/openPOS/releases/download/v1.8.6/Bayo-Kasir.apk">Unduh Bayo Kasir 1.8.6</a>
-    <p class="info">94,7 MB · Penjualan belum dibuka</p>
+    <a id="berkas" href="https://github.com/cuan74468-ux/openPOS/releases/download/v1.8.7/Bayo-Kasir.apk">Unduh Bayo Kasir 1.8.7</a>
+    <p class="info">95,4 MB · Penjualan belum dibuka</p>
   </section>
+  <h2 id="impor">Impor produk dari Excel atau CSV</h2>
+  <p>Ingin menyiapkan daftar produk di laptop? Unduh templat kosong, isi mulai baris kedua, lalu pindahkan berkas ke HP kasir. Pilih Excel jika kode produk diawali angka nol.</p>
+  <div class="templat">
+    <a download href="Templat-Produk-Bayo-Kasir.xlsx">Templat Excel (.xlsx)</a>
+    <a download href="Templat-Produk-Bayo-Kasir.csv">Templat CSV (.csv)</a>
+  </div>
+  <ol>
+    <li>Buka <strong>Katalog → Produk → ⋮ → Impor produk massal</strong>. Ketuk <strong>Aktifkan fitur</strong> jika diminta. Untuk produk lama, ekspor katalog terlebih dahulu.</li>
+    <li>Jika mengisi lewat HP, pilih <strong>Unduh templat</strong>. Isi satu produk per baris. Gunakan satu lembar Excel (.xlsx) atau CSV UTF-8, hingga 2.000 produk dan 4 MB per berkas.</li>
+    <li>Isi kode produk (SKU), nama dan harga jual. Misalnya, SKU <strong>BK001</strong> untuk Bakso Telur. SKU baru menambah produk. SKU yang sudah ada akan memperbarui produk tersebut. Simpan SKU dan barcode sebagai teks agar nol di depan tetap ada. Ketik <strong>15000</strong> untuk Rp15.000. Tempel hasil rumus sebagai nilai.</li>
+    <li>Pada produk baru, stok kosong berarti tanpa batas dan 0 berarti habis. Aktifkan <strong>Ganti stok produk lama</strong> hanya setelah menghitung ulang stok.</li>
+    <li>Ketuk <strong>Pilih Excel atau CSV</strong>. Jika ada kesalahan, perbaiki baris yang ditunjukkan lalu pilih berkas lagi. Cocokkan pratinjau sebelum menyimpan. Aplikasi memeriksa cadangan di HP sebelum mengubah data.</li>
+  </ol>
+  <h2>Hanya ingin mengganti harga?</h2>
+  <p>Pilih <strong>Produk → ⋮ → Ubah harga massal → Ekspor daftar harga</strong>. Edit kolom harga jual dan gunakan kembali SKU yang sama. Buka berkas dari menu Ubah harga massal agar nama, kategori, dan stok tetap.</p>
+  <p>Foto, varian, dan resep diatur terpisah di aplikasi. Gunakan cadangan ZIP untuk memindahkan data toko secara lengkap.</p>
   <h2>Untuk pembaruan berikutnya</h2>
   <ol>
     <li>Buka <strong>Pengaturan → Pembaruan aplikasi</strong>. Tekan <strong>Periksa pembaruan</strong> untuk mengecek sendiri.</li>
@@ -80,9 +100,9 @@
   <footer>
     <details>
       <summary>Periksa berkas unduhan</summary>
-      <p>Bayo-Kasir.apk · 94.659.300 byte</p>
-      <p>SHA-256<br><code>8ed68097567d6d885b757b4bdccbf6678190b85be6978179a6f3bd116ad31124</code></p>
-      <p><a href="https://github.com/cuan74468-ux/openPOS/releases/tag/v1.8.6">Catatan rilis dan sertifikat</a></p>
+      <p>Bayo-Kasir.apk · 95.445.728 byte</p>
+      <p>SHA-256<br><code>67d0dae240a98b90a1dd0b19fc8afad813048405ebcb7b2b214da2125022e57a</code></p>
+      <p><a href="https://github.com/cuan74468-ux/openPOS/releases/tag/v1.8.7">Catatan rilis dan sertifikat</a></p>
     </details>
     <a href="../">Kembali ke Bayo Kasir</a>
   </footer>

@@ -1,6 +1,6 @@
 # Register BLP kanonik
 
-Diperbarui 29 Desember 2026 untuk [1.8.6+25](rilis-1.8.6.md). Skema 30 dipertahankan. Bukti pengujian perangkat fisik tetap terpisah dari CI.
+Diperbarui 29 Desember 2026 untuk [1.8.7+26](rilis-1.8.7.md). Skema 30 dipertahankan. Bukti pengujian perangkat fisik tetap terpisah dari CI.
 
 | BLP | Pekerjaan | Status di main | Bukti |
 | --- | --- | --- | --- |
@@ -22,7 +22,7 @@ Diperbarui 29 Desember 2026 untuk [1.8.6+25](rilis-1.8.6.md). Skema 30 dipertaha
 | BLP-16 | Keamanan staf dan persetujuan | Selesai di kode, ikut 1.6+ | PR #15: skema 23 `settings` + `staff` (PIN ber-salt, peran), skema 24 `approvals`; ambang default 100000 di tabel settings, bisa diubah pemilik; setiap void/refund wajib alasan + penyetuju + audit log |
 | BLP-17 | Ekspor akuntansi | Koreksi CSV | Jurnal delapan kolom, alokasi per metode serta retur, diuji melalui accounting_journal_export_test. |
 | BLP-18 | Produksi dan resep | Editor dan pencatatan | Takaran, biaya bahan, produksi, susut, dan pemulihan stok. Uji recipe_stock_test. |
-| BLP-19 | Build, signing, rilis | 1.8.6+25 | [PR #31](https://github.com/cuan74468-ux/openPOS/pull/31), [PR #29](https://github.com/cuan74468-ux/openPOS/pull/29), [uji Android 13](https://github.com/cuan74468-ux/openPOS/actions/runs/52408340417) dan [alur tombol pembaruan](https://github.com/cuan74468-ux/openPOS/actions/runs/52413427062). |
+| BLP-19 | Build, signing, rilis | 1.8.7+26 | [PR #34](https://github.com/cuan74468-ux/openPOS/pull/34), [uji Android 13](https://github.com/cuan74468-ux/openPOS/actions/runs/52551229745) dan [catatan rilis](rilis-1.8.7.md). |
 | BLP-20 | Pilot lapangan | Belum mulai | Tidak ada bukti uji |
 | BLP-21 | Handover dan layanan | Sebagian | Rp149.000 sekali bayar termasuk Pusat Bantuan lewat WhatsApp, perbaikan dan pembaruan berkala. Beli nonaktif hingga verifikasi Mayar dan uji Rp1.000. |
 | BLP-22 | Dokumentasi kanonik | Sebagian | Dokumen ini; bukti uji dan register Drive belum terisi |
@@ -30,6 +30,7 @@ Diperbarui 29 Desember 2026 untuk [1.8.6+25](rilis-1.8.6.md). Skema 30 dipertaha
 | BLP-24 | Barcode | Selesai di kode, ikut 1.8.0 | PR #16: skema 30 `products.barcode`; cari produk dari kode atau SKU di kasir; cetak label Code128 PDF; tanpa kamera (R12) |
 | BLP-25 | Antrean / KDS | Ditunda | R15: KDS di-pause, fitur yang butuh sinkronisasi antarperangkat ditunda; skema berakhir di 30 |
 | BLP-26 | Pembaruan aplikasi | 1.8.5+24 | [Cek versi opsional, persetujuan dan cadangan](pembaruan-aplikasi.md). Pemasangan dari 1.8.4 masih manual. |
+| BLP-27 | Impor dan ekspor produk | 1.8.7+26 | Excel, CSV, pratinjau, cadangan lokal, perubahan harga terpisah. [Uji regresi](../test/l10n/bulk_products_test.dart). |
 
 ## Keputusan yang didelegasikan
 
@@ -41,5 +42,6 @@ Diperbarui 29 Desember 2026 untuk [1.8.6+25](rilis-1.8.6.md). Skema 30 dipertaha
 - **Distribusi 1.8.4 (28 Desember 2026)** menampilkan identitas toko pada struk. Logo opsional, lokal dan dapat dihapus. Penjualan masih ditahan.
 - **Distribusi 1.8.5 (29 Desember 2026)** mencakup izin internet untuk pembaruan dan izin meminta pemasangan Android, sesuai persetujuan Ferry. Data toko tetap lokal. Penjualan masih ditahan.
 - **Distribusi 1.8.6 (29 Desember 2026)** mengubah nama dan ikon produk menjadi Bayo Kasir sesuai GO Ferry. Nama dan logo struk milik toko. Salinan APK untuk 1.8.5 harus identik dengan berkas utama. Penjualan tetap ditahan.
+- **Distribusi 1.8.7 (29 Desember 2026)** menambah impor produk massal dan memperjelas halaman publik untuk UMKM. Harga Rp149.000 sekali bayar. Penjualan dan pembayaran tetap ditahan sampai uji perangkat, pemulihan, pilot dan verifikasi pembayaran selesai.
 - **Copy landing (R18, R19):** bahasa warung tanpa jargon teknis di teks utama; istilah teknis hanya di catatan kecil paling bawah; tanpa overclaim dan tanpa mengklaim fitur yang ditunda atau varian/modifier.
 - **Drive:** folder `02 Register pekerjaan` dan `04 Bukti pengujian` masih kosong; register ini menjadi draf sumber sebelum diunggah atau diisi manual.
