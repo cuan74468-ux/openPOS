@@ -1,3 +1,4 @@
+import 'package:pos_app/shared/widgets/brand_mark.dart';
 import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:pos_app/core/whats_new/release_notes.dart';
@@ -23,17 +24,12 @@ class SupportScreen extends ConsumerWidget {
         drawer: const PosDrawer(),
         appBar: AppBar(title: const Text('Bantuan')),
         body: ListView(padding: const EdgeInsets.all(18), children: [
-          Row(children: [
-            Image.asset('assets/images/app_icon_144.png',
-                width: 44, height: 44, excludeFromSemantics: true),
-            const SizedBox(width: 12),
-            Expanded(
-                child: Text(kasirName,
-                    style:
-                        tt.titleLarge?.copyWith(fontWeight: FontWeight.w800))),
-          ]),
+          const Align(
+            alignment: Alignment.centerLeft,
+            child: BrandWordmark(),
+          ),
           const SizedBox(height: 8),
-          const Text('Versi $kAppVersionFull · Linggau AI Studio'),
+          const Text('Versi $kAppVersionFull · $kasirPublisher'),
           const SizedBox(height: 18),
           ListTile(
               contentPadding: EdgeInsets.zero,
@@ -43,7 +39,7 @@ class SupportScreen extends ConsumerWidget {
               onTap: () => context.push('/help/learn')),
           const Divider(),
           const SizedBox(height: 16),
-          Text('Hubungi Linggau AI Studio', style: tt.titleMedium),
+          Text('Hubungi $kasirPublisher', style: tt.titleMedium),
           const Text(
               'WhatsApp akan terbuka di luar aplikasi. Pesan dikirim setelah Anda menekan Kirim di WhatsApp. Jangan kirim PIN atau cadangan toko.'),
           const SizedBox(height: 14),
@@ -62,8 +58,7 @@ class SupportScreen extends ConsumerWidget {
               onTap: () => showLicensePage(
                   context: context,
                   applicationName: kasirName,
-                  applicationIcon: Image.asset('assets/images/app_icon_144.png',
-                      width: 56, height: 56),
+                  applicationIcon: const BrandMark(size: 56),
                   applicationVersion: kAppVersion)),
         ]),
       );

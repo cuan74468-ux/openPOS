@@ -14,15 +14,15 @@ if (!$tools) { throw 'Pasang Android SDK Build-Tools dari Android Studio.' }
 $signer = Join-Path $tools.FullName 'apksigner.bat'
 $aapt = Join-Path $tools.FullName 'aapt.exe'
 $align = Join-Path $tools.FullName 'zipalign.exe'
-$apk = Join-Path $PSScriptRoot 'BAKSO-LEN-POS-unsigned.apk'
-$out = Join-Path $PSScriptRoot 'BAKSO-LEN-POS.apk'
+$apk = Join-Path $PSScriptRoot 'Bayo-Kasir-unsigned.apk'
+$out = Join-Path $PSScriptRoot 'Bayo-Kasir.apk'
 if (Test-Path -LiteralPath $out) { throw 'Pindahkan APK lama terlebih dahulu agar tidak tertimpa.' }
 $expected = ((Get-Content -LiteralPath (Join-Path $PSScriptRoot 'SHA256SUMS') -First 1) -split '\s+')[0]
 if ((Get-FileHash -Algorithm SHA256 -LiteralPath $apk).Hash -ne $expected) { throw 'Checksum APK tidak cocok.' }
 function Test-KasirOffline([string]$Path) {
   $info = & $aapt dump badging $Path
-  if ($LASTEXITCODE -ne 0 -or !($info -match "^package: name='id\.linggauai\.kasirumkm' versionCode='24' versionName='1\.8\.5'") -or
-      !($info -match "^application-label:'BAKSO LEN POS'$")) { throw 'Identitas atau versi APK salah.' }
+  if ($LASTEXITCODE -ne 0 -or !($info -match "^package: name='id\.linggauai\.kasirumkm' versionCode='25' versionName='1\.8\.6'") -or
+      !($info -match "^application-label:'Bayo Kasir'$")) { throw 'Identitas atau versi APK salah.' }
   $permissions = & $aapt dump permissions $Path
   if ($LASTEXITCODE -ne 0 -or !($permissions -match 'android\.permission\.BLUETOOTH') -or
       ($permissions -match 'android\.permission\.(INTERNET|ACCESS_NETWORK_STATE)')) { throw 'Pemeriksaan izin APK gagal.' }

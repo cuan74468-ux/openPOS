@@ -92,7 +92,7 @@ void main() {
     });
   }
 
-  test('white on BAKSO LEN red passes 4.5:1', () {
+  test('white on Bayo Kasir red passes 4.5:1', () {
     _expectAA('onBrandRed', AppTheme.onBrandRed, AppTheme.brandRed);
   });
 

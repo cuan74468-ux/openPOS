@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 
 import 'package:pos_app/core/theme/tokens.dart';
 
-/// BAKSO LEN POS. Solid red for actions, separate ink for each surface.
+/// Bayo Kasir. Solid red for actions, separate ink for each surface.
 abstract final class AppTheme {
   static const brandRed = Color(0xFFE50914);
   static const onBrandRed = Color(0xFFFFFFFF);

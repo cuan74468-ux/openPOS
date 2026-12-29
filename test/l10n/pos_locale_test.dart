@@ -285,7 +285,7 @@ void main() {
       expect(fmt.format(order.total), total);
       expect(buildReceiptText(receipt, fmt), contains(total));
       if (indonesiaOnly) {
-        expect(kasirName, 'BAKSO LEN POS');
+        expect(kasirName, 'Bayo Kasir');
         expect(buildReceiptText(receipt, fmt), startsWith('Kedai Uji'));
         expect(buildReceiptText(receipt, fmt), isNot(contains(kasirName)));
       }

@@ -1,3 +1,4 @@
+import 'package:pos_app/shared/widgets/brand_mark.dart';
 import 'package:pos_app/core/build_flags.dart' show kPosUpdates;
 import 'package:pos_app/features/updates/update_screen.dart';
 import 'package:pos_app/features/staff/presentation/owner_pin_dialog.dart';
@@ -93,10 +94,9 @@ class SettingsScreen extends ConsumerWidget {
           const DangerSection(),
           if (indonesiaOnly) ...[
             const SizedBox(height: 24),
-            Image.asset('assets/images/app_icon_144.png',
-                height: 40, excludeFromSemantics: true),
+            const Center(child: BrandMark(size: 40)),
             const SizedBox(height: 6),
-            const Text('$kasirName · $kAppVersionFull\nLinggau AI Studio',
+            const Text('$kasirName · $kAppVersionFull\n$kasirPublisher',
                 textAlign: TextAlign.center),
           ],
           const SizedBox(height: 32),

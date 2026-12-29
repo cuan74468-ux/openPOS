@@ -1,5 +1,5 @@
+import 'package:pos_app/shared/widgets/brand_mark.dart';
 import 'package:flutter/material.dart';
-import 'package:pos_app/l10n/pos_locale.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pos_app/features/onboarding/domain/business_type.dart';
@@ -89,23 +89,10 @@ class _TokoIndonesiaState extends ConsumerState<TokoIndonesia> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(children: [
-                  Image.asset('assets/images/app_icon_144.png',
-                      width: 52, height: 52, excludeFromSemantics: true),
-                  const SizedBox(width: 10),
-                  Expanded(
-                      child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                        Text(kasirName,
-                            style: theme.textTheme.titleLarge?.copyWith(
-                                fontWeight: FontWeight.w900,
-                                letterSpacing: -0.6)),
-                        Text('Linggau AI Studio',
-                            style: theme.textTheme.bodyMedium
-                                ?.copyWith(color: cs.onSurfaceVariant)),
-                      ])),
-                ]),
+                const Align(
+                  alignment: Alignment.centerLeft,
+                  child: BrandWordmark(),
+                ),
                 const SizedBox(height: 20),
                 Text('Siapkan usaha Anda',
                     style: theme.textTheme.headlineSmall

@@ -703,7 +703,7 @@ class PosBottomBars extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.only(bottom: 2),
             child: Text(
-              'Linggau AI Studio',
+              kasirPublisher,
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
                     color: Theme.of(context)

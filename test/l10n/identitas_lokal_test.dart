@@ -44,7 +44,7 @@ void main() {
   if (!indonesiaOnly) return;
   test('Katalog pengguna Indonesia dan atribusi asli dipertahankan', () async {
     expect(kasirLocales, [const Locale('id')]);
-    expect(posStrings.openPosOffline, contains('BAKSO LEN POS'));
+    expect(posStrings.openPosOffline, contains('Bayo Kasir'));
     expect(await rootBundle.loadString('LICENSE'),
         contains('Copyright (c) 2026 Open POS contributors'));
   });

@@ -16,13 +16,15 @@ import 'package:pos_app/features/updates/update_screen.dart';
 import '../../layout/layout_support.dart';
 
 const sample = [1, 2, 3, 4];
-Map<String, dynamic> asset({String version = '9.10.1'}) => {
-      'name': 'BAKSO-LEN-POS.apk',
+Map<String, dynamic> asset(
+        {String version = '9.10.1', String name = 'Bayo-Kasir.apk'}) =>
+    {
+      'name': name,
       'state': 'uploaded',
       'size': sample.length,
       'digest': 'sha256:${sha256.convert(sample)}',
       'browser_download_url':
-          'https://github.com/cuan74468-ux/openPOS/releases/download/v$version/BAKSO-LEN-POS.apk',
+          'https://github.com/cuan74468-ux/openPOS/releases/download/v$version/$name',
     };
 Map<String, dynamic> metadata({String version = '9.10.1'}) => {
       'assets': [asset(version: version)],
@@ -132,7 +134,7 @@ void main() {
         {'digest': null},
         {'digest': 'sha256:123'},
         {'state': 'open'},
-        {'browser_download_url': 'https://github.com/example/BAKSO-LEN-POS.apk'}
+        {'browser_download_url': 'https://github.com/example/Bayo-Kasir.apk'}
       ])
         {
           'assets': [
@@ -141,6 +143,52 @@ void main() {
         }
     ]) {
       expect(() => PosRelease.parse({...metadata(), ...change}),
+          throwsFormatException);
+    }
+  });
+  test('1.8.5 can still check the last release before the rename', () {
+    final release = PosRelease.parse({
+      ...metadata(version: '1.8.5'),
+      'assets': [asset(version: '1.8.5', name: 'BAKSO-LEN-POS.apk')]
+    });
+    expect(release.url.pathSegments.last, 'BAKSO-LEN-POS.apk');
+  });
+  test('both names identify one file regardless of asset order', () {
+    final old = asset(name: 'BAKSO-LEN-POS.apk');
+    final current = asset();
+    for (final pair in [
+      [old, current],
+      [current, old]
+    ]) {
+      final release = PosRelease.parse({...metadata(), 'assets': pair});
+      expect(release.url.pathSegments.last, 'Bayo-Kasir.apk');
+      expect(release.hash, sha256.convert(sample).toString());
+    }
+    for (final bad in [
+      [old],
+      [old, old, current],
+      [old, current, current],
+      [
+        current,
+        {...old, 'size': 9}
+      ],
+      [
+        current,
+        {...old, 'browser_download_url': current['browser_download_url']}
+      ],
+      [
+        current,
+        {
+          ...old,
+          'digest': 'sha256:${sha256.convert([9])}'
+        }
+      ],
+      [
+        old,
+        {...current, 'state': 'open'}
+      ],
+    ]) {
+      expect(() => PosRelease.parse({...metadata(), 'assets': bad}),
           throwsFormatException);
     }
   });
