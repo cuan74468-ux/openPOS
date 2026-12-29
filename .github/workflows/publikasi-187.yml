@@ -1,4 +1,4 @@
-name: Uji impor 500 produk dari berkas di Android 13
+name: Uji riwayat penjualan dari 1.8.6 ke Bayo Kasir
 on:
   push:
     branches: [bayo/terbitkan-187]
@@ -38,7 +38,7 @@ jobs:
             actual=$(awk '/certificate SHA-256 digest: / {print tolower($NF)}' <<< "$certs" | sort -u)
             test "$actual" = ceca1412427ea566b9837c03e60f7314a8a41b211f795636ea14b39f0db70aa4
           done
-      - name: Uji impor massal melalui pemilih berkas Android
+      - name: Uji transaksi latihan, dua APK resmi
         run: |
           cat > order.py <<'ENDTEST'
           """Exercise the signed candidate over the public 1.8.6 APK in a disposable Android emulator."""
@@ -178,50 +178,35 @@ jobs:
                   print("Emulator launch timed out, checking again")
                   time.sleep(6)
               raise RuntimeError("Unable to start application")
-          def setup(name, business):
-              launch()
-              locate("Siapkan usaha")
-              if name=="WarungBaru":
-                  locate("Bayo Kasir")
-                  screenshot("siapkan-bayo")
-              # Android reports an empty text field without a label on API 33.
-              # It sits between the receipt note and the business type selector.
-              _,_,_,note_bottom=locate("Nama usaha akan tampil")
-              left,selector_top,right,_=locate("Jenis usaha")
-              assert selector_top>note_bottom
-              shell("input","tap",str((left+right)//2),str((note_bottom+selector_top)//2))
-              time.sleep(1)
-              shell("input","text",name)
-              time.sleep(1)
-              shell("input","keyevent","KEYCODE_ENTER")
-              time.sleep(1)
-              if "mInputShown=true" in shell("dumpsys","input_method"):
-                  shell("input","keyevent","KEYCODE_BACK")
-              time.sleep(1)
-              if business:
-                  locate("Warung makan",tap=True)
-                  locate(business,tap=True)
-              locate(business or "Warung makan")
-              screenshot(name+"-1-pilihan")
-              locate("Lanjut ke kas awal",tap=True,scroll=True)
-              locate("Kas harian")
-              locate("Buka",tap=True,scroll=True,exact=True)
-              locate("Ke kasir",tap=True,scroll=True)
-              locate(name)
-
-
-          def choose_file(name):
-              locate("Pilih Excel atau CSV",tap=True)
+          def order_history(stage):
+              locate("Mi ayam",attempts=12)
+              _,top,_,bottom=locate("Warung Musi")
+              shell("input","tap","78",str((top+bottom)//2))
+              time.sleep(1.5)
+              locate('Bayo Kasir')
+              screenshot(stage+'-menu')
+              locate("Penjualan",tap=True)
+              locate("Pesanan",tap=True)
+              for _ in range(10):
+                  nodes=views()
+                  rows=[(match[0],box) for label,box in nodes if (match:=re.search(r'Pesanan #[0-9]+',label))]
+                  if rows:
+                      break
+                  time.sleep(1)
+              assert rows, nodes[:14]
+              rows.sort(key=lambda row:row[1][1])
+              title,(x,y,r,b)=rows[0]
+              screenshot(stage+'-pesanan')
+              shell("input","tap",str(x+min(76,(r-x)//2)),str((b+y)//2))
               time.sleep(2)
-              nodes=views()
-              if not any(name in s for s,_ in nodes):
-                  if any("Show roots" in s for s,_ in nodes):
-                      locate("Show roots",tap=True)
-                  else:
-                      shell("input","swipe","1","900","880","900","300")
-                  locate("Downloads",tap=True)
-              locate(name,tap=True,attempts=6)
-              time.sleep(3)
+              locate(title)
+              locate("Mi ayam")
+              lines=[s for s,t in views()]
+              assert any("12.000" in line for line in lines),lines
+              assert any('tunai' in line.lower() for line in lines),lines
+              screenshot(stage+'-detail')
+              print('PASS',stage,title,'Mi ayam Rp12.000 tunai')
+              return title
 
           def run():
               assert shell("getprop","ro.kernel.qemu")=="1"
@@ -232,280 +217,43 @@ jobs:
               display(360,100)
               time.sleep(12)
               views()
-              name='katalog.csv'
-              Path(name).write_text("SKU,Nama,Harga jual,Kategori,Stok\r\n"+''.join(f'{i:05},Pempek {i:03},15000,Kuliner,20\r\n' for i in range(1,501)))
-              adb('push',name,'/sdcard/Download/'+name)
-              shell("am","broadcast","-a","android.intent.action.MEDIA_SCANNER_SCAN_FILE","-d","file:///sdcard/Download/"+name)
-              install("new.apk")
-              version(26,"1.8.7")
-              setup("KedaiMusi",None)
-              if any("Nanti saja" in label for label,_ in views()):
-                  locate("Nanti saja",tap=True)
-              _,a,_,b=locate('KedaiMusi')
-              shell('input','tap','78',str((a+b)//2))
-              time.sleep(1)
-              locate("Bayo Kasir")
-              locate("Katalog, Perluas",tap=True)
-              locate("Produk",tap=True)
-              locate("Impor produk massal",tap=True,scroll=True)
-              if any('Aktifkan fitur' in s for s,_ in views()):
-                  locate('Aktifkan fitur',tap=True)
-              locate("Unduh templat")
-              screenshot("01-impor")
-              choose_file(name)
-              locate("500 baru")
-              locate("00001")
-              screenshot("02-pratinjau")
-              locate("Simpan 500 produk",tap=True)
-              locate("Ya, simpan",tap=True)
-              locate("Impor selesai",attempts=18)
-              locate("500 ditambahkan")
-              screenshot("03-selesai")
-              locate("Kembali",tap=True)
-              locate("Pempek")
-              screenshot("04-produk")
-              locate("15.000")
-              locate("Stok 20")
-              import base64
-              path='harga.xlsx'
-              Path(path).write_bytes(base64.b64decode(
-                  'UEsDBBQAAAAIAKSxnV1Gx01IlQAAAM0AAAAQAAAAZG9jUHJvcHMvYXBwLnhtbE3PTQvCMAwG4L9SdreZih6kDkQ9'
-                  'ip68zy51hbYpbYT67+0EP255ecgboi6JIia2mEXxLuRtMzLHDUDWI/o+y8qhiqHke64x3YGMsRoPpB8eA8OibdeA'
-                  'hTEMOMzit7Dp1C5GZ3XPlkJ3sjpRJsPiWDQ6sScfq9wcChDneiU+ixNLOZcrBf+LU8sVU57mym/8ZAW/B7oXUEsD'
-                  'BBQAAAAIAKSxnV2I9X7e7wAAACsCAAARAAAAZG9jUHJvcHMvY29yZS54bWzNksFqwzAMhl9l+J4oTlihJvVlpacN'
-                  'Bits7GZstTWLY2NrJH37JV6bMrYH2NHS70+fQK0OQvuIz9EHjGQx3Y2u65PQYcNOREEAJH1Cp1I5JfqpefDRKZqe'
-                  '8QhB6Q91RKiragUOSRlFCmZgERYik63RQkdU5OMFb/SCD5+xyzCjATt02FMCXnJgcp4YzmPXwg0wwwijS98FNAsx'
-                  'V//E5g6wS3JMdkkNw1AOTc5NO3B4e3p8yesWtk+keo3Tr2QFnQNu2HXya/Ow3e+YrKt6VfC6qNd7fi94I6r1++z6'
-                  'w+8m7LyxB/uPja+CsoVfdyG/AFBLAwQUAAAACACksZ1dmVycIxAGAACcJwAAEwAAAHhsL3RoZW1lL3RoZW1lMS54'
-                  'bWztWltz2jgUfu+v0Hhn9m0LxjaBtrQTc2l227SZhO1OH4URWI1seWSRhH+/RzYQy5YN7ZJNups8BCzp+85FR+fo'
-                  'OHnz7i5i6IaIlPJ4YNkv29a7ty/e4FcyJBFBMBmnr/DACqVMXrVaaQDDOH3JExLD3IKLCEt4FMvWXOBbGi8j1uq0'
-                  '291WhGlsoRhHZGB9XixoQNBUUVpvXyC05R8z+BXLVI1lowETV0EmuYi08vlsxfza3j5lz+k6HTKBbjAbWCB/zm+n'
-                  '5E5aiOFUwsTAamc/VmvH0dJIgILJfZQFukn2o9MVCDINOzqdWM52fPbE7Z+Mytp0NG0a4OPxeDi2y9KLcBwE4FG7'
-                  'nsKd9Gy/pEEJtKNp0GTY9tqukaaqjVNP0/d93+ubaJwKjVtP02t33dOOicat0HgNvvFPh8Ouicar0HTraSYn/a5r'
-                  'pOkWaEJG4+t6EhW15UDTIABYcHbWzNIDll4p+nWUGtkdu91BXPBY7jmJEf7GxQTWadIZljRGcp2QBQ4AN8TRTFB8'
-                  'r0G2iuDCktJckNbPKbVQGgiayIH1R4Ihxdyv/fWXu8mkM3qdfTrOa5R/aasBp+27m8+T/HPo5J+nk9dNQs5wvCwJ'
-                  '8fsjW2GHJ247E3I6HGdCfM/29pGlJTLP7/kK6048Zx9WlrBdz8/knoxyI7vd9lh99k9HbiPXqcCzIteURiRFn8gt'
-                  'uuQROLVJDTITPwidhphqUBwCpAkxlqGG+LTGrBHgE323vgjI342I96tvmj1XoVhJ2oT4EEYa4pxz5nPRbPsHpUbR'
-                  '9lW83KOXWBUBlxjfNKo1LMXWeJXA8a2cPB0TEs2UCwZBhpckJhKpOX5NSBP+K6Xa/pzTQPCULyT6SpGPabMjp3Qm'
-                  'zegzGsFGrxt1h2jSPHr+BfmcNQockRsdAmcbs0YhhGm78B6vJI6arcIRK0I+Yhk2GnK1FoG2camEYFoSxtF4TtK0'
-                  'EfxZrDWTPmDI7M2Rdc7WkQ4Rkl43Qj5izouQEb8ehjhKmu2icVgE/Z5ew0nB6ILLZv24fobVM2wsjvdH1BdK5A8m'
-                  'pz/pMjQHo5pZCb2EVmqfqoc0PqgeMgoF8bkePuV6eAo3lsa8UK6CewH/0do3wqv4gsA5fy59z6XvufQ9odK3NyN9'
-                  'Z8HTi1veRm5bxPuuMdrXNC4oY1dyzcjHVK+TKdg5n8Ds/Wg+nvHt+tkkhK+aWS0jFpBLgbNBJLj8i8rwKsQJ6GRb'
-                  'JQnLVNNlN4oSnkIbbulT9UqV1+WvuSi4PFvk6a+hdD4sz/k8X+e0zQszQ7dyS+q2lL61JjhK9LHMcE4eyww7ZzyS'
-                  'HbZ3oB01+/ZdduQjpTBTl0O4GkK+A226ndw6OJ6YkbkK01KQb8P56cV4GuI52QS5fZhXbefY0dH758FRsKPvPJYd'
-                  'x4jyoiHuoYaYz8NDh3l7X5hnlcZQNBRtbKwkLEa3YLjX8SwU4GRgLaAHg69RAvJSVWAxW8YDK5CifEyMRehw55dc'
-                  'X+PRkuPbpmW1bq8pdxltIlI5wmmYE2eryt5lscFVHc9VW/Kwvmo9tBVOz/5ZrcifDBFOFgsSSGOUF6ZKovMZU77n'
-                  'K0nEVTi/RTO2EpcYvOPmx3FOU7gSdrYPAjK5uzmpemUxZ6by3y0MCSxbiFkS4k1d7dXnm5yueiJ2+pd3wWDy/XDJ'
-                  'Rw/lO+df9F1Drn723eP6bpM7SEycecURAXRFAiOVHAYWFzLkUO6SkAYTAc2UyUTwAoJkphyAmPoLvfIMuSkVzq0+'
-                  'OX9FLIOGTl7SJRIUirAMBSEXcuPv75Nqd4zX+iyBbYRUMmTVF8pDicE9M3JD2FQl867aJguF2+JUzbsaviZgS8N6'
-                  'bp0tJ//bXtQ9tBc9RvOjmeAes4dzm3q4wkWs/1jWHvky3zlw2zreA17mEyxDpH7BfYqKgBGrYr66r0/5JZw7tHvx'
-                  'gSCb/NbbpPbd4Ax81KtapWQrET9LB3wfkgZjjFv0NF+PFGKtprGtxtoxDHmAWPMMoWY434dFmhoz1YusOY0Kb0HV'
-                  'QOU/29QNaPYNNByRBV4xmbY2o+ROCjzc/u8NsMLEjuHti78BUEsDBBQAAAAIAKSxnV1RIzXk+CEAAEw5AQAYAAAA'
-                  'eGwvd29ya3NoZWV0cy9zaGVldDEueG1sjd3tblyHdYXhWxF0AdHsj3NmJpAFNCcoUhQtjARpf9P2WFItiSpF2+3d'
-                  'l1Q0++wCa+1Z+RNR5iK3gmBeWOTD8/r3+4dfvry7XB5f/M/HD5++fPfy3ePj5z++evXlx3eXj3df/nD/+fLp6Z/8'
-                  'fP/w8e7x6c2Ht6++fH643P30dfTxwys/HNZXH+/ef3r55vXX3/v+4c3r+18fP7z/dPn+4cWXXz9+vHv43z9dPtz/'
-                  '/t1Le3n9jb++f/vu8fk3Xr15/fnu7eVvl8e/f/7+4emtV/VRfnr/8fLpy/v7Ty8eLj9/9/Kf7I/bcvi6+Pou//H+'
-                  '8vuX9usXz3+WH+7vf3l+419++u7l4fmky4fLj4/PH+Pu6b9+u2yXDx+eP9TTIf/97aO+rE/6POy/vn70f/76p3/6'
-                  '0/xw9+Wy3X/4z/c/Pb777uXp5YufLj/f/frh8a/3v//l8u1PtNSBf757vHvz+uH+9xcPz3/SN69/fP7F8+d+er/3'
-                  'n57/F/rb48PT779/+kSPb/72r39//erx6fM/v/nqx2/v/if27v9+9/EOvP/G3v8vdw9v71781693H/7/6tXTgXWl'
-                  '15VOPszh6T+G7mSD7y8fP19+eYFX2z9Wz//n+e2NHZ8+9utXv4G7ou6K4S5Hd7FB3YVWW2h3Zd2Vw12B7mKDugut'
-                  'ttTuWuquZbgr0V1sUHeh1bZod6111zrctaC72KDuQqtt1e461l3H4a4V3cUGdRdabUftrlPddRruOqK72KDuQqvt'
-                  'pN11rrvOw10ndBcb1F1otZ21u+ywv8wehsvO8JWWLeo0NNu+zW7f1hLAXqSfX1wP8Da2uN4GZ9u32e3b9hd+G175'
-                  'Db7y00XdBl/6TXztt/3F34ZXf4Ov/nRRt8GXfxNf/20PgA0FMFgAuqjbYAJMbIDtEbChAgYrQBd1G8yAiR2wPQQ2'
-                  'lMBgCeiiboMpMLEFtsfAhhoYrAFd1G0wByb2wPYg2FAEg0Wgi7oNJsHEJtgeBRuqYLAKdFG3wSyY2AXfu+BDFwx2'
-                  'gS7qNtgFF7vgexd86ILDLtDF9TY421zsgrd/IRi64PjfCG51Ac42F7vgexd86ILDLtBF3Qa74GIXfO+CD11w2AW6'
-                  'qNtgF1zsgu9d8KELDrtAF3Ub7IKLXfC9Cz50wWEX6KJug11wsQu+d8GHLjjsAl3UbbALLnbB9y740AWHXaCLug12'
-                  'wcUu+N4FH7rgsAt0UbfBLrjYhdi7EEMXHHaBLuo22IUQuxB7F2LoQsAu0MX1NjjbQuxC7F2IoQsBu0AXdRvsQqh/'
-                  'V9T+smjoQuC/LbrVBTjbQuxC7F2IoQsBu0AXdRvsQohdiL0LMXQhYBfoom6DXQixC7F3IYYuBOwCXdRtsAshdiH2'
-                  'LsTQhYBdoIu6DXYhxC7E3oUYuhCwC3RRt8EuhNiF2LsQQxcCdoEu6jbYhRC7kHsXcuhCwC7QRd0Gu5BiF3LvQg5d'
-                  'SNgFurjeBmdbil3IvQs5dCFhF+iiboNdSLELuXchhy4k7AJd1G2wC6l+HaF9IWHoQuKvJNzqApxtKXYh9y7k0IWE'
-                  'XaCLug12IcUu5N6FHLqQsAt0UbfBLqTYhdy7kEMXEnaBLuo22IUUu5B7F3LoQsIu0EXdBruQYhdy70IOXUjYBbqo'
-                  '22AXUuzCsndhGbqQsAt0UbfBLixiF5a9C8vQhQV2gS6ut8HZtohdWPYuLEMXFtgFuqjbYBcWsQvL3oVl6MICu0AX'
-                  'dRvswiJ2Ydm7sAxdWGAX6KJug11Y1K8xty8yD11Y8FeZb3UBzrZF7MKyd2EZurDALtBF3Qa7sIhdWPYuLEMXFtgF'
-                  'uqjbYBcWsQvL3oVl6MICu0AXdRvswiJ2Ydm7sAxdWGAX6KJug11YxC6sexfWoQsL7AJd1G2wC6vYhXXvwjp0YYVd'
-                  'oIvrbXC2rWIX1r0L69CFFXaBLuo22IVV7MK6d2EdurDCLtBF3Qa7sIpdWPcurEMXVtgFuqjbYBdWsQvr3oV16MIK'
-                  'u0AXdRvswqp+/1H7BqShCyv+DqRbXYCzbRW7sO5dWIcurLALdFG3wS6sYhfWvQvr0IUVdoEu6jbYhVXswrp3YR26'
-                  'sMIu0EXdBruwil047l04Dl1YYRfoom6DXTiKXTjuXTgOXTjCLtDF9TY4245iF457F45DF46wC3RRt8EuHMUuHPcu'
-                  'HIcuHGEX6KJug104il047l04Dl04wi7QRd0Gu3AUu3Dcu3AcunCEXaCLug124Sh24bh34Th04Qi7QBd1G+zCUf3e'
-                  '1PbNqUMXjvi7U291Ac62o9iF496F49CFI+wCXdRtsAtHsQvHvQvHoQtH2AW6qNtgF45iF057F05DF46wC3RRt8Eu'
-                  'nMQunPYunIYunGAX6OJ6G5xtJ7ELp70Lp6ELJ9gFuqjbYBdOYhdOexdOQxdOsAt0UbfBLpzELpz2LpyGLpxgF+ii'
-                  'boNdOIldOO1dOA1dOMEu0EXdBrtwErtw2rtwGrpwgl2gi7oNduEkduG0d+E0dOEEu0AXdRvswkl1Cw0uDF04Yblw'
-                  'qwtwtp3ELpz2LpyGLpxgF+iiboNdOIldOO9dOA9dOMEu0EXdBrtwFrtw3rtwHrpwhl2gi+ttcLadxS6c9y6chy6c'
-                  'YRfoom6DXTiLXTjvXTgPXTjDLtBF3Qa7cBa7cN67cB66cIZdoIu6DXbhLHbhvHfhPHThDLtAF3Ub7MJZ7MJ578J5'
-                  '6MIZdoEu6jbYhbPYhfPehfPQhTPsAl3UbbALZ7EL570L56ELZ9gFuqjbYBfOqmlrqG3owhmrtltdgLPtLLu2DtuG'
-                  'MpyJbLuVBrjbrjvhvobbDrwOdsC6jU6+3Yd323Un3OftPl4Iw7aZT+o+TNwOqnE7NOR24JUwbJz5pO7DzO2gOrdD'
-                  'g24HXgrD1plP6j5M3Q6qdTs07HbgtTBsnvmk7sPc7aB6t0MDbwdeDMP2mU/qPkzeDqp5OzT0duDVMGyg+aTuw+zt'
-                  'oLq3Q4NvB14OwxaaT+o+TN8Oqn07NPx24PUwbKL5pO7D/O2g9qPD6EFGG5HRt2g03m2m2+iOo4d+MB19qx+MR6v9'
-                  '6EB6ENJGhPQtIo13m8lGuiPpQUkbUdK3mDTebSY76Q6lByltRErfotJ4t5lspTuWHrS0ES19i0vj3Wayl+5gehDT'
-                  'RsT0LTKNd5vJZrqj6UFNG1HTt9g03m0mu+kOpwc5bURO36LTeLeZbKc7nh70tBE9fYtP491mqp+2BqhtENSGBTWf'
-                  '1H24H6qhtoaobVDUhhU1n1zvw4zaVEdtDVLbIKkNS2o+qfvIj9hQ+9EwtQ2a2rCm5pO6D/dD9dTWQLUNotqwqOaT'
-                  'ug/3QzXV1lC1DarasKrmk7oP90N11dZgtQ2y2rCs5pO6D/dDtdXWcLUNutqwruaTug/3Q/XV1oC1DcLasLDmk7oP'
-                  '90M11taQtQ3K2rCy5pO6D/dDddbWoLUN0tqwtOaTug/3Q7XW1rC1DdrasLbmk+t9mFub6q2tgWsbxLVhcc0ndR/u'
-                  'h2quLfoPaRr6gdU1n9R95Mc0qf1o8NoGeW1YXvNJ3Yf7odpra/jaBn1tWF/zSd2H+6H6a2sA2waBbVhg80ndh/uh'
-                  'GmxrCNsGhW1YYfNJ3Yf7oTpsaxDbBoltWGLzSd2H+6FabGsY2waNbVhj80ndh/uhemxrINsGkW1YZPNJ3Yf7oZps'
-                  'ayjbBpVtWGXzyfU+zLJNddnWYLYNMtuwzOaTug/3Q7XZ1nC2DTrbsM7mk7oP90P12Zb9B/0N/cBCm0/qPvKj/tR+'
-                  'NKRtg9I2rLT5pO7D/VCdtjWobYPUNiy1+aTuw/1QrbY1rG2D1jastfmk7sP9UL22NbBtg9g2LLb5pO7D/VDNtjW0'
-                  'bYPaNqy2+aTuw/1Q3bY1uG2D3DYst/mk7sP9UO22Nbxtg942rLf55Hof5tum+m1rgNsGwW1YcPNJ3Yf7oRpua4jb'
-                  'BsVtWHHzSd2H+6E6bmuQ2wbJbVhy80ndh/uhWm5b+g+LHfqBNTef1H3kx8Wq/Wig2wbRbVh080ndh/uhmm5rqNsG'
-                  '1W1YdfNJ3Yf7obpua7DbBtltWHbzSd2H+6Habmu42wbdbVh380ndh/uh+m5rwNsG4W1YePNJ3Yf7oRpva8jbBuVt'
-                  'WHnzyfU+zLxNdd62tn6sQz+w9OaTug/3Y1X70bC3DdrbsPbmk7oP90P13tbAtw3i27D45pO6D/dDNd/W0LcN6tuw'
-                  '+uaTug/3Q3XftvYfOD70A8tvPqn7yI8cV/vR8LcN+tuw/uaTug/3Q/Xf1gC4DQLcsADnk7oP90M14NYQuA0K3LAC'
-                  '55O6D/dDdeDWILgNEtywBOeTug/3Q7Xg1jC4DRrcsAbnk+t9mIOb6sGtgXAbRLhhEc4ndR/uh2rCraFwG1S4YRXO'
-                  'J3Uf7ofqwq3BcBtkuGEZzid1H+6HasOt4XAbdLhhHc4ndR/uh+rDrQFxG4S4YSHOJ3Uf7odqxO3YH1ox9AMrcT6p'
-                  '+8hjK9R+NChugxQ3LMX5pO7D/VCtuDUsboMWN6zF+aTuw/1Qvbg1MG6DGDcsxvmk7sP9UM24NTRugxo3rMb55Hof'
-                  'ZuOmunFrcNwGOW5YjvNJ3Yf7odpxa3jcBj1uWI/zSd2H+6H6cWuA3AZBbliQ80ndh/uhGnJriNwGRW5YkfNJ3Yf7'
-                  'oTpya5DcBkluWJLzSd2H+6FacmuY3AZNbliT80ndh/uhenI79QcfDf3AopxP6j7y6CO1Hw2V26DKDatyPqn7cD9U'
-                  'V24Nltsgyw3Lcj6p+3A/VFtuDZfboMsN63I+ud6HebmpvtwaMLdBmBsW5nxS9+F+qMbcGjK3QZkbVuZ8UvfhfqjO'
-                  '3Bo0t0GaG5bmfFL34X6o1twaNrdBmxvW5nxS9+F+qN7cGji3QZwbFud8Uvfhfqjm3Bo6t0GdG1bnfFL34X6o7twa'
-                  'PLdBnhuW53xS9+F+qPbczv3heUM/sD7nk7qPPD5Pfn5ef4De0A/sz/mk7iOP0FOfodf8uQ/+3LE/55Nv9+Hd5qo/'
-                  '9+bPffDnTp6tfcuf493mqj/35s998OeO/Tmf1H34cXqqP/fmz33w5479OZ/UffiReqo/9+bPffDnjv05n9R9+LF6'
-                  'qj/35s998OeO/Tmf1H340XqqP/fmz33w5479OZ/Uffjxeqo/9+bPffDnjv05n9R9+BF7qj/35s998OeO/Tmf1H34'
-                  'MXuqP/fmz33w5479OZ/Ufbgfqj936w9hHfqB/TmfXO/D/txVf+7Nn/vgzx37cz6p+3A/VH/uzZ/74M8d+3M+qftw'
-                  'P1R/7s2f++DPHftzPqn7cD9Uf+7Nn/vgzx37cz6p+3A/VH/uzZ/74M8d+3M+qftwP1R/7s2f++DPHftzPqn7cD9U'
-                  'f+7Nn/vgzx37cz6p+3A/VH/uzZ/74M8d+3M+qftwP+Tnd/cHeA/+3MkTvG/5c7zbXH6Gd3+I9+DPnTzF+5Y/x7vN'
-                  '9ed4t34M/tzZk7xv9YM9ylvtR3+Y9+DPnTzN+5Y/x7vN5ed59wd6D/7cyRO9b/lzvNtcfqZ3f6j34M+dPNX7lj/H'
-                  'u83l53r3B3sP/tzJk71v+XO821x+tnd/uPfgz5083fuWP8e7zeXne/cHfA/+3MkTvm/5c7zbXH7Gd3/I9+DPnTzl'
-                  '+5Y/x7vNVX/uzZ/74M8d+3M+qftwP1R/7s2f++DPHftzPrneh/25q/7cmz/3wZ879ud8Uvfhfqj+3Js/98GfO/bn'
-                  'fFL34X6o/tybP/fBnzv253xS9+F+qP7cmz/3wZ879ud8Uvfhfqj+3Js/98GfO/bnfFL34X6o/tybP/fBnzv253xS'
-                  '9+F+qP7cmz/3wZ879ud8Uvfhfqj+3Js/98GfO/bnfFL34X6o/tybP/fBnzv253xS9+F+qP7cmz/3wZ879ud8cr0P'
-                  '+3NX/bk3f+6DP3fsz/mk7sP9UP25N3/ugz937M/5pO7D/VD9uTd/7oM/d+zP+aTuw/1Q/bk3f+6DP3fsz/mk7sP9'
-                  'UP25N3/ugz937M/5pO7D/VD9uTd/7oM/d+zP+aTuw/1Q/bk3f+6DP3fsz/mk7sP9UP25N3/ugz937M/5pO7D/VD9'
-                  'uTd/7oM/d+zP+aTuw/1Q/bk3f+6DP3fsz/nkeh/25676c2/+3Ad/7tif80ndh/uh+nNv/twHf+7Yn/NJ3Yf7ofpz'
-                  'b/7cB3/u2J/zSd2H+6H6c2/+3Ad/7tif80ndh/uh+nNv/twHf+7Yn/NJ3Yf7ofpzb/7cB3/u2J/zSd2H+6H6c2/+'
-                  '3Ad/7tif80ndh/uh+nNv/twHf+7Yn/NJ3Yf7ofpzb/7cB3/u2J/zSd2H+6H6c2/+3Ad/7tif88n1PuzPXfXnvrZ+'
-                  'rEM/sD/nk7oP92NV+9H8uQ/+3LE/55O6D/dD9efe/LkP/tyxP+eTug/3Q/Xn3vy5D/7csT/nk7oP90P15978uQ/+'
-                  '3LE/55O6D/dD9efe/LkP/tyxP+eTug/3Q/Xn3vy5D/7csT/nk7oP90P15978uQ/+3LE/55O6D/dD9efe/LkP/tyx'
-                  'P+eTug/3Q/Xn3vy5D/7csT/nk+t92J+76s+9+XMf/Lljf84ndR/uh+rPvflzH/y5Y3/OJ3Uf7ofqz735cx/8uWN/'
-                  'zid1H+6H6s+9+XMf/Lljf84ndR/uh+rPvflzH/y5Y3/OJ3Uf7ofqz735cx/8uWN/zid1H+6H6s+9+XMf/Lljf84n'
-                  'dR/uh+rPvflzH/y5Y3/OJ3Uf7ofqz735cx/8uWN/zid1H+6H6s+9+XMf/Lljf84n1/uwP3fVn3vz5z74c8f+nE/q'
-                  'PtwP1Z978+c++HPH/pxP6j7cD9Wfe/PnPvhzx/6cT+o+3A/Vn3vz5z74c8f+nE/qPtwP1Z978+c++HPH/pxP6j7c'
-                  'D9Wfe/PnPvhzx/6cT+o+3A/Vn3vz5z74c8f+nE/qPtwP1Z978+c++HPH/pxP6j7cD9Wfe/PnPvhzx/6cT+o+3A/V'
-                  'n3vz5z74c8f+nE+u92F/7qo/9+bPffDnjv05n9R9uB+qP/fmz33w5479OZ/Ufbgfqj/35s998OeO/Tmf1H24H6o/'
-                  '9+bPffDnjv05n9R9uB+qP/fmz33w5479OZ/Ufbgfqj/35s998OeO/Tmf1H24H6o/9+bPffDnjv05n9R9uB+qP/fm'
-                  'z33w5479OZ/Ufbgfqj+P5s9j8OeO/Tmf1H2wH6H682j+PAZ/Htif88m3+/BuC9WfR/PnMfjzwP6cT+o+2I9Q/Xk0'
-                  'fx6DPw/sz/mk7oP9CNWfR/PnMfjzwP6cT+o+2I9Q/Xk0fx6DPw/sz/mk7oP9CNWfR/PnMfjzwP6cT+o+2I9Q/Xk0'
-                  'fx6DPw/sz/mk7oP9CNWfR/PnMfjzwP6cT+o+2I9Q/Xk0fx6DPw/sz/mk7oP9CNWfR/PnMfjzwP6cT+o+3A/Vn0fz'
-                  '5zH488D+nE+u92F/Hqo/j+bPY/Dngf05n9R9uB+qP4/mz2Pw54H9OZ/Ufbgfqj+P5s9j8OeB/Tmf1H24H6o/j+bP'
-                  'Y/Dngf05n9R9uB+qP4/mz2Pw54H9OZ/Ufbgfqj+P5s9j8OeB/Tmf1H24H6o/j+bPY/Dngf05n9R9uB+qP4/mz2Pw'
-                  '54H9OZ/Ufbgfqj+P5s9j8OeB/Tmf1H24H6o/j+bPY/Dngf05n1zvw/48VH8ezZ/H4M8D+3M+qftwP1R/Hs2fx+DP'
-                  'A/tzPqn7cD9Ufx7Nn8fgzwP7cz6p+3A/VH8ezZ/H4M8D+3M+qftwP1R/Hs2fx+DPA/tzPqn7cD9Ufx7Nn8fgzwP7'
-                  'cz6p+3A/VH8ezZ/H4M8D+3M+qftwP1R/Hs2fx+DPA/tzPqn7cD9Ufx7Nn8fgzwP7cz6p+3A/VH8ezZ/H4M8D+3M+'
-                  'ud6H/Xmo/jyaP4/Bnwf253xS9+F+qP48mj+PwZ8H9ud8Uvfhfqj+PJo/j8GfB/bnfFL34X6o/jyaP4/Bnwf253xS'
-                  '9+F+qP48mj+PwZ8H9ud8Uvfhfqj+PJo/j8GfB/bnfFL34X6o/jyaP4/Bnwf253xS9+F+qP48mj+PwZ8H9ud8Uvfh'
-                  'fqj+PJo/j8GfB/bnfFL34X6o/jyaP4/Bnwf253xyvQ/781D9eTR/HoM/D+zP+aTuw/1Q/Xk0fx6DPw/sz/mk7sP9'
-                  'UP15NH8egz8P7M/5pO7D/VD9eTR/HoM/D+zP+aTuw/1Q/Xk0fx6DPw/sz/mk7sP9UP15NH8egz8P7M/5pO7D/VD9'
-                  'eTR/HoM/D+zP+aTuw/1Q/Xk0fx6DPw/sz/mk7sP9UP15NH8egz8P7M/5pO7D/VD9eTR/HoM/D+zP+eR6H/bnofrz'
-                  'aP48Bn8e2J/zSd2H+6H682j+PAZ/Htif80ndh/uh+vNo/jwGfx7Yn/NJ3Yf7ofrzaP48Bn8e2J/zSd2H+6H682j+'
-                  'PAZ/Htif80ndh/uh+vNo/jwGfx7Yn/NJ3Yf7ofrzaP48Bn8e2J/zSd2H+6H682j+PAZ/Htif80ndh/uh+vNo/jwG'
-                  'fx7Yn/NJ3Yf7ofrzaP48Bn8e2J/zyfU+7M9D9eextn6sQz+wP+eTug/3Y1X70fx5DP48sD/nk7oP90P159H8eQz+'
-                  'PLA/55O6D/dD9efR/HkM/jywP+eTug/3Q/Xn0fx5DP48sD/nk7oP90P159H8eQz+PLA/55O6D/dD9efR/HkM/jyw'
-                  'P+eTug/3Q/Xn0fx5DP48sD/nk7oP90P159H8eQz+PLA/55O6D/dD9efR/HkM/jywP+eT633Yn4fqz6P58xj8eWB/'
-                  'zid1H+6H6s+j+fMY/Hlgf84ndR/uh+rPo/nzGPx5YH/OJ3Uf7ofqz6P58xj8eWB/zid1H+6H6s+j+fMY/Hlgf84n'
-                  'dR/uh+rPo/nzGPx5YH/OJ3Uf7ofqz6P58xj8eWB/zid1H+6H6s+j+fMY/Hlgf84ndR/uh+rPo/nzGPx5YH/OJ3Uf'
-                  '7ofqz6P58xj8eWB/zifX+7A/D9WfR/PnMfjzwP6cT+o+3A/Vn0fz5zH488D+nE/qPtwP1Z9H8+cx+PPA/pxP6j7c'
-                  'D9WfR/PnMfjzwP6cT+o+3A/Vn0fz5zH488D+nE/qPtwP1Z9H8+cx+PPA/pxP6j7cD9WfR/PnMfjzwP6cT+o+3A/V'
-                  'n0fz5zH488D+nE/qPtwP1Z9H8+cx+PPA/pxP6j7cD9WfR/PnMfjzwP6cT673YX8eqj+P5s9j8OeB/Tmf1H24H6o/'
-                  'j+bPY/Dngf05n9R9uB+qP4/mz2Pw54H9OZ/Ufbgfqj+P5s9j8OeB/Tmf1H24H6o/j+bPY/Dngf05n9R9uB+qP4/m'
-                  'z2Pw54H9OZ/Ufbgfqj+P5s9j8OeB/Tmf1H24H6o/j+bPY/Dngf05n9R9uB+qP8/mz3Pw54H9OZ/UfbAfqfrzbP48'
-                  'B3+e2J/zybf78G5L1Z9n8+c5+PPE/pxP6j7Yj1T9eTZ/noM/T+zP+aTug/1I1Z9n8+c5+PPE/pxP6j7Yj1T9eTZ/'
-                  'noM/T+zP+aTug/1I1Z9n8+c5+PPE/pxP6j7Yj1T9eTZ/noM/T+zP+aTug/1I1Z9n8+c5+PPE/pxP6j7Yj1T9eTZ/'
-                  'noM/T+zP+aTug/1I1Z9n8+c5+PPE/pxP6j7cD9WfZ/PnOfjzxP6cT673YX+eqj/P5s9z8OeJ/Tmf1H24H6o/z+bP'
-                  'c/Dnif05n9R9uB+qP8/mz3Pw54n9OZ/Ufbgfqj/P5s9z8OeJ/Tmf1H24H6o/z+bPc/Dnif05n9R9uB+qP8/mz3Pw'
-                  '54n9OZ/Ufbgfqj/P5s9z8OeJ/Tmf1H24H6o/z+bPc/Dnif05n9R9uB+qP8/mz3Pw54n9OZ/Ufbgfqj/P5s9z8OeJ'
-                  '/TmfXO/D/jxVf57Nn+fgzxP7cz6p+3A/VH+ezZ/n4M8T+3M+qftwP1R/ns2f5+DPE/tzPqn7cD9Uf57Nn+fgzxP7'
-                  'cz6p+3A/VH+ezZ/n4M8T+3M+qftwP1R/ns2f5+DPE/tzPqn7cD9Uf57Nn+fgzxP7cz6p+3A/VH+ezZ/n4M8T+3M+'
-                  'qftwP1R/ns2f5+DPE/tzPqn7cD9Uf57Nn+fgzxP7cz653of9ear+PJs/z8GfJ/bnfFL34X6o/jybP8/Bnyf253xS'
-                  '9+F+qP48mz/PwZ8n9ud8Uvfhfqj+PJs/z8GfJ/bnfFL34X6o/jybP8/Bnyf253xS9+F+qP48mz/PwZ8n9ud8Uvfh'
-                  'fqj+PJs/z8GfJ/bnfFL34X6o/jybP8/Bnyf253xS9+F+qP48mz/PwZ8n9ud8Uvfhfqj+PJs/z8GfJ/bnfHK9D/vz'
-                  'VP15Nn+egz9P7M/5pO7D/VD9eTZ/noM/T+zP+aTuw/1Q/Xk2f56DP0/sz/mk7sP9UP15Nn+egz9P7M/5pO7D/VD9'
-                  'eTZ/noM/T+zP+aTuw/1Q/Xk2f56DP0/sz/mk7sP9UP15Nn+egz9P7M/5pO7D/VD9eTZ/noM/T+zP+aTuw/1Q/Xk2'
-                  'f56DP0/sz/mk7sP9UP15Nn+egz9P7M/55Hof9uep+vNs/jwHf57Yn/NJ3Yf7ofrzbP48B3+e2J/zSd2H+6H682z+'
-                  'PAd/ntif80ndh/uh+vNs/jwHf57Yn/NJ3Yf7ofrzbP48B3+e2J/zSd2H+6H682z+PAd/ntif80ndh/uh+vNs/jwH'
-                  'f57Yn/NJ3Yf7ofrzbP48B3+e2J/zSd2H+6H682z+PAd/ntif80ndh/uh+vNs/jwHf57Yn/PJ9T7sz1P157m2fqxD'
-                  'P7A/55O6D/djVfvR/HkO/jyxP+eTug/3Q/Xn2fx5Dv48sT/nk7oP90P159n8eQ7+PLE/55O6D/dD9efZ/HkO/jyx'
-                  'P+eTug/3Q/Xn2fx5Dv48sT/nk7oP90P159n8eQ7+PLE/55O6D/dD9efZ/HkO/jyxP+eTug/3Q/Xn2fx5Dv48sT/n'
-                  'k7oP90P159n8eQ7+PLE/55Prfdifp+rPs/nzHPx5Yn/OJ3Uf7ofqz7P58xz8eWJ/zid1H+6H6s+z+fMc/Hlif84n'
-                  'dR/uh+rPs/nzHPx5Yn/OJ3Uf7ofqz7P58xz8eWJ/zid1H+6H6s+z+fMc/Hlif84ndR/uh+rPs/nzHPx5Yn/OJ3Uf'
-                  '7ofqz7P58xz8eWJ/zid1H+6H6s+z+fMc/Hlif84ndR/uh+rPs/nzHPx5Yn/OJ9f7sD9P1Z9n8+c5+PPE/pxP6j7c'
-                  'D9WfZ/PnOfjzxP6cT+o+3A/Vn2fz5zn488T+nE/qPtwP1Z9n8+c5+PPE/pxP6j7cD9WfZ/PnOfjzxP6cT+o+3A/V'
-                  'n2fz5zn488T+nE/qPtwP1Z9n8+c5+PPE/pxP6j7cD9WfZ/PnOfjzxP6cT+o+3A/Vn2fz5zn488T+nE/qPtwP1Z9n'
-                  '8+c5+PPE/pxPrvdhf56qP8/mz3Pw54n9OZ/Ufbgfqj/P5s9z8OeJ/Tmf1H24H6o/z+bPc/Dnif05n9R9uB+qP8/m'
-                  'z3Pw54n9OZ/Ufbgfqj/P5s9z8OeJ/Tmf1H24H6o/z+bPc/Dnif05n9R9uB+qP8/mz3Pw54n9OZ/Ufbgfqj/P5s9z'
-                  '8OeJ/Tmf1H24H6o/X5o/XwZ/ntif80ndB/uxqP58af58Gfz5gv05n3y7D++25aY/f/Xl3eXy+Oe7x7s3rz/fvb38'
-                  '293D2/efvrz4cPn5aXf4w/NfQDy8f/uu3ni8//zdy6eP+sP94+P9x6+/fHe5++ny8PwOT//85/v7x+sbr54+/u/3'
-                  'D798/Rxv/g9QSwMEFAAAAAgApLGdXXzzo9xRAgAA9gkAAA0AAAB4bC9zdHlsZXMueG1s3VbbitswEP0V4Q+ok5g1'
-                  'cUnyUENgoS0Luw99VWI5EejiyvKS9Os7Izl2s6tZKH2rTfDMHJ25G2fT+6sSz2chPLtoZfptdva++5zn/fEsNO8/'
-                  '2U4YQFrrNPegulPed07wpkeSVvlqsShzzaXJdhsz6L32PTvawfhttsjy3aa1ZrYss2iAo1wL9srVNqu5kgcnw1mu'
-                  'pbpG8woNR6usYx5SEUgGS/8rwsuoYZajHy2NdWjMY4Tw6MGpVGpKYJVFw27Tce+FM3tQAicY30FslF+uHWRwcvy6'
-                  'XD1kMyE8IMjBuka4uzqjabdRovVAcPJ0xqe3XY6g91aD0Eh+soaHHG6MUQC3R6HUM47oR3vn+9Ky2OvHBtvMsNSb'
-                  'CAmNYnQTFfT/p7fo+5/dsk6+Wv9lgGpM0H8O1osnJ1p5CfqlvY8/hQ6J3EWfrAyXY5t9x51Tswt2GKTy0ozaWTaN'
-                  'MO9qA/eeH2Cp7/zD+Ua0fFD+ZQK32Sx/E40cdDWdesKyxlOz/BVnuCynzYRY0jTiIpp6VN3pEEQGAkQdLyS8Rfbh'
-                  'SiMUJ2JpBDEqDpUBxYksKs7/VM+arCdiVG7rJLImOWuSE1kppA43FSfNqeBKV1pVRVGWVEfrOplBTfWtLPGX9kbl'
-                  'hgwqDkb6u17T06Y35OM9oGb60YZQldKbSFVK9xqRdN+QUVXpaVNxkEFNgdodjJ+OgzuV5hQFTpXKjXqDaaSqKAR3'
-                  'Mb2jZUl0p8Q7PR/qLSmKqkojiKUzKAoKwbeRRqgMMAcKKYrwHXzzPcpv36l8/qe3+w1QSwMEFAAAAAgApLGdXZeK'
-                  'uxzAAAAAEwIAAAsAAABfcmVscy8ucmVsc52SuW7DMAxAf8XQnjAH0CGIM2XxFgT5AVaiD9gSBYpFnb+v2qVxkAsZ'
-                  'eT08EtweaUDtOKS2i6kY/RBSaVrVuAFItiWPac6RQq7ULB41h9JARNtjQ7BaLD5ALhlmt71kFqdzpFeIXNedpT3b'
-                  'L09Bb4CvOkxxQmlISzMO8M3SfzL38ww1ReVKI5VbGnjT5f524EnRoSJYFppFydOiHaV/Hcf2kNPpr2MitHpb6Plx'
-                  'aFQKjtxjJYxxYrT+NYLJD+x+AFBLAwQUAAAACACksZ1dNFDGhjABAAAiAgAADwAAAHhsL3dvcmtib29rLnhtbI1R'
-                  '0UrDQBD8lXAfYFLRgqXpi0UtiBYrfb8km2bp3W3Y27Tar3eTECz44tPezizDzNzyTHwsiI7Jl3ch5qYRaRdpGssG'
-                  'vI031EJQpib2VnTlQxpbBlvFBkC8S2+zbJ56i8GslpPWltPrhQRKQQoK9sAe4Rx/+X5NThixQIfynZvh7cAkHgN6'
-                  'vECVm8wksaHzCzFeKIh1u5LJudzMRmIPLFj+gXe9yU9bxAERW3xYNZKbeaaCNXKU4WLQt+rxBHo8bp3QEzoBXluB'
-                  'Z6auxXDoZTRFehVj6GGaY4kL/k+NVNdYwprKzkOQsUcG1xsMscE2miRYD7kZLPZ5dGyqMZuoqaumeIFK8KYa7U2e'
-                  'KqgxQPWmMlFx7afcctKPQef27n72oD10zj0q9h5eyVZTxOl7Vj9QSwMEFAAAAAgApLGdXSQem6KtAAAA+AEAABoA'
-                  'AAB4bC9fcmVscy93b3JrYm9vay54bWwucmVsc7WRPQ6DMAyFrxLlADVQqUMFTF1YKy4QBfMjEhLFrgq3L4UBkDp0'
-                  'YbKeLX/vyU6faBR3bqC28yRGawbKZMvs7wCkW7SKLs7jME9qF6ziWYYGvNK9ahCSKLpB2DNknu6Zopw8/kN0dd1p'
-                  'fDj9sjjwDzC8XeipRWQpShUa5EzCaLY2wVLiy0yWoqgyGYoqlnBaIOLJIG1pVn2wT06053kXN/dFrs3jCa7fDHB4'
-                  'dP4BUEsDBBQAAAAIAKSxnV1lkHmSGQEAAM8DAAATAAAAW0NvbnRlbnRfVHlwZXNdLnhtbK2TTU7DMBCFrxJlWyUu'
-                  'LFigphtgC11wAWNPGqv+k2da0tszTtpKoBIVhU2seN68z56XrN6PEbDonfXYlB1RfBQCVQdOYh0ieK60ITlJ/Jq2'
-                  'Ikq1k1sQ98vlg1DBE3iqKHuU69UztHJvqXjpeRtN8E2ZwGJZPI3CzGpKGaM1ShLXxcHrH5TqRKi5c9BgZyIuWFCK'
-                  'q4Rc+R1w6ns7QEpGQ7GRiV6lY5XorUA6WsB62uLKGUPbGgU6qL3jlhpjAqmxAyBn69F0MU0mnjCMz7vZ/MFmCsjK'
-                  'TQoRObEEf8edI8ndVWQjSGSmr3ghsvXs+0FOW4O+kc3j/QxpN+SBYljmz/h7xhf/G87xEcLuvz+xvNZOGn/mi+E/'
-                  'Xn8BUEsBAhQDFAAAAAgApLGdXUbHTUiVAAAAzQAAABAAAAAAAAAAAAAAAIABAAAAAGRvY1Byb3BzL2FwcC54bWxQ'
-                  'SwECFAMUAAAACACksZ1diPV+3u8AAAArAgAAEQAAAAAAAAAAAAAAgAHDAAAAZG9jUHJvcHMvY29yZS54bWxQSwEC'
-                  'FAMUAAAACACksZ1dmVycIxAGAACcJwAAEwAAAAAAAAAAAAAAgAHhAQAAeGwvdGhlbWUvdGhlbWUxLnhtbFBLAQIU'
-                  'AxQAAAAIAKSxnV1RIzXk+CEAAEw5AQAYAAAAAAAAAAAAAACAgSIIAAB4bC93b3Jrc2hlZXRzL3NoZWV0MS54bWxQ'
-                  'SwECFAMUAAAACACksZ1dfPOj3FECAAD2CQAADQAAAAAAAAAAAAAAgAFQKgAAeGwvc3R5bGVzLnhtbFBLAQIUAxQA'
-                  'AAAIAKSxnV2XirscwAAAABMCAAALAAAAAAAAAAAAAACAAcwsAABfcmVscy8ucmVsc1BLAQIUAxQAAAAIAKSxnV00'
-                  'UMaGMAEAACICAAAPAAAAAAAAAAAAAACAAbUtAAB4bC93b3JrYm9vay54bWxQSwECFAMUAAAACACksZ1dJB6boq0A'
-                  'AAD4AQAAGgAAAAAAAAAAAAAAgAESLwAAeGwvX3JlbHMvd29ya2Jvb2sueG1sLnJlbHNQSwECFAMUAAAACACksZ1d'
-                  'ZZB5khkBAADPAwAAEwAAAAAAAAAAAAAAgAH3LwAAW0NvbnRlbnRfVHlwZXNdLnhtbFBLBQYAAAAACQAJAD4CAABB'
-                  'MQAAAAA='
-              ))
-              adb('push',path,'/sdcard/Download/'+path)
-              shell("am","broadcast","-a","android.intent.action.MEDIA_SCANNER_SCAN_FILE","-d","file:///sdcard/Download/"+path)
-              _,top,_,bottom=locate("Bahan & resep")
-              shell("input","tap","1000",str((top+bottom)//2))
-              locate("Ubah harga massal",tap=True)
-              locate("Ekspor daftar harga")
-              choose_file(path)
-              locate("500 berubah")
-              screenshot("05-harga")
-              locate("Simpan 500 produk",tap=True)
-              locate("Hanya harga jual yang diubah.")
-              locate("Ya, simpan",tap=True)
-              locate("Impor selesai",attempts=18)
-              locate("500 diperbarui")
-              screenshot("06-selesai")
-              locate("Kembali",tap=True)
-              locate("Pempek")
-              locate("17.000")
-              locate("Stok 20")
-              screenshot("07-produk")
-              print("PASS price-only XLSX from Android DocumentsUI, 500 updated and first product stock shown unchanged")
-
+              install("old.apk")
+              started=version(25,'1.8.6')
+              launch()
+              locate("Coba toko latihan",tap=True,scroll=True)
+              locate("Buka toko latihan",tap=True,scroll=True)
+              for _ in range(6):
+                  if any("Nanti saja" in label for label,_ in views()):
+                      locate("Nanti saja", tap=True)
+                      break
+                  time.sleep(1)
+              locate("Warung Musi")
+              locate("Mi ayam",tap=True)
+              locate("Keranjang (1)",tap=True)
+              locate("Bayar",tap=True)
+              locate("Uang Pas",tap=True)
+              for _ in range(8):
+                  button=next((bounds for label,bounds in views() if label.strip().startswith("Terima")),None)
+                  if button:
+                      x,y,r,b=button
+                      shell("input","tap",str((x+r)//2),str((y+b)//2))
+                      break
+              locate("Struk")
+              locate("Warung Musi")
+              screenshot("before-receipt")
+              locate("Transaksi baru",tap=True,scroll=True)
               restart()
-              locate("KedaiMusi")
-              locate("Pempek")
-              locate("17.000")
-              screenshot("08-kasir")
-              print("PASS 500 CSV rows from Android DocumentsUI, new products available in point of sale after restart")
+              number=order_history("before")
+              upgrade(started)
+              launch()
+              assert order_history("after")==number
+              print("PASS original paid order retained on signed Bayo Kasir update")
           try:
               run()
           except Exception:
               screenshot("error")
               print("Synthetic labels",views()[:30])
               raise
-
           ENDTEST
       - name: KVM untuk emulator
         run: |
@@ -524,7 +272,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: uji-impor
+          name: uji-riwayat
           path: evidence/
           if-no-files-found: error
           retention-days: 7
