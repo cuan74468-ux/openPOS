@@ -293,10 +293,14 @@ class SnapshotCoordinator {
   /// Independent of the optional daily schedule. Publish into the normal
   /// restore list only after validation, with a unique name even if another
   /// backup occurred in the same second. Practice never prunes a real shop.
-  Future<void> beforeUpdate() async {
+  Future<void> beforeUpdate() => _beforeChange('update');
+
+  Future<void> beforeImport() => _beforeChange('import');
+
+  Future<void> _beforeChange(String reason) async {
     final dir = await autoBackupDir();
     await dir.create(recursive: true);
-    final work = await dir.createTemp('.update-');
+    final work = await dir.createTemp('.$reason-');
     try {
       final zip = await create(work);
       final path = zip.path;

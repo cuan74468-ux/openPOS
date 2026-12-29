@@ -1,3 +1,4 @@
+import 'package:pos_app/features/products/bulk/bulk_products_screen.dart';
 import 'package:pos_app/features/staff/presentation/owner_pin_dialog.dart';
 import 'package:pos_app/features/ingredients/presentation/recipes_screen.dart';
 import 'package:pos_app/core/providers/database_provider.dart';
@@ -90,6 +91,12 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
           PopupMenuButton<String>(
             onSelected: (v) {
               switch (v) {
+                case 'export':
+                  openBulkProducts(context,exportFirst:true);
+                case 'bulk':
+                  openBulkProducts(context);
+                case 'prices':
+                  openBulkProducts(context,prices:true);
                 case 'categories':
                   context.push('/categories');
                 case 'tax':
@@ -101,6 +108,12 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
               }
             },
             itemBuilder: (_) => [
+              if(indonesiaOnly)...[
+                const PopupMenuItem(value:'bulk',child:Text('Impor produk massal')),
+                const PopupMenuItem(value:'export',child:Text('Ekspor produk')),
+                const PopupMenuItem(value:'prices',child:Text('Ubah harga massal')),
+                const PopupMenuDivider(),
+              ],
               PopupMenuItem(
                 value: 'categories',
                 child: ListTile(
@@ -206,7 +219,8 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                     icon: Icons.inventory_2_outlined,
                     title: kEmptyProductsTitle,
                     subtitle: kEmptyProductsBody,
-                    action: GuideTarget(
+                    action: Column(mainAxisSize:MainAxisSize.min,children:[
+                    GuideTarget(
                       id: kTargetAddProduct,
                       child: AppEmptyState.button(
                         key: const ValueKey('empty-products-action'),
@@ -214,6 +228,8 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                         onPressed: () => context.push('/products/add'),
                       ),
                     ),
+                    if(indonesiaOnly) AppEmptyState.quietButton(label:'Impor produk massal',onPressed:()=>openBulkProducts(context)),
+                    ]),
                   );
                 }
                 if (filtered.isEmpty) {

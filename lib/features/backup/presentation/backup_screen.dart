@@ -1,3 +1,4 @@
+import 'package:pos_app/features/products/bulk/bulk_products_screen.dart';
 import 'package:pos_app/l10n/pos_locale.dart';
 import 'dart:async';
 import 'dart:io';
@@ -394,23 +395,23 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
             _SectionHeader(posStrings.products, cs, tt),
             _BackupTile(
               title: posStrings.exportProducts,
-              subtitle: posStrings.downloadYourCatalogAsCsv,
+              subtitle: indonesiaOnly?'Simpan katalog ke Excel atau CSV':posStrings.downloadYourCatalogAsCsv,
               icon: Icons.upload_rounded,
               color: cs.primary,
               onTap: _isExporting
                   ? null
-                  : (origin) => _runExport(posStrings.products,
+                  : indonesiaOnly ? (_) => openBulkProducts(context,exportFirst:true) : (origin) => _runExport(posStrings.products,
                       () => repo.exportProducts(shareOrigin: origin)),
               isLoading: _isExporting,
             ),
             _BackupTile(
               title: posStrings.importProducts,
-              subtitle: posStrings.uploadCsvToRestoreOrUpdateCatalog,
+              subtitle: indonesiaOnly?'Periksa Excel atau CSV sebelum menyimpan':posStrings.uploadCsvToRestoreOrUpdateCatalog,
               icon: Icons.download_rounded,
               color: cs.secondary,
               onTap: _isImporting
                   ? null
-                  : (_) => _confirmAndImport(posStrings.products, true),
+                  : (_) => indonesiaOnly ? openBulkProducts(context) : _confirmAndImport(posStrings.products, true),
               isLoading: _isImporting,
             ),
             if (flags.customers) ...[
