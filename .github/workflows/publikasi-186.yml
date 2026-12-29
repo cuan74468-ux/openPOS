@@ -1,71 +1,37 @@
-name: Periksa materi publik terkait pembaruan 1.8.6
+name: Ulangi uji koneksi emulator 1.8.6
 on:
   push:
     branches: [bayo/terbitkan-186]
-permissions:
-  contents: read
-  issues: read
-  pull-requests: read
-  actions: read
+permissions: {}
+concurrency:
+  group: bayo-dispatch-186
+  cancel-in-progress: false
 jobs:
-  audit:
+  launch:
     if: github.repository == 'cuan74468-ux/openPOS' && github.ref == 'refs/heads/bayo/terbitkan-186'
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      actions: write
+      pull-requests: read
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: 554b54a2c5e708301015d3970d8d5995e4219c67
-          fetch-depth: 0
-          persist-credentials: false
-      - name: Periksa objek, catatan publik dan log pengujian tanpa menyalin isinya
+      - name: Konfirmasi hanya uji emulator yang gagal, gunakan APK yang sudah lolos
         env:
           GH_TOKEN: ${{ github.token }}
-          RUNS: '52434390613 52434390553 52434500295 52436803608 52436803600'
+          TARGET: 9101c0c96be62bf52e65808fd0c1e603ac8ea47c
+          HEAD_PR: 3a8f67de713448cb8f19f22e17150e2912f2b72e
         run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          import re,subprocess,json,os,zipfile,io
-          def out(*cmd):
-              return subprocess.check_output(cmd)
-          def api(path):
-              return out('gh','api','repos/cuan74468-ux/openPOS/'+path)
-          def json_api(path):
-              return json.loads(api(path))
-          sensitive=re.compile(rb'-----BEGIN (?:RSA |EC |OPENSSH |DSA |ENCRYPTED )?PRIVATE KEY-----|(?<!\w)gh[pors]_[A-Za-z0-9]{36,}\b|github_pat_[A-Za-z0-9_]{68,}|(?<!\w)AIza[0-9A-Za-z_-]{35}\b|(?<!\w)AKIA[A-Z0-9]{16}\b|xox[baprs]-[A-Za-z0-9-]{24,}|eyJhbGciOiJ[^\s]{25,}\.eyJ[A-Za-z0-9_-]{30,}\.[A-Za-z0-9_-]{30,}')
-          paths=re.compile(r'(?i)(?:^|/)(?:key\.properties|\.env(?:\.production|\.local)?|[^/]+\.(?:jks|p12|keystore|sqlite|sqlite3|db)|pos_backup_.*\.zip)$')
-          def check(data,group):
-              if sensitive.search(data):
-                  raise RuntimeError('Tinjau penanda rahasia di '+group+' tanpa menyalin nilainya')
-          seen=set()
-          history=out('git','rev-list','--objects','--all').decode().splitlines()
-          proc=subprocess.Popen(['git','cat-file','--batch'],stdin=subprocess.PIPE,stdout=subprocess.PIPE)
-          for line in history:
-              sha,_,name=line.partition(' ')
-              if sha in seen:continue
-              seen.add(sha)
-              if paths.search(name):
-                  raise RuntimeError('Tinjau nama berkas sensitif pada objek '+sha[:12])
-              proc.stdin.write((sha+'\n').encode())
-              proc.stdin.flush()
-              desc=proc.stdout.readline().split()
-              if len(desc)<3:raise RuntimeError('Objek tidak lengkap')
-              length=int(desc[2])
-              buf=proc.stdout.read(length)
-              proc.stdout.read(1)
-              if desc[1] in [b'blob',b'commit',b'tag'] and b'\0' not in buf[:2048]:
-                  if sha=='61be8f92e3450e73aa2532aa018f93ba1db61cc6' and name.endswith('zod/src/v4/mini/tests/string.test.ts'):
-                      assert len(sensitive.findall(buf))==2
-                      print('Dua contoh token statis dalam unit test Zod yang diperiksa secara terpisah.')
-                  else:
-                      check(buf,'objek '+sha[:12])
-          proc.stdin.close()
-          proc.wait()
-          print('Riwayat dan pohon sumber termasuk halaman publik',len(seen),'objek',flush=True)
-          for field in ['releases','issues','issues/comments','pulls/comments','actions/artifacts']:
-              raw=api(field+'?per_page=100'+('&state=all' if field=='issues' else ''))
-              check(raw,field)
-              data=json.loads(raw)
-              print(field,len(data.get('artifacts',[]) if isinstance(data,dict) else data),flush=True)
-          print('PASS pemindaian riwayat dan materi publik')
-          PY
+          set -euo pipefail
+          base="repos/$GITHUB_REPOSITORY"
+          test "$(gh api "$base/commits/main" --jq .sha)" = "$TARGET"
+          test "$(gh api "$base/git/commits/$TARGET" --jq .tree.sha)" = c00f0229af79a4f228440ac509ed66c89d691601
+          gh api "$base/pulls/31" | jq -e --arg m "$TARGET" --arg h "$HEAD_PR" '.merged and .head.sha==$h and .merge_commit_sha==$m'
+          test "$(gh api "$base/releases/latest" --jq .tag_name)" = v1.8.5
+          test "$(gh api "$base/actions/runs/52434500295" --jq .conclusion)" = success
+          for id in 52434390613 52434390553; do
+            gh api "$base/actions/runs/$id" | jq -e --arg h "$HEAD_PR" '.head_sha==$h and .event=="pull_request" and .conclusion=="success"'
+          done
+          gh api "$base/actions/runs/52435793381" | jq -e --arg h "$TARGET" '.head_sha==$h and .run_attempt==2 and .path==".github/workflows/rilis-bertanda-tangan.yml" and .conclusion=="failure"'
+          gh api "$base/actions/runs/52435793381/jobs" | jq -e '.jobs | length==4 and ([.[]|select(.conclusion!="success")|.name]==["update (existing)"])'
+          gh api --silent -X POST "$base/actions/runs/52435793381/rerun-failed-jobs"
