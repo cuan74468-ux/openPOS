@@ -255,9 +255,13 @@ jobs:
               where=shell('pm','path',pkg).splitlines()[0]
               assert where.startswith('package:/data/app/') and where.endswith('/base.apk')
               assert shell('sha256sum',where.split(':',1)[1]).split()[0]=='8ed68097567d6d885b757b4bdccbf6678190b85be6978179a6f3bd116ad31124'
-              time.sleep(4)
-              launch()
-              _,a,_,b=locate('KedaiMusi',attempts=12)
+              print('PASS installed APK SHA-256 and first install time unchanged')
+              locate('App installed.',attempts=14)
+              locate('Bayo Kasir')
+              screenshot('terpasang')
+              locate('Open',exact=True,tap=True)
+              time.sleep(6)
+              _,a,_,b=locate('KedaiMusi',attempts=14)
               shell('input','tap','78',str((a+b)//2))
               time.sleep(1)
               locate('Bayo Kasir')
