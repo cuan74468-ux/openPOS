@@ -100,9 +100,11 @@ async function periksaUkuran(browser, width, height, harga) {
   assert.deepEqual(hasil.galeri, tangkapan)
   assert.deepEqual(hasil.caption, tangkapan.map(() => true), 'enam keterangan gambar satu baris')
   assert.equal(hasil.luar, 0)
-  assert.deepEqual(hasil.tautan, [...tangkapan, 'pembaruan/', WA], 'gambar, halaman pembaruan lokal dan kontak WhatsApp')
-  assert.deepEqual(hasil.paket, ['early-bird'])
-  assert.equal(hasil.jumlahIsi, 4)
+  assert.deepEqual(hasil.tautan, [...tangkapan, WA, 'pembaruan/', WA], 'gambar, Pusat Bantuan, pembaruan dan kontak resmi')
+  assert.deepEqual(hasil.paket, ['bayo-kasir'])
+  assert.equal(hasil.jumlahIsi, 6)
+  assert.match(await page.locator('#harga ul').innerText(), /Bantuan penggunaan lewat WhatsApp\s+Perbaikan dan pembaruan aplikasi secara berkala/)
+  assert.equal(await page.getByRole('link', { name: 'Pusat Bantuan Bayo Kasir', includeHidden: true }).getAttribute('href'), WA)
   assert.equal(hasil.harga, harga)
   assert.deepEqual(hasil.teks.match(/Rp[\d.]+/g), Array(5).fill(harga))
   assert.deepEqual(hasil.tombol, [
@@ -112,7 +114,7 @@ async function periksaUkuran(browser, width, height, harga) {
   ])
   assert.equal(hasil.checkout, 0)
   for (const pola of klaimTerlarang) assert.doesNotMatch(hasil.teks, pola)
-  assert.deepEqual(hasil.pertanyaan, ['Butuh internet?', 'Bayar bulanan?', 'Data saya di mana?',
+  assert.deepEqual(hasil.pertanyaan, ['Butuh internet?', 'Bayar bulanan?', 'Bagaimana kalau saya butuh bantuan?', 'Data saya di mana?',
     'Bisa untuk dua warung?', 'HP-nya harus Android berapa?'])
   assert.match(hasil.kontak, /^Linggau AI Studio Pembaruan Android 1\.8\.6 WhatsApp 0831-6069-7880$/)
   await page.screenshot({ path: 'bukti-landing/' + width + '.png', fullPage: true })
@@ -135,7 +137,7 @@ async function periksaUkuran(browser, width, height, harga) {
   }
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width)
   assert.deepEqual(galat, [], 'tanpa jaringan dan tanpa galat JavaScript')
-  console.log(width, 'OK', harga, '· 6 gambar · 3 tombol Beli nonaktif · 5 jawaban')
+  console.log(width, 'OK', harga, '· 6 gambar · 3 tombol Beli nonaktif ·', hasil.pertanyaan.length, 'jawaban')
   await page.close()
 }
 
@@ -173,7 +175,11 @@ async function periksa() {
   const nominal = html.match(/Rp[\d.]+/g) || []
   assert.equal(nominal.length, 1, 'angka harga hanya ditulis sekali')
   assert.match(nominal[0], /^Rp[1-9]\d{0,2}(?:\.\d{3})+$/)
-  assert.doesNotMatch(html, /github\.com|\.apk\b|mayar|@import|url\(\s*['"]?\s*(https?:)?\/\//i)
+  assert.equal(nominal[0], 'Rp149.000', 'harga paket sekali bayar')
+  for (const file of ['README.md', 'docs/register-blp.md']) {
+    assert.ok(readFileSync(file, 'utf8').includes(nominal[0] + ' sekali bayar'), 'harga berbeda di ' + file)
+  }
+  assert.doesNotMatch(html, /github\.com|\.apk\b|mayar|lynk\.id|@import|url\(\s*['"]?\s*(https?:)?\/\//i)
   const browser = await chromium.launch(process.env.LANDING_CHROME
     ? { executablePath: process.env.LANDING_CHROME }
     : { channel: 'chrome' })

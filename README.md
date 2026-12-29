@@ -30,7 +30,7 @@ Ketuk **Keranjang** untuk mengubah jumlah dan catatan per produk sambil melihat 
 
 Simpan cadangan ZIP di Pengaturan dan pasang pembaruan tanpa mencopot aplikasi lama. Arsip artefak GitHub Actions berisi APK dan laporan pemeriksaan, sehingga tidak bisa langsung dipasang.
 
-Halaman resmi menampilkan Rp49.000 sekali bayar. Pembelian masih nonaktif sambil menunggu verifikasi Mayar dan uji pembayaran Rp1.000.
+Paket Bayo Kasir seharga **Rp149.000 sekali bayar** mencakup bantuan penggunaan melalui [Pusat Bantuan di WhatsApp](https://wa.me/6283160697880) serta perbaikan dan pembaruan aplikasi secara berkala. Tidak ada langganan bulanan. Pembelian masih nonaktif sambil menunggu verifikasi Mayar dan uji pembayaran Rp1.000.
 
 ## Dokumen dan tautan
 

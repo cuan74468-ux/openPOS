@@ -24,7 +24,7 @@ Diperbarui 29 Desember 2026 untuk [1.8.6+25](rilis-1.8.6.md). Skema 30 dipertaha
 | BLP-18 | Produksi dan resep | Editor dan pencatatan | Takaran, biaya bahan, produksi, susut, dan pemulihan stok. Uji recipe_stock_test. |
 | BLP-19 | Build, signing, rilis | 1.8.6+25 | [PR #31](https://github.com/cuan74468-ux/openPOS/pull/31), [PR #29](https://github.com/cuan74468-ux/openPOS/pull/29), [uji Android 13](https://github.com/cuan74468-ux/openPOS/actions/runs/52408340417) dan [alur tombol pembaruan](https://github.com/cuan74468-ux/openPOS/actions/runs/52413427062). |
 | BLP-20 | Pilot lapangan | Belum mulai | Tidak ada bukti uji |
-| BLP-21 | Handover dan layanan | Sebagian | Rp49.000. Beli nonaktif hingga verifikasi Mayar dan uji Rp1.000. |
+| BLP-21 | Handover dan layanan | Sebagian | Rp149.000 sekali bayar termasuk Pusat Bantuan lewat WhatsApp, perbaikan dan pembaruan berkala. Beli nonaktif hingga verifikasi Mayar dan uji Rp1.000. |
 | BLP-22 | Dokumentasi kanonik | Sebagian | Dokumen ini; bukti uji dan register Drive belum terisi |
 | BLP-23 | Voucher | Pengaturan dan validasi | Pembuatan voucher dan status aktif di Pengaturan, cek ulang batas pakai saat menyimpan penjualan. |
 | BLP-24 | Barcode | Selesai di kode, ikut 1.8.0 | PR #16: skema 30 `products.barcode`; cari produk dari kode atau SKU di kasir; cetak label Code128 PDF; tanpa kamera (R12) |
