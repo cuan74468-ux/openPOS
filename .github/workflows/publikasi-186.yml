@@ -216,7 +216,7 @@ jobs:
               locate('Perbarui sekarang')
               screenshot('tawaran')
               print('PASS version 1.8.5 offers public Bayo Kasir 1.8.6')
-              locate('Perbarui sekarang',tap=True)
+              locate('Perbarui sekarang',exact=True,tap=True)
               locate('Buka izin pemasangan',tap=True,scroll=True)
               locate('BAKSO LEN POS')
               assert "com.android.settings" in shell("dumpsys","activity","top")
@@ -225,20 +225,23 @@ jobs:
               shell('input','keyevent','KEYCODE_BACK')
               time.sleep(2)
               locate('Izin diterima')
-              locate('Perbarui sekarang',tap=True,scroll=True)
-              for i in range(65):
+              locate('Perbarui sekarang',exact=True,tap=True,scroll=True)
+              for i in range(56):
                   nodes=views()
+                  if i==0: screenshot('sesudah-ketuk')
                   if any(t.lower()=='update' for t,box in nodes):
                       break
                   if any(any(err in t for err in ['belum berhasil','tidak lolos','belum bisa dibuka','dibatalkan. Versi']) for t,box in nodes):
                       raise RuntimeError("Pembaruan dihentikan oleh aplikasi")
+                  if i>2 and any(t=='Perbarui sekarang' for t,_ in nodes):
+                      raise RuntimeError("Tombol masih tersedia setelah penekanan")
                   if any('Mengunduh' in t for t,box in nodes) and not (out/'mengunduh.png').exists():
                       screenshot('mengunduh')
                   time.sleep(2)
               assert any(t.lower()=='update' for t,box in nodes)
               assert any('BAKSO LEN POS' in t or 'Bayo Kasir' in t for t,_ in nodes)
               assert any('cancel'==t.lower() for t,_ in nodes)
-              assert 'packageinstaller' in shell('dumpsys','window','windows').lower()
+              assert 'packageinstaller' in (shell('dumpsys','window','windows')+shell('dumpsys','activity','top')).lower()
               assert version(24,'1.8.5')==started
               screenshot('persetujuan')
               print("PASS Android still requires confirmation")
