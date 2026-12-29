@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bayo Kasir — Kasir warung di HP Android</title>
-<meta name="description" content="Bayo Kasir untuk warung di HP Android. Kasir berjalan tanpa internet. Sekali bayar, termasuk bantuan lewat WhatsApp dan pembaruan berkala.">
+<title>Bayo Kasir — Aplikasi kasir Android untuk UMKM</title>
+<meta name="description" content="Bayo Kasir, aplikasi kasir Android untuk UMKM. Catat penjualan tanpa internet, impor produk dari Excel, pantau stok dan cek omzet harian di HP.">
 <link rel="icon" href="favicon.png">
 <style>
   :root {
@@ -43,6 +43,12 @@
     font-weight: 750; font-size: 1.125rem; padding: .7em 1.5em;
     width: 100%; opacity: 1; cursor: not-allowed; -webkit-text-fill-color: currentColor;
   }
+  .beli:disabled { background:#f1eeee; color:#62595c; box-shadow:inset 0 0 0 1px #ded6d7 }
+  .status-jual, .kartu .status-jual { font-size:.85rem; color:#6a4146; font-weight:650; margin-top:12px }
+  .panduan { display:inline-flex; gap:.45em; align-items:center; justify-content:center; min-height:48px; font-weight:700; background:#bf0e1c; color:white; font-size:.96rem; text-decoration:none; margin-top:12px; border-radius:12px; padding:10px 20px }
+  .panduan:hover, .panduan:focus { background:#990b18 }
+  @media (max-width:699px) { .panduan { width:100% } }
+  .status-jual a { color:#ac0a1a; text-underline-offset:3px }
   .beli svg { width: 1.23em; height: 1.23em }
   header { border-bottom: 1px solid var(--garis) }
   header .isi { min-height: 76px; gap: 8px }
@@ -177,15 +183,17 @@
     <div>
       <p class="pengantar">
         <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10v11h18V10M2 9l2-6h16l2 6a3.3 3.3 0 0 1-6.6 0 3.4 3.4 0 0 1-6.8 0A3.3 3.3 0 0 1 2 9Zm6.6 0 .8-6m6 6-.8-6M8 21v-6h5v6"/></svg>
-        Kasir warung untuk Android
+        Aplikasi kasir Android untuk UMKM
       </p>
-      <h1>Kasir di HP sendiri. <span class="merah">Sekali bayar.</span></h1>
-      <p class="uraian">Catat jualan, hitung kembalian, cetak struk. Jalan tanpa internet.</p>
+      <h1>Catat penjualan. <span class="merah">Pantau stok.</span></h1>
+      <p class="uraian">Hitung kembalian, buat struk atas nama toko, dan cek omzet harian di HP. Transaksi tetap berjalan tanpa internet.</p>
       <button class="beli" type="button" disabled>
         <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16l1 13q0 1-1 1H4q-1 0-1-1L4 7ZM8 10V6a4 4 0 0 1 8 0v4"/></svg>
         <span data-harga="Beli — ">Beli</span>
       </button>
-      <p class="catatan"><span data-harga></span> sekali bayar. Tanpa langganan bulanan.<br>Termasuk bantuan dan pembaruan berkala.</p>
+      <p class="catatan"><span data-harga></span> sekali bayar. Tanpa langganan bulanan.<br>Termasuk bantuan lewat WhatsApp dan pembaruan berkala.</p>
+      <p class="status-jual">Uji lapangan · Penjualan belum dibuka</p>
+      <a class="panduan" href="pembaruan/">Coba atau perbarui Bayo Kasir <span aria-hidden="true">→</span></a>
     </div>
     <div class="contoh" aria-hidden="true">
       <div class="struk"><div class="kertas"><img src="tangkapan/04-struk.png" width="1080" height="2340" alt=""></div></div>
@@ -196,54 +204,54 @@
 
   <section class="masalah" id="masalah">
     <div class="isi">
-      <h2>Pernah begini di warung?</h2>
+      <h2>Untuk toko, warung makan, dan kafe</h2>
       <div class="tiga">
-        <p><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m2 2 20 20M2 8a15.5 15.5 0 0 1 3.8-2M10 5a16 16 0 0 1 12 3M5.4 12a10 10 0 0 1 4.2-2M15 10a11 11 0 0 1 3.6 2M8.6 16a5.7 5.7 0 0 1 6.8 0"/><circle cx="12" cy="20" r=".5"/></svg>Sinyal putus, kasir ikut mandek.</p>
-        <p><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 7h8M8 12h.1m3.9 0h.1m3.9 0h.1M8 17h.1m3.9 0h.1m3.9 0h.1"/></svg>Hitung kembalian manual bikin salah.</p>
-        <p><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 2h14v20l-3.5-2-3.5 2-3.5-2L5 22ZM9 7h6m-5 4 4 4m0-4-4 4"/></svg>Catatan jualan hilang, laporan disusun ulang dari nol.</p>
+        <p><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m2 2 20 20M2 8a15.5 15.5 0 0 1 3.8-2M10 5a16 16 0 0 1 12 3M5.4 12a10 10 0 0 1 4.2-2M15 10a11 11 0 0 1 3.6 2M8.6 16a5.7 5.7 0 0 1 6.8 0"/><circle cx="12" cy="20" r=".5"/></svg>Sinyal hilang? Tetap layani pembeli dan keluarkan struk dari HP.</p>
+        <p><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 7h8M8 12h.1m3.9 0h.1m3.9 0h.1M8 17h.1m3.9 0h.1m3.9 0h.1"/></svg>Masukkan uang yang diterima. Kasir langsung menghitung kembaliannya.</p>
+        <p><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 2h14v20l-3.5-2-3.5 2-3.5-2L5 22ZM9 7h6m-5 4 4 4m0-4-4 4"/></svg>Saat tutup toko, cocokkan uang di laci dengan catatan kas.</p>
       </div>
     </div>
   </section>
 
   <section class="isi" id="fitur">
-    <h2>Dari pesanan sampai laporan</h2>
+    <h2>Dari menyiapkan produk sampai tutup kas</h2>
     <div class="tiga">
       <div>
         <h3><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 8h20l-3 12H5L2 8Zm4 0 4-6m8 6-4-6m-5 10v4m6-4v4"/></svg>Di meja kasir</h3>
         <ul>
-          <li>Catat transaksi dan hitung kembalian.</li>
-          <li>Tombol Uang Pas dan nominal cepat.</li>
-          <li>Struk siap cetak untuk printer Bluetooth 58 mm.</li>
+          <li>Pilih produk, ubah jumlah, lalu periksa total di keranjang.</li>
+          <li>Catat pembayaran tunai, QRIS, atau transfer. Pastikan dana masuk sebelum menyelesaikan transaksi.</li>
+          <li>Bagikan struk berlogo toko sebagai PDF atau cetak dengan printer Bluetooth 58 mm yang sesuai.</li>
         </ul>
       </div>
       <div>
-        <h3><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7Zm0 20V12l9-5M3 7l9 5m-5-7.2 9 5V13"/></svg>Produk dan promo</h3>
+        <h3><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7Zm0 20V12l9-5M3 7l9 5m-5-7.2 9 5V13"/></svg>Produk dan stok</h3>
         <ul>
-          <li>Catat bahan dan resep. Stok bahan terpotong tiap porsi terjual.</li>
-          <li>Barcode produk dan label Code128.</li>
-          <li>Voucher dan diskon, satu ketukan di pembayaran.</li>
+          <li>Masukkan ratusan produk dari Excel atau CSV. Periksa perubahan sebelum menyimpan.</li>
+          <li>Ubah harga jual banyak produk sekaligus tanpa mengubah stok.</li>
+          <li>Untuk menu beresep, stok bahan berkurang sesuai porsi yang terjual.</li>
         </ul>
       </div>
       <div>
-        <h3><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3v18h18M8 16v-5m5 5V5m5 11V8"/></svg>Saat tutup warung</h3>
+        <h3><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3v18h18M8 16v-5m5 5V5m5 11V8"/></svg>Laporan dan cadangan</h3>
         <ul>
-          <li>Laporan penjualan jadi sendiri.</li>
-          <li>Ekspor CSV untuk pembukuan.</li>
-          <li>Data tersimpan di HP. Transaksi tanpa akun dan tanpa internet.</li>
+          <li>Lihat omzet harian dan rincian metode pembayaran.</li>
+          <li>Ekspor laporan ke CSV untuk pembukuan.</li>
+          <li>Data tersimpan di HP. Simpan salinan cadangan di tempat lain agar bisa dipulihkan jika HP hilang.</li>
         </ul>
       </div>
     </div>
   </section>
 
   <section class="isi" id="aplikasi">
-    <h2>Tampilan di HP</h2>
-    <p>Ketuk gambar untuk memperbesar.</p>
+    <h2>Begini cara melayani pembeli</h2>
+    <p>Contoh transaksi dari toko latihan. Ketuk gambar untuk melihat lebih jelas.</p>
     <div class="galeri">
       <figure>
         <a href="tangkapan/01-kasir.png" aria-label="Perbesar gambar pilih menu">
           <img src="tangkapan/01-kasir.png" width="1080" height="2340" loading="lazy" alt="Menu dan harga di layar kasir">
         </a>
-        <figcaption>Pilih menu</figcaption>
+        <figcaption>Pilih produk</figcaption>
       </figure>
       <figure>
         <a href="tangkapan/02-keranjang.png" aria-label="Perbesar gambar cek pesanan">
@@ -286,18 +294,19 @@
       <div>
         <h2>Paket Bayo Kasir</h2>
         <strong class="harga" data-harga></strong>
-        <p>Sekali bayar</p>
+        <p>Sekali bayar, tanpa langganan bulanan.</p>
       </div>
       <div>
         <ul>
-          <li>Kasir Android tanpa internet</li>
-          <li>Hitung kembalian dan cetak struk</li>
-          <li>Catatan resep dan stok bahan</li>
-          <li>Laporan penjualan dan ekspor CSV</li>
+          <li>Pencatatan transaksi tanpa internet</li>
+          <li>Struk dengan nama dan logo usaha</li>
+          <li>Impor Excel atau CSV dan pengelolaan stok</li>
+          <li>Laporan penjualan dan tutup kas</li>
           <li>Bantuan penggunaan lewat WhatsApp</li>
           <li>Perbaikan dan pembaruan aplikasi secara berkala</li>
         </ul>
         <button class="beli" type="button" disabled><span data-harga="Beli — ">Beli</span></button>
+        <p class="status-jual">Penjualan belum dibuka. <a href="pembaruan/">Coba Bayo Kasir</a> dengan toko latihan.</p>
       </div>
     </div>
   </section>
@@ -305,19 +314,20 @@
   <section id="faq" class="isi">
     <h2>Tanya jawab</h2>
     <div>
-      <details><summary>Butuh internet?</summary><p>Hanya untuk pembaruan. Kasir tetap bisa dipakai offline.</p></details>
-      <details><summary>Bayar bulanan?</summary><p>Tidak. Sekali bayar.</p></details>
+      <details><summary>Apa saja yang bisa dipakai tanpa internet?</summary><p>Kasir, stok, dan laporan tetap berjalan. Internet diperlukan untuk memeriksa dan mengambil pembaruan.</p></details>
+      <details><summary>Apakah ada biaya bulanan?</summary><p>Tidak. Paket dibayar satu kali saat penjualan dibuka. Selama uji lapangan, Anda bisa mencoba aplikasi tanpa pembayaran.</p></details>
+      <details><summary>Sudah punya daftar produk di Excel?</summary><p>Salin daftar Anda ke <a href="pembaruan/#impor">templat Excel atau CSV</a>. Buka Produk → ⋮ → Impor produk massal. Periksa harga dan stok sebelum menyimpan.</p></details>
       <details><summary>Bagaimana kalau saya butuh bantuan?</summary><p>Hubungi <a href="https://wa.me/6283160697880">Pusat Bantuan Bayo Kasir</a> lewat WhatsApp.</p></details>
-      <details><summary>Data saya di mana?</summary><p>Di HP Anda sendiri.</p></details>
-      <details><summary>Bisa untuk dua warung?</summary><p>Bisa. Pakai satu HP di tiap warung.</p></details>
-      <details><summary>HP-nya harus Android berapa?</summary><p>Android 8 ke atas.</p></details>
+      <details><summary>Bagaimana jika saya ganti HP?</summary><p>Data tersimpan di HP lama. Buat cadangan lengkap, pindahkan ke HP baru, lalu pulihkan lewat Pengaturan.</p></details>
+      <details><summary>Apakah laporan semua cabang otomatis digabung?</summary><p>Setiap HP menyimpan data sendiri. Laporan dari dua cabang perlu Anda gabungkan secara terpisah.</p></details>
+      <details><summary>Versi Android apa yang diperlukan?</summary><p>Android 8 ke atas.</p></details>
     </div>
   </section>
 </main>
 <footer>
   <div class="isi baris">
     <strong>Linggau AI Studio</strong>
-    <a href="pembaruan/">Pembaruan Android 1.8.6</a>
+    <a href="pembaruan/">Pembaruan Bayo Kasir 1.8.7</a>
     <a href="https://wa.me/6283160697880">WhatsApp 0831-6069-7880</a>
   </div>
 </footer>

@@ -2,9 +2,9 @@
 
 <img src="assets/images/app_icon_144.png" alt="Logo Bayo Kasir" width="84">
 
-Kasir Android untuk warung dan UMKM Indonesia, dikembangkan oleh **Linggau AI Studio** di Lubuklinggau. Mencatat penjualan, stok, bahan dan resep, laporan harian, sampai ekspor akuntansi — tanpa akun. Data toko tersimpan di perangkat. Akses internet pada varian pembaruan hanya untuk memeriksa versi dan mengunduh APK resmi. Harga memakai Rupiah, jam mengikuti perangkat, dan struk dapat dicetak ke printer thermal 58 mm ESC/POS melalui Bluetooth. Transaksi, stok, dan laporan memakai SQLite/Drift di perangkat; pengaturan lokal memakai Hive. QRIS dan transfer dicatat setelah kasir memeriksa dana masuk.
+Aplikasi kasir Android untuk UMKM Indonesia, dikembangkan oleh **Linggau AI Studio** di Lubuklinggau. Mencatat penjualan, stok, bahan dan resep, laporan harian, sampai ekspor akuntansi — tanpa akun. Data toko tersimpan di perangkat. Akses internet pada varian pembaruan hanya untuk memeriksa versi dan mengunduh APK resmi. Harga memakai Rupiah, jam mengikuti perangkat, dan struk dapat dicetak ke printer thermal 58 mm ESC/POS melalui Bluetooth. Transaksi, stok, dan laporan memakai SQLite/Drift di perangkat; pengaturan lokal memakai Hive. QRIS dan transfer dicatat setelah kasir memeriksa dana masuk.
 
-**Versi kode 1.8.6+25 (skema basis data 30).** Halaman resmi: [Bayo Kasir · Linggau AI Studio](https://cuan74468-ux.github.io/openPOS/). Rilis memakai paket `id.linggauai.kasirumkm` dan minimum Android 8.0 (minSdk 26). APK tersedia di [GitHub Releases](https://github.com/cuan74468-ux/openPOS/releases/latest). Printer thermal 58 mm, mati paksa saat transaksi berjalan, dan pemulihan antarperangkat belum diuji pada perangkat fisik, jadi uji dahulu di perangkat warung sebelum dipakai untuk penjualan nyata.
+**Versi kode 1.8.7+26 (skema basis data 30).** Halaman resmi: [Bayo Kasir · Linggau AI Studio](https://cuan74468-ux.github.io/openPOS/). Rilis memakai paket `id.linggauai.kasirumkm` dan minimum Android 8.0 (minSdk 26). APK tersedia di [GitHub Releases](https://github.com/cuan74468-ux/openPOS/releases/latest). Printer thermal 58 mm, mati paksa saat transaksi berjalan, dan pemulihan antarperangkat belum diuji pada perangkat fisik, jadi uji dahulu di perangkat warung sebelum dipakai untuk penjualan nyata.
 
 Identitas publik memakai [konfigurasi merek](assets/brand/identity.json). Lihat [cara menyiapkan logo dan menjaga pembaruan dari 1.8.5](docs/merek.md).
 
@@ -16,13 +16,17 @@ Identitas publik memakai [konfigurasi merek](assets/brand/identity.json). Lihat 
 - **Belum diuji pada perangkat fisik:** printer thermal 58 mm ESC/POS melalui Bluetooth, mati paksa saat transaksi, pemulihan data antarperangkat, dan pemasangan di berbagai merek HP serta tablet.
 - **Asal kode:** fork [Open POS](https://github.com/onepiece92/openPOS) (MIT) yang dimodifikasi dan dilokalkan oleh Linggau AI Studio. Tidak ada pernyataan afiliasi atau dukungan resmi dari proyek asal. Tautan/ajakan ke pihak lain sudah dihapus dari UI; teks lisensi MIT dan pemberitahuan hak cipta tetap ada.
 
+## Impor produk di HP
+
+Buka **Katalog → Produk → ⋮ → Impor produk massal** untuk mengunduh templat atau memilih berkas Excel atau CSV. Batas per berkas 2.000 produk dan 4 MB. Untuk mengubah harga saja, gunakan **Ubah harga massal** bersama daftar harga yang diekspor dari toko yang sama. [Petunjuk dan perlindungan data](docs/rilis-1.8.7.md).
+
 ## Distribusi
 
 Pada varian Android `updates`, buka **Pengaturan → Pembaruan aplikasi**. Pemeriksaan versi otomatis aktif secara default, paling sering sekali dalam 24 jam saat kasir aktif. Matikan **Cek otomatis** bila ingin memeriksa sendiri. Pemberitahuan hanya di aplikasi dan tidak menutupi pembayaran. Tidak ada unduhan APK atau pemasangan otomatis.
 
-Versi 1.8.5 dapat diperbarui dari Pengaturan. Perangkat dengan 1.8.4 atau versi sebelumnya perlu satu pembaruan manual. Simpan ZIP jika ada data penting dan jangan mencopot aplikasi lama. Setelah itu POS memeriksa rilis stabil berikutnya. Lihat [cara kerja dan pengujian](docs/pembaruan-aplikasi.md).
+Versi 1.8.5 dan 1.8.6 dapat diperbarui dari Pengaturan. Perangkat dengan 1.8.4 atau versi sebelumnya perlu satu pembaruan manual. Simpan ZIP jika ada data penting dan jangan mencopot aplikasi lama. Setelah itu POS memeriksa rilis stabil berikutnya. Lihat [cara kerja dan pengujian](docs/pembaruan-aplikasi.md).
 
-[Panduan dan unduhan Android 1.8.6](https://cuan74468-ux.github.io/openPOS/pembaruan/) · [Catatan rilis](docs/rilis-1.8.6.md) · [Berkas APK di GitHub Releases](https://github.com/cuan74468-ux/openPOS/releases/download/v1.8.6/Bayo-Kasir.apk).
+[Panduan dan unduhan Android 1.8.7](https://cuan74468-ux.github.io/openPOS/pembaruan/) · [Catatan rilis](docs/rilis-1.8.7.md) · [Berkas APK di GitHub Releases](https://github.com/cuan74468-ux/openPOS/releases/download/v1.8.7/Bayo-Kasir.apk).
 
 Di **Pengaturan → Profil toko**, isi nama usaha dan pilih logo bila ada. Logo muncul pada struk layar, PDF dan hasil cetak. Teks memakai nama toko saja. Cetak ulang memakai profil terbaru.
 
