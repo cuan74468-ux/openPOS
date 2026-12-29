@@ -1,0 +1,36 @@
+name: Mulai pemeriksaan Android 1.8.7
+on:
+  push:
+    branches: [bayo/terbitkan-187]
+permissions: {}
+concurrency:
+  group: bayo-dispatch-187
+  cancel-in-progress: false
+jobs:
+  launch:
+    if: github.repository == 'cuan74468-ux/openPOS' && github.ref == 'refs/heads/bayo/terbitkan-187'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      actions: write
+      pull-requests: read
+    steps:
+      - name: Periksa penggabungan dan jalankan uji resmi pada main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET: d54f420f6c006072a300cd81f5050ec40b943575
+          HEAD_PR: 6c2ea66e2afe6eeccb3a7c7a59365c85e900f19d
+        run: |
+          set -euo pipefail
+          base="repos/$GITHUB_REPOSITORY"
+          test "$(gh api "$base/commits/main" --jq .sha)" = "$TARGET"
+          test "$(gh api "$base/git/commits/$TARGET" --jq .tree.sha)" = e49bd6e35fd70857c9ef2e06235d7696b3333588
+          gh api "$base/pulls/34" | jq -e --arg m "$TARGET" --arg h "$HEAD_PR" '.merged and .head.sha==$h and .merge_commit_sha==$m'
+          test "$(gh api "$base/releases/latest" --jq .tag_name)" = v1.8.6
+          test "$(gh api "$base/actions/runs/52530464298" --jq .conclusion)" = success
+          for id in 52549247445 52549247662; do
+            gh api "$base/actions/runs/$id" | jq -e --arg h "$HEAD_PR" '.head_sha==$h and .event=="pull_request" and .conclusion=="success"'
+          done
+          gh api "$base/actions/workflows/rilis-bertanda-tangan.yml/runs?head_sha=$TARGET" | jq -e '.total_count==0'
+          gh api -X POST "$base/actions/workflows/rilis-bertanda-tangan.yml/dispatches" -f ref=main
