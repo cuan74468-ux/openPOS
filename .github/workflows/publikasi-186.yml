@@ -1,4 +1,4 @@
-name: Terbitkan dan verifikasi halaman pembaruan 1.8.6
+name: Periksa harga dan terbitkan situs Bayo Kasir 1.8.6
 on:
   push:
     branches: [bayo/terbitkan-186]
@@ -18,19 +18,19 @@ jobs:
       - name: Jalankan alur Pages resmi pada revisi yang sudah diperiksa
         env:
           GH_TOKEN: ${{ github.token }}
-          TARGET: e89cde15801b00709fec474a57fab1c82aeefe0c
+          TARGET: 78bd5021e73586158d5fcdc1761653d371c691ff
         run: |
           set -euo pipefail
           base="repos/$GITHUB_REPOSITORY"
           test "$(gh api "$base/commits/main" --jq .sha)" = "$TARGET"
-          test "$(gh api "$base/git/commits/$TARGET" --jq .tree.sha)" = 8507dcc5cd8390c2a9865159eb062556e5d7fc27
+          test "$(gh api "$base/git/commits/$TARGET" --jq .tree.sha)" = 5827d4d7bd88f081f52febc1d4246e0ca0665ae3
           test "$(gh api "$base/git/ref/tags/v1.8.6" --jq .object.sha)" = 9101c0c96be62bf52e65808fd0c1e603ac8ea47c
           gh api "$base/releases/latest" | jq -e '.tag_name=="v1.8.6" and .draft==false and ([.assets[].name]|sort)==["BAKSO-LEN-POS.apk","Bayo-Kasir.apk"] and all(.assets[]; .size==94659300 and .digest=="sha256:8ed68097567d6d885b757b4bdccbf6678190b85be6978179a6f3bd116ad31124")'
-          for run in 52436803600 52436803608 52451292146 52451440965; do
+          for run in 52527308808 52527308843 52451292146 52451440965; do
             test "$(gh api "$base/actions/runs/$run" --jq .conclusion)" = success
           done
           gh api "$base/actions/runs/52453588423" | jq -e '.head_sha=="b8bb736cd96dc16127f5a9b6f234bb2daafe58be" and .conclusion=="success"'
-          gh api "$base/actions/runs/52451452805" | jq -e --arg h "$TARGET" '.head_sha==$h and .conclusion=="success"'
+          gh api "$base/actions/runs/52528979372" | jq -e --arg h "$TARGET" '.head_sha==$h and .conclusion=="success"'
           gh api -X POST "$base/actions/workflows/landing-pages.yml/dispatches" -f ref=main
   verify:
     needs: dispatch
@@ -46,16 +46,20 @@ jobs:
             curl -fsSL --proto '=https' --proto-redir '=https' --max-time 100 --retry 3 --retry-all-errors "$1" -o "$2"
           }
           for attempt in {1..40}; do
-            if fetch "${root}?cek=186-$attempt" home.html &&
-               grep -Fq 'Pembaruan Android 1.8.6' home.html &&
-               fetch "${root}pembaruan/?cek=186-$attempt" update.html &&
+            if fetch "${root}?cek=harga149-$attempt" home.html &&
+               grep -Fq 'id="nominal">Rp149.000</strong>' home.html &&
+               fetch "${root}pembaruan/?cek=harga149-$attempt" update.html &&
                grep -Fq 'Pembaruan 1.8.6' update.html; then break; fi
             sleep 10
           done
-          echo "336080b02dc8de8f87bbbc463a21dd4436f8234ce18a0303b890363a9b989e24  home.html" | sha256sum -c -
+          echo "db0990f4452b32d89d3b898f7c3bc4afde1f90e13a223f60952f346a1d28780b  home.html" | sha256sum -c -
           echo "9516cbe213180b22456f5dcbb9059cf7e07f7122976c40d8ed5c289edfd20951  update.html" | sha256sum -c -
           test "$(grep -c 'class="beli" type="button" disabled' home.html)" = 3
           grep -F 'Pembaruan Android 1.8.6' home.html
+          grep -F 'Pusat Bantuan Bayo Kasir' home.html
+          grep -F 'Perbaikan dan pembaruan aplikasi secara berkala' home.html
+          grep -F 'id="nominal">Rp149.000</strong>' home.html
+          if grep -Ei 'Rp49[.]000|mayar[.]id|lynk[.]id' home.html; then exit 1; fi
           grep -F 'Penjualan belum dibuka' update.html
           url=$(sed -n 's|.*<a id="berkas" href="\([^"]*\)".*|\1|p' update.html)
           test "$url" = 'https://github.com/cuan74468-ux/openPOS/releases/download/v1.8.6/Bayo-Kasir.apk'
