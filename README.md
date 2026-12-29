@@ -20,7 +20,7 @@ Pada varian Android `updates`, buka **Pengaturan → Pembaruan aplikasi**. Pemer
 
 Perangkat dengan 1.8.4 atau versi sebelumnya perlu satu pembaruan manual. Simpan ZIP sebelum memasang dan jangan mencopot aplikasi lama. Setelah itu POS memeriksa rilis stabil berikutnya. Lihat [cara kerja dan pengujian](docs/pembaruan-aplikasi.md).
 
-[Panduan dan unduhan Android 1.8.4](https://cuan74468-ux.github.io/openPOS/pembaruan/) · [Catatan rilis](docs/rilis-1.8.4.md) · [Berkas APK di GitHub Releases](https://github.com/cuan74468-ux/openPOS/releases/download/v1.8.4/BAKSO-LEN-POS.apk).
+[Panduan dan unduhan Android 1.8.5](https://cuan74468-ux.github.io/openPOS/pembaruan/) · [Catatan rilis](docs/rilis-1.8.5.md) · [Berkas APK di GitHub Releases](https://github.com/cuan74468-ux/openPOS/releases/download/v1.8.5/BAKSO-LEN-POS.apk).
 
 Di **Pengaturan → Profil toko**, isi nama usaha dan pilih logo bila ada. Logo muncul pada struk layar, PDF dan hasil cetak. Teks memakai nama toko saja. Cetak ulang memakai profil terbaru.
 
