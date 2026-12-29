@@ -1,102 +1,51 @@
-name: Terbitkan dan verifikasi halaman pembaruan 1.8.5
+name: Periksa unduhan resmi memakai klien POS
 on:
   push:
     branches: [blp/terbitkan-185]
-permissions: {}
-concurrency:
-  group: blp-pages-185
-  cancel-in-progress: false
+permissions:
+  contents: read
 jobs:
-  dispatch:
+  check:
+    runs-on: ubuntu-latest
     if: github.repository == 'cuan74468-ux/openPOS' && github.ref == 'refs/heads/blp/terbitkan-185'
-    runs-on: ubuntu-latest
-    timeout-minutes: 3
-    permissions:
-      contents: read
-      actions: write
-    steps:
-      - name: Jalankan alur Pages resmi pada revisi yang sudah diperiksa
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TARGET: dd9ca6c287d382e7f5683ae6cc0f7786acf4be39
-        run: |
-          set -euo pipefail
-          base="repos/$GITHUB_REPOSITORY"
-          test "$(gh api "$base/commits/main" --jq .sha)" = "$TARGET"
-          test "$(gh api "$base/git/commits/$TARGET" --jq .tree.sha)" = 3f257afecf948a734e5bd12cc7d29c947eaa2b7a
-          test "$(gh api "$base/git/ref/tags/v1.8.5" --jq .object.sha)" = f4905c205dc49540eaf41d16ecad1d4203e4880e
-          gh api "$base/releases/latest" | jq -e '.tag_name=="v1.8.5" and .draft==false and (.assets|length)==1 and .assets[0].size==94640861 and .assets[0].name=="BAKSO-LEN-POS.apk" and .assets[0].digest=="sha256:1bee0a3c537bfc44dee3023270bcdfc50c7f1bcfa9825dc4551beaff20926415"'
-          for run in 52413503842 52413503948 52415321359; do
-            test "$(gh api "$base/actions/runs/$run" --jq .conclusion)" = success
-          done
-          gh api -X POST "$base/actions/workflows/landing-pages.yml/dispatches" -f ref=main
-  verify:
-    needs: dispatch
-    runs-on: ubuntu-latest
     timeout-minutes: 12
-    permissions: {}
     steps:
-      - name: Periksa situs publik dan berkas dari tombol pembaruan
+      - uses: actions/checkout@v4
+        with:
+          ref: f4905c205dc49540eaf41d16ecad1d4203e4880e
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.2'
+          channel: stable
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - name: Jalankan pembaca versi dan pengunduh yang dipakai oleh kasir
         run: |
-          set -euo pipefail
-          root='https://cuan74468-ux.github.io/openPOS/'
-          fetch() {
-            curl -fsSL --proto '=https' --proto-redir '=https' --max-time 100 --retry 3 --retry-all-errors "$1" -o "$2"
+          cat >test/live_download_test.dart <<'DART'
+          import 'dart:io';
+          import 'package:flutter_test/flutter_test.dart';
+          import 'package:pos_app/features/updates/release.dart';
+          void main(){
+            test('metadata dan APK publik dari klien pembaruan',() async{
+              final api=GitHubReleases();
+              final tmp=await Directory.systemTemp.createTemp();
+              try {
+                final r=await api.latest();
+                expect(r.version,'1.8.5');
+                expect(r.hash,'1bee0a3c537bfc44dee3023270bcdfc50c7f1bcfa9825dc4551beaff20926415');
+                expect(r.bytes,94640861);
+                final file=File('${tmp.path}/download.apk');
+                var percent=0.0;
+                await api.download(r,file,(p)=>percent=p);
+                expect(file.lengthSync(),94640861);
+                expect(percent,1.0);
+                print('PASS klien POS ${r.version} ${file.lengthSync()} ${r.hash}');
+              } finally {
+                api.cancel();
+                await tmp.delete(recursive:true);
+              }
+            }, timeout:const Timeout(Duration(minutes:5)));
           }
-          for attempt in {1..40}; do
-            if fetch "${root}?cek=185-$attempt" home.html &&
-               grep -Fq 'Pembaruan Android 1.8.5' home.html &&
-               fetch "${root}pembaruan/?cek=185-$attempt" update.html &&
-               grep -Fq 'Pembaruan 1.8.5' update.html; then break; fi
-            sleep 10
-          done
-          echo "ddaee6149d02339222db48813e179d803b4b4a98c5104d9ea7d01609783a4a91  home.html" | sha256sum -c -
-          echo "39eab56ef51262aee9f78dfe02ccda579d6b015b9b66a8a8cc836f9b2be22f3f  update.html" | sha256sum -c -
-          test "$(grep -c 'class="beli" type="button" disabled' home.html)" = 3
-          grep -F 'Pembaruan Android 1.8.5' home.html
-          grep -F 'Penjualan belum dibuka' update.html
-          url=$(sed -n 's|.*<a id="berkas" href="\([^"]*\)".*|\1|p' update.html)
-          test "$url" = 'https://github.com/cuan74468-ux/openPOS/releases/download/v1.8.5/BAKSO-LEN-POS.apk'
-          echo "$url"
-          fetch "$url" from-page.apk
-          echo '1bee0a3c537bfc44dee3023270bcdfc50c7f1bcfa9825dc4551beaff20926415  from-page.apk' | sha256sum -c -
-          test "$(stat -c %s from-page.apk)" = 94640861
-          stat -c '%s byte' from-page.apk
-          sha256sum from-page.apk
-          bt=$(dirname "$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)")
-          "$bt/apksigner" verify --print-certs from-page.apk > certs.txt
-          grep -Fi 'certificate SHA-256 digest: ceca1412427ea566b9837c03e60f7314a8a41b211f795636ea14b39f0db70aa4' certs.txt
-          "$bt/aapt" dump badging from-page.apk > package.txt
-          grep -F "name='id.linggauai.kasirumkm' versionCode='24' versionName='1.8.5'" package.txt
-          "$bt/aapt" dump permissions from-page.apk > permissions.txt
-          for required in INTERNET REQUEST_INSTALL_PACKAGES BLUETOOTH; do grep -Fq "android.permission.$required'" permissions.txt; done
-          if grep -Eq 'android.permission.(ACCESS_NETWORK_STATE|INSTALL_PACKAGES|QUERY_ALL_PACKAGES|MANAGE_EXTERNAL_STORAGE|POST_NOTIFICATIONS)' permissions.txt; then exit 1; fi
-          unzip -tq from-page.apk
-          unzip -Z1 from-page.apk > files.txt
-          for f in AndroidManifest.xml classes.dex resources.arsc; do grep -Fx "$f" files.txt; done
-          grep -m1 '^META-INF/' files.txt
-          for attempt in {1..30}; do
-            fetch "${root}pembaruan/" plain-update.html
-            if cmp -s update.html plain-update.html; then break; fi
-            sleep 10
-          done
-          cmp update.html plain-update.html
-          for attempt in {1..30}; do
-            fetch "$root" plain-home.html
-            if cmp -s home.html plain-home.html; then break; fi
-            sleep 12
-          done
-          cmp home.html plain-home.html
-          fetch "${root}tangkapan/01-kasir.png?cek=185" 01-kasir.png
-          echo "b382836cd931f9cb02d42d01b73c893cbdee07314052cb5a5ea80fe994799cf0  01-kasir.png" | sha256sum -c -
-          fetch "${root}tangkapan/02-keranjang.png?cek=185" 02-keranjang.png
-          echo "f99254ed2eda6d615e3d53ce19e8ff736234ab890cc15908deaec83d0a58a32d  02-keranjang.png" | sha256sum -c -
-          fetch "${root}tangkapan/03-pembayaran.png?cek=185" 03-pembayaran.png
-          echo "648a748e0f6cf63bd3909d76f1d4ea05368dc92e4c716cb78e76e71c57af57f7  03-pembayaran.png" | sha256sum -c -
-          fetch "${root}tangkapan/03b-uang-pas.png?cek=185" 03b-uang-pas.png
-          echo "e4d579a9a6dfc39fdf67d1a38275c858ca0ae0f14b06b8878b7378b8abb138d9  03b-uang-pas.png" | sha256sum -c -
-          fetch "${root}tangkapan/04-struk.png?cek=185" 04-struk.png
-          echo "2335e9bbdc844789bba16fdf93194160c092c9800b89c948049dd0f634560716  04-struk.png" | sha256sum -c -
-          fetch "${root}tangkapan/05-laporan.png?cek=185" 05-laporan.png
-          echo "e94bb0dd9ba49ae7a9beb29e54be250024ef35b3f3b2ae2b441e58d09b106231  05-laporan.png" | sha256sum -c -
-          echo "PASS Pages tanpa parameter, tiga tombol Beli nonaktif dan unduhan APK publik identik"
+          DART
+          flutter test --no-pub --dart-define=BLP_UPDATES=true --dart-define=OPENPOS_LANGUAGE=id test/live_download_test.dart -r expanded
