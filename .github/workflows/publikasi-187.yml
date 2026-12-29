@@ -1,298 +1,114 @@
-name: Pasang Bayo Kasir dari menu POS 1.8.6 melalui Android
+name: Terbitkan dan verifikasi halaman pembaruan 1.8.7
 on:
   push:
     branches: [bayo/terbitkan-187]
-permissions:
-  contents: read
+permissions: {}
+concurrency:
+  group: bayo-pages-187
+  cancel-in-progress: false
 jobs:
-  verify:
+  dispatch:
     if: github.repository == 'cuan74468-ux/openPOS' && github.ref == 'refs/heads/bayo/terbitkan-187'
     runs-on: ubuntu-latest
-    timeout-minutes: 16
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      actions: write
     steps:
-      - name: Periksa APK lama dari unduhan publik
+      - name: Jalankan alur Pages resmi pada revisi yang sudah diperiksa
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET: 51548d3daaca425074955633c444084eb7359055
         run: |
           set -euo pipefail
-          curl -fsSL --retry 4 --retry-all-errors "https://github.com/$GITHUB_REPOSITORY/releases/download/v1.8.6/Bayo-Kasir.apk" -o old.apk
-          echo "8ed68097567d6d885b757b4bdccbf6678190b85be6978179a6f3bd116ad31124  old.apk" | sha256sum -c -
-          test "$(stat -c %s old.apk)" = 94659300
-          signer=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)
-          "$signer" verify --print-certs old.apk | grep -F 'certificate SHA-256 digest: ceca1412427ea566b9837c03e60f7314a8a41b211f795636ea14b39f0db70aa4'
-      - name: Uji melalui tombol pembaruan pada Android 13
+          base="repos/$GITHUB_REPOSITORY"
+          test "$(gh api "$base/commits/main" --jq .sha)" = "$TARGET"
+          test "$(gh api "$base/git/commits/$TARGET" --jq .tree.sha)" = 7a27175b93b4d2ab62b6a7b93fe411cb7ffbb0eb
+          test "$(gh api "$base/git/ref/tags/v1.8.7" --jq .object.sha)" = d54f420f6c006072a300cd81f5050ec40b943575
+          gh api "$base/releases/latest" | jq -e '.tag_name=="v1.8.7" and .draft==false and ([.assets[].name]|sort)==["BAKSO-LEN-POS.apk","Bayo-Kasir.apk"] and all(.assets[]; .size==95445728 and .digest=="sha256:67d0dae240a98b90a1dd0b19fc8afad813048405ebcb7b2b214da2125022e57a")'
+          for run in 52552974556 52552974560 52634514562; do
+            test "$(gh api "$base/actions/runs/$run" --jq .conclusion)" = success
+          done
+          gh api "$base/actions/runs/52634711026" | jq -e '.head_sha=="2440e6fdd4f6b5a3cdef63f72adfd6cc3933b817" and .conclusion=="success"'
+          gh api "$base/actions/runs/52634679631" | jq -e --arg h "$TARGET" '.head_sha==$h and .conclusion=="success"'
+          gh api -X POST "$base/actions/workflows/landing-pages.yml/dispatches" -f ref=main
+  verify:
+    needs: dispatch
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions: {}
+    steps:
+      - name: Periksa situs publik dan berkas dari tombol pembaruan
         run: |
-          cat > app.py <<'ENDTEST'
-          """Exercise the signed candidate over the public 1.8.6 APK in a disposable Android emulator."""
-          from pathlib import Path
-          import re
-          import sys
-          import subprocess
-          import time
-          from xml.etree import ElementTree
-
-          pkg = "id.linggauai.kasirumkm"
-          activity = f"{pkg}/com.brandbuilder.openpos.MainActivity"
-          out = Path("evidence")
-          out.mkdir(exist_ok=True)
-
-
-          def adb(*args):
-              return subprocess.check_output(["adb", *args], timeout=120).decode().strip()
-
-
-          def shell(*args):
-              return adb("shell", *args)
-
-
-          def screenshot(name):
-              png = subprocess.check_output(["adb", "exec-out", "screencap", "-p"], timeout=30)
-              assert png.startswith(b"\x89PNG")
-              (out / (name+".png")).write_bytes(png)
-              print("Captured", name, flush=True)
-
-
-          def raw_views():
-              path = "/sdcard/openpos-view.xml"
-              lines = []
-              try:
-                  shell("rm", "-f", path)
-                  shell("uiautomator", "dump", path)
-                  data = shell("cat", path)
-                  for node in ElementTree.fromstring(data).iter("node"):
-                      label = " ".join((node.get(k,"") for k in ("text","content-desc"))).strip()
-                      if not label:
-                          continue
-                      bounds = tuple(map(int,re.findall(r"\d+", node.get("bounds",""))))
-                      if len(bounds)==4:
-                          lines.append((label,bounds))
-              except (subprocess.CalledProcessError, ElementTree.ParseError):
-                  pass
-              return lines
-
-
-          def locate(text, tap=False, scroll=False, attempts=7, exact=False):
-              items = []
-              for n in range(attempts):
-                  items = views()
-                  for label,(x,y,r,b) in items:
-                      if (label == text if exact else text.lower() in label.lower()) and r>x and b>y:
-                          if tap:
-                              shell("input","tap",str((x+r)//2),str((y+b)//2))
-                              time.sleep(1.5)
-                          print("Found",text,(x,y,r,b),flush=True)
-                          return (x,y,r,b)
-                  if scroll and n>=1:
-                      shell("input","swipe","510","1710","510","450","500")
-                  time.sleep(1)
-              print("Visible", [s[:65] for s,_ in items][:22],flush=True)
-              raise RuntimeError("Missing " + text)
-
-
-          def version(code,name):
-              details=shell("dumpsys","package",pkg)
-              assert f"versionCode={code} " in details and f"versionName={name}" in details
-              print("Installed",pkg,name,code,flush=True)
-              return re.search(r"firstInstallTime=([^\n]+)",details).group(1)
-
-
-          def launch():
-              status=shell("am","start","-W","-n",activity)
-              assert "Status: ok" in status, status
-              time.sleep(4)
-              assert shell("pidof",pkg)
-
-
-          def install(file, upgrade=False):
-              result=adb("install",*(["-r"] if upgrade else []),file)
-              print(file, result,flush=True)
-              assert "Success" in result
-
-
-          def display(width, percent):
-              shell("am", "force-stop", pkg)
-              height = 2280 if width == 360 else 2676
-              shell("wm", "size", f"{width*3}x{height}")
-              shell("wm", "density", "480")
-              shell("settings", "put", "system", "font_scale", str(percent/100))
-              time.sleep(2)
-              assert f"{width*3}x{height}" in shell("wm", "size")
-              assert "480" in shell("wm", "density")
-              scale = float(shell("settings", "get", "system", "font_scale"))
-              assert scale == percent/100
-              print(f"Display {width} dp, {height} px high, 480 dpi, font_scale={scale}")
-
-
-          def restart():
-              shell("am", "force-stop", pkg)
-              launch()
-
-
-          # Tolerate only Android System UI cold-boot delays, never app failures.
-          def views():
-              for _ in range(4):
-                  rows=raw_views()
-                  if not any("System UI isn't responding" in s or "Pixel Launcher isn't responding" in s for s,_ in rows):
-                      return rows
-                  print('Emulator System UI busy. Waiting for Android.')
-                  x,y,r,b=next(t for label,t in rows if label=='Wait')
-                  shell("input","tap",str((x+r)//2),str((y+b)//2))
-                  time.sleep(4)
-              raise RuntimeError("Android System UI not ready")
-
-          def launch():
-              views()
-              for i in range(3):
-                  status=shell("am","start","-W","-n",activity)
-                  time.sleep(5)
-                  views()
-                  if "Status: ok" in status and shell("pidof",pkg):
-                      return
-                  if "Status: timeout" not in status:
-                      raise RuntimeError(status)
-                  print("Emulator launch timed out, checking again")
-                  time.sleep(6)
-              raise RuntimeError("Unable to start application")
-
-          def setup(name, business):
-              launch()
-              locate("Siapkan usaha")
-              if name=="WarungBaru":
-                  locate("Bayo Kasir")
-                  screenshot("siapkan-bayo")
-              # Android reports an empty text field without a label on API 33.
-              # It sits between the receipt note and the business type selector.
-              _,_,_,note_bottom=locate("Nama usaha akan tampil")
-              left,selector_top,right,_=locate("Jenis usaha")
-              assert selector_top>note_bottom
-              shell("input","tap",str((left+right)//2),str((note_bottom+selector_top)//2))
-              time.sleep(1)
-              shell("input","text",name)
-              time.sleep(1)
-              shell("input","keyevent","KEYCODE_ENTER")
-              time.sleep(1)
-              if "mInputShown=true" in shell("dumpsys","input_method"):
-                  shell("input","keyevent","KEYCODE_BACK")
-              time.sleep(1)
-              if business:
-                  locate("Warung makan",tap=True)
-                  locate(business,tap=True)
-              locate(business or "Warung makan")
-              screenshot(name+"-1-pilihan")
-              locate("Lanjut ke kas awal",tap=True,scroll=True)
-              locate("Kas harian")
-              locate("Buka",tap=True,scroll=True,exact=True)
-              locate("Ke kasir",tap=True,scroll=True)
-              locate(name)
-
-
-          def from_public():
-              assert shell("getprop","ro.kernel.qemu")=="1"
-              assert shell("getprop","ro.build.version.sdk")=="33"
-              shell("input","keyevent","KEYCODE_WAKEUP")
-              shell("wm","dismiss-keyguard")
-              shell("svc","power","stayon","true")
-              display(360,100)
-              time.sleep(12)
-              views()
-              install("old.apk")
-              started=version(25,'1.8.6')
-              setup("KedaiMusi",None)
-              _,a,_,b=locate('KedaiMusi')
-              shell('input','tap','78',str((a+b)//2))
-              time.sleep(1)
-              locate('Bayo Kasir')
-              locate('Toko, Perluas',tap=True,scroll=True)
-              locate('Pengaturan',tap=True,scroll=True)
-              screenshot('menu')
-              locate('Pembaruan aplikasi',tap=True,scroll=True)
-              locate('Versi terpasang 1.8.6')
-              for count in range(4):
-                  nodes=views()
-                  if any('Perbarui sekarang' in s for s,_ in nodes):
-                      break
-                  if any('Periksa pembaruan' in s for s,_ in nodes):
-                      locate('Periksa pembaruan',tap=True)
-                  time.sleep(6)
-              locate('Versi 1.8.7 tersedia')
-              locate('Perbarui sekarang')
-              screenshot('tawaran')
-              print('PASS version 1.8.6 offers public Bayo Kasir 1.8.7')
-              locate('Perbarui sekarang',exact=True,tap=True)
-              locate('Buka izin pemasangan',tap=True,scroll=True)
-              locate('Bayo Kasir')
-              assert "com.android.settings" in shell("dumpsys","activity","top")
-              locate('Allow from this source',tap=True)
-              time.sleep(2)
-              shell('input','keyevent','KEYCODE_BACK')
-              time.sleep(2)
-              locate('Izin diterima')
-              locate('Perbarui sekarang',exact=True,tap=True,scroll=True)
-              for i in range(56):
-                  nodes=views()
-                  if i==0: screenshot('sesudah-ketuk')
-                  if any(t.lower()=='update' for t,box in nodes):
-                      break
-                  if any(any(err in t for err in ['belum berhasil','tidak lolos','belum bisa dibuka','dibatalkan. Versi']) for t,box in nodes):
-                      raise RuntimeError("Pembaruan dihentikan oleh aplikasi")
-                  if i>2 and any(t=='Perbarui sekarang' for t,_ in nodes):
-                      raise RuntimeError("Tombol masih tersedia setelah penekanan")
-                  if any('Mengunduh' in t for t,box in nodes) and not (out/'mengunduh.png').exists():
-                      screenshot('mengunduh')
-                  time.sleep(2)
-              assert any(t.lower()=='update' for t,box in nodes)
-              assert any('Bayo Kasir' in t for t,_ in nodes)
-              assert any('cancel'==t.lower() for t,_ in nodes)
-              assert 'packageinstaller' in (shell('dumpsys','window','windows')+shell('dumpsys','activity','top')).lower()
-              assert version(25,'1.8.6')==started
-              screenshot('persetujuan')
-              print("PASS Android still requires confirmation")
-              x,y,r,b=next(box for t,box in nodes if t.lower()=='update')
-              shell("input","tap",str((x+r)//2),str((y+b)//2))
-              for i in range(48):
-                  time.sleep(2)
-                  if 'versionName=1.8.7' in shell('dumpsys','package',pkg):
-                      break
-              assert version(26,'1.8.7')==started
-              where=shell('pm','path',pkg).splitlines()[0]
-              assert where.startswith('package:/data/app/') and where.endswith('/base.apk')
-              assert shell('sha256sum',where.split(':',1)[1]).split()[0]=='67d0dae240a98b90a1dd0b19fc8afad813048405ebcb7b2b214da2125022e57a'
-              print('PASS installed APK SHA-256 and first install time unchanged')
-              locate('App installed.',attempts=14)
-              locate('Bayo Kasir')
-              screenshot('terpasang')
-              locate('Open',exact=True,tap=True)
-              time.sleep(6)
-              _,a,_,b=locate('KedaiMusi',attempts=14)
-              shell('input','tap','78',str((a+b)//2))
-              time.sleep(1)
-              locate('Bayo Kasir')
-              screenshot('hasil')
-              print("PASS official in-app update, installed SHA-256, first install time, Bayo Kasir with existing shop KedaiMusi")
-
-          try:
-              from_public()
-          except Exception:
-              screenshot("error")
-              print("Synthetic labels",views()[:30])
-              raise
-          ENDTEST
-      - name: KVM untuk emulator
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-      - uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 33
-          arch: x86_64
-          target: google_apis
-          profile: pixel_5
-          disable-animations: true
-          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: python3 -u app.py
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: pembaruan-publik
-          path: evidence/
-          if-no-files-found: error
-          retention-days: 7
+          set -euo pipefail
+          root='https://cuan74468-ux.github.io/openPOS/'
+          fetch() {
+            curl -fsSL --proto '=https' --proto-redir '=https' --max-time 100 --retry 3 --retry-all-errors "$1" -o "$2"
+          }
+          for attempt in {1..40}; do
+            if fetch "${root}?cek=187-$attempt" home.html &&
+               grep -Fq 'Pembaruan Bayo Kasir 1.8.7' home.html &&
+               fetch "${root}pembaruan/?cek=187-$attempt" update.html &&
+               grep -Fq 'Bayo Kasir 1.8.7' update.html; then break; fi
+            sleep 10
+          done
+          echo "8c7db96a0e23728ba6e0a7cab4e03e80bc3195efc7887cf52d8b592d5760c0cd  home.html" | sha256sum -c -
+          echo "c794aa732be643c6cdc56d78d08c4d77943dc5e67b927e25fc17f332f17c97d1  update.html" | sha256sum -c -
+          test "$(grep -c 'class="beli" type="button" disabled' home.html)" = 3
+          grep -F 'Pembaruan Bayo Kasir 1.8.7' home.html
+          grep -Fq 'download href="Templat-Produk-Bayo-Kasir.csv"' update.html
+          fetch "${root}pembaruan/Templat-Produk-Bayo-Kasir.csv" Templat-Produk-Bayo-Kasir.csv
+          echo "25eaed2e511894ffcbf1138f975ca8344b4fa42abf9db03c50e5a26851704e1c  Templat-Produk-Bayo-Kasir.csv" | sha256sum -c -
+          grep -Fq 'download href="Templat-Produk-Bayo-Kasir.xlsx"' update.html
+          fetch "${root}pembaruan/Templat-Produk-Bayo-Kasir.xlsx" Templat-Produk-Bayo-Kasir.xlsx
+          echo "fae5e663129e49d7aab9f0b878d43a80ddeb945bc469227f89f16655c0731681  Templat-Produk-Bayo-Kasir.xlsx" | sha256sum -c -
+          grep -Fq 'Aplikasi kasir Android untuk UMKM' home.html
+          if grep -iq 'kasir warung' home.html; then exit 1; fi
+          grep -Fq 'Rp149.000' home.html
+          grep -Fq 'Penjualan belum dibuka' home.html
+          grep -Fq 'Impor produk massal' update.html
+          grep -F 'Penjualan belum dibuka' update.html
+          url=$(sed -n 's|.*<a id="berkas" href="\([^"]*\)".*|\1|p' update.html)
+          test "$url" = 'https://github.com/cuan74468-ux/openPOS/releases/download/v1.8.7/Bayo-Kasir.apk'
+          echo "$url"
+          fetch "$url" from-page.apk
+          echo '67d0dae240a98b90a1dd0b19fc8afad813048405ebcb7b2b214da2125022e57a  from-page.apk' | sha256sum -c -
+          test "$(stat -c %s from-page.apk)" = 95445728
+          stat -c '%s byte' from-page.apk
+          sha256sum from-page.apk
+          bt=$(dirname "$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)")
+          "$bt/apksigner" verify --print-certs from-page.apk > certs.txt
+          grep -Fi 'certificate SHA-256 digest: ceca1412427ea566b9837c03e60f7314a8a41b211f795636ea14b39f0db70aa4' certs.txt
+          "$bt/aapt" dump badging from-page.apk > package.txt
+          grep -F "name='id.linggauai.kasirumkm' versionCode='26' versionName='1.8.7'" package.txt
+          "$bt/aapt" dump permissions from-page.apk > permissions.txt
+          for required in INTERNET REQUEST_INSTALL_PACKAGES BLUETOOTH; do grep -Fq "android.permission.$required'" permissions.txt; done
+          if grep -Eq 'android.permission.(ACCESS_NETWORK_STATE|INSTALL_PACKAGES|QUERY_ALL_PACKAGES|MANAGE_EXTERNAL_STORAGE|POST_NOTIFICATIONS)' permissions.txt; then exit 1; fi
+          unzip -tq from-page.apk
+          unzip -Z1 from-page.apk > files.txt
+          for f in AndroidManifest.xml classes.dex resources.arsc; do grep -Fx "$f" files.txt; done
+          grep -m1 '^META-INF/' files.txt
+          for attempt in {1..30}; do
+            fetch "${root}pembaruan/" plain-update.html
+            if cmp -s update.html plain-update.html; then break; fi
+            sleep 10
+          done
+          cmp update.html plain-update.html
+          for attempt in {1..30}; do
+            fetch "$root" plain-home.html
+            if cmp -s home.html plain-home.html; then break; fi
+            sleep 12
+          done
+          cmp home.html plain-home.html
+          for attempt in {1..30}; do
+            fetch "${root}favicon.png" favicon.png
+            fetch "${root}wordmark.png" wordmark.png
+            if echo "6b5e4c68ee3d1af74e42a88d72d9fe3d2ea52c30ccc54ba3eaaf11bb1604d294  favicon.png" | sha256sum -c - && echo "2eea241bac89691f1a6e22f3352d83a3e0d4ce7650666de542689dc4827b5b74  wordmark.png" | sha256sum -c -; then break; fi
+            sleep 8
+          done
+          echo "6b5e4c68ee3d1af74e42a88d72d9fe3d2ea52c30ccc54ba3eaaf11bb1604d294  favicon.png" | sha256sum -c -
+          echo "2eea241bac89691f1a6e22f3352d83a3e0d4ce7650666de542689dc4827b5b74  wordmark.png" | sha256sum -c -
+          grep -Fq 'alt="Bayo Kasir"' home.html
+          grep -Fq 'alt="Bayo Kasir"' update.html
+          grep -Fq "application-label:'Bayo Kasir'" package.txt
+          echo "PASS Pages tanpa parameter, tiga tombol Beli nonaktif dan unduhan APK publik identik"
