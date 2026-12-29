@@ -1,0 +1,75 @@
+name: Periksa unduhan resmi dengan klien 1.8.5 dan Bayo Kasir
+on:
+  push:
+    branches: [bayo/terbitkan-186]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    if: github.repository == 'cuan74468-ux/openPOS' && github.ref == 'refs/heads/bayo/terbitkan-186'
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 3a8f67de713448cb8f19f22e17150e2912f2b72e
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.2'
+          channel: stable
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - name: Jalankan pembaca versi dan pengunduh yang dipakai oleh kasir
+        run: |
+          git show f4905c205dc49540eaf41d16ecad1d4203e4880e:lib/features/updates/release.dart >test/old_release.dart
+          cat >test/live_download_test.dart <<'DART'
+          import 'dart:io';
+          import 'package:flutter_test/flutter_test.dart';
+          import 'package:pos_app/features/updates/release.dart';
+          import 'old_release.dart' as old;
+          void main(){
+            test('dua nama berkas dikenali kedua versi',() {
+              const names=['Bayo-Kasir.apk','BAKSO-LEN-POS.apk'];
+              final meta={'tag_name':'v1.8.6','draft':false,'prerelease':false,
+                'assets':[for(final name in names){
+                  'name':name,'state':'uploaded','size':1,'digest':'sha256:${'a'*64}',
+                  'browser_download_url':'https://github.com/cuan74468-ux/openPOS/releases/download/v1.8.6/$name'}]};
+              final target=old.PosRelease.parse(meta);
+              final current=PosRelease.parse(meta);
+              expect(old.newerThan(target.version,'1.8.5'),isTrue);
+              expect(target.url.pathSegments.last,names.last);
+              expect(current.url.pathSegments.last,names.first);
+              expect(current.hash,target.hash);
+              print('PASS dua parser asli dan dua nama APK');
+            });
+            test('metadata dan APK publik dari klien pembaruan',() async{
+              final api=GitHubReleases();
+              final tmp=await Directory.systemTemp.createTemp();
+              try {
+                final r=await api.latest();
+                expect(r.version,'1.8.5');
+                expect(r.hash,'1bee0a3c537bfc44dee3023270bcdfc50c7f1bcfa9825dc4551beaff20926415');
+                expect(r.bytes,94640861);
+                final prev=old.GitHubReleases();
+                final client=await prev.latest();
+                expect(client.version,r.version);
+                expect(client.bytes,r.bytes);
+                expect(client.hash,r.hash);
+                expect(client.url.pathSegments.last,'BAKSO-LEN-POS.apk');
+                expect(r.url.pathSegments.last,'BAKSO-LEN-POS.apk');
+                final file=File('${tmp.path}/download.apk');
+                var percent=0.0;
+                await api.download(r,file,(p)=>percent=p);
+                expect(file.lengthSync(),94640861);
+                expect(percent,1.0);
+                print('PASS klien POS ${r.version} ${file.lengthSync()} ${r.hash}');
+              } finally {
+                api.cancel();
+                await tmp.delete(recursive:true);
+              }
+            }, timeout:const Timeout(Duration(minutes:5)));
+          }
+          DART
+          flutter test --no-pub --dart-define=BLP_UPDATES=true --dart-define=OPENPOS_LANGUAGE=id test/live_download_test.dart -r expanded
