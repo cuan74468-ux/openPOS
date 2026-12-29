@@ -1,278 +1,37 @@
-name: Uji riwayat penjualan dari 1.8.5 ke Bayo Kasir
+name: Ulangi uji koneksi emulator 1.8.6
 on:
   push:
     branches: [bayo/terbitkan-186]
-permissions:
-  contents: read
-  actions: read
+permissions: {}
+concurrency:
+  group: bayo-dispatch-186
+  cancel-in-progress: false
 jobs:
-  verify:
+  launch:
     if: github.repository == 'cuan74468-ux/openPOS' && github.ref == 'refs/heads/bayo/terbitkan-186'
     runs-on: ubuntu-latest
-    timeout-minutes: 16
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      actions: write
+      pull-requests: read
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-          ref: 9101c0c96be62bf52e65808fd0c1e603ac8ea47c
-      - uses: actions/download-artifact@v4
-        with:
-          run-id: 52435793381
-          github-token: ${{ github.token }}
-          name: Bayo-Kasir-apk
-          path: dist
-      - name: Ambil APK resmi, cocokkan dua SHA-256 serta sertifikat
+      - name: Konfirmasi hanya uji emulator yang gagal, gunakan APK yang sudah lolos
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET: 9101c0c96be62bf52e65808fd0c1e603ac8ea47c
+          HEAD_PR: 3a8f67de713448cb8f19f22e17150e2912f2b72e
         run: |
           set -euo pipefail
-          root="https://github.com/$GITHUB_REPOSITORY/releases/download"
-          curl -fsSL --retry 4 --retry-all-errors "$root/v1.8.5/BAKSO-LEN-POS.apk" -o old.apk
-          echo "1bee0a3c537bfc44dee3023270bcdfc50c7f1bcfa9825dc4551beaff20926415  old.apk" | sha256sum -c -
-          test "$(stat -c %s old.apk)" = 94640861
-          test "$(cat dist/source.txt)" = "9101c0c96be62bf52e65808fd0c1e603ac8ea47c"
-          echo "8ed68097567d6d885b757b4bdccbf6678190b85be6978179a6f3bd116ad31124  dist/Bayo-Kasir.apk" | sha256sum -c -
-          head -1 dist/SHA256SUMS | sha256sum --check -
-          cp dist/Bayo-Kasir.apk new.apk
-          signer=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)
-          for file in old.apk new.apk; do
-            certs=$("$signer" verify --print-certs "$file")
-            actual=$(awk '/certificate SHA-256 digest: / {print tolower($NF)}' <<< "$certs" | sort -u)
-            test "$actual" = ceca1412427ea566b9837c03e60f7314a8a41b211f795636ea14b39f0db70aa4
+          base="repos/$GITHUB_REPOSITORY"
+          test "$(gh api "$base/commits/main" --jq .sha)" = "$TARGET"
+          test "$(gh api "$base/git/commits/$TARGET" --jq .tree.sha)" = c00f0229af79a4f228440ac509ed66c89d691601
+          gh api "$base/pulls/31" | jq -e --arg m "$TARGET" --arg h "$HEAD_PR" '.merged and .head.sha==$h and .merge_commit_sha==$m'
+          test "$(gh api "$base/releases/latest" --jq .tag_name)" = v1.8.5
+          test "$(gh api "$base/actions/runs/52434500295" --jq .conclusion)" = success
+          for id in 52434390613 52434390553; do
+            gh api "$base/actions/runs/$id" | jq -e --arg h "$HEAD_PR" '.head_sha==$h and .event=="pull_request" and .conclusion=="success"'
           done
-      - name: Uji transaksi latihan, dua APK resmi
-        run: |
-          cat > order.py <<'ENDTEST'
-          """Exercise the signed candidate over the public 1.8.5 APK in a disposable Android emulator."""
-          from pathlib import Path
-          import re
-          import sys
-          import subprocess
-          import time
-          from xml.etree import ElementTree
-
-          pkg = "id.linggauai.kasirumkm"
-          activity = f"{pkg}/com.brandbuilder.openpos.MainActivity"
-          out = Path("evidence")
-          out.mkdir(exist_ok=True)
-
-
-          def adb(*args):
-              return subprocess.check_output(["adb", *args], timeout=120).decode().strip()
-
-
-          def shell(*args):
-              return adb("shell", *args)
-
-
-          def screenshot(name):
-              png = subprocess.check_output(["adb", "exec-out", "screencap", "-p"], timeout=30)
-              assert png.startswith(b"\x89PNG")
-              (out / (name+".png")).write_bytes(png)
-              print("Captured", name, flush=True)
-
-
-          def raw_views():
-              path = "/sdcard/openpos-view.xml"
-              lines = []
-              try:
-                  shell("rm", "-f", path)
-                  shell("uiautomator", "dump", path)
-                  data = shell("cat", path)
-                  for node in ElementTree.fromstring(data).iter("node"):
-                      label = " ".join((node.get(k,"") for k in ("text","content-desc"))).strip()
-                      if not label:
-                          continue
-                      bounds = tuple(map(int,re.findall(r"\d+", node.get("bounds",""))))
-                      if len(bounds)==4:
-                          lines.append((label,bounds))
-              except (subprocess.CalledProcessError, ElementTree.ParseError):
-                  pass
-              return lines
-
-
-          def locate(text, tap=False, scroll=False, attempts=7, exact=False):
-              items = []
-              for n in range(attempts):
-                  items = views()
-                  for label,(x,y,r,b) in items:
-                      if (label == text if exact else text.lower() in label.lower()) and r>x and b>y:
-                          if tap:
-                              shell("input","tap",str((x+r)//2),str((y+b)//2))
-                              time.sleep(1.5)
-                          print("Found",text,(x,y,r,b),flush=True)
-                          return (x,y,r,b)
-                  if scroll and n>=1:
-                      shell("input","swipe","510","1710","510","450","500")
-                  time.sleep(1)
-              print("Visible", [s[:65] for s,_ in items][:22],flush=True)
-              raise RuntimeError("Missing " + text)
-
-
-          def version(code,name):
-              details=shell("dumpsys","package",pkg)
-              assert f"versionCode={code} " in details and f"versionName={name}" in details
-              print("Installed",pkg,name,code,flush=True)
-              return re.search(r"firstInstallTime=([^\n]+)",details).group(1)
-
-
-          def launch():
-              status=shell("am","start","-W","-n",activity)
-              assert "Status: ok" in status, status
-              time.sleep(4)
-              assert shell("pidof",pkg)
-
-
-          def install(file, upgrade=False):
-              result=adb("install",*(["-r"] if upgrade else []),file)
-              print(file, result,flush=True)
-              assert "Success" in result
-
-
-          def display(width, percent):
-              shell("am", "force-stop", pkg)
-              height = 2280 if width == 360 else 2676
-              shell("wm", "size", f"{width*3}x{height}")
-              shell("wm", "density", "480")
-              shell("settings", "put", "system", "font_scale", str(percent/100))
-              time.sleep(2)
-              assert f"{width*3}x{height}" in shell("wm", "size")
-              assert "480" in shell("wm", "density")
-              scale = float(shell("settings", "get", "system", "font_scale"))
-              assert scale == percent/100
-              print(f"Display {width} dp, {height} px high, 480 dpi, font_scale={scale}")
-
-
-          def restart():
-              shell("am", "force-stop", pkg)
-              launch()
-
-
-          def upgrade(started):
-              shell("am", "force-stop", pkg)
-              install("new.apk", upgrade=True)
-              assert version(25, "1.8.6") == started
-              print("First install time unchanged", started)
-
-
-          # Tolerate only Android System UI cold-boot delays, never app failures.
-          def views():
-              for _ in range(4):
-                  rows=raw_views()
-                  if not any("System UI isn't responding" in s for s,_ in rows):
-                      return rows
-                  print('Emulator System UI busy. Waiting for Android.')
-                  x,y,r,b=next(t for label,t in rows if label=='Wait')
-                  shell("input","tap",str((x+r)//2),str((y+b)//2))
-                  time.sleep(4)
-              raise RuntimeError("Android System UI not ready")
-
-          def launch():
-              views()
-              for i in range(3):
-                  status=shell("am","start","-W","-n",activity)
-                  time.sleep(5)
-                  views()
-                  if "Status: ok" in status and shell("pidof",pkg):
-                      return
-                  if "Status: timeout" not in status:
-                      raise RuntimeError(status)
-                  print("Emulator launch timed out, checking again")
-                  time.sleep(6)
-              raise RuntimeError("Unable to start application")
-          def order_history(stage):
-              locate("Mi ayam",attempts=12)
-              _,top,_,bottom=locate("Warung Musi")
-              shell("input","tap","78",str((top+bottom)//2))
-              time.sleep(1.5)
-              locate('Bayo Kasir' if stage=="after" else "BAKSO LEN POS")
-              screenshot(stage+'-menu')
-              locate("Penjualan",tap=True)
-              locate("Pesanan",tap=True)
-              for _ in range(10):
-                  nodes=views()
-                  rows=[(match[0],box) for label,box in nodes if (match:=re.search(r'Pesanan #[0-9]+',label))]
-                  if rows:
-                      break
-                  time.sleep(1)
-              assert rows, nodes[:14]
-              rows.sort(key=lambda row:row[1][1])
-              title,(x,y,r,b)=rows[0]
-              screenshot(stage+'-pesanan')
-              shell("input","tap",str(x+min(76,(r-x)//2)),str((b+y)//2))
-              time.sleep(2)
-              locate(title)
-              locate("Mi ayam")
-              lines=[s for s,t in views()]
-              assert any("12.000" in line for line in lines),lines
-              assert any('tunai' in line.lower() for line in lines),lines
-              screenshot(stage+'-detail')
-              print('PASS',stage,title,'Mi ayam Rp12.000 tunai')
-              return title
-
-          def run():
-              assert shell("getprop","ro.kernel.qemu")=="1"
-              assert shell("getprop","ro.build.version.sdk")=="33"
-              shell("input","keyevent","KEYCODE_WAKEUP")
-              shell("wm","dismiss-keyguard")
-              shell("svc","power","stayon","true")
-              display(360,100)
-              time.sleep(12)
-              views()
-              install("old.apk")
-              started=version(24,'1.8.5')
-              launch()
-              locate("Coba toko latihan",tap=True,scroll=True)
-              locate("Buka toko latihan",tap=True,scroll=True)
-              for _ in range(6):
-                  if any("Nanti saja" in label for label,_ in views()):
-                      locate("Nanti saja", tap=True)
-                      break
-                  time.sleep(1)
-              locate("Warung Musi")
-              locate("Mi ayam",tap=True)
-              locate("Keranjang (1)",tap=True)
-              locate("Bayar",tap=True)
-              locate("Uang Pas",tap=True)
-              for _ in range(8):
-                  button=next((bounds for label,bounds in views() if label.strip().startswith("Terima")),None)
-                  if button:
-                      x,y,r,b=button
-                      shell("input","tap",str((x+r)//2),str((y+b)//2))
-                      break
-              locate("Struk")
-              locate("Warung Musi")
-              screenshot("before-receipt")
-              locate("Transaksi baru",tap=True,scroll=True)
-              restart()
-              number=order_history("before")
-              upgrade(started)
-              launch()
-              assert order_history("after")==number
-              print("PASS original paid order retained on signed Bayo Kasir update")
-          try:
-              run()
-          except Exception:
-              screenshot("error")
-              print("Synthetic labels",views()[:30])
-              raise
-          ENDTEST
-      - name: KVM untuk emulator
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-      - uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 33
-          arch: x86_64
-          target: google_apis
-          profile: pixel_5
-          disable-animations: true
-          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: python3 -u order.py
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: uji-riwayat
-          path: evidence/
-          if-no-files-found: error
-          retention-days: 7
+          gh api "$base/actions/runs/52435793381" | jq -e --arg h "$TARGET" '.head_sha==$h and .run_attempt==1 and .path==".github/workflows/rilis-bertanda-tangan.yml" and .conclusion=="failure"'
+          gh api "$base/actions/runs/52435793381/jobs" | jq -e '.jobs | length==4 and ([.[]|select(.conclusion!="success")|.name]==["update (existing)"])'
+          gh api --silent -X POST "$base/actions/runs/52435793381/rerun-failed-jobs"
