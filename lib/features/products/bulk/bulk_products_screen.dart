@@ -12,6 +12,7 @@ import 'package:pos_app/features/cart/presentation/providers/cart_notifier.dart'
 import 'package:pos_app/features/products/bulk/catalog_import.dart';
 import 'package:pos_app/features/products/bulk/product_sheet.dart';
 import 'package:pos_app/features/staff/presentation/owner_pin_dialog.dart';
+import 'package:pos_app/shared/widgets/app_dialog.dart';
 
 Future<void> openBulkProducts(BuildContext context,
     {bool prices = false, bool exportFirst = false}) async {
@@ -174,9 +175,8 @@ class _BulkProductsScreenState extends ConsumerState<BulkProductsScreen> {
         }
         final ok = await showDialog<bool>(
             context: context,
-            builder: (ctx) => AlertDialog(
+            builder: (ctx) => AppDialog(
                     title: const Text('Simpan perubahan?'),
-                    scrollable: true,
                     content: Text(
                         '${plan.added} produk baru dan ${plan.updated} perubahan. ${prices ? 'Hanya harga jual yang diubah.' : replace ? 'Stok lama yang diisi akan diganti.' : 'Stok produk lama tetap.'}\n\nBayo Kasir akan membuat dan memeriksa cadangan di HP terlebih dahulu.'),
                     actions: [
