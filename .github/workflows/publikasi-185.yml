@@ -489,16 +489,24 @@ jobs:
                   if 'versionCode=24 ' in shell('dumpsys','package',pkg):
                       break
               assert version(24,"1.8.5")==started
-              restart()
-              locate("KedaiUji")
+              locate('App installed.',exact=True,attempts=14)
+              screenshot('05-terpasang')
+              locate('Open',tap=True,exact=True,attempts=8)
+              locate("KedaiUji",attempts=17)
+              assert shell('pidof',pkg)
+              assert version(24,"1.8.5")==started
               assert len(backups())>=2
-              screenshot('05-setelah')
+              screenshot('06-setelah')
               print("PASS notification, defer, permission, verified local backups, Android cancellation and confirmed upgrade with store retained")
           try:
               exercise()
           except Exception:
               screenshot('error')
               print("Visible",views()[:26])
+              issues=shell("logcat","-d","-b","crash","-t","80")
+              for line in issues.splitlines():
+                  if "FATAL EXCEPTION" in line or "Caused by:" in line or "Process: "+pkg in line or "java.lang." in line:
+                      print(line[:180])
               raise
           PYTHON
       - name: KVM untuk emulator
