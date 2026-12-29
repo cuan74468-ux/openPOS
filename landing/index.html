@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bayo Kasir — Kasir warung di HP Android</title>
-<meta name="description" content="Bayo Kasir untuk warung di HP Android. Catat jualan, hitung kembalian, cetak struk. Jalan tanpa internet. Sekali bayar, tanpa langganan bulanan.">
+<meta name="description" content="Bayo Kasir untuk warung di HP Android. Kasir berjalan tanpa internet. Sekali bayar, termasuk bantuan lewat WhatsApp dan pembaruan berkala.">
 <link rel="icon" href="favicon.png">
 <style>
   :root {
@@ -110,7 +110,7 @@
 
   .kartu { padding: 30px 22px; border-radius: 24px; background: var(--pudar); display: grid; gap: 22px; text-align: center }
   .kartu h2 { color: var(--merah); font-weight: 750; font-size: 1rem; letter-spacing: .06em; text-transform: uppercase }
-  .harga { display: block; font-size: clamp(2.65rem, 14.65vw, 6rem); line-height: 1.1; margin: 8px 0; letter-spacing: -.07em; font-weight: 850 }
+  .harga { display: block; font-size: clamp(2.65rem, 14.65vw, 6rem); line-height: 1.1; margin: 8px 0; letter-spacing: -.07em; font-weight: 850; white-space: nowrap }
   .kartu p { font-size: 1.125rem; font-weight: 600 }
   .kartu ul { padding-top: 20px; border-top: 1px dashed #e3c4c6; color: var(--tinta); text-align: left; margin-bottom: 24px }
   .kartu .beli { font-size: 1.05rem; padding-inline: 10px }
@@ -168,7 +168,7 @@
 <header>
   <div class="isi baris">
     <strong class="merek"><img src="wordmark.png" width="795" height="360" alt="Bayo Kasir" fetchpriority="high"></strong>
-    <p class="ringkas"><strong id="nominal">Rp49.000</strong> sekali bayar</p>
+    <p class="ringkas"><strong id="nominal">Rp149.000</strong> sekali bayar</p>
     <button class="beli" type="button" disabled>Beli</button>
   </div>
 </header>
@@ -185,7 +185,7 @@
         <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16l1 13q0 1-1 1H4q-1 0-1-1L4 7ZM8 10V6a4 4 0 0 1 8 0v4"/></svg>
         <span data-harga="Beli — ">Beli</span>
       </button>
-      <p class="catatan"><span data-harga></span> sekali bayar. Tanpa langganan bulanan.</p>
+      <p class="catatan"><span data-harga></span> sekali bayar. Tanpa langganan bulanan.<br>Termasuk bantuan dan pembaruan berkala.</p>
     </div>
     <div class="contoh" aria-hidden="true">
       <div class="struk"><div class="kertas"><img src="tangkapan/04-struk.png" width="1080" height="2340" alt=""></div></div>
@@ -282,9 +282,9 @@
   </section>
 
   <section id="harga" class="isi">
-    <div class="kartu" data-paket="early-bird">
+    <div class="kartu" data-paket="bayo-kasir">
       <div>
-        <h2>Early bird</h2>
+        <h2>Paket Bayo Kasir</h2>
         <strong class="harga" data-harga></strong>
         <p>Sekali bayar</p>
       </div>
@@ -294,6 +294,8 @@
           <li>Hitung kembalian dan cetak struk</li>
           <li>Catatan resep dan stok bahan</li>
           <li>Laporan penjualan dan ekspor CSV</li>
+          <li>Bantuan penggunaan lewat WhatsApp</li>
+          <li>Perbaikan dan pembaruan aplikasi secara berkala</li>
         </ul>
         <button class="beli" type="button" disabled><span data-harga="Beli — ">Beli</span></button>
       </div>
@@ -305,6 +307,7 @@
     <div>
       <details><summary>Butuh internet?</summary><p>Hanya untuk pembaruan. Kasir tetap bisa dipakai offline.</p></details>
       <details><summary>Bayar bulanan?</summary><p>Tidak. Sekali bayar.</p></details>
+      <details><summary>Bagaimana kalau saya butuh bantuan?</summary><p>Hubungi <a href="https://wa.me/6283160697880">Pusat Bantuan Bayo Kasir</a> lewat WhatsApp.</p></details>
       <details><summary>Data saya di mana?</summary><p>Di HP Anda sendiri.</p></details>
       <details><summary>Bisa untuk dua warung?</summary><p>Bisa. Pakai satu HP di tiap warung.</p></details>
       <details><summary>HP-nya harus Android berapa?</summary><p>Android 8 ke atas.</p></details>
