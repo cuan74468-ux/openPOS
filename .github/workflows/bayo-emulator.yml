@@ -54,7 +54,7 @@ jobs:
           grep -q 'LocalPair' lib/main.dart
           build 1.8.8 27 prior.apk
           cat > record.py <<'PYTHON'
-          """Exercise the signed candidate over the private 1.8.7 APK in a disposable Android emulator."""
+          """Exercise two temporary debug APKs in a disposable Android emulator."""
           from pathlib import Path
           import re
           import sys
@@ -296,10 +296,14 @@ jobs:
                   if 'versionCode=28 ' in shell('dumpsys','package',pkg):
                       break
               assert version(28,'1.8.9')==started
-              restart()
-              locate("KedaiUji",attempts=15)
+              locate('App installed.',exact=True,attempts=16)
+              screenshot('04-terpasang')
+              locate('Open',tap=True,exact=True,attempts=10)
+              locate("KedaiUji",attempts=20)
+              assert shell("pidof",pkg)
+              assert version(28,'1.8.9')==started
               assert len(backups())>=1
-              screenshot('04-toko')
+              screenshot('05-toko')
               print("PASS Android 13, dua APK debug 27 ke 28, penundaan, izin, SHA-256, cadangan ZIP, pemasangan disetujui, toko dipertahankan")
           try:
               exercise()
