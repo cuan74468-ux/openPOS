@@ -1,7 +1,7 @@
 // Jalankan dari akar repo dengan node tool/check_landing.cjs.
 // LANDING_CHROME dapat menunjuk Chromium lokal sebagai pengganti Chrome.
 const { chromium } = require('playwright-core')
-const { mkdirSync, readFileSync } = require('node:fs')
+const { mkdirSync, readFileSync, readdirSync } = require('node:fs')
 const { resolve } = require('node:path')
 const { pathToFileURL } = require('node:url')
 const assert = require('node:assert/strict')
@@ -17,7 +17,7 @@ const klaimTerlarang = [
   /multi[-\s]?printer/i, /\bprinter ganda\b/i, /\bbilling\b/i,
   /\bdijamin\b/i, /\bpaling laku\b/i, /\bnomor\s*1\b/i, /\bsatu-satunya\b/i,
   /\bterlaris\b/i, /\bvarian\b/i, /\btopping\b/i, /\bmodifier\b/i,
-  /semua merek printer|tanpa error|unduh|gratis|pembelian segera|belum (bisa|aktif)/i,
+  /semua merek printer|tanpa error|unduh|gratis|coba|uji lapangan|pembaruan|perbarui|pembelian segera|belum (bisa|aktif)/i,
   /dua outlet|2 outlet|30 hari|pembaruan 1 tahun/i,
   /solusi|revolusioner|tingkatkan efisiensi|tanpa ribet|tak terbayangkan|sempurna|kelas dunia/i,
   /lengkap dan powerful|untuk usaha Anda yang semakin maju|memudahkan Anda|hadir untuk/i,
@@ -100,11 +100,24 @@ async function periksaUkuran(browser, width, height, harga) {
   assert.deepEqual(hasil.galeri, tangkapan)
   assert.deepEqual(hasil.caption, tangkapan.map(() => true), 'enam keterangan gambar satu baris')
   assert.equal(hasil.luar, 0)
-  assert.deepEqual(hasil.tautan, ['pembaruan/', ...tangkapan, 'pembaruan/', 'pembaruan/#impor', WA, 'pembaruan/', WA], 'gambar, Pusat Bantuan, pembaruan dan kontak resmi')
+  assert.deepEqual(hasil.tautan, [...tangkapan, WA, '#fitur', '#harga', '#faq', '#atas'])
+  assert.equal(await page.locator('footer a:not([href^="#"])').count(), 0)
+  assert.doesNotMatch(hasil.kontak, /WhatsApp|pembaruan|perbarui|08[0-9]|[0-9]+[.][0-9]+[.][0-9]+/i)
+  assert.doesNotMatch(hasil.teks, /(?:08|628)[0-9 -]{8,}/)
+  const support = page.locator('#bantuan a')
+  assert.equal(await support.getAttribute('href'), WA)
+  assert.equal(await support.getAttribute('rel'), 'noopener noreferrer')
+  assert.ok(await support.isVisible())
+  assert.ok(await support.evaluate(a => a.getBoundingClientRect().height >= 44))
+  for (const a of await page.locator('footer nav a').all()) {
+    const href = await a.getAttribute('href')
+    assert.equal(await page.locator(href).count(), 1)
+    assert.ok(await a.evaluate(e => e.getBoundingClientRect().height >= 44))
+  }
   assert.deepEqual(hasil.paket, ['bayo-kasir'])
   assert.equal(hasil.jumlahIsi, 6)
-  assert.match(await page.locator('#harga ul').innerText(), /Bantuan penggunaan lewat WhatsApp\s+Perbaikan dan pembaruan aplikasi secara berkala/)
-  assert.equal(await page.getByRole('link', { name: 'Pusat Bantuan Bayo Kasir', includeHidden: true }).getAttribute('href'), WA)
+  assert.match(await page.locator('#harga ul').innerText(), /Bantuan penggunaan dari tim Bayo Kasir\s+Perawatan dan perbaikan aplikasi secara berkala/)
+  assert.equal(await page.locator('#judul-bantuan').innerText(), 'Pusat Bantuan')
   assert.equal(hasil.harga, harga)
   assert.deepEqual(hasil.teks.match(/Rp[\d.]+/g), Array(5).fill(harga))
   assert.deepEqual(hasil.tombol, [
@@ -117,15 +130,19 @@ async function periksaUkuran(browser, width, height, harga) {
   assert.doesNotMatch(hasil.teks, /kasir warung untuk android/i)
   assert.equal((hasil.teks.match(/Penjualan belum dibuka/g)||[]).length,2)
   assert.match(hasil.hero, /Penjualan belum dibuka/)
-  assert.match(hasil.hero, /Coba atau perbarui Bayo Kasir/)
-  assert.equal(await page.locator('.panduan').getAttribute('href'), 'pembaruan/')
+  assert.equal(await page.locator('#beranda a, #harga a').count(), 0)
   assert.match(hasil.teks, /Excel atau CSV/)
   assert.match(hasil.teks, /Pastikan dana masuk/)
   assert.match(hasil.teks, /Setiap HP menyimpan data sendiri/)
   for (const pola of klaimTerlarang) assert.doesNotMatch(hasil.teks, pola)
-  assert.deepEqual(hasil.pertanyaan, ['Apa saja yang bisa dipakai tanpa internet?', 'Apakah ada biaya bulanan?', 'Sudah punya daftar produk di Excel?', 'Bagaimana kalau saya butuh bantuan?', 'Bagaimana jika saya ganti HP?',
+  assert.deepEqual(hasil.pertanyaan, ['Apa saja yang bisa dipakai tanpa internet?', 'Apakah ada biaya bulanan?', 'Sudah punya daftar produk di Excel?', 'Bisa pakai nama dan logo toko di struk?', 'Bagaimana jika saya ganti HP?',
     'Apakah laporan semua cabang otomatis digabung?', 'Versi Android apa yang diperlukan?'])
-  assert.match(hasil.kontak, /^Linggau AI Studio Pembaruan Bayo Kasir 1\.8\.7 WhatsApp 0831-6069-7880$/)
+  assert.match(hasil.kontak, /Linggau AI Studio/)
+  assert.ok(await page.locator('footer img').evaluate(e => e.naturalWidth > 0))
+  await page.locator('footer').scrollIntoViewIfNeeded()
+  await page.screenshot({ path: 'bukti-landing/bantuan-' + width + '.png' })
+  await page.getByRole('link', { name: 'Kembali ke atas' }).click()
+  assert.equal(await page.evaluate(() => scrollY), 0)
   await page.screenshot({ path: 'bukti-landing/' + width + '.png', fullPage: true })
 
   for (const [i, gambar] of tangkapan.entries()) {
@@ -150,45 +167,12 @@ async function periksaUkuran(browser, width, height, harga) {
   await page.close()
 }
 
-async function periksaPembaruan(browser, width, height) {
-  const page = await browser.newPage({ viewport: {width, height}, offline: true })
-  const sumberLuar = []
-  page.on('request', req => {
-    if (!req.url().startsWith('file:')) sumberLuar.push(req.url())
-  })
-  await page.goto(pathToFileURL(resolve('landing/pembaruan/index.html')).href)
-  await periksaMerek(page, '../wordmark.png')
-  const rilis = 'https://github.com/cuan74468-ux/openPOS/releases/'
-  assert.deepEqual(await page.locator('a').evaluateAll(links => links.map(a => a.getAttribute('href'))),
-    ['../', rilis + 'download/v1.8.7/Bayo-Kasir.apk', 'Templat-Produk-Bayo-Kasir.xlsx', 'Templat-Produk-Bayo-Kasir.csv', rilis + 'tag/v1.8.7', '../'])
-  assert.equal(await page.locator('script, form, iframe, button, [data-checkout]').count(), 0)
-  assert.match(await page.locator('body').innerText(), /Jangan hapus aplikasi lama/)
-  const isi = await page.locator('body').innerText()
-  for (const teks of ['Impor produk massal', 'Ubah harga massal', '15000', 'Ganti stok produk lama', 'Pembaruan aplikasi', 'Cek otomatis', 'Periksa pembaruan', 'Perbarui sekarang', '1.8.4 atau versi sebelumnya', 'Profil toko', 'Atur nama dan logo struk', 'Pilih logo', 'Simpan profil', 'Bagikan PDF', 'Fitur usaha', 'Pintasan', 'Atur fitur', 'Keranjang', 'Bayar', 'cadangan ZIP', 'Penjualan belum dibuka']) {
-    assert.ok(isi.includes(teks), teks)
-  }
-  assert.ok(isi.includes('Sudah memakai versi 1.8.5 atau 1.8.6?'))
-  assert.ok(await page.locator('#berkas').isVisible())
-  assert.equal(await page.locator('#impor').count(), 1)
-  for (const suffix of ['xlsx', 'csv']) {
-    const file = 'Templat-Produk-Bayo-Kasir.' + suffix
-    assert.ok(await page.locator('a[download][href="' + file + '"]').isVisible())
-    const data = readFileSync('landing/pembaruan/' + file)
-    if (suffix === 'xlsx') assert.equal(data.readUInt32LE(0), 0x04034b50)
-    else assert.equal(data.toString('utf8').trim(), 'SKU,Nama,Harga jual,Kategori,Stok,Harga beli,Barcode,Satuan')
-  }
-  await page.locator('summary').click()
-  assert.equal(await page.locator('code').innerText(), '67d0dae240a98b90a1dd0b19fc8afad813048405ebcb7b2b214da2125022e57a')
-  assert.ok((await page.locator('details').innerText()).includes('95.445.728 byte'))
-  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width)
-  assert.deepEqual(sumberLuar, [])
-  await page.screenshot({path: 'bukti-landing/pembaruan-' + width + '.png', fullPage: true})
-  await page.close()
-  console.log(width, 'Pembaruan Bayo Kasir 1.8.7 OK')
-}
-
 async function periksa() {
   const html = readFileSync(halaman, 'utf8')
+  assert.deepEqual(readdirSync('landing').sort(),
+    ['favicon.png', 'index.html', 'tangkapan', 'wordmark.png'])
+  assert.deepEqual(readdirSync('landing/tangkapan').sort(), tangkapan.map(n => n.split('/')[1]))
+  assert.doesNotMatch(html, /pembaruan[/]|releases[/]|[.]apk|[.]aab|[.]xlsx|[.]csv|[.]zip|[.]exe/i)
   const nominal = html.match(/Rp[\d.]+/g) || []
   assert.equal(nominal.length, 1, 'angka harga hanya ditulis sekali')
   assert.match(nominal[0], /^Rp[1-9]\d{0,2}(?:\.\d{3})+$/)
@@ -204,7 +188,6 @@ async function periksa() {
     mkdirSync('bukti-landing', { recursive: true })
     for (const [width, height] of [[360, 800], [412, 892], [768, 1024], [1366, 900]]) {
       await periksaUkuran(browser, width, height, nominal[0])
-      await periksaPembaruan(browser, width, height)
     }
   } finally {
     await browser.close()

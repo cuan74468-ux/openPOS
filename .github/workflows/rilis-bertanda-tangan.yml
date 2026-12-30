@@ -21,7 +21,9 @@ concurrency:
 
 jobs:
   apk:
+    # Jangan unggah APK bertanda tangan sebagai artefak dari repositori publik.
     if: >-
+      github.event.repository.private == true &&
       github.repository == 'cuan74468-ux/openPOS' &&
       github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
