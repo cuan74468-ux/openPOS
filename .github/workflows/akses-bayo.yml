@@ -1,80 +1,42 @@
-name: Tutup akses publik ke paket Android Bayo Kasir
+name: Hentikan unduhan salinan APK dari artefak CI
 on:
   push:
     branches: [bayo/akses-pembeli-3012]
 permissions: {}
 jobs:
-  protect:
+  limit:
     if: github.repository == 'cuan74468-ux/openPOS' && github.ref == 'refs/heads/bayo/akses-pembeli-3012'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 8
     permissions:
-      contents: write
+      actions: write
+      contents: read
     steps:
-      - name: Pertahankan tag, catatan dan aset. Ubah delapan rilis terverifikasi menjadi draf.
+      - name: Batasi ke sepuluh artefak APK yang salinannya sudah diverifikasi. Pertahankan semua bukti uji.
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import json,subprocess,hashlib
-          planned=[{"id":503156849,"tag":"v1.8.7","assets":[{"id":968077281,"name":"BAKSO-LEN-POS.apk","digest":"sha256:67d0dae240a98b90a1dd0b19fc8afad813048405ebcb7b2b214da2125022e57a","size":95445728},{"id":968077280,"name":"Bayo-Kasir.apk","digest":"sha256:67d0dae240a98b90a1dd0b19fc8afad813048405ebcb7b2b214da2125022e57a","size":95445728}]},{"id":501878954,"tag":"v1.8.6","assets":[{"id":962858430,"name":"BAKSO-LEN-POS.apk","digest":"sha256:8ed68097567d6d885b757b4bdccbf6678190b85be6978179a6f3bd116ad31124","size":94659300},{"id":962858425,"name":"Bayo-Kasir.apk","digest":"sha256:8ed68097567d6d885b757b4bdccbf6678190b85be6978179a6f3bd116ad31124","size":94659300}]},{"id":501654063,"tag":"v1.8.5","assets":[{"id":961708281,"name":"BAKSO-LEN-POS.apk","digest":"sha256:1bee0a3c537bfc44dee3023270bcdfc50c7f1bcfa9825dc4551beaff20926415","size":94640861}]},{"id":500750425,"tag":"v1.8.4","assets":[{"id":958005826,"name":"BAKSO-LEN-POS.apk","digest":"sha256:184e67288c0e38bed49e0717b42c64a932c0a98cc713503e0b94821f29c388c7","size":93624477}]},{"id":500572582,"tag":"v1.8.3","assets":[{"id":957253384,"name":"BAKSO-LEN-POS.apk","digest":"sha256:aad360452989c947c4c06a89f62cacb64d832badc31196faad2e3104c1b66123","size":93362329}]},{"id":499679340,"tag":"v1.8.2","assets":[{"id":952867653,"name":"BAKSO-LEN-POS.apk","digest":"sha256:b8698c877108957054dd366fd064be88f00bbf1cbb185647a76a765f370ce793","size":93231257}]},{"id":499011128,"tag":"v1.8.1","assets":[{"id":949398250,"name":"BAKSO-LEN-POS.apk","digest":"sha256:f957691ea390ccb226a2f2b58d4e1f8070839b0d1d05b347faa67e306c7611f5","size":92950625}]},{"id":498310582,"tag":"v1.8.0","assets":[{"id":946357690,"name":"BAKSO-LEN-POS.apk","digest":"sha256:bee3391e78ee260a0fbd986caa9ddcca0d06b11b8dcbbd51137caef3fa30c6c1","size":92524637}]}]
-          def api(path,*args):
-              return subprocess.check_output(['gh','api','repos/cuan74468-ux/openPOS/'+path,*args])
-          def get(r):
-              return json.loads(api('releases/'+str(r['id'])))
-          def assets(r):
-              return sorted((a['id'],a['name'],a['size'],a['digest']) for a in r['assets'])
-          def tag(r):
-              return json.loads(api('git/ref/tags/'+r['tag']))['object']['sha']
-          def evidence(r):
-              q=get(r)
-              assert q['id']==r['id'] and q['tag_name']==r['tag'] and assets(q)==assets(r)
-              return (tag(r),q['name'],q['body'],q['target_commitish'])
-          before=[evidence(r) for r in planned]
-          assert all(not get(r)['immutable'] for r in planned)
-          for r,snapshot in zip(reversed(planned),reversed(before)):
-              if not get(r)['draft']:
-                  api('releases/'+str(r['id']),'-X','PATCH','-F','draft=true')
-              assert get(r)['draft'] and evidence(r)==snapshot
-              print(r['tag'],'DRAF, metadata, tag dan hash cocok',flush=True)
-          for r in planned:
-              for a in r['assets']:
-                  data=api('releases/assets/'+str(a['id']),'-H','Accept: application/octet-stream')
-                  assert len(data)==a['size'] and 'sha256:'+hashlib.sha256(data).hexdigest()==a['digest']
-                  print('PASS arsip',r['tag'],a['name'],len(data),flush=True)
+          import subprocess,json
+          repo='repos/cuan74468-ux/openPOS/'
+          def get(path):
+              return json.loads(subprocess.check_output(['gh','api',repo+path]))
+          assert get('actions/jobs/162906602417')['conclusion']=='success'
+          items=[[18159025214,"Bayo-Kasir-apk","sha256:585fd96eae4abf825d8af7b549c02717392424483c26e96c394e6a6ec1742fdb",52551229745],[18110015281,"Bayo-Kasir-apk","sha256:821916b8cccf9d0609f696538c204d9bb1a95f47dccb826b4d3cf237943c959f",52435793381],[18097283209,"BAKSO-LEN-POS-apk","sha256:cba985e49018f2524ff564218c53558dbfd4c4bdd17bec2ff8c1d21979076480",52408340417],[18042209485,"BAKSO-LEN-POS-apk","sha256:cea4c125c99e673c85d22fa359fa2817c76e9833cd53c66078f8e379066c8f45",52279825310],[18016770090,"BAKSO-LEN-POS-apk","sha256:96d2a63030606c133214a1eb122e3b74ab661e300f827904bdaa1d60f57b6bfb",52209239706],[17981916168,"BAKSO-LEN-POS-apk","sha256:17ede90da6012328b2f205aa419751e2a1958cd8c303cdca6dadc5d5e9376069",52122914134],[17962608714,"BAKSO-LEN-POS-apk","sha256:18bbb8ff753b8a40051b38f7069dad91ea02e0facc319e22ccab3c862ee08afe",52076323106],[17961234531,"BAKSO-LEN-POS-apk","sha256:dd3dbe1b2566a1111b433d4d624ac38cd258a0296a90514356954bd317965cc0",52074873829],[17943874606,"BAKSO-LEN-POS-apk","sha256:845a2daa4e2c6e861c6205db986f5c4e4e8c157d32ec22a0a431f5125f27d6aa",52030300787],[17905889794,"BAKSO-LEN-POS-apk","sha256:32f6538e8f74f85ce9b9760bf07456396a15e1bb9c6f9025df3ede1f2466a5c0",51932469752]]
+          assert len(items)==10
+          def remaining():
+              return [a for i in range(1,4) for a in get('actions/artifacts?per_page=100&page='+str(i))['artifacts'] if not a['expired'] and a['name'] in ('BAKSO-LEN-POS-apk','Bayo-Kasir-apk')]
+          ids={a['id'] for a in remaining()}
+          assert ids.issubset({a[0] for a in items})
+          for ident,name,digest,run in items:
+              if ident not in ids:continue
+              artifact=get('actions/artifacts/'+str(ident))
+              assert (artifact['name'],artifact['digest'],artifact['workflow_run']['id'])==(name,digest,run)
+          for ident,name,digest,run in items:
+              if ident not in ids:continue
+              subprocess.check_call(['gh','api',repo+'actions/artifacts/'+str(ident),'-X','DELETE'])
+              print('Salinan CI ditutup',ident)
+          assert not remaining()
+          print('PASS tidak ada artefak APK yang dapat diunduh')
           PY
-  verify:
-    if: github.repository == 'cuan74468-ux/openPOS' && github.ref == 'refs/heads/bayo/akses-pembeli-3012'
-    needs: protect
-    permissions: {}
-    runs-on: ubuntu-latest
-    timeout-minutes: 8
-    steps:
-      - name: Uji akses tanpa autentikasi ke semua berkas lama, alias dan API
-        run: |
-          set -euo pipefail
-          python3 - <<'PY'
-          import subprocess,json,time
-          repo='cuan74468-ux/openPOS'
-          planned=[{"id":503156849,"tag":"v1.8.7","assets":[{"id":968077281,"name":"BAKSO-LEN-POS.apk","digest":"sha256:67d0dae240a98b90a1dd0b19fc8afad813048405ebcb7b2b214da2125022e57a","size":95445728},{"id":968077280,"name":"Bayo-Kasir.apk","digest":"sha256:67d0dae240a98b90a1dd0b19fc8afad813048405ebcb7b2b214da2125022e57a","size":95445728}]},{"id":501878954,"tag":"v1.8.6","assets":[{"id":962858430,"name":"BAKSO-LEN-POS.apk","digest":"sha256:8ed68097567d6d885b757b4bdccbf6678190b85be6978179a6f3bd116ad31124","size":94659300},{"id":962858425,"name":"Bayo-Kasir.apk","digest":"sha256:8ed68097567d6d885b757b4bdccbf6678190b85be6978179a6f3bd116ad31124","size":94659300}]},{"id":501654063,"tag":"v1.8.5","assets":[{"id":961708281,"name":"BAKSO-LEN-POS.apk","digest":"sha256:1bee0a3c537bfc44dee3023270bcdfc50c7f1bcfa9825dc4551beaff20926415","size":94640861}]},{"id":500750425,"tag":"v1.8.4","assets":[{"id":958005826,"name":"BAKSO-LEN-POS.apk","digest":"sha256:184e67288c0e38bed49e0717b42c64a932c0a98cc713503e0b94821f29c388c7","size":93624477}]},{"id":500572582,"tag":"v1.8.3","assets":[{"id":957253384,"name":"BAKSO-LEN-POS.apk","digest":"sha256:aad360452989c947c4c06a89f62cacb64d832badc31196faad2e3104c1b66123","size":93362329}]},{"id":499679340,"tag":"v1.8.2","assets":[{"id":952867653,"name":"BAKSO-LEN-POS.apk","digest":"sha256:b8698c877108957054dd366fd064be88f00bbf1cbb185647a76a765f370ce793","size":93231257}]},{"id":499011128,"tag":"v1.8.1","assets":[{"id":949398250,"name":"BAKSO-LEN-POS.apk","digest":"sha256:f957691ea390ccb226a2f2b58d4e1f8070839b0d1d05b347faa67e306c7611f5","size":92950625}]},{"id":498310582,"tag":"v1.8.0","assets":[{"id":946357690,"name":"BAKSO-LEN-POS.apk","digest":"sha256:bee3391e78ee260a0fbd986caa9ddcca0d06b11b8dcbbd51137caef3fa30c6c1","size":92524637}]}]
-          public='https://github.com/'+repo+'/releases/'
-          api='https://api.github.com/repos/'+repo+'/releases/'
-          tests=[api+'latest']+[public+'latest/download/'+n for n in ['BAKSO-LEN-POS.apk','Bayo-Kasir.apk']]
-          for r in planned:
-              tests+=[api+'tags/'+r['tag']]
-              for a in r['assets']:
-                  tests += [public+'download/'+r['tag']+'/'+a['name'],api+'assets/'+str(a['id'])]
-          for i in range(14):
-              retry=[]
-              for url in tests:
-                  status=subprocess.check_output(['curl','--max-time','30','--retry','2','-sS','-o','/dev/null','-w','%{http_code}',url],text=True)
-                  if status!='404':retry.append(url)
-                  print(status,url.split('openPOS/')[-1])
-              if not retry:break
-              tests=retry
-              time.sleep(10)
-          assert not retry
-          print('PASS tautan langsung dan API tidak lagi melayani paket publik')
-          PY
-
