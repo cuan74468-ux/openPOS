@@ -1,0 +1,111 @@
+name: Verifikasi versi daring dan toko lama dari 1.8.7 ke 1.8.8 dengan dua build debug
+on:
+  push:
+    branches: [bayo/uji-kanal-188]
+permissions:
+  contents: read
+jobs:
+  simulasi:
+    if: github.repository == 'cuan74468-ux/openPOS' && github.ref == 'refs/heads/bayo/uji-kanal-188'
+    timeout-minutes: 32
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 1f79f95f35472158c566bbf6daafc9bb9fc24bf8
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: d54f420f6c006072a300cd81f5050ec40b943575
+          path: terdahulu
+          persist-credentials: false
+      - name: Gunakan mirror Maven Central untuk runner Android
+        run: install -Dm644 tool/ci-maven.gradle "$HOME/.gradle/init.d/ci-maven.gradle"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.2'
+          channel: stable
+          cache: false
+      - name: Periksa versi dari kode rujukan 1.8.7 dan kandidat 1.8.8
+        run: |
+          set -euo pipefail
+          build() {
+            flutter pub get --enforce-lockfile
+            flutter gen-l10n
+            flutter build apk --debug --no-pub --flavor updates --target-platform android-x64 --dart-define=BLP_UPDATES=true --dart-define=OPENPOS_LANGUAGE=id
+            cp build/app/outputs/flutter-apk/app-updates-debug.apk "$RUNNER_TEMP/$1.apk"
+          }
+          root=https://cuan74468-ux.github.io/openPOS/
+          curl --max-time 25 -fsS --retry 3 "${root}version.json" | cmp - landing/version.json
+          python3 tool/cek_kanal.py
+          test "$(git rev-parse HEAD)" = '1f79f95f35472158c566bbf6daafc9bb9fc24bf8'
+          grep 'version: 1.8.8+27' pubspec.yaml
+          build new
+          (cd "$GITHUB_WORKSPACE/terdahulu" && grep 'version: 1.8.7+26' pubspec.yaml && build old)
+          cp "$RUNNER_TEMP"/{new,old}.apk .
+          bt=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)
+          digest() { "$bt" verify --print-certs "$1" | awk '/certificate SHA-256 digest: / {print $NF}' | sort -u; }
+          cert=$(digest old.apk)
+          test -n "$cert"
+          test "$cert" = "$(digest new.apk)"
+          test "$cert" != ceca1412427ea566b9837c03e60f7314a8a41b211f795636ea14b39f0db70aa4
+          echo 'PASS kedua APK menggunakan sertifikat debug yang sama'
+      - name: Tunggu antarmuka sistem pada boot dingin
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          src=Path('tool/uji_pembaruan_188.py').read_text().replace('def views():','def raw_views():')
+          extra='''
+          # Tolerate only Android System UI cold-boot delays, never app failures.
+          def views():
+              for _ in range(4):
+                  rows=raw_views()
+                  if not any("System UI isn't responding" in s for s,_ in rows):
+                      return rows
+                  print('Emulator System UI busy. Waiting for Android.')
+                  x,y,r,b=next(t for label,t in rows if label=='Wait')
+                  shell("input","tap",str((x+r)//2),str((y+b)//2))
+                  time.sleep(4)
+              raise RuntimeError("Android System UI not ready")
+
+          def launch():
+              views()
+              for i in range(3):
+                  status=shell("am","start","-W","-n",activity)
+                  time.sleep(5)
+                  views()
+                  if "Status: ok" in status and shell("pidof",pkg,"||","true"):
+                      return
+                  if "Status: timeout" not in status:
+                      raise RuntimeError(status)
+                  print("Emulator launch timed out, checking again")
+                  time.sleep(6)
+              raise RuntimeError("Unable to start application")
+          '''
+          Path('record.py').write_text(src.replace('def run():',extra+'\n\ndef run():'))
+          PY
+      - name: KVM untuk emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          arch: x86_64
+          target: google_apis
+          profile: pixel_5
+          disable-animations: true
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: python3 -u record.py existing
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bukti-toko-dan-versi
+          path: evidence/*.png
+          retention-days: 3
+          if-no-files-found: warn
