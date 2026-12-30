@@ -8,6 +8,6 @@ Nama aplikasi terlihat di Android, penyiapan, menu, bantuan dan pengaturan. Nama
 
 ## Pembaruan dari 1.8.5
 
-Nama berkas untuk pembaruan adalah kontrak teknis, terpisah dari label produk. Klien 1.8.5 masih mencari `BAKSO-LEN-POS.apk` di rilis stabil terbaru. Siapkan satu APK bertanda tangan dengan nama `Bayo-Kasir.apk`. Untuk setiap rilis stabil selama 1.8.5 didukung, unggah juga salinan identik dengan nama lama. Cocokkan ukuran, isi dan SHA-256 kedua aset sebelum menerbitkan. Arahkan situs ke nama baru setelah unduhan publik diverifikasi.
+Versi lama memeriksa rilis publik secara anonim. Klien 1.8.5 mengenali nama BAKSO-LEN-POS.apk. Versi 1.8.6 dan 1.8.7 mengenali Bayo-Kasir.apk. Pertahankan ID aplikasi dan kunci penandatanganan untuk pembaruan data di perangkat. Jangan menerbitkan ulang APK di kanal publik.
 
 Klien 1.8.6 memilih nama baru, menolak nama duplikat atau dua aset dengan ukuran atau SHA-256 berbeda, dan tetap mengenali metadata lawas hingga 1.8.5. Hanya paket, versi, sertifikat dan berkas resmi yang lolos pemeriksaan yang diteruskan ke Android dengan persetujuan pengguna. Untuk membatalkan kandidat, pertahankan rilis dan situs sebelumnya. Setelah publikasi, perbaikan memakai nomor versi yang lebih tinggi. Jangan hapus data toko atau menandatangani ulang dengan kunci lain.

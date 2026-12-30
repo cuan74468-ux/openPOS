@@ -45,10 +45,6 @@
   }
   .beli:disabled { background:#f1eeee; color:#62595c; box-shadow:inset 0 0 0 1px #ded6d7 }
   .status-jual, .kartu .status-jual { font-size:.85rem; color:#6a4146; font-weight:650; margin-top:12px }
-  .panduan { display:inline-flex; gap:.45em; align-items:center; justify-content:center; min-height:48px; font-weight:700; background:#bf0e1c; color:white; font-size:.96rem; text-decoration:none; margin-top:12px; border-radius:12px; padding:10px 20px }
-  .panduan:hover, .panduan:focus { background:#990b18 }
-  @media (max-width:699px) { .panduan { width:100% } }
-  .status-jual a { color:#ac0a1a; text-underline-offset:3px }
   .beli svg { width: 1.23em; height: 1.23em }
   header { border-bottom: 1px solid var(--garis) }
   header .isi { min-height: 76px; gap: 8px }
@@ -127,9 +123,26 @@
   summary::after { content: "+"; color: var(--merah); font: 1.55rem/1 system-ui }
   details[open] summary::after { content: "−" }
   details p { color: var(--abu); padding-bottom: 19px }
-  footer { border-top: 1px solid var(--garis); font-size: .94rem }
-  footer .baris { flex-direction: column; padding-block: 28px; gap: 0 }
-  footer a { line-height: 3; text-underline-offset: 4px; text-decoration-color: var(--merah) }
+  #bantuan { padding: 22px 24px; background: #fcf7f7; border: 1px solid #f0e6e7; border-radius: 18px }
+  #bantuan h3 { font-size: 1.12rem; gap: 10px; margin-bottom: 10px }
+  #bantuan p { font-size: .96rem; line-height: 1.55; color: var(--abu); text-wrap: pretty }
+  #bantuan a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: 8px 0 -8px; font-size: .93rem; font-weight: 700; color: #b40c1b; text-decoration: none }
+  #bantuan a svg { width: 1.1em; height: 1.1em; stroke-width: 2.2 }
+  #bantuan a:hover, footer a:hover { text-decoration: underline; text-underline-offset: 4px }
+  footer { border-top: 1px solid var(--garis); background: #faf9f9; color: var(--abu); font-size: .875rem }
+  .kaki, .penerbit, footer nav { display: flex; align-items: center; flex-wrap: wrap }
+  .kaki { justify-content: space-between; padding-block: 28px; gap: 16px 32px }
+  .penerbit { gap: 6px 18px; font-size: .84rem }
+  .penerbit img { width: 118px; filter: brightness(1.06); mix-blend-mode: multiply }
+  footer nav { width: 100%; gap: 8px clamp(16px, 2.5vw, 36px) }
+  footer a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; color: #393536; text-decoration: none; font-weight: 600 }
+  footer a:hover { color: #b40c1b }
+  footer .atas { width: 44px; margin-left: auto; border: 1px solid #d9d4d5; border-radius: 50%; background: white }
+  footer .atas:hover { border-color: currentColor }
+  @media (min-width: 760px) {
+    footer nav { width: auto }
+    .penerbit span { border-left: 1px solid #d9d4d5; padding-left: 18px }
+  }
 
   @media (min-width: 480px) {
     header .isi { gap: 20px; min-height: 92px }
@@ -138,7 +151,6 @@
     header .beli { padding-inline: 28px }
     #beranda .beli { width: auto; min-width: 235px }
     .catatan { font-size: .9rem }
-    footer .baris { flex-direction: row; flex-wrap: wrap; column-gap: 20px }
   }
   @media (min-width: 700px) {
     #beranda { grid-template-columns: 1.04fr 1fr; text-align: left; padding-block: clamp(44px, 5vw, 78px); gap: 2% }
@@ -158,7 +170,9 @@
     .kartu { grid-template-columns: 1fr 1fr; align-items: center; padding: clamp(32px, 5vw, 72px); gap: 6% }
     .kartu ul { padding: 0; border: none }
     .harga { font-size: clamp(3.35rem, 7vw, 6rem) }
-    #faq { grid-template-columns: 1fr 1.5fr; align-items: start }
+    #faq { grid-template-columns: 1fr 1.5fr; grid-template-rows: auto 1fr; align-items: start; gap: 26px 5% }
+    .pertanyaan { grid-column: 2; grid-row: 1 / 3 }
+    #bantuan { max-width: 360px; grid-column: 1; grid-row: 2 }
     #faq h2 { margin-top: 12px }
   }
   @media (min-width: 1040px) {
@@ -170,7 +184,7 @@
   }
 </style>
 </head>
-<body>
+<body id="atas">
 <header>
   <div class="isi baris">
     <strong class="merek"><img src="wordmark.png" width="795" height="360" alt="Bayo Kasir" fetchpriority="high"></strong>
@@ -191,9 +205,8 @@
         <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16l1 13q0 1-1 1H4q-1 0-1-1L4 7ZM8 10V6a4 4 0 0 1 8 0v4"/></svg>
         <span data-harga="Beli — ">Beli</span>
       </button>
-      <p class="catatan"><span data-harga></span> sekali bayar. Tanpa langganan bulanan.<br>Termasuk bantuan lewat WhatsApp dan pembaruan berkala.</p>
-      <p class="status-jual">Uji lapangan · Penjualan belum dibuka</p>
-      <a class="panduan" href="pembaruan/">Coba atau perbarui Bayo Kasir <span aria-hidden="true">→</span></a>
+      <p class="catatan"><span data-harga></span> sekali bayar. Tanpa langganan bulanan.<br>Termasuk bantuan penggunaan dan pemeliharaan aplikasi.</p>
+      <p class="status-jual">Penjualan belum dibuka.</p>
     </div>
     <div class="contoh" aria-hidden="true">
       <div class="struk"><div class="kertas"><img src="tangkapan/04-struk.png" width="1080" height="2340" alt=""></div></div>
@@ -245,7 +258,7 @@
 
   <section class="isi" id="aplikasi">
     <h2>Begini cara melayani pembeli</h2>
-    <p>Contoh transaksi dari toko latihan. Ketuk gambar untuk melihat lebih jelas.</p>
+    <p>Contoh transaksi di Bayo Kasir. Ketuk gambar untuk melihat lebih jelas.</p>
     <div class="galeri">
       <figure>
         <a href="tangkapan/01-kasir.png" aria-label="Perbesar gambar pilih menu">
@@ -302,36 +315,55 @@
           <li>Struk dengan nama dan logo usaha</li>
           <li>Impor Excel atau CSV dan pengelolaan stok</li>
           <li>Laporan penjualan dan tutup kas</li>
-          <li>Bantuan penggunaan lewat WhatsApp</li>
-          <li>Perbaikan dan pembaruan aplikasi secara berkala</li>
+          <li>Bantuan penggunaan dari tim Bayo Kasir</li>
+          <li>Perawatan dan perbaikan aplikasi secara berkala</li>
         </ul>
         <button class="beli" type="button" disabled><span data-harga="Beli — ">Beli</span></button>
-        <p class="status-jual">Penjualan belum dibuka. <a href="pembaruan/">Coba Bayo Kasir</a> dengan toko latihan.</p>
+        <p class="status-jual">Penjualan belum dibuka.</p>
       </div>
     </div>
   </section>
 
   <section id="faq" class="isi">
     <h2>Tanya jawab</h2>
-    <div>
-      <details><summary>Apa saja yang bisa dipakai tanpa internet?</summary><p>Kasir, stok, dan laporan tetap berjalan. Internet diperlukan untuk memeriksa dan mengambil pembaruan.</p></details>
-      <details><summary>Apakah ada biaya bulanan?</summary><p>Tidak. Paket dibayar satu kali saat penjualan dibuka. Selama uji lapangan, Anda bisa mencoba aplikasi tanpa pembayaran.</p></details>
-      <details><summary>Sudah punya daftar produk di Excel?</summary><p>Salin daftar Anda ke <a href="pembaruan/#impor">templat Excel atau CSV</a>. Buka Produk → ⋮ → Impor produk massal. Periksa harga dan stok sebelum menyimpan.</p></details>
-      <details><summary>Bagaimana kalau saya butuh bantuan?</summary><p>Hubungi <a href="https://wa.me/6283160697880">Pusat Bantuan Bayo Kasir</a> lewat WhatsApp.</p></details>
+    <div class="pertanyaan">
+      <details><summary>Apa saja yang bisa dipakai tanpa internet?</summary><p>Anda bisa mencatat transaksi, memantau stok, dan membuka laporan langsung di HP meski tanpa internet.</p></details>
+      <details><summary>Apakah ada biaya bulanan?</summary><p>Tidak. Harga paket berlaku untuk sekali pembayaran, termasuk bantuan penggunaan dan pemeliharaan aplikasi.</p></details>
+      <details><summary>Sudah punya daftar produk di Excel?</summary><p>Di aplikasi, buka Produk → ⋮ → Impor produk massal. Gunakan templat Excel atau CSV dan periksa harga serta stok sebelum menyimpan.</p></details>
+      <details><summary>Bisa pakai nama dan logo toko di struk?</summary><p>Bisa. Buka Pengaturan → Profil toko untuk mengatur nama dan logo. Periksa pratinjau struk sebelum menyimpan.</p></details>
       <details><summary>Bagaimana jika saya ganti HP?</summary><p>Data tersimpan di HP lama. Buat cadangan lengkap, pindahkan ke HP baru, lalu pulihkan lewat Pengaturan.</p></details>
       <details><summary>Apakah laporan semua cabang otomatis digabung?</summary><p>Setiap HP menyimpan data sendiri. Laporan dari dua cabang perlu Anda gabungkan secara terpisah.</p></details>
       <details><summary>Versi Android apa yang diperlukan?</summary><p>Android 8 ke atas.</p></details>
     </div>
+    <aside id="bantuan" aria-labelledby="judul-bantuan">
+      <h3 id="judul-bantuan">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 14v-2a9 9 0 0 1 18 0v5a4 4 0 0 1-4 4h-4"/><rect x="3" y="11" width="4.5" height="7" rx="2"/><rect x="16.5" y="11" width="4.5" height="7" rx="2"/></svg>
+        Pusat Bantuan
+      </h3>
+      <p>Butuh panduan untuk mengatur toko, memasukkan produk, atau mencetak struk?</p>
+      <a href="https://wa.me/6283160697880" target="_blank" rel="noopener noreferrer">
+        Hubungi tim via WhatsApp
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></svg>
+      </a>
+    </aside>
   </section>
 </main>
 <footer>
-  <div class="isi baris">
-    <strong>Linggau AI Studio</strong>
-    <a href="pembaruan/">Pembaruan Bayo Kasir 1.8.7</a>
-    <a href="https://wa.me/6283160697880">WhatsApp 0831-6069-7880</a>
+  <div class="isi kaki">
+    <div class="penerbit">
+      <img src="wordmark.png" width="795" height="360" alt="Bayo Kasir">
+      <span>© 2026 Linggau AI Studio</span>
+    </div>
+    <nav aria-label="Navigasi bawah">
+      <a href="#fitur">Fitur</a>
+      <a href="#harga">Harga</a>
+      <a href="#faq">Tanya jawab</a>
+      <a class="atas" href="#atas" aria-label="Kembali ke atas">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg>
+      </a>
+    </nav>
   </div>
 </footer>
-
 <script>
   const harga = document.getElementById('nominal').textContent
   for (const tempat of document.querySelectorAll('[data-harga]')) {

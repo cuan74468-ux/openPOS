@@ -102,14 +102,7 @@ jobs:
           for file in LICENSE assets/images/app_icon_144.png assets/images/wordmark.png; do
             unzip -p "$apk" "assets/flutter_assets/$file" | cmp - "$file"
           done
-      # A PR validates the build in the runner only. No public APK.
-      - uses: actions/upload-artifact@v4
-        if: github.event_name == 'workflow_dispatch'
-        with:
-          name: Bayo-Kasir-untuk-ditandatangani
-          path: dist/
-          if-no-files-found: error
-          retention-days: 7
+      # Tidak menyimpan berkas instalasi sebagai artefak publik.
   regression:
     if: github.repository == 'cuan74468-ux/openPOS' && github.ref == 'refs/heads/l10n-id'
     runs-on: ubuntu-latest

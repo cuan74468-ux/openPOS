@@ -22,6 +22,6 @@ Android 8 atau lebih baru. Paket `id.linggauai.kasirumkm`, skema 30. Nama berkas
 - SHA-256 APK `67d0dae240a98b90a1dd0b19fc8afad813048405ebcb7b2b214da2125022e57a`
 - SHA-256 sertifikat `ceca1412427ea566b9837c03e60f7314a8a41b211f795636ea14b39f0db70aa4`
 
-[Perubahan aplikasi](https://github.com/cuan74468-ux/openPOS/pull/34) · [Pemeriksaan Android 13](https://github.com/cuan74468-ux/openPOS/actions/runs/52551229745) · [Panduan penggunaan](https://cuan74468-ux.github.io/openPOS/pembaruan/)
+[Perubahan aplikasi](https://github.com/cuan74468-ux/openPOS/pull/34) · [Pemeriksaan Android 13](https://github.com/cuan74468-ux/openPOS/actions/runs/52551229745) · [Pusat Bantuan](https://cuan74468-ux.github.io/openPOS/#bantuan)
 
 Versi publik untuk uji lapangan. Penjualan belum dibuka. Uji printer Bluetooth 58 mm dan pemulihan antar-HP masih memerlukan perangkat fisik.

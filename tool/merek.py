@@ -29,7 +29,7 @@ paths = [
     "test/l10n/warung_test.dart", "tool/TandaTangani.ps1", "tool/uji_pembaruan_186.py",
     "lib/core/theme/app_theme.dart", "test/core/theme/brand_contrast_test.dart",
     "integration_test/tangkapan_layar_test.dart", "README.md",
-    "landing/index.html", "landing/pembaruan/index.html",
+    "landing/index.html",
     "docs/build-android.md", "docs/operasional.md",
     ".github/workflows/kasir-offline.yml", ".github/workflows/landing-pages.yml",
     ".github/workflows/rilis-bertanda-tangan.yml", ".github/workflows/tangkapan-layar.yml",
