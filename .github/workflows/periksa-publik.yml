@@ -15,13 +15,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 3d288300998446b7b5648c3ae2b479c72868d3fa
+          ref: 1f79f95f35472158c566bbf6daafc9bb9fc24bf8
           fetch-depth: 0
           persist-credentials: false
       - name: Periksa objek, catatan publik dan log pengujian tanpa menyalin isinya
         env:
           GH_TOKEN: ${{ github.token }}
-          RUNS: '52644681257'
+          RUNS: '52653742429 52653742357 52653929012 52668111350 52668162577 52668162554 52668315368'
         run: |
           python3 - <<'PY'
           from pathlib import Path
