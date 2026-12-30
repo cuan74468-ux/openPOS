@@ -28,7 +28,10 @@ class UpdateChannel(private val host: Activity, messenger: BinaryMessenger) {
     private val worker = Executors.newSingleThreadExecutor()
     private val apk = File(host.cacheDir, "pos-update/update.apk")
     private val pm = host.packageManager
-    private var closed = false
+    @Volatile private var closed = false
+    private val pickCode = 0x4259
+    private var pending: MethodChannel.Result? = null
+    private var expectedSize = 0L
 
     init {
         channel.setMethodCallHandler(::call)
@@ -43,6 +46,7 @@ class UpdateChannel(private val host: Activity, messenger: BinaryMessenger) {
 
     fun dispose() {
         closed = true
+        pending = null
         channel.setMethodCallHandler(null)
         worker.shutdownNow()
     }
@@ -63,6 +67,22 @@ class UpdateChannel(private val host: Activity, messenger: BinaryMessenger) {
                 "permission" -> {
                     host.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                         Uri.parse("package:" + host.packageName)))
+                    result.success(null)
+                }
+                "pick" -> {
+                    check(pending == null)
+                    expectedSize = requireNotNull(call.argument<Number>("bytes")).toLong()
+                    check(expectedSize in 1L..209715200L)
+                    val picker = Intent(Intent.ACTION_OPEN_DOCUMENT)
+                        .addCategory(Intent.CATEGORY_OPENABLE)
+                        .setType("application/vnd.android.package-archive")
+                        .putExtra(Intent.EXTRA_LOCAL_ONLY, true)
+                    host.startActivityForResult(picker, pickCode)
+                    pending = result
+                }
+                "discard" -> {
+                    apk.delete()
+                    File(apk.path + ".part").delete()
                     result.success(null)
                 }
                 "verify", "install" -> worker.execute {
@@ -100,6 +120,55 @@ class UpdateChannel(private val host: Activity, messenger: BinaryMessenger) {
         }
     }
 
+    // Read one user-selected document with a transient grant, never a raw
+    // filesystem path. Bound writes even if the provider misreports its size.
+    fun handleResult(request: Int, status: Int, data: Intent?): Boolean {
+        if (request != pickCode) return false
+        val reply = pending ?: return true
+        pending = null
+        val uri = data?.data
+        if (status != Activity.RESULT_OK || uri == null) {
+            reply.success(false)
+            return true
+        }
+        if (uri.scheme != "content" || uri.authority == host.packageName + ".updates") {
+            reply.error("invalid", "Sumber berkas ditolak", null)
+            return true
+        }
+        val expected = expectedSize
+        worker.execute {
+            val part = File(apk.path + ".part")
+            val failure = runCatching {
+                requireNotNull(apk.parentFile).mkdirs()
+                apk.delete()
+                var total = 0L
+                requireNotNull(host.contentResolver.openInputStream(uri)).use { input ->
+                    part.outputStream().use { output ->
+                        val block = ByteArray(131072)
+                        while (true) {
+                            check(!closed)
+                            val n = input.read(block)
+                            if (n < 0) break
+                            total += n
+                            require(total <= expected)
+                            output.write(block, 0, n)
+                        }
+                    }
+                }
+                require(total == expected)
+                check(!closed && part.renameTo(apk))
+            }.exceptionOrNull()
+            part.delete()
+            host.runOnUiThread {
+                if (closed) return@runOnUiThread
+                if (failure == null) reply.success(true)
+                else reply.error(if (failure is IllegalArgumentException) "invalid" else "read",
+                    "Berkas tidak dapat dipakai", null)
+            }
+        }
+        return true
+    }
+
     private fun version(info: PackageInfo) = if (Build.VERSION.SDK_INT >= 28)
         info.longVersionCode else info.versionCode.toLong()
 
@@ -132,6 +201,7 @@ class UpdateChannel(private val host: Activity, messenger: BinaryMessenger) {
         val installed = pm.getPackageInfo(host.packageName, flags)
         val incoming = requireNotNull(pm.getPackageArchiveInfo(apk.path, flags))
         check(installed.packageName == "id.linggauai.kasirumkm" && incoming.packageName == installed.packageName)
+        check(version(incoming) == requireNotNull(call.argument<Number>("build")).toLong())
         check(version(incoming) > version(installed) && incoming.versionName == call.argument<String>("version"))
         check(requireNotNull(incoming.applicationInfo).minSdkVersion <= Build.VERSION.SDK_INT)
         check(MessageDigest.isEqual(signer(installed), signer(incoming)))

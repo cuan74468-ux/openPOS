@@ -1,16 +1,13 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:pos_app/core/app_version.dart';
 import 'package:pos_app/features/updates/release.dart';
 
 const updateChannel = MethodChannel('id.linggauai.kasirumkm/update');
-final releaseSourceProvider =
-    Provider<ReleaseSource>((ref) => GitHubReleases());
+final releaseSourceProvider = Provider<ReleaseSource>((ref) => VersionFeed());
 final updateProvider = ChangeNotifierProvider<UpdateController>(
     (ref) => UpdateController(ref.watch(releaseSourceProvider)));
 
@@ -19,24 +16,23 @@ bool autoDue(int last, int now) =>
     last > now ||
     now - last >= const Duration(days: 1).inMilliseconds;
 
-enum UpdatePhase { idle, checking, downloading, verifying, backup, installing }
+enum UpdatePhase { idle, checking, picking, verifying, backup, installing }
 
 class UpdateController extends ChangeNotifier {
   UpdateController(this.source);
   final ReleaseSource source;
   Future<void>? _init;
   bool _closed = false;
-  bool _cancelled = false;
   int _checked = 0;
   bool automatic = true;
   bool ready = false;
+  bool _saving = false;
   bool needsPermission = false;
   String? available;
   PosRelease? release;
   String? message;
-  double progress = 0;
   UpdatePhase phase = UpdatePhase.idle;
-  bool get busy => phase != UpdatePhase.idle;
+  bool get busy => phase != UpdatePhase.idle || _saving;
 
   void _change(UpdatePhase next) {
     phase = next;
@@ -52,6 +48,14 @@ class UpdateController extends ChangeNotifier {
 
   Future<void> init() => _init ??= _load();
 
+  bool _validNotice(String value) {
+    try {
+      return newerThan(value, kAppVersion);
+    } on FormatException {
+      return false;
+    }
+  }
+
   Future<void> _load() async {
     try {
       final p =
@@ -59,9 +63,7 @@ class UpdateController extends ChangeNotifier {
       automatic = p['auto'] != false;
       _checked = p['checked'] as int? ?? 0;
       final saved = p['version'];
-      if (saved is String &&
-          saved.isNotEmpty &&
-          newerThan(saved, kAppVersion)) {
+      if (saved is String && _validNotice(saved)) {
         available = saved;
       }
       ready = true;
@@ -73,7 +75,9 @@ class UpdateController extends ChangeNotifier {
   }
 
   Future<void> setAutomatic(bool value) async {
-    if (!ready || busy) return;
+    if (_closed || !ready || busy) return;
+    _saving = true;
+    notifyListeners();
     try {
       await updateChannel.invokeMethod<void>('remember', {'auto': value});
       automatic = value;
@@ -81,6 +85,7 @@ class UpdateController extends ChangeNotifier {
     } catch (_) {
       message = 'Pengaturan belum tersimpan. Coba lagi.';
     }
+    _saving = false;
     _change(UpdatePhase.idle);
   }
 
@@ -93,6 +98,7 @@ class UpdateController extends ChangeNotifier {
         (!manual && (!automatic || !autoDue(_checked, now)))) {
       return;
     }
+    message = null;
     _change(UpdatePhase.checking);
     try {
       _checked = now;
@@ -100,14 +106,22 @@ class UpdateController extends ChangeNotifier {
       if (_closed) return;
       final latest = await source.latest();
       if (_closed) return;
-      final newer = newerThan(latest.version, kAppVersion);
+      final newer = latest.offeredTo(kAppVersion, int.parse(kAppBuildNumber));
       release = newer ? latest : null;
       available = release?.version;
       await updateChannel
           .invokeMethod<void>('remember', {'version': available ?? ''});
-      message = newer ? null : 'Versi terpasang sudah yang terbaru.';
+      message = newer
+          ? null
+          : latest.version == kAppVersion &&
+                  latest.build == int.parse(kAppBuildNumber)
+              ? 'Versi terpasang sudah yang terbaru.'
+              : 'Belum ada pembaruan untuk versi ini.';
       needsPermission = false;
     } catch (_) {
+      available = null;
+      release = null;
+      needsPermission = false;
       message =
           'Belum bisa memeriksa versi. Kasir tetap bisa dipakai. Coba lagi saat ada internet.';
     } finally {
@@ -115,13 +129,8 @@ class UpdateController extends ChangeNotifier {
     }
   }
 
-  void cancelDownload() {
-    if (phase != UpdatePhase.downloading) return;
-    _cancelled = true;
-    source.cancel();
-  }
-
   Future<void> permission() async {
+    if (_closed || busy || !needsPermission || release == null) return;
     try {
       await updateChannel.invokeMethod<void>('permission');
     } catch (_) {
@@ -136,70 +145,60 @@ class UpdateController extends ChangeNotifier {
     try {
       if (await updateChannel.invokeMethod<bool>('allowed') == true) {
         needsPermission = false;
-        message = 'Izin diterima. Tekan Perbarui sekarang untuk melanjutkan.';
+        message = 'Izin diterima. Ketuk Pilih APK untuk melanjutkan.';
         _change(UpdatePhase.idle);
       }
     } catch (_) {/* The user can return to Android settings. */}
   }
 
-  /// Re-fetch before downloading. A withdrawn or superseded offer can
-  /// never be installed from a remembered version, or after a cart change.
+  /// The system picker grants access to one local document. The payment
+  /// provider delivers it independently. Never trust the name or origin.
   Future<void> install({
     required bool Function() canContinue,
     required Future<void> Function() backup,
-    required Future<Directory> Function() cache,
   }) async {
     final offer = release;
     if (_closed || busy || offer == null || !canContinue()) return;
-    _cancelled = false;
     message = null;
-    progress = 0;
     _change(UpdatePhase.checking);
-    File? target;
+    var staged = false;
     var handedOff = false;
     void guard() {
-      if (_closed || _cancelled || !canContinue()) throw const _Interrupted();
+      if (_closed || !canContinue()) throw const _Interrupted();
+    }
+
+    Future<void> confirmOffer() async {
+      final current = await source.latest();
+      guard();
+      if (!offer.matches(current)) throw const _Withdrawn();
     }
 
     try {
+      await confirmOffer();
       if (await updateChannel.invokeMethod<bool>('allowed') != true) {
         needsPermission = true;
         message =
-            'Android perlu izin pemasangan dari aplikasi ini. Setelah memberi izin, kembali ke sini. Anda tetap memilih saat memasang.';
+            'Izinkan pemasangan dari aplikasi ini di setelan Android. Setelah itu, kembali dan pilih APK. Anda tetap menentukan apakah pembaruan dipasang.';
         return;
       }
       needsPermission = false;
       guard();
-      final current = await source.latest();
-      guard();
-      if (current.version != offer.version ||
-          current.hash != offer.hash ||
-          current.bytes != offer.bytes) {
-        release = null;
-        available = null;
-        message =
-            'Versi yang tersedia berubah. Periksa lagi sebelum melanjutkan.';
-        return;
-      }
-      final folder = await cache();
-      target = File('${folder.path}/pos-update/update.apk');
-      guard();
-      _change(UpdatePhase.downloading);
-      await source.download(offer, target, (value) {
-        if (!_closed && !_cancelled && phase == UpdatePhase.downloading) {
-          progress = value;
-          notifyListeners();
-        }
-      });
-      guard();
       final details = {
         'hash': offer.hash,
         'bytes': offer.bytes,
-        'version': offer.version
+        'version': offer.version,
+        'build': offer.build,
       };
+      _change(UpdatePhase.picking);
+      staged = true;
+      final picked = await updateChannel.invokeMethod<bool>('pick', details);
+      if (picked != true) throw const _Interrupted();
+      guard();
       _change(UpdatePhase.verifying);
       await updateChannel.invokeMethod<void>('verify', details);
       guard();
+      _change(UpdatePhase.checking);
+      await confirmOffer();
       _change(UpdatePhase.backup);
       await backup();
       guard();
@@ -209,27 +208,36 @@ class UpdateController extends ChangeNotifier {
       message =
           'Cadangan tersimpan di HP. Jika pemasangan dibatalkan, versi lama tetap bisa dipakai.';
     } catch (e) {
-      if (e is _Interrupted || _cancelled) {
+      if (e is _Interrupted) {
         message = 'Pembaruan dibatalkan. Versi lama tetap bisa dipakai.';
+      } else if (phase == UpdatePhase.checking) {
+        available = null;
+        release = null;
+        needsPermission = false;
+        message = e is _Withdrawn
+            ? 'Pembaruan berubah atau ditarik. Periksa lagi.'
+            : 'Versi belum bisa dikonfirmasi. Periksa koneksi dan coba lagi.';
+        try {
+          await updateChannel.invokeMethod<void>('remember', {'version': ''});
+        } catch (_) {/* A notification alone cannot start installation. */}
       } else if (phase == UpdatePhase.backup) {
         message =
             'Cadangan belum berhasil dibuat atau diperiksa. Cek ruang HP. Pemasangan dihentikan.';
       } else if (phase == UpdatePhase.verifying ||
-          e is FormatException ||
           e is PlatformException && e.code == 'invalid') {
-        message = 'Berkas pembaruan tidak lolos pemeriksaan. Tidak dipasang.';
+        message =
+            'APK tidak cocok dengan pembaruan resmi. Unduh ulang dari akses pembelian Anda.';
       } else if (phase == UpdatePhase.installing) {
         message =
             'Pemasang Android belum bisa dibuka. Periksa izin pemasangan.';
       } else {
-        message =
-            'Pembaruan belum berhasil. Periksa internet dan ruang kosong HP, lalu coba lagi.';
+        message = 'APK belum bisa dibaca. Periksa berkas dan ruang kosong HP.';
       }
     } finally {
-      if (!handedOff && target != null) {
+      if (staged && !handedOff) {
         try {
-          await target.delete();
-        } on FileSystemException {/* Already absent. */}
+          await updateChannel.invokeMethod<void>('discard');
+        } catch (_) {/* Cache is also cleared on the next selection. */}
       }
       _change(UpdatePhase.idle);
     }
@@ -240,4 +248,6 @@ class _Interrupted implements Exception {
   const _Interrupted();
 }
 
-Future<Directory> updateCache() => getTemporaryDirectory();
+class _Withdrawn implements Exception {
+  const _Withdrawn();
+}

@@ -1,6 +1,6 @@
 name: Kandidat APK bertanda tangan
 
-# Verifikasi 1.8.7+26. Tidak membuat tag atau menerbitkan rilis.
+# Verifikasi 1.8.8+27. Tidak membuat tag atau menerbitkan rilis.
 # Rahasia yang wajib sudah diisi di Settings -> Secrets and variables -> Actions
 # (hanya pemilik yang mengisi; nilainya tidak pernah dicetak atau ditulis ke
 # repo/laporan):
@@ -138,7 +138,7 @@ jobs:
           bash tool/cek_izin_pembaruan.sh "$apk" "$aapt"
           "$aapt" dump badging "$apk" > "$RUNNER_TEMP/apk-info"
           grep -F "application-label:'Bayo Kasir'" "$RUNNER_TEMP/apk-info"
-          grep -F "name='id.linggauai.kasirumkm' versionCode='26' versionName='1.8.7'" "$RUNNER_TEMP/apk-info"
+          grep -F "name='id.linggauai.kasirumkm' versionCode='27' versionName='1.8.8'" "$RUNNER_TEMP/apk-info"
           grep -F "sdkVersion:'26'" "$RUNNER_TEMP/apk-info"
           for file in LICENSE assets/images/app_icon_144.png assets/images/wordmark.png; do
             unzip -p "$apk" "assets/flutter_assets/$file" | cmp - "$file"
@@ -180,13 +180,14 @@ jobs:
         with:
           name: Bayo-Kasir-apk
           path: dist
-      - name: Ambil APK resmi, cocokkan dua SHA-256 serta sertifikat
+      - name: Periksa APK privat 1.8.7 dan kandidat
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          root="https://github.com/$GITHUB_REPOSITORY/releases/download"
-          curl -fsSL --retry 4 --retry-all-errors "$root/v1.8.6/Bayo-Kasir.apk" -o old.apk
-          echo "8ed68097567d6d885b757b4bdccbf6678190b85be6978179a6f3bd116ad31124  old.apk" | sha256sum -c -
-          test "$(stat -c %s old.apk)" = 94659300
+          gh api "repos/$GITHUB_REPOSITORY/releases/assets/968077280" -H 'Accept: application/octet-stream' > old.apk
+          echo "67d0dae240a98b90a1dd0b19fc8afad813048405ebcb7b2b214da2125022e57a  old.apk" | sha256sum -c -
+          test "$(stat -c %s old.apk)" = 95445728
           test "$(cat dist/source.txt)" = "$GITHUB_SHA"
           head -1 dist/SHA256SUMS | sha256sum --check -
           cp dist/Bayo-Kasir.apk new.apk
@@ -209,11 +210,11 @@ jobs:
           profile: pixel_5
           disable-animations: true
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: python3 -u tool/uji_pembaruan_187.py ${{ matrix.case }}
+          script: python3 -u tool/uji_pembaruan_188.py ${{ matrix.case }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: bukti-187-${{ matrix.case }}
+          name: bukti-188-${{ matrix.case }}
           path: evidence/
           if-no-files-found: error
           retention-days: 30

@@ -2,15 +2,11 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:crypto/crypto.dart';
 import 'package:pos_app/core/build_flags.dart' show kPosUpdates;
 
-const _repository = 'cuan74468-ux/openPOS';
-const _apk = 'Bayo-Kasir.apk';
-// Android 1.8.5 filters the release by this exact name, including case.
-const _legacyApk = 'BAKSO-LEN-POS.apk';
-const _maxBytes = 200 * 1024 * 1024;
-const _latest = 'https://api.github.com/repos/$_repository/releases/latest';
+// Metadata only. A remote response cannot set a link, text or intent.
+const _latest = 'https://cuan74468-ux.github.io/openPOS/version.json';
+const _limit = 1024;
 
 /// Stable releases only. Compare numbers, never lexicographically.
 List<int> _parts(String v) {
@@ -30,184 +26,106 @@ bool newerThan(String candidate, String installed) {
 }
 
 class PosRelease {
-  const PosRelease._(this.version, this.bytes, this.hash, this.fileName);
+  const PosRelease._(
+      this.version, this.build, this.bytes, this.hash, this.available);
   final String version;
+  final int build;
   final int bytes;
   final String hash;
-  final String fileName;
-  Uri get url => Uri.https(
-      'github.com', '/$_repository/releases/download/v$version/$fileName');
+  final bool available;
+
+  bool offeredTo(String installed, int code) =>
+      available && build > code && newerThan(version, installed);
+
+  bool matches(PosRelease other) =>
+      available &&
+      other.available &&
+      version == other.version &&
+      build == other.build &&
+      hash == other.hash &&
+      bytes == other.bytes;
 
   factory PosRelease.parse(Object? data) {
     if (data is! Map ||
-        data['draft'] != false ||
-        data['prerelease'] != false ||
-        data['tag_name'] is! String ||
-        data['assets'] is! List) {
+        data.length != 7 ||
+        data['schema'] is! int ||
+        data['schema'] != 1 ||
+        data['package'] != 'id.linggauai.kasirumkm') {
       throw const FormatException();
     }
-    final tag = data['tag_name'] as String;
-    if (!tag.startsWith('v')) throw const FormatException();
-    final version = tag.substring(1);
-    _parts(version);
-    final files = <String, PosRelease>{};
-    for (final file in (data['assets'] as List).whereType<Map>()) {
-      final name = file['name'];
-      if (name is! String || (name != _apk && name != _legacyApk)) continue;
-      if (files.containsKey(name)) throw const FormatException();
-      files[name] = _asset(version, name, file);
-    }
-    final primary = files[_apk];
-    final legacy = files[_legacyApk];
-    if (primary == null) {
-      if (legacy == null || newerThan(version, '1.8.5')) {
-        throw const FormatException();
-      }
-      return legacy;
-    }
-    // A mirror can never offer different bytes to old tills.
-    if (legacy != null &&
-        (primary.hash != legacy.hash || primary.bytes != legacy.bytes)) {
-      throw const FormatException();
-    }
-    return primary;
-  }
-
-  static PosRelease _asset(String version, String name, Map file) {
-    final size = file['size'], digest = file['digest'];
-    if (file['state'] != 'uploaded' ||
+    final version = data['version'], build = data['build'];
+    final size = data['bytes'],
+        hash = data['sha256'],
+        available = data['available'];
+    if (version is! String ||
+        build is! int ||
+        build < 1 ||
+        build > 2100000000 ||
         size is! int ||
         size < 1 ||
-        size > _maxBytes ||
-        digest is! String ||
-        !RegExp(r'^sha256:[a-f0-9]{64}$').hasMatch(digest)) {
+        size > 200 * 1024 * 1024 ||
+        hash is! String ||
+        !RegExp(r'^[0-9a-f]{64}$').hasMatch(hash) ||
+        available is! bool) {
       throw const FormatException();
     }
-    final release = PosRelease._(version, size, digest.substring(7), name);
-    if (file['browser_download_url'] != release.url.toString()) {
-      throw const FormatException();
-    }
-    return release;
+    _parts(version);
+    return PosRelease._(version, build, size, hash, available);
   }
 }
-
-bool trustedAssetRedirect(Uri uri) =>
-    uri.scheme == 'https' &&
-    uri.port == 443 &&
-    uri.userInfo.isEmpty &&
-    !uri.hasFragment &&
-    const {
-      'release-assets.githubusercontent.com',
-      'objects.githubusercontent.com',
-    }.contains(uri.host);
 
 abstract interface class ReleaseSource {
   Future<PosRelease> latest();
-  Future<void> download(
-      PosRelease release, File target, void Function(double) progress);
   void cancel();
 }
 
-/// A new, anonymous GET client for each operation. No arbitrary URL, cookies,
-/// application data, client identifiers, API tokens or server-supplied UI.
-class GitHubReleases implements ReleaseSource {
+Future<PosRelease> readManifest(Stream<List<int>> stream,
+    {required int status, required String? mime, required int size}) async {
+  if (status != 200 || mime != 'application/json' || size > _limit) {
+    throw const FormatException();
+  }
+  final bytes = <int>[];
+  await for (final chunk in stream) {
+    if (bytes.length + chunk.length > _limit) throw const FormatException();
+    bytes.addAll(chunk);
+  }
+  if (size >= 0 && size != bytes.length) throw const FormatException();
+  return PosRelease.parse(jsonDecode(utf8.decode(bytes)));
+}
+
+/// No cookies, credentials, redirects, store details or device identifiers.
+class VersionFeed implements ReleaseSource {
   HttpClient? _active;
 
   @override
   void cancel() => _active?.close(force: true);
 
-  Future<T> _read<T>(
-      Uri uri, Duration limit, Future<T> Function(HttpClientResponse) read,
-      {bool apk = false}) async {
+  @override
+  Future<PosRelease> latest() async {
     if (!kPosUpdates) throw UnsupportedError('Pembaruan dinonaktifkan');
     final client = HttpClient()
-      ..userAgent = 'BLP-Android-Updates'
+      ..userAgent = 'Bayo-Android-Updates'
       ..autoUncompress = false
-      ..connectionTimeout = const Duration(seconds: 10);
+      ..connectionTimeout = const Duration(seconds: 8);
     _active = client;
-    Future<T> run() async {
-      for (var step = 0; step < 3; step++) {
-        final request = await client.getUrl(uri);
-        request.followRedirects = false;
-        request.headers.set(HttpHeaders.acceptEncodingHeader, 'identity');
-        request.headers.set(HttpHeaders.acceptHeader,
-            apk ? 'application/octet-stream' : 'application/vnd.github+json');
-        final response = await request.close();
-        if (response.statusCode == 200) return read(response);
-        if (!apk || !response.isRedirect) throw const HttpException('release');
-        final location = response.headers.value(HttpHeaders.locationHeader);
-        if (location == null) throw const FormatException();
-        final next = Uri.parse(location);
-        if (!trustedAssetRedirect(next)) throw const FormatException();
-        await response.listen((_) {}).cancel();
-        uri = next;
-      }
-      throw const FormatException();
+    Future<PosRelease> run() async {
+      final request = await client.getUrl(Uri.parse(_latest));
+      request.followRedirects = false;
+      request.headers.set(HttpHeaders.acceptEncodingHeader, 'identity');
+      request.headers.set(HttpHeaders.acceptHeader, 'application/json');
+      request.headers.set(HttpHeaders.cacheControlHeader, 'no-cache');
+      final response = await request.close();
+      return readManifest(response,
+          status: response.statusCode,
+          mime: response.headers.contentType?.mimeType,
+          size: response.contentLength);
     }
 
     try {
-      return await run().timeout(limit);
+      return await run().timeout(const Duration(seconds: 15));
     } finally {
       client.close(force: true);
       if (identical(client, _active)) _active = null;
     }
-  }
-
-  @override
-  Future<PosRelease> latest() =>
-      _read(Uri.parse(_latest), const Duration(seconds: 15), (res) async {
-        final bytes = <int>[];
-        await for (final chunk in res) {
-          if (bytes.length + chunk.length > 256 * 1024) {
-            throw const FormatException();
-          }
-          bytes.addAll(chunk);
-        }
-        return PosRelease.parse(jsonDecode(utf8.decode(bytes)));
-      });
-
-  @override
-  Future<void> download(
-          PosRelease release, File target, void Function(double) progress) =>
-      _read(release.url, const Duration(minutes: 12), (res) {
-        if (res.contentLength >= 0 && res.contentLength != release.bytes) {
-          throw const FormatException();
-        }
-        return saveVerified(res.timeout(const Duration(seconds: 30)), target,
-            release, progress);
-      }, apk: true);
-}
-
-/// Keep only a complete file and bound writes even for chunked responses.
-Future<void> saveVerified(Stream<List<int>> body, File target,
-    PosRelease release, void Function(double) progress) async {
-  final part = File('${target.path}.part');
-  await part.parent.create(recursive: true);
-  if (await target.exists()) await target.delete();
-  try {
-    var bytes = 0, last = -1;
-    final file = await part.open(mode: FileMode.write);
-    try {
-      await for (final chunk in body) {
-        bytes += chunk.length;
-        if (bytes > release.bytes) throw const FormatException();
-        await file.writeFrom(chunk);
-        final percent = bytes * 100 ~/ release.bytes;
-        if (percent != last) {
-          last = percent;
-          progress(bytes / release.bytes);
-        }
-      }
-      await file.flush();
-    } finally {
-      await file.close();
-    }
-    if (bytes != release.bytes ||
-        (await sha256.bind(part.openRead()).first).toString() != release.hash) {
-      throw const FormatException();
-    }
-    await part.rename(target.path);
-  } finally {
-    if (await part.exists()) await part.delete();
   }
 }

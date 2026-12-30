@@ -14,7 +14,8 @@ if grep -Eq 'android.permission.(ACCESS_NETWORK_STATE|INSTALL_PACKAGES|QUERY_ALL
   exit 1
 fi
 unzip -p "$apk" lib/arm64-v8a/libapp.so > "$work/app"
-grep -aqF 'api.github.com' "$work/app"
+grep -aqF 'cuan74468-ux.github.io/openPOS/version.json' "$work/app"
+if grep -aqE 'api[.]github[.]com/repos/cuan74468-ux/openPOS|/openPOS/releases/download|/releases/latest' "$work/app"; then exit 1; fi
 if grep -aqE 'cloud_backup_auto|features/cloud_backup/(data|state)/|supabase.co' "$work/app"; then
   echo 'Kode pencadangan daring ditemukan.' >&2
   exit 1
