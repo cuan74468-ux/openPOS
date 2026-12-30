@@ -1,0 +1,116 @@
+name: Periksa materi publik, riwayat dan log untuk Bayo Kasir 1.8.8
+on:
+  push:
+    branches: [bayo/audit-pembaruan-188]
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+  actions: read
+jobs:
+  audit:
+    if: github.repository == 'cuan74468-ux/openPOS' && github.ref == 'refs/heads/bayo/audit-pembaruan-188'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 3d288300998446b7b5648c3ae2b479c72868d3fa
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Periksa objek, catatan publik dan log pengujian tanpa menyalin isinya
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUNS: '52644681257'
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re,subprocess,json,os,zipfile,io
+          def out(*cmd):
+              return subprocess.check_output(cmd)
+          def api(path):
+              return out('gh','api','repos/cuan74468-ux/openPOS/'+path)
+          def json_api(path):
+              return json.loads(api(path))
+          sensitive=re.compile(rb'-----BEGIN (?:RSA |EC |OPENSSH |DSA |ENCRYPTED )?PRIVATE KEY-----|(?<!\w)gh[pors]_[A-Za-z0-9]{36,}\b|github_pat_[A-Za-z0-9_]{68,}|(?<!\w)AIza[0-9A-Za-z_-]{35}\b|(?<!\w)AKIA[A-Z0-9]{16}\b|xox[baprs]-[A-Za-z0-9-]{24,}|eyJhbGciOiJ[^\s]{25,}\.eyJ[A-Za-z0-9_-]{30,}\.[A-Za-z0-9_-]{30,}')
+          paths=re.compile(r'(?i)(?:^|/)(?:key\.properties|\.env(?:\.production|\.local)?|[^/]+\.(?:jks|p12|keystore|sqlite|sqlite3|db)|pos_backup_.*\.zip)$')
+          def check(data,group):
+              if sensitive.search(data):
+                  raise RuntimeError('Tinjau penanda rahasia di '+group+' tanpa menyalin nilainya')
+          seen=set()
+          history=out('git','rev-list','--objects','--all').decode().splitlines()
+          proc=subprocess.Popen(['git','cat-file','--batch'],stdin=subprocess.PIPE,stdout=subprocess.PIPE)
+          for line in history:
+              sha,_,name=line.partition(' ')
+              if sha in seen:continue
+              seen.add(sha)
+              if name.lower().endswith(('.apk','.aab','.apks','.xapk','.jks','.keystore')):
+                  raise RuntimeError('Paket atau kunci di riwayat '+sha[:12])
+              if paths.search(name):
+                  raise RuntimeError('Tinjau nama berkas sensitif pada objek '+sha[:12])
+              proc.stdin.write((sha+'\n').encode())
+              proc.stdin.flush()
+              desc=proc.stdout.readline().split()
+              if len(desc)<3:raise RuntimeError('Objek tidak lengkap')
+              length=int(desc[2])
+              buf=proc.stdout.read(length)
+              proc.stdout.read(1)
+              if name.lower().endswith(('.zip','.jar')) and zipfile.is_zipfile(io.BytesIO(buf)):
+                  with zipfile.ZipFile(io.BytesIO(buf)) as z:
+                      assert not any(n.lower().endswith(('.apk','.aab','.apks','.xapk','.jks','.keystore')) for n in z.namelist())
+              if desc[1] in [b'blob',b'commit',b'tag'] and b'\0' not in buf[:2048]:
+                  if sha=='61be8f92e3450e73aa2532aa018f93ba1db61cc6' and name.endswith('zod/src/v4/mini/tests/string.test.ts'):
+                      assert len(sensitive.findall(buf))==2
+                      print('Dua contoh token statis dalam unit test Zod yang diperiksa secara terpisah.')
+                  else:
+                      check(buf,'objek '+sha[:12])
+          proc.stdin.close()
+          proc.wait()
+          print('Riwayat dan pohon sumber termasuk halaman publik',len(seen),'objek',flush=True)
+          for field in ['releases','issues','issues/comments','pulls/comments','actions/artifacts']:
+              raw=api(field+'?per_page=100'+('&state=all' if field=='issues' else ''))
+              check(raw,field)
+              data=json.loads(raw)
+              print(field,len(data.get('artifacts',[]) if isinstance(data,dict) else data),flush=True)
+          for page in json.loads(out('gh','api','repos/cuan74468-ux/openPOS/actions/artifacts?per_page=100','--paginate','--slurp')):
+              for a in page['artifacts']:
+                  if not a['expired']:
+                      assert not re.search('apk|untuk-ditandatangani',a['name'],re.I)
+          print('PASS pemindaian riwayat dan materi publik')
+
+          for run in os.environ['RUNS'].split():
+              blob=api('actions/runs/'+run+'/logs')
+              with zipfile.ZipFile(io.BytesIO(blob)) as z:
+                  for n in z.namelist():
+                      if n.endswith('.txt'):check(z.read(n),'log '+run)
+              print('PASS pemeriksaan pola di log',run)
+          PY
+
+      - name: Uji akses tanpa autentikasi ke semua berkas lama, alias dan API
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import subprocess,json,time
+          repo='cuan74468-ux/openPOS'
+          planned=[{"id":503156849,"tag":"v1.8.7","assets":[{"id":968077281,"name":"BAKSO-LEN-POS.apk","digest":"sha256:67d0dae240a98b90a1dd0b19fc8afad813048405ebcb7b2b214da2125022e57a","size":95445728},{"id":968077280,"name":"Bayo-Kasir.apk","digest":"sha256:67d0dae240a98b90a1dd0b19fc8afad813048405ebcb7b2b214da2125022e57a","size":95445728}]},{"id":501878954,"tag":"v1.8.6","assets":[{"id":962858430,"name":"BAKSO-LEN-POS.apk","digest":"sha256:8ed68097567d6d885b757b4bdccbf6678190b85be6978179a6f3bd116ad31124","size":94659300},{"id":962858425,"name":"Bayo-Kasir.apk","digest":"sha256:8ed68097567d6d885b757b4bdccbf6678190b85be6978179a6f3bd116ad31124","size":94659300}]},{"id":501654063,"tag":"v1.8.5","assets":[{"id":961708281,"name":"BAKSO-LEN-POS.apk","digest":"sha256:1bee0a3c537bfc44dee3023270bcdfc50c7f1bcfa9825dc4551beaff20926415","size":94640861}]},{"id":500750425,"tag":"v1.8.4","assets":[{"id":958005826,"name":"BAKSO-LEN-POS.apk","digest":"sha256:184e67288c0e38bed49e0717b42c64a932c0a98cc713503e0b94821f29c388c7","size":93624477}]},{"id":500572582,"tag":"v1.8.3","assets":[{"id":957253384,"name":"BAKSO-LEN-POS.apk","digest":"sha256:aad360452989c947c4c06a89f62cacb64d832badc31196faad2e3104c1b66123","size":93362329}]},{"id":499679340,"tag":"v1.8.2","assets":[{"id":952867653,"name":"BAKSO-LEN-POS.apk","digest":"sha256:b8698c877108957054dd366fd064be88f00bbf1cbb185647a76a765f370ce793","size":93231257}]},{"id":499011128,"tag":"v1.8.1","assets":[{"id":949398250,"name":"BAKSO-LEN-POS.apk","digest":"sha256:f957691ea390ccb226a2f2b58d4e1f8070839b0d1d05b347faa67e306c7611f5","size":92950625}]},{"id":498310582,"tag":"v1.8.0","assets":[{"id":946357690,"name":"BAKSO-LEN-POS.apk","digest":"sha256:bee3391e78ee260a0fbd986caa9ddcca0d06b11b8dcbbd51137caef3fa30c6c1","size":92524637}]}]
+          public='https://github.com/'+repo+'/releases/'
+          api='https://api.github.com/repos/'+repo+'/releases/'
+          tests=[api+'latest']+[public+'latest/download/'+n for n in ['BAKSO-LEN-POS.apk','Bayo-Kasir.apk']]
+          for r in planned:
+              tests+=[api+'tags/'+r['tag']]
+              for a in r['assets']:
+                  tests += [public+'download/'+r['tag']+'/'+a['name'],api+'assets/'+str(a['id'])]
+          for i in range(14):
+              retry=[]
+              for url in tests:
+                  status=subprocess.check_output(['curl','--max-time','30','--retry','2','-sS','-o','/dev/null','-w','%{http_code}',url],text=True)
+                  if status!='404':retry.append(url)
+                  print(status,url.split('openPOS/')[-1])
+              if not retry:break
+              tests=retry
+              time.sleep(10)
+          assert not retry
+          print('Total status tertutup', 3+len(planned)+2*sum(len(r['assets']) for r in planned))
+          print('PASS tautan langsung dan API tidak lagi melayani paket publik')
+          PY
+
