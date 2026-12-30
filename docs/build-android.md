@@ -1,8 +1,8 @@
 # Bayo Kasir · Build dan penandatanganan lokal
 
-Panduan internal 1.8.6+25 (skema 30). Pilih revisi yang telah ditinjau. Jangan memuat data operasional, kunci atau sandi di GitHub. Penandatanganan dilakukan oleh pemilik pada komputer tepercaya.
+Panduan internal 1.8.8+27 (skema 30). Pilih revisi yang telah ditinjau. Jangan memuat data operasional, kunci atau sandi di GitHub. Penandatanganan dilakukan oleh pemilik pada komputer tepercaya.
 
-Untuk uji pembaruan dari 1.8.5 gunakan [APK resmi v1.8.5](https://github.com/cuan74468-ux/openPOS/releases/tag/v1.8.5). Ekstrak APK dari artefak build dan cocokkan ukuran, hash dan sertifikat. Jangan mengganti nama ZIP menjadi APK.
+Untuk uji pembaruan gunakan salinan privat APK resmi v1.8.7. Ekstrak APK dari artefak build dan cocokkan ukuran, hash dan sertifikat. Jangan mengganti nama ZIP menjadi APK.
 
 Untuk 1.8.5+24 lihat [build dan uji pembaruan](https://github.com/cuan74468-ux/openPOS/actions/runs/52408340417), [uji tombol dengan dua APK debug](https://github.com/cuan74468-ux/openPOS/actions/runs/52413427062) dan [identitas APK](rilis-1.8.5.md).
 
@@ -26,7 +26,7 @@ CI untuk PR merakit APK secara sementara, memeriksa manifest, nama, versi, ID, i
 
 ## APK rilis bertanda tangan lewat GitHub Actions
 
-Workflow `.github/workflows/rilis-bertanda-tangan.yml` (`workflow_dispatch`, hanya berjalan di `main`) merakit `:app:assembleUpdatesRelease` dengan `BLP_UPDATES=true` dan `OPENPOS_CLOUD=false` lalu menandatanganinya dengan kunci rilis pemilik. Kunci tidak pernah ditulis di repo, chat, laporan, atau log: nilainya hanya ada di **Settings → Secrets and variables → Actions**:
+Alur penyimpanan artefak bertanda tangan diblokir selama repositori publik. Workflow `.github/workflows/rilis-bertanda-tangan.yml` (`workflow_dispatch`, hanya berjalan di `main`) merakit `:app:assembleUpdatesRelease` dengan `BLP_UPDATES=true` dan `OPENPOS_CLOUD=false` lalu menandatanganinya dengan kunci rilis pemilik. Kunci tidak pernah ditulis di repo, chat, laporan, atau log: nilainya hanya ada di **Settings → Secrets and variables → Actions**:
 
 | Secret | Isi |
 | --- | --- |
@@ -35,7 +35,7 @@ Workflow `.github/workflows/rilis-bertanda-tangan.yml` (`workflow_dispatch`, han
 | `KEY_ALIAS` | alias kunci di dalam keystore |
 | `KEY_PASSWORD` | sandi kunci |
 
-Workflow menulis `android/key.properties` dan keystore sementara di `$RUNNER_TEMP` (izin 600), membangun APK, lalu memeriksa: `zipalign -c -P 16 4`, `apksigner verify` dan cetak sertifikat (menolak sertifikat debug), izin (INTERNET dan REQUEST_INSTALL_PACKAGES untuk pembaruan, tanpa ACCESS_NETWORK_STATE), label `Bayo Kasir`, `id.linggauai.kasirumkm` versi `1.8.6` (versionCode 25), minSdk 26, `LICENSE` + ikon + logo lengkap di dalam APK. Hasilnya artifact `Bayo-Kasir-apk` berisi `Bayo-Kasir.apk`, `SHA256SUMS`, `source.txt` dan `permissions.txt`. Berkas rahasia dihapus di langkah akhir. Ikuti [aturan dua nama berkas untuk pembaruan](merek.md).
+Workflow menulis `android/key.properties` dan keystore sementara di `$RUNNER_TEMP` (izin 600), membangun APK, lalu memeriksa: `zipalign -c -P 16 4`, `apksigner verify` dan cetak sertifikat (menolak sertifikat debug), izin (INTERNET dan REQUEST_INSTALL_PACKAGES untuk pembaruan, tanpa ACCESS_NETWORK_STATE), label `Bayo Kasir`, `id.linggauai.kasirumkm` versi `1.8.8` (versionCode 27), minSdk 26, `LICENSE` + ikon + logo lengkap di dalam APK. Hasilnya artifact `Bayo-Kasir-apk` berisi `Bayo-Kasir.apk`, `SHA256SUMS`, `source.txt` dan `permissions.txt`. Berkas rahasia dihapus di langkah akhir. Ikuti [aturan pembaruan privat](pembaruan-aplikasi.md).
 
 Workflow `tangkapan-layar.yml` (manual) menjalankan aplikasi di emulator Android dan mengambil tangkapan layar asli untuk landing.
 

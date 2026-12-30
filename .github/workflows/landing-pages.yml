@@ -2,7 +2,15 @@ name: Landing Bayo Kasir
 
 # Halaman informasi produk terpisah dari distribusi aplikasi.
 on:
+  push:
+    branches: [main]
+    paths: ['landing/version.json']
   workflow_dispatch:
+    inputs:
+      approved_sha256:
+        description: "SHA-256 APK setelah GO distribusi privat dan uji pembeli, kosong saat penawaran ditahan"
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -24,13 +32,23 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Hanya terbitkan halaman produk dan gambar yang disetujui
+      - name: Periksa kanal dan persetujuan distribusi
+        env:
+          APPROVED: ${{ inputs.approved_sha256 }}
+        run: |
+          set -euo pipefail
+          python3 tool/cek_kanal.py
+          if jq -e .available landing/version.json >/dev/null; then
+            test "$GITHUB_EVENT_NAME" = workflow_dispatch
+            test "$APPROVED" = "$(jq -r .sha256 landing/version.json)"
+          fi
+      - name: Hanya terbitkan halaman produk, metadata dan gambar yang disetujui
         run: |
           set -euo pipefail
           test ! -e landing/pembaruan
           if grep -Eiq 'pembaruan/|[.]apk|releases/download|[[:space:]]download[ >]|coba atau perbarui|unduh gratis' landing/index.html; then exit 1; fi
           mkdir -p "$RUNNER_TEMP/situs/tangkapan"
-          cp landing/{index.html,wordmark.png,favicon.png} "$RUNNER_TEMP/situs/"
+          cp landing/{index.html,wordmark.png,favicon.png,version.json} "$RUNNER_TEMP/situs/"
           cp landing/tangkapan/{01-kasir,02-keranjang,03-pembayaran,03b-uang-pas,04-struk,05-laporan}.png "$RUNNER_TEMP/situs/tangkapan/"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
@@ -38,3 +56,24 @@ jobs:
           path: ${{ runner.temp }}/situs
       - id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Uji metadata dan penutupan jalur publik
+        run: |
+          set -euo pipefail
+          root=https://cuan74468-ux.github.io/openPOS
+          for n in {1..36}; do
+            status=$(curl --retry 2 --max-time 18 -sS -o "$RUNNER_TEMP/feed" -w '%{http_code} %{content_type}' "$root/version.json")
+            if [[ "$status" == '200 application/json'* ]] && cmp -s "$RUNNER_TEMP/feed" landing/version.json; then break; fi
+            sleep 10
+          done
+          [[ "$status" == '200 application/json'* ]]
+          cmp "$RUNNER_TEMP/feed" landing/version.json
+          echo "PASS version.json $status"
+          for path in pembaruan pembaruan/ pembaruan/index.html Bayo-Kasir.apk BAKSO-LEN-POS.apk; do
+            status=$(curl --retry 2 --max-time 18 -sS -o /dev/null -w '%{http_code}' "$root/$path")
+            echo "$path $status"
+            test "$status" = 404
+          done
+          curl -fsS --max-time 20 "$root/" | cmp - landing/index.html
+          test "$(curl --max-time 20 -sS -o /dev/null -w '%{http_code}' https://api.github.com/repos/cuan74468-ux/openPOS/releases/latest)" = 404
+          echo 'PASS landing tetap sama, tanpa rilis publik'

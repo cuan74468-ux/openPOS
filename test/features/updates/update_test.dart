@@ -1,7 +1,8 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:crypto/crypto.dart';
+import 'dart:convert';
+import 'package:pos_app/features/updates/buyer_portal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,22 +16,14 @@ import 'package:pos_app/features/updates/update_screen.dart';
 
 import '../../layout/layout_support.dart';
 
-const sample = [1, 2, 3, 4];
-Map<String, dynamic> asset(
-        {String version = '9.10.1', String name = 'Bayo-Kasir.apk'}) =>
-    {
-      'name': name,
-      'state': 'uploaded',
-      'size': sample.length,
-      'digest': 'sha256:${sha256.convert(sample)}',
-      'browser_download_url':
-          'https://github.com/cuan74468-ux/openPOS/releases/download/v$version/$name',
-    };
-Map<String, dynamic> metadata({String version = '9.10.1'}) => {
-      'assets': [asset(version: version)],
-      'draft': false,
-      'prerelease': false,
-      'tag_name': 'v$version',
+Map<String, dynamic> metadata({String version = '9.10.1', int build = 501}) => {
+      'schema': 1,
+      'package': 'id.linggauai.kasirumkm',
+      'version': version,
+      'build': build,
+      'bytes': 95445728,
+      'sha256': 'a' * 64,
+      'available': true,
     };
 
 class _FullCart extends CartNotifier {
@@ -50,20 +43,13 @@ class _Source implements ReleaseSource {
   bool offline = false;
   PosRelease release = PosRelease.parse(metadata());
   List<String> events = [];
-  void Function()? beforeSave;
+  bool cancelPicker = false;
+  void Function()? afterPick;
   @override
   Future<PosRelease> latest() async {
     reads++;
     if (offline) throw const SocketException('offline');
     return release;
-  }
-
-  @override
-  Future<void> download(
-      PosRelease release, File file, void Function(double) progress) async {
-    events.add('download');
-    beforeSave?.call();
-    await saveVerified(Stream.value(sample), file, release, progress);
   }
 
   @override
@@ -94,7 +80,17 @@ void main() {
           return null;
         case 'allowed':
           return canInstall;
+        case 'pick':
+          expect((call.arguments as Map)['build'], 501);
+          expect((call.arguments as Map)['bytes'], 95445728);
+          source.events.add('pick');
+          source.afterPick?.call();
+          return !source.cancelPicker;
+        case 'discard':
+          source.events.add('discard');
+          return null;
         case 'verify':
+          expect((call.arguments as Map)['hash'], 'a' * 64);
           source.events.add('verify');
           if (reject) throw PlatformException(code: 'invalid');
           return null;
@@ -119,119 +115,126 @@ void main() {
           () => PosRelease.parse(metadata(version: v)), throwsFormatException);
     }
   });
-  test('only a stable release, one official APK and valid hash and bounds', () {
-    expect(PosRelease.parse(metadata()).bytes, 4);
+  test('version and build must both increase and the offer must be open', () {
     for (final change in [
-      {'draft': true},
-      {'prerelease': true},
-      {
-        'assets': [asset(), asset()]
-      },
-      for (final bad in [
-        {'name': 'artifacts.zip'},
-        {'size': 0},
-        {'size': 210 * 1024 * 1024},
-        {'digest': null},
-        {'digest': 'sha256:123'},
-        {'state': 'open'},
-        {'browser_download_url': 'https://github.com/example/Bayo-Kasir.apk'}
-      ])
-        {
-          'assets': [
-            {...asset(), ...bad}
-          ]
-        }
+      {'available': false},
+      {'version': kAppVersion},
+      {'version': '1.1.0'},
+      {'build': 1},
+      {'build': int.parse(kAppBuildNumber)},
+    ]) {
+      expect(
+          PosRelease.parse({...metadata(), ...change})
+              .offeredTo(kAppVersion, int.parse(kAppBuildNumber)),
+          isFalse);
+    }
+    expect(source.release.offeredTo(kAppVersion, int.parse(kAppBuildNumber)),
+        isTrue);
+  });
+  test('rejects URLs, credentials, malformed fields and other packages', () {
+    for (final change in [
+      {'schema': 2},
+      {'schema': 1.0},
+      {'url': 'https://example.org'},
+      {'token': 'ignored'},
+      {'package': 'other'},
+      {'build': 0},
+      {'build': 1.9},
+      {'build': 2100000001},
+      {'available': 1},
+      {'bytes': 0},
+      {'bytes': 209715201},
+      {'bytes': '1'},
+      {'sha256': null},
+      {'sha256': 'F' * 64},
+      {'sha256': 'a' * 63},
     ]) {
       expect(() => PosRelease.parse({...metadata(), ...change}),
           throwsFormatException);
     }
-  });
-  test('1.8.5 can still check the last release before the rename', () {
-    final release = PosRelease.parse({
-      ...metadata(version: '1.8.5'),
-      'assets': [asset(version: '1.8.5', name: 'BAKSO-LEN-POS.apk')]
-    });
-    expect(release.url.pathSegments.last, 'BAKSO-LEN-POS.apk');
-  });
-  test('both names identify one file regardless of asset order', () {
-    final old = asset(name: 'BAKSO-LEN-POS.apk');
-    final current = asset();
-    for (final pair in [
-      [old, current],
-      [current, old]
-    ]) {
-      final release = PosRelease.parse({...metadata(), 'assets': pair});
-      expect(release.url.pathSegments.last, 'Bayo-Kasir.apk');
-      expect(release.hash, sha256.convert(sample).toString());
-    }
-    for (final bad in [
-      [old],
-      [old, old, current],
-      [old, current, current],
-      [
-        current,
-        {...old, 'size': 9}
-      ],
-      [
-        current,
-        {...old, 'browser_download_url': current['browser_download_url']}
-      ],
-      [
-        current,
-        {
-          ...old,
-          'digest': 'sha256:${sha256.convert([9])}'
-        }
-      ],
-      [
-        old,
-        {...current, 'state': 'open'}
-      ],
-    ]) {
-      expect(() => PosRelease.parse({...metadata(), 'assets': bad}),
+    for (final key in metadata().keys) {
+      expect(() => PosRelease.parse(metadata()..remove(key)),
           throwsFormatException);
     }
   });
-  test('reject unexpected or plaintext redirects', () {
-    for (final uri in [
-      'http://release-assets.githubusercontent.com/x',
-      'https://objects.githubusercontent.com.example.org/x',
-      'https://user@objects.githubusercontent.com/x',
-      'https://objects.githubusercontent.com:444/x',
-      'file:///tmp/file'
-    ]) {
-      expect(trustedAssetRedirect(Uri.parse(uri)), isFalse);
+  test('feed accepts only bounded, complete JSON without redirects', () async {
+    final body = utf8.encode(jsonEncode(metadata()));
+    Future<PosRelease> read(
+            {int status = 200,
+            String? mime = 'application/json',
+            int length = -1,
+            List<int>? bytes}) =>
+        readManifest(
+            Stream.fromIterable(
+                [body.take(10).toList(), bytes ?? body.skip(10).toList()]),
+            status: status,
+            mime: mime,
+            size: length);
+    expect((await read()).version, '9.10.1');
+    expect((await read(length: body.length)).build, 501);
+    for (final status in [301, 302, 307, 403, 404, 500]) {
+      await expectLater(read(status: status), throwsFormatException);
     }
-    expect(
-        trustedAssetRedirect(
-            Uri.parse('https://release-assets.githubusercontent.com/a?x=y')),
-        isTrue);
+    for (final mime in ['text/html', null, 'application/octet-stream']) {
+      await expectLater(read(mime: mime), throwsFormatException);
+    }
+    await expectLater(read(length: body.length - 1), throwsFormatException);
+    await expectLater(read(length: 1025), throwsFormatException);
+    await expectLater(
+        read(bytes: List.filled(1024, 32)), throwsFormatException);
+    await expectLater(read(bytes: [255]), throwsFormatException);
+    await expectLater(read(bytes: []), throwsFormatException);
   });
   test(
-      'stream rejects truncated, changed, oversized data and deletes partial bytes',
-      () async {
-    final dir = await Directory.systemTemp.createTemp();
-    addTearDown(() => dir.delete(recursive: true));
-    final target = File('${dir.path}/file.apk');
+      'buyer portal is fixed HTTPS, never a direct file, left off without a verified store',
+      () {
+    expect(
+        buyerPortal('toko-uji')?.toString(), 'https://toko-uji.myr.id/portal');
     for (final bad in [
-      [0, 0, 0, 0],
-      [1, 2],
-      [1, 2, 3, 4, 5]
+      '',
+      'a.b',
+      'a-',
+      '-b',
+      'a/b',
+      'name@bad',
+      'name?x',
+      'a:443',
+      'a#x',
+      'a' * 64,
+      'https://example.org'
     ]) {
-      await expectLater(
-          saveVerified(Stream.value(bad), target, source.release, (_) {}),
-          throwsFormatException);
-      expect(dir.listSync(), isEmpty);
+      expect(buyerPortal(bad), isNull);
     }
-    await saveVerified(
-        Stream.fromIterable([
-          [1, 2],
-          [3, 4]
-        ]),
-        target,
-        source.release,
-        (_) {});
-    expect(target.readAsBytesSync(), sample);
+  });
+  test('deployed manifest has only product metadata', () async {
+    final data = await File('landing/version.json').readAsBytes();
+    final release = await readManifest(Stream.value(data),
+        status: 200, mime: 'application/json', size: data.length);
+    expect(release.build, lessThanOrEqualTo(int.parse(kAppBuildNumber)));
+    expect(newerThan(release.version, kAppVersion), isFalse);
+  });
+  test('bad cached notice cannot enable an offer or override opt-out',
+      () async {
+    prefs = {'version': 'not a version', 'auto': false};
+    await u.check();
+    expect(u.ready, isTrue);
+    expect(u.available, isNull);
+    expect(source.reads, 0);
+    expect(u.release, isNull);
+  });
+  test('withdrawn or unreachable offer is no longer actionable', () async {
+    await u.check();
+    expect(u.release, isNotNull);
+    source.offline = true;
+    await u.check(manual: true);
+    expect(u.release, isNull);
+    expect(u.available, isNull);
+    source.offline = false;
+    source.release = PosRelease.parse({...metadata(), 'available': false});
+    await u.check(manual: true);
+    expect(u.release, isNull);
+    expect(prefs['version'], '');
+    expect(u.message, contains('Belum ada pembaruan'));
   });
   test(
       'once per day, including concurrent resumes, persisted opt-out and manual check',
@@ -259,7 +262,8 @@ void main() {
     expect(u.message, contains('Kasir tetap'));
     expect(u.busy, isFalse);
     source.offline = false;
-    source.release = PosRelease.parse(metadata(version: kAppVersion));
+    source.release = PosRelease.parse(
+        metadata(version: kAppVersion, build: int.parse(kAppBuildNumber)));
     await u.check(manual: true);
     expect(u.available, isNull);
     expect(u.message, contains('terbaru'));
@@ -272,70 +276,89 @@ void main() {
     'invalid',
     'backup failed',
     'withdrawn',
-    'cancel'
+    'cancel',
+    'changed digest',
+    'changed build',
+    'withdrawn after pick',
+    'offline after pick',
+    'cart after backup'
   ]) {
     test('installer sequence $scenario', () async {
-      final dir = await Directory.systemTemp.createTemp();
-      addTearDown(() => dir.delete(recursive: true));
       await u.check();
       var safe = scenario != 'busy cart';
       canInstall = scenario != 'permission';
       reject = scenario == 'invalid';
       if (scenario == 'withdrawn') {
-        source.release = PosRelease.parse(metadata(version: kAppVersion));
+        source.release = PosRelease.parse(
+            metadata(version: kAppVersion, build: int.parse(kAppBuildNumber)));
       }
-      if (scenario == 'cancel') source.beforeSave = u.cancelDownload;
-      if (scenario == 'new cart') {
-        source.beforeSave = () {
-          safe = false;
-        };
-      }
+      source.cancelPicker = scenario == 'cancel';
+      source.afterPick = () {
+        if (scenario == 'new cart') safe = false;
+        if (scenario == 'withdrawn after pick') {
+          source.release =
+              PosRelease.parse({...metadata(), 'available': false});
+        }
+        if (scenario == 'changed digest') {
+          source.release =
+              PosRelease.parse({...metadata(), 'sha256': 'b' * 64});
+        }
+        if (scenario == 'changed build') {
+          source.release = PosRelease.parse(metadata(build: 502));
+        }
+        if (scenario == 'offline after pick') source.offline = true;
+      };
       Future<void> run() => u.install(
           canContinue: () => safe,
           backup: () async {
             source.events.add('backup');
             if (scenario == 'backup failed') throw const FileSystemException();
-          },
-          cache: () async => dir);
+            if (scenario == 'cart after backup') safe = false;
+          });
       await Future.wait([run(), run()]);
       expect(u.busy, isFalse);
       if (scenario == 'ok') {
-        expect(source.events, ['download', 'verify', 'backup', 'install']);
+        expect(source.events, ['pick', 'verify', 'backup', 'install']);
       } else {
         expect(source.events, isNot(contains('install')));
-        expect(File('${dir.path}/pos-update/update.apk').existsSync(), isFalse);
-        if (scenario != 'backup failed') {
+        if (source.events.contains('pick')) {
+          expect(source.events.last, 'discard');
+        }
+        if (scenario != 'backup failed' && scenario != 'cart after backup') {
           expect(source.events, isNot(contains('backup')));
         }
       }
     });
   }
   for (final width in [360.0, 412.0]) {
-    testWidgets('update page at $width dp with text at 200%, sale in progress',
-        (tester) async {
-      useScreen(tester, size: Size(width, 760));
-      final container = ProviderContainer(overrides: [
-        releaseSourceProvider.overrideWithValue(source),
-        cartProvider.overrideWith(_FullCart.new),
-      ]);
-      addTearDown(container.dispose);
-      await tester.pumpWidget(UncontrolledProviderScope(
-          container: container,
-          child: const MaterialApp(home: UpdateScreen())));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Periksa pembaruan'));
-      await tester.pumpAndSettle();
-      expect(container.read(updateProvider).available, '9.10.1');
-      final button = find.widgetWithText(FilledButton, 'Perbarui sekarang');
-      await tester.scrollUntilVisible(
-          find.textContaining('Selesaikan atau simpan'), 130,
-          maxScrolls: 12);
-      await tester.pumpAndSettle();
-      expect(find.textContaining('Selesaikan atau simpan'), findsOneWidget);
-      await tester.scrollUntilVisible(button, 130, maxScrolls: 12);
-      expect(tester.widget<FilledButton>(button).onPressed, isNull);
-      expect(tester.takeException(), isNull);
-      await tester.pumpWidget(const SizedBox());
-    });
+    for (final scale in [1.0, 2.0]) {
+      testWidgets('update page at $width dp, scale $scale, sale in progress',
+          (tester) async {
+        useScreen(tester, size: Size(width, 760), textScale: scale);
+        final container = ProviderContainer(overrides: [
+          releaseSourceProvider.overrideWithValue(source),
+          cartProvider.overrideWith(_FullCart.new),
+        ]);
+        addTearDown(container.dispose);
+        await tester.pumpWidget(UncontrolledProviderScope(
+            container: container,
+            child: const MaterialApp(home: UpdateScreen())));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Periksa pembaruan'));
+        await tester.pumpAndSettle();
+        expect(container.read(updateProvider).available, '9.10.1');
+        expect(find.textContaining('bukti pembelian'), findsOneWidget);
+        final button = find.widgetWithText(FilledButton, 'Pilih APK');
+        await tester.scrollUntilVisible(
+            find.textContaining('Selesaikan atau simpan'), 130,
+            maxScrolls: 12);
+        await tester.pumpAndSettle();
+        expect(find.textContaining('Selesaikan atau simpan'), findsOneWidget);
+        await tester.scrollUntilVisible(button, 130, maxScrolls: 12);
+        expect(tester.widget<FilledButton>(button).onPressed, isNull);
+        expect(tester.takeException(), isNull);
+        await tester.pumpWidget(const SizedBox());
+      });
+    }
   }
 }

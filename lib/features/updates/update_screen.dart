@@ -2,6 +2,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pos_app/core/app_version.dart';
+import 'package:pos_app/features/updates/buyer_portal.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:pos_app/core/providers/database_provider.dart';
 import 'package:pos_app/features/backup/data/snapshot_providers.dart';
 import 'package:pos_app/features/cart/presentation/providers/cart_notifier.dart';
@@ -124,6 +126,30 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen>
       WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed &&
       ref.read(cartProvider).isEmpty;
 
+  Future<void> _openPortal() async {
+    final url = buyerPortal();
+    if (url == null || !_safe() || _authorizing) return;
+    setState(() => _authorizing = true);
+    try {
+      if (!await authorizeSettings(context, ref.read(databaseProvider),
+              initialSetup: true) ||
+          !_safe() ||
+          ref.read(updateProvider).release == null) {
+        return;
+      }
+      if (await launchUrl(url, mode: LaunchMode.externalApplication)) return;
+    } catch (_) {
+      // The purchase receipt remains usable without a browser handler.
+    } finally {
+      if (mounted) setState(() => _authorizing = false);
+    }
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text(
+              'Portal belum bisa dibuka. Gunakan akses di bukti pembelian.')));
+    }
+  }
+
   Future<void> _install() async {
     if (_authorizing || !_safe()) return;
     final controller = ref.read(updateProvider);
@@ -136,10 +162,11 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen>
           !_safe()) {
         return;
       }
+      if (controller.release != offer) return;
       await controller.install(
-          canContinue: _safe,
-          backup: () => ref.read(snapshotCoordinatorProvider).beforeUpdate(),
-          cache: updateCache);
+        canContinue: _safe,
+        backup: () => ref.read(snapshotCoordinatorProvider).beforeUpdate(),
+      );
     } finally {
       if (mounted) setState(() => _authorizing = false);
     }
@@ -154,7 +181,7 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen>
     final phase = u.phase;
     final label = switch (phase) {
       UpdatePhase.checking => 'Memeriksa versi…',
-      UpdatePhase.downloading => 'Mengunduh ${(u.progress * 100).floor()}%',
+      UpdatePhase.picking => 'Membaca APK yang Anda pilih…',
       UpdatePhase.verifying => 'Memeriksa berkas dan tanda tangan…',
       UpdatePhase.backup => 'Mencadangkan dan memeriksa data toko…',
       UpdatePhase.installing => 'Membuka pemasang Android…',
@@ -175,10 +202,22 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen>
             if (offer != null) ...[
               const SizedBox(height: 8),
               Text(
-                  'Unduhan ${(offer.bytes / 1000000).toStringAsFixed(1).replaceAll('.', ',')} MB. Gunakan Wi-Fi bila perlu.'),
+                  'Ukuran APK ${(offer.bytes / 1000000).toStringAsFixed(1).replaceAll('.', ',')} MB'),
+              const SizedBox(height: 12),
+              const Text(
+                  '1. Unduh APK lewat akses di bukti pembelian Anda. Simpan berkas tanpa membukanya.'),
+              if (buyerPortal() != null)
+                OutlinedButton(
+                  onPressed: locked || occupied ? null : _openPortal,
+                  child: const Text('Buka portal pembeli',
+                      textAlign: TextAlign.center),
+                ),
               const SizedBox(height: 8),
               const Text(
-                  'Data toko akan dicadangkan di HP sebelum pemasangan. Pilih Perbarui saat Android meminta persetujuan.'),
+                  '2. Kembali ke sini dan pilih APK dari folder Unduhan. Aplikasi akan memeriksa berkas dan mencadangkan data toko di HP.'),
+              const SizedBox(height: 8),
+              const Text(
+                  '3. Pilih Perbarui saat Android meminta persetujuan. Jangan hapus aplikasi lama.'),
               if (occupied)
                 const Padding(
                     padding: EdgeInsets.only(top: 12),
@@ -186,16 +225,11 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen>
                         'Selesaikan atau simpan pesanan di keranjang lebih dulu.',
                         style: TextStyle(fontWeight: FontWeight.bold))),
             ],
-            if (u.busy) ...[
+            if (phase != UpdatePhase.idle) ...[
               const SizedBox(height: 16),
               Text(label, semanticsLabel: label),
               const SizedBox(height: 8),
-              LinearProgressIndicator(
-                  value: phase == UpdatePhase.downloading ? u.progress : null),
-              if (phase == UpdatePhase.downloading)
-                TextButton(
-                    onPressed: u.cancelDownload,
-                    child: const Text('Batalkan unduhan')),
+              const LinearProgressIndicator(),
             ] else ...[
               if (u.message != null)
                 Padding(
@@ -213,7 +247,7 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen>
                     child: Text(
                         u.needsPermission
                             ? 'Buka izin pemasangan'
-                            : 'Perbarui sekarang',
+                            : 'Pilih APK',
                         textAlign: TextAlign.center)),
                 OutlinedButton(
                     onPressed: locked ? null : () => Navigator.pop(context),
@@ -240,7 +274,7 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen>
                 onChanged: u.ready && !locked ? u.setAutomatic : null),
             const SizedBox(height: 10),
             Text(
-                'Kasir tetap berfungsi tanpa internet. Pemeriksaan versi dan unduhan memakai GitHub resmi. Data toko tidak ikut dikirim.',
+                'Kasir tetap berfungsi tanpa internet. Cek versi hanya membaca informasi pembaruan. Data toko tidak ikut dikirim.',
                 style: text.bodyMedium),
           ])),
         ));

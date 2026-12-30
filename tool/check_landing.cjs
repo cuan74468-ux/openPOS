@@ -170,7 +170,7 @@ async function periksaUkuran(browser, width, height, harga) {
 async function periksa() {
   const html = readFileSync(halaman, 'utf8')
   assert.deepEqual(readdirSync('landing').sort(),
-    ['favicon.png', 'index.html', 'tangkapan', 'wordmark.png'])
+    ['favicon.png', 'index.html', 'tangkapan', 'version.json', 'wordmark.png'])
   assert.deepEqual(readdirSync('landing/tangkapan').sort(), tangkapan.map(n => n.split('/')[1]))
   assert.doesNotMatch(html, /pembaruan[/]|releases[/]|[.]apk|[.]aab|[.]xlsx|[.]csv|[.]zip|[.]exe/i)
   const nominal = html.match(/Rp[\d.]+/g) || []

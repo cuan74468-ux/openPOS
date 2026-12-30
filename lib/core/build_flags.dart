@@ -8,7 +8,7 @@ import 'package:flutter/foundation.dart'
 /// Android distribution flags:
 ///  * offline: no network permission, cloud code compiled out
 ///    (`flutter build apk --flavor offline`; F-Droid, GitHub APK).
-///  * updates: GitHub checker/installer only, no cloud code.
+///  * updates: metadata check and verified local installer only, no cloud code.
 ///  * cloud: the only build that may contain optional Cloud backup
 ///    (`flutter build apk --flavor cloud --dart-define=OPENPOS_CLOUD=true`;
 ///    the iOS App Store build passes just the dart-define, no flavor).
