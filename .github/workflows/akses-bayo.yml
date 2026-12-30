@@ -1,79 +1,102 @@
-name: Periksa materi publik, riwayat dan log untuk situs Bayo Kasir
+name: Terbitkan situs informasi Bayo Kasir dan pastikan distribusi publik tertutup
 on:
   push:
     branches: [bayo/akses-pembeli-3012]
-permissions:
-  contents: read
-  issues: read
-  pull-requests: read
-  actions: read
+permissions: {}
 jobs:
-  audit:
+  sources:
     if: github.repository == 'cuan74468-ux/openPOS' && github.ref == 'refs/heads/bayo/akses-pembeli-3012'
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 6
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 6a011f2dc151408d355b4337fb483b07c483f4ff
-          fetch-depth: 0
           persist-credentials: false
-      - name: Periksa objek, catatan publik dan log pengujian tanpa menyalin isinya
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RUNS: '52641936361 52641936232 52642227270 52642467739'
+          ref: 3d1a7ca44cdc8b8eb87ba6d83fbbc643c1ee2b54
+          fetch-depth: 0
+      - name: Pastikan riwayat Git tidak memuat APK, AAB atau paket instalasi di dalam ZIP
         run: |
           python3 - <<'PY'
-          from pathlib import Path
-          import re,subprocess,json,os,zipfile,io
-          def out(*cmd):
-              return subprocess.check_output(cmd)
-          def api(path):
-              return out('gh','api','repos/cuan74468-ux/openPOS/'+path)
-          def json_api(path):
-              return json.loads(api(path))
-          sensitive=re.compile(rb'-----BEGIN (?:RSA |EC |OPENSSH |DSA |ENCRYPTED )?PRIVATE KEY-----|(?<!\w)gh[pors]_[A-Za-z0-9]{36,}\b|github_pat_[A-Za-z0-9_]{68,}|(?<!\w)AIza[0-9A-Za-z_-]{35}\b|(?<!\w)AKIA[A-Z0-9]{16}\b|xox[baprs]-[A-Za-z0-9-]{24,}|eyJhbGciOiJ[^\s]{25,}\.eyJ[A-Za-z0-9_-]{30,}\.[A-Za-z0-9_-]{30,}')
-          paths=re.compile(r'(?i)(?:^|/)(?:key\.properties|\.env(?:\.production|\.local)?|[^/]+\.(?:jks|p12|keystore|sqlite|sqlite3|db)|pos_backup_.*\.zip)$')
-          def check(data,group):
-              if sensitive.search(data):
-                  raise RuntimeError('Tinjau penanda rahasia di '+group+' tanpa menyalin nilainya')
-          seen=set()
-          history=out('git','rev-list','--objects','--all').decode().splitlines()
-          proc=subprocess.Popen(['git','cat-file','--batch'],stdin=subprocess.PIPE,stdout=subprocess.PIPE)
-          for line in history:
-              sha,_,name=line.partition(' ')
-              if sha in seen:continue
-              seen.add(sha)
-              if paths.search(name):
-                  raise RuntimeError('Tinjau nama berkas sensitif pada objek '+sha[:12])
-              proc.stdin.write((sha+'\n').encode())
-              proc.stdin.flush()
-              desc=proc.stdout.readline().split()
-              if len(desc)<3:raise RuntimeError('Objek tidak lengkap')
-              length=int(desc[2])
-              buf=proc.stdout.read(length)
-              proc.stdout.read(1)
-              if desc[1] in [b'blob',b'commit',b'tag'] and b'\0' not in buf[:2048]:
-                  if sha=='61be8f92e3450e73aa2532aa018f93ba1db61cc6' and name.endswith('zod/src/v4/mini/tests/string.test.ts'):
-                      assert len(sensitive.findall(buf))==2
-                      print('Dua contoh token statis dalam unit test Zod yang diperiksa secara terpisah.')
-                  else:
-                      check(buf,'objek '+sha[:12])
-          proc.stdin.close()
-          proc.wait()
-          print('Riwayat dan pohon sumber termasuk halaman publik',len(seen),'objek',flush=True)
-          for field in ['releases','issues','issues/comments','pulls/comments','actions/artifacts']:
-              raw=api(field+'?per_page=100'+('&state=all' if field=='issues' else ''))
-              check(raw,field)
-              data=json.loads(raw)
-              print(field,len(data.get('artifacts',[]) if isinstance(data,dict) else data),flush=True)
-          print('PASS pemindaian riwayat dan materi publik')
-
-          for run in os.environ['RUNS'].split():
-              blob=api('actions/runs/'+run+'/logs')
-              with zipfile.ZipFile(io.BytesIO(blob)) as z:
-                  for n in z.namelist():
-                      if n.endswith('.txt'):check(z.read(n),'log '+run)
-              print('PASS pemeriksaan pola di log',run)
+          import io,subprocess,zipfile
+          def out(*args):return subprocess.check_output(['git',*args])
+          history=out('rev-list','--objects','--all').decode().splitlines()
+          for row in history:
+              sha,_,name=row.partition(' ')
+              key=name.lower()
+              if key.endswith(('.apk','.aab','.apks','.xapk')):
+                  raise RuntimeError('Tinjau objek pemasang '+sha[:12])
+              if key.endswith(('.zip','.jar')):
+                  data=io.BytesIO(out('cat-file','blob',sha))
+                  if zipfile.is_zipfile(data):
+                      with zipfile.ZipFile(data) as z:
+                          assert not any(n.lower().endswith(('.apk','.aab','.apks','.xapk')) for n in z.namelist()), sha
+          print("PASS riwayat Git diperiksa",len(history))
           PY
+  dispatch:
+    if: github.repository == 'cuan74468-ux/openPOS' && github.ref == 'refs/heads/bayo/akses-pembeli-3012'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write
+      pull-requests: read
+    steps:
+      - name: Verifikasi situs, penutupan rilis dan hasil CI sebelum publikasi
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET: 3d1a7ca44cdc8b8eb87ba6d83fbbc643c1ee2b54
+        run: |
+          set -euo pipefail
+          base="repos/$GITHUB_REPOSITORY"
+          test "$(gh api "$base/commits/main" --jq .sha)" = "$TARGET"
+          test "$(gh api "$base/git/commits/$TARGET" --jq .tree.sha)" = d01f960cc9bdf23afbdd5213218c05bef7fe9c6f
+          gh api "$base/pulls/36" | jq -e --arg main "$TARGET" '.merged and .merge_commit_sha==$main and .head.sha=="6a011f2dc151408d355b4337fb483b07c483f4ff"'
+          for id in 52641936361 52641936232 52643345911 52642467739 52642227270; do
+            test "$(gh api "$base/actions/runs/$id" --jq .conclusion)" = success
+          done
+          gh api "$base/actions/runs/52643460449" | jq -e --arg m "$TARGET" '.head_sha==$m and .conclusion=="success"'
+          gh api "$base/actions/artifacts?per_page=100" --paginate | jq -e 'all(.artifacts[]; (.name | test("apk|untuk-ditandatangani";"i")|not))'
+          gh api -X POST "$base/actions/workflows/landing-pages.yml/dispatches" -f ref=main
+  public:
+    needs: dispatch
+    permissions: {}
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - name: Periksa halaman utama dan semua jalur pemasangan tanpa akun
+        run: |
+          set -euo pipefail
+          root='https://cuan74468-ux.github.io/openPOS/'
+          fetch() {
+            curl --retry 3 --max-time 22 -sSL --proto '=https' --proto-redir '=https' -o "$2" -w '%{http_code}' "$1"
+          }
+          for i in {1..65}; do
+            if test "$(fetch "$root" home)" = 200 &&
+               echo '58e94ee06e24d83e29176036a0df10f1aaa099b0326f229e09e078dc96d77d69  home' | sha256sum -c - --status &&
+               test "$(fetch "${root}pembaruan/" old)" = 404; then break; fi
+            sleep 10
+          done
+          echo '58e94ee06e24d83e29176036a0df10f1aaa099b0326f229e09e078dc96d77d69  home' | sha256sum -c -
+          for path in pembaruan/ pembaruan pembaruan/index.html pembaruan/Templat-Produk-Bayo-Kasir.xlsx pembaruan/Templat-Produk-Bayo-Kasir.csv pembaruan/?cek=187-1 Bayo-Kasir.apk BAKSO-LEN-POS.apk; do
+            status=$(fetch "$root$path" old)
+            echo "$path $status"
+            test "$status" = 404
+          done
+          grep -q 'Pusat Bantuan' home
+          grep -q 'Aplikasi kasir Android untuk UMKM' home
+          grep -q 'Rp149.000' home
+          test "$(grep -Fc 'class="beli" type="button" disabled' home)" = 3
+          if grep -Eiq 'pembaruan|[.]apk|gratis|unduh|coba|[.]zip|[.]csv|[.]xlsx' home; then exit 1; fi
+          if sed -n '/<footer>/,/<\/footer>/p' home |grep -Eiq 'wa.me|whatsapp|08[0-9]|pembaruan'; then exit 1; fi
+          for file in wordmark.png favicon.png tangkapan/{01-kasir,02-keranjang,03-pembayaran,03b-uang-pas,04-struk,05-laporan}.png; do
+            test "$(fetch "$root$file" image)" = 200
+          done
+          for f in Bayo-Kasir.apk BAKSO-LEN-POS.apk; do
+            for path in latest/download download/v1.8.7; do
+              test "$(fetch "https://github.com/cuan74468-ux/openPOS/releases/$path/$f" apk)" = 404
+            done
+          done
+          echo 'PASS halaman publik cocok, kontak dan footer terpisah, distribusi tertutup'
 
