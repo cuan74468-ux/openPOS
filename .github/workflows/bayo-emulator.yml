@@ -1,0 +1,331 @@
+name: Uji pemilih APK privat di Android 13 dengan kunci debug sementara
+on:
+  push:
+    branches: [bayo/uji-pemilih-188]
+permissions:
+  contents: read
+jobs:
+  simulasi:
+    if: github.repository == 'cuan74468-ux/openPOS' && github.ref == 'refs/heads/bayo/uji-pemilih-188'
+    timeout-minutes: 32
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 3d288300998446b7b5648c3ae2b479c72868d3fa
+          persist-credentials: false
+      - name: Gunakan mirror Maven Central untuk runner Android
+        run: install -Dm644 tool/ci-maven.gradle "$HOME/.gradle/init.d/ci-maven.gradle"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.2'
+          channel: stable
+          cache: false
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter gen-l10n
+      - name: Pasangan APK debug sekali pakai tanpa kunci rilis atau akses pelanggan
+        run: |
+          set -euo pipefail
+          build() {
+            flutter build apk --debug --no-pub --flavor updates --dart-define=BLP_UPDATES=true --dart-define=OPENPOS_LANGUAGE=id --build-name="$1" --build-number="$2"
+            cp build/app/outputs/flutter-apk/app-updates-debug.apk "$3"
+          }
+          build 1.8.9 28 baik.apk
+          cp baik.apk rusak.apk
+          printf 'X' | dd of=rusak.apk bs=1 count=1 conv=notrunc
+          hash=$(sha256sum baik.apk | cut -d' ' -f1)
+          size=$(stat -c %s baik.apk)
+          cat > lib/fixture.dart <<DART
+          import 'package:pos_app/features/updates/release.dart';
+          class LocalPair implements ReleaseSource {
+            Future<PosRelease> latest() async => PosRelease.parse({
+              'schema':1, 'version':'1.8.9', 'package':'id.linggauai.kasirumkm',
+              'build':28, 'bytes':$size, 'sha256':'$hash', 'available':true
+            });
+            void cancel(){}
+          }
+          DART
+          sed -i "1i import 'fixture.dart';\nimport 'package:pos_app/features/updates/update_controller.dart';" lib/main.dart
+          sed -i 's/ProviderContainer();/ProviderContainer(overrides: [releaseSourceProvider.overrideWithValue(LocalPair())]);/' lib/main.dart
+          grep -q 'LocalPair' lib/main.dart
+          build 1.8.8 27 prior.apk
+          cat > record.py <<'PYTHON'
+          """Exercise the signed candidate over the private 1.8.7 APK in a disposable Android emulator."""
+          from pathlib import Path
+          import re
+          import sys
+          import subprocess
+          import time
+          from xml.etree import ElementTree
+
+          pkg = "id.linggauai.kasirumkm"
+          activity = f"{pkg}/com.brandbuilder.openpos.MainActivity"
+          out = Path("evidence")
+          out.mkdir(exist_ok=True)
+
+
+          def adb(*args):
+              return subprocess.check_output(["adb", *args], timeout=120).decode().strip()
+
+
+          def shell(*args):
+              return adb("shell", *args)
+
+
+          def screenshot(name):
+              png = subprocess.check_output(["adb", "exec-out", "screencap", "-p"], timeout=30)
+              assert png.startswith(b"\x89PNG")
+              (out / (name+".png")).write_bytes(png)
+              print("Captured", name, flush=True)
+
+
+          def raw_views():
+              path = "/sdcard/openpos-view.xml"
+              lines = []
+              try:
+                  shell("rm", "-f", path)
+                  shell("uiautomator", "dump", path)
+                  data = shell("cat", path)
+                  for node in ElementTree.fromstring(data).iter("node"):
+                      label = " ".join((node.get(k,"") for k in ("text","content-desc"))).strip()
+                      if not label:
+                          continue
+                      bounds = tuple(map(int,re.findall(r"\d+", node.get("bounds",""))))
+                      if len(bounds)==4:
+                          lines.append((label,bounds))
+              except (subprocess.CalledProcessError, ElementTree.ParseError):
+                  pass
+              return lines
+
+
+          def locate(text, tap=False, scroll=False, attempts=7, exact=False):
+              items = []
+              for n in range(attempts):
+                  items = views()
+                  for label,(x,y,r,b) in items:
+                      if (label == text if exact else text.lower() in label.lower()) and r>x and b>y:
+                          if tap:
+                              shell("input","tap",str((x+r)//2),str((y+b)//2))
+                              time.sleep(1.5)
+                          print("Found",text,(x,y,r,b),flush=True)
+                          return (x,y,r,b)
+                  if scroll and n>=1:
+                      shell("input","swipe","510","1710","510","450","500")
+                  time.sleep(1)
+              print("Visible", [s[:65] for s,_ in items][:22],flush=True)
+              raise RuntimeError("Missing " + text)
+
+
+          def version(code,name):
+              details=shell("dumpsys","package",pkg)
+              assert f"versionCode={code} " in details and f"versionName={name}" in details
+              print("Installed",pkg,name,code,flush=True)
+              return re.search(r"firstInstallTime=([^\n]+)",details).group(1)
+
+
+          def launch():
+              status=shell("am","start","-W","-n",activity)
+              assert "Status: ok" in status, status
+              time.sleep(4)
+              assert shell("pidof",pkg)
+
+
+          def install(file, upgrade=False):
+              result=adb("install",*(["-r"] if upgrade else []),file)
+              print(file, result,flush=True)
+              assert "Success" in result
+
+
+          def display(width, percent):
+              shell("am", "force-stop", pkg)
+              height = 2280 if width == 360 else 2676
+              shell("wm", "size", f"{width*3}x{height}")
+              shell("wm", "density", "480")
+              shell("settings", "put", "system", "font_scale", str(percent/100))
+              time.sleep(2)
+              assert f"{width*3}x{height}" in shell("wm", "size")
+              assert "480" in shell("wm", "density")
+              scale = float(shell("settings", "get", "system", "font_scale"))
+              assert scale == percent/100
+              print(f"Display {width} dp, {height} px high, 480 dpi, font_scale={scale}")
+
+
+          def restart():
+              shell("am", "force-stop", pkg)
+              launch()
+
+
+          def upgrade(started):
+              shell("am", "force-stop", pkg)
+              install("new.apk", upgrade=True)
+              assert version(27, "1.8.8") == started
+              print("First install time unchanged", started)
+
+
+          def setup(name, business):
+              launch()
+              locate("Siapkan usaha")
+              if name=="WarungBaru":
+                  locate("Bayo Kasir")
+                  screenshot("siapkan-bayo")
+              # Android reports an empty text field without a label on API 33.
+              # It sits between the receipt note and the business type selector.
+              _,_,_,note_bottom=locate("Nama usaha akan tampil")
+              left,selector_top,right,_=locate("Jenis usaha")
+              assert selector_top>note_bottom
+              shell("input","tap",str((left+right)//2),str((note_bottom+selector_top)//2))
+              time.sleep(1)
+              shell("input","text",name)
+              time.sleep(1)
+              shell("input","keyevent","KEYCODE_ENTER")
+              time.sleep(1)
+              if "mInputShown=true" in shell("dumpsys","input_method"):
+                  shell("input","keyevent","KEYCODE_BACK")
+              time.sleep(1)
+              if business:
+                  locate("Warung makan",tap=True)
+                  locate(business,tap=True)
+              locate(business or "Warung makan")
+              screenshot(name+"-1-pilihan")
+              locate("Lanjut ke kas awal",tap=True,scroll=True)
+              locate("Kas harian")
+              locate("Buka",tap=True,scroll=True,exact=True)
+              locate("Ke kasir",tap=True,scroll=True)
+              locate(name)
+
+
+          # Tolerate only Android System UI cold-boot delays, never app failures.
+          def views():
+              for _ in range(4):
+                  rows=raw_views()
+                  if not any("System UI isn't responding" in s for s,_ in rows):
+                      return rows
+                  print('Emulator System UI busy. Waiting for Android.')
+                  x,y,r,b=next(t for label,t in rows if label=='Wait')
+                  shell("input","tap",str((x+r)//2),str((y+b)//2))
+                  time.sleep(4)
+              raise RuntimeError("Android System UI not ready")
+
+          def launch():
+              views()
+              for i in range(3):
+                  status=shell("am","start","-W","-n",activity)
+                  time.sleep(5)
+                  views()
+                  if "Status: ok" in status and shell("pidof",pkg):
+                      return
+                  if "Status: timeout" not in status:
+                      raise RuntimeError(status)
+                  print("Emulator launch timed out, checking again")
+                  time.sleep(6)
+              raise RuntimeError("Unable to start application")
+
+          def choose(name):
+              locate('Pilih APK',tap=True,scroll=True,exact=True)
+              time.sleep(2)
+              for i in range(8):
+                  items=views()
+                  print('Pemilih Android', [l[:42] for l,_ in items][:18],flush=True)
+                  if any(name in l for l,_ in items):
+                      locate(name,tap=True)
+                      return
+                  if i==1:
+                      if any('Show roots' in l for l,_ in items):
+                          locate('Show roots',tap=True)
+                      else:
+                          shell('input','swipe','5','860','950','860','300')
+                      locate('Downloads',tap=True,attempts=4)
+                  time.sleep(1)
+              raise RuntimeError('Tidak dapat memilih APK uji')
+
+          def exercise():
+              assert shell("getprop","ro.kernel.qemu")=="1"
+              assert shell("getprop","ro.build.version.sdk")=="33"
+              shell('input','keyevent','KEYCODE_WAKEUP')
+              shell('wm','dismiss-keyguard')
+              shell('svc','power','stayon','true')
+              display(360,100)
+              time.sleep(10)
+              views()
+              install("prior.apk")
+              started=version(27,"1.8.8")
+              for n in ['baik','rusak']:
+                  path='/sdcard/Download/'+n+'.apk'
+                  adb('push',n+'.apk',path)
+                  shell('am','broadcast','-a','android.intent.action.MEDIA_SCANNER_SCAN_FILE','-d','file://'+path)
+              time.sleep(5)
+              setup("KedaiUji",None)
+              locate("Pembaruan 1.8.9 tersedia",tap=True,attempts=14)
+              locate('Versi 1.8.9 tersedia')
+              screenshot('01-penawaran')
+              locate('Nanti saja',tap=True,scroll=True)
+              locate('KedaiUji')
+              locate("Pembaruan 1.8.9 tersedia",tap=True)
+              locate('Pilih APK',tap=True,scroll=True,exact=True)
+              locate('Buka izin pemasangan',tap=True,scroll=True)
+              locate("Allow from this source",tap=True,attempts=8)
+              time.sleep(2)
+              shell('input','keyevent','KEYCODE_BACK')
+              time.sleep(2)
+              choose('rusak')
+              locate('APK tidak cocok',scroll=True,attempts=10)
+              screenshot('02-ditolak')
+              assert version(27,'1.8.8')==started
+              print('PASS perubahan isi APK ditolak walau ukuran sama')
+              choose('baik')
+              for n in range(28):
+                  items=views()
+                  if any(l.lower() in ('update','perbarui','install','pasang') for l,_ in items):
+                      break
+                  print('Menunggu Android', [l[:45] for l,_ in items][:10])
+                  time.sleep(1)
+              action=next(t for l,t in items if l.lower() in ('update','perbarui','install','pasang'))
+              screenshot('03-installer')
+              def backups():
+                  listing=shell('run-as',pkg,'ls','app_flutter/backups/auto')
+                  return [f for f in listing.splitlines() if '_.update-' in f and f.endswith('.zip')]
+              assert len(backups())>=1
+              x,y,r,b=action
+              shell('input','tap',str((x+r)//2),str((y+b)//2))
+              for i in range(35):
+                  time.sleep(2)
+                  if 'versionCode=28 ' in shell('dumpsys','package',pkg):
+                      break
+              assert version(28,'1.8.9')==started
+              restart()
+              locate("KedaiUji",attempts=15)
+              assert len(backups())>=1
+              screenshot('04-toko')
+              print("PASS Android 13, dua APK debug 27 ke 28, penundaan, izin, SHA-256, cadangan ZIP, pemasangan disetujui, toko dipertahankan")
+          try:
+              exercise()
+          except Exception:
+              print('Layar terakhir',views()[:16])
+              screenshot('error')
+              raise
+          PYTHON
+      - name: KVM untuk emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          arch: x86_64
+          target: google_apis
+          profile: pixel_5
+          disable-animations: true
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: python3 -u record.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bukti-pemilih
+          path: evidence/*.png
+          retention-days: 3
+          if-no-files-found: warn
